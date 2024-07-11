@@ -328,6 +328,8 @@ class LayerManager {
                 const li = createLayerItem(layer, index, indent);
                 layerList.appendChild(li);
 
+                //console.log(li);
+
                 if (layer.layers && layer.expanded) {
                     renderLayers(layer.layers, indent + 1);
                 }

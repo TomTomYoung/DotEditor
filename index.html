@@ -97,6 +97,28 @@
             width: 100%;
             border: 1px solid #000;
         }
+
+        #leftControls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            min-width: 20px;
+            min-height: 20px;
+            width: 20%;
+            /* height:100%; */
+            border: 1px solid #000;
+            overflow: auto;   
+        }        
+        #rightControls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            width: 20%;
+            border: 1px solid #000;
+            overflow: auto;   
+        }        
         #bottomControls {
             display: flex;
             flex-direction: row;
@@ -385,74 +407,113 @@
             <button id="exportPixelBtn" class="tool-btn">Export (1 cell = 1 pixel)</button>
         </div>
 
+
+
         <div id="mainContainer" class ="drop-target">
 
-            <!-- Input -->
-            <div class="controls-section  drop-target">
-                <div class="drag-handle"></div>
-                <div class="float-handle"></div>
-                <h3>Input Controls</h3>
-                <!-- ここからたたむ -->
-                <div class="controls-content">
-                    <div id="inputControls">
-
-                        <div>
-                            <h4 style="border: 1px solid black;">Apply To</h4>
+            <div id="leftControls" class = "drop-target">
+                 <!-- Input -->
+                 <div class="controls-section  drop-target">
+                    <div class="drag-handle"></div>
+                    <div class="float-handle"></div>
+                    <h3>Input Controls</h3>
+                    <!-- ここからたたむ -->
+                    <div class="controls-content">
+                        <div id="inputControls">
+    
                             <div>
-                                <input type="checkbox" id="toCurrentCheckbox" checked>
-                                <label for="toCurrentCheckbox">Current</label>
-                                <input type="checkbox" id="toNewCheckbox">
-                                <label for="toNewCheckbox">New</label>
-                            </div>
-                            <div>
-                                <input type="checkbox" id="toLayerCheckbox" checked>
-                                <label for="toLayerCheckbox">Layer</label>
-                                <input type="checkbox" id="toPaletteCheckbox">
-                                <label for="toPaletteCheckbox">Palette</label>
-                            </div>
-                        </div>
-
-                        <div id="imageInputContainer">
-                            <h4 style="border: 1px solid black;">Image Input</h4>
-
-                            <label>張り付け即適用(Apply不可)
-                                <div id="instantImagePasteArea">instant paste</div>
-                            </label>
-                            <label>張り付け一時保持
-                                <div id="tempImagePasteArea">temp paste</div>
-                            </label>
-                            <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
-
-                            <div id="imageProcessingControls">
-                                <form>
-                                    <label for="imageInput" class="custom-file-upload">
-                                        Upload Image
-                                    </label>
-                                    <input type="file" id="imageInput" accept="image/*" style="display:none;">
-                                </form>
-
-                                <select id="extractMethod">
-                                    <option value="simple">Simple</option>
-                                    <option value="average">Average</option>
-                                    <option value="dithering">Dithering</option>
-                                    <option value="frequency">Frequency</option>
-                                    <option value="skip">Skip</option>
-                                    <option value="kmeans">KMeans</option>
+                                <h4 style="border: 1px solid black;">Apply To</h4>
+    
+                                <select id="inputTargetSelect">
+                                    <option value="layer Current">Current Layer</option>
+                                    <option value="layer new">new Layer</option>
+                                    <option value="palette Current">Current Palette</option>
+                                    <option value="palette new">new Palette</option>
                                 </select>
+    
+                                <!-- <div>
+                                    <input type="checkbox" id="toCurrentCheckbox" checked>
+                                    <label for="toCurrentCheckbox">Current</label>
+                                    <input type="checkbox" id="toNewCheckbox">
+                                    <label for="toNewCheckbox">New</label>
+                                </div> -->
+                                <!-- <div>
+                                    <input type="checkbox" id="toLayerCheckbox" checked>
+                                    <label for="toLayerCheckbox">Layer</label>
+                                    <input type="checkbox" id="toPaletteCheckbox">
+                                    <label for="toPaletteCheckbox">Palette</label>
+                                </div> -->
+                            </div>
+    
+                            <div id="imageInputContainer">
+                                <h4 style="border: 1px solid black;">Image Input</h4>
+    
+                                <label>張り付け即適用(Apply不可)
+                                    <div id="instantImagePasteArea">instant paste</div>
+                                </label>
+                                <label>張り付け一時保持
+                                    <div id="tempImagePasteArea">temp paste</div>
+                                </label>
+                                <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
+    
+                                <div id="imageProcessingControls">
+                                    <form>
+                                        <label for="imageInput" class="custom-file-upload">
+                                            Upload Image
+                                        </label>
+                                        <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                                    </form>
+    
+                                    <select id="extractMethod">
+                                        <option value="simple">Simple</option>
+                                        <option value="average">Average</option>
+                                        <option value="dithering">Dithering</option>
+                                        <option value="frequency">Frequency</option>
+                                        <option value="skip">Skip</option>
+                                        <option value="kmeans">KMeans</option>
+                                    </select>
+    
+                                    <button id="processImageBtn">Process Image</button>
+                                </div>
+                            </div>
+    
+                            <div id="stringInputContainer">
+                                <h4 style="border: 1px solid black;">String Input</h4>
+                                <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
+                                <button id="loadStringBtn" class="tool-btn">Load Palette</button>
+                            </div>
+    
+                        </div>
+                    </div><!--controls-content-->
+                </div>   
 
-                                <button id="processImageBtn">Process Image</button>
+                <!-- Output -->
+                <div class="controls-section  drop-target">
+                    <div class="drag-handle"></div>
+                    <div class="float-handle"></div>
+                    <h3>Outpt Controls</h3>
+                    <!-- ここからたたむ -->
+                    <div class="controls-content">
+                        <div class="output-container">
+                            <div class="output-box">
+                                <h3>カラーオブジェクト出力</h3>
+                                <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
+                                <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
+                                <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
+                            </div>
+                            <div class="output-box">
+                                <h3>16進数配列出力</h3>
+                                <textarea id="hexOutput" class="output-textarea" readonly></textarea>
+                                <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
+                                <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
                             </div>
                         </div>
-
-                        <div id="stringInputContainer">
-                            <h4 style="border: 1px solid black;">String Input</h4>
-                            <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
-                            <button id="loadStringBtn" class="tool-btn">Load Palette</button>
-                        </div>
-
-                    </div>
-                </div><!--controls-content-->
+                    </div>                    
+                 </div>                      
             </div>
+
+
+      
 
             <!-- Main Grid -->
             <div class="controls-section  drop-target">
@@ -485,6 +546,7 @@
 
             <div class="controlsLayer drop-target">
 
+                <!-- Grid Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -493,6 +555,7 @@
                     <div class="controls-content">
                         <div id="gridControls">
 
+                            <h4 style="border: 1px solid black;">Apply To</h4>
                             <select id="gridTargetSelect">
                                 <option value="grid">Main Grid</option>
                                 <option value="palette">Current Palette</option>
@@ -592,7 +655,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- Layer Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -611,7 +674,7 @@
                     </div>
                 </div>
 
-
+                <!-- Palette Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -661,7 +724,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- Tool Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -679,7 +742,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- Processing Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -687,10 +750,13 @@
                     <!-- ここからたたむ -->
                     <div class="controls-content">
                         <div id="processingControls">
+
+                            <h4 style="border: 1px solid black;">Apply To</h4>                            
                             <select id="processTargetSelect">
                                 <option value="">Select target</option>
                             </select>
 
+                            <h4 style="border: 1px solid black;">Color Processing</h4>                            
                             <div>
                                 <button id="colorScaleBtn">Scale</button>
                                 <input type="number" id="scaleParam" placeholder="Scale factor" step="0.1" value="1">
@@ -787,7 +853,7 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- Transform Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
@@ -870,20 +936,7 @@
 
         </div><!-- bottomControls -->
 
-        <div class="output-container">
-            <div class="output-box">
-                <h3>カラーオブジェクト出力</h3>
-                <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
-                <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
-                <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
-            </div>
-            <div class="output-box">
-                <h3>16進数配列出力</h3>
-                <textarea id="hexOutput" class="output-textarea" readonly></textarea>
-                <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
-                <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
-            </div>
-        </div>
+
 
     </div><!-- Controls -->
 
@@ -1033,6 +1086,64 @@ function extractColorsKmeans(imageData, k) {
 //#endregion
 
 //画像ペースト即時処理
+// function handleInstantPastedImage(e) {
+//     const items = e.clipboardData.items;
+//     for (let i = 0; i < items.length; i++) {
+//         if (items[i].type.indexOf('image') !== -1) {
+//             const blob = items[i].getAsFile();
+//             const reader = new FileReader();
+//             reader.onload = function(event) {
+//                 const img = new Image();
+//                 img.onload = function() {
+//                     processInstant(this);
+//                 };
+//                 img.src = event.target.result;
+//             };
+//             reader.readAsDataURL(blob);
+//         }
+//     }
+// }
+
+// function processInstant(img) {
+//     const canvas = document.createElement('canvas');
+//     const ctx = canvas.getContext('2d');
+
+//     const aspectRatio = img.width / img.height;
+//     const gridAspectRatio = grid.colCount / grid.rowCount;
+
+//     let srcWidth, srcHeight, destWidth, destHeight;
+
+//     if (aspectRatio > gridAspectRatio) {
+//         destWidth = grid.colCount;
+//         destHeight = Math.min(grid.rowCount, Math.floor(destWidth / aspectRatio));
+//     } else {
+//         destHeight = grid.rowCount;
+//         destWidth = Math.min(grid.colCount, Math.floor(destHeight * aspectRatio));
+//     }
+
+//     srcWidth = img.width;
+//     srcHeight = (srcWidth / destWidth) * destHeight;
+
+//     canvas.width = destWidth;
+//     canvas.height = destHeight;
+
+//     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
+
+//     const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
+
+//     for (let y = 0; y < destHeight; y++) {
+//         for (let x = 0; x < destWidth; x++) {
+//             const i = (y * destWidth + x) * 4;
+//             const r = imageData.data[i];
+//             const g = imageData.data[i + 1];
+//             const b = imageData.data[i + 2];
+//             grid.setDirectColorAtIndex(y, x, new Color(r, g, b));
+//         }
+//     }
+
+//     grid.draw();
+// }
+
 function handleInstantPastedImage(e) {
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
@@ -1052,24 +1163,35 @@ function handleInstantPastedImage(e) {
 }
 
 function processInstant(img) {
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const [target, mode] = targetOption.split(' ');
+
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
-    const aspectRatio = img.width / img.height;
-    const gridAspectRatio = grid.colCount / grid.rowCount;
+    let destWidth, destHeight;
 
-    let srcWidth, srcHeight, destWidth, destHeight;
-
-    if (aspectRatio > gridAspectRatio) {
+    if (target === 'layer') {
         destWidth = grid.colCount;
-        destHeight = Math.min(grid.rowCount, Math.floor(destWidth / aspectRatio));
-    } else {
         destHeight = grid.rowCount;
-        destWidth = Math.min(grid.colCount, Math.floor(destHeight * aspectRatio));
+    } else if (target === 'palette') {
+        const currentPalette = paletteManager.getCurrentPalette();
+        destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
+        destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
     }
 
-    srcWidth = img.width;
-    srcHeight = (srcWidth / destWidth) * destHeight;
+    const aspectRatio = img.width / img.height;
+    const targetAspectRatio = destWidth / destHeight;
+
+    let srcWidth, srcHeight;
+
+    if (aspectRatio > targetAspectRatio) {
+        srcWidth = img.width;
+        srcHeight = (srcWidth / destWidth) * destHeight;
+    } else {
+        srcHeight = img.height;
+        srcWidth = (srcHeight / destHeight) * destWidth;
+    }
 
     canvas.width = destWidth;
     canvas.height = destHeight;
@@ -1077,6 +1199,7 @@ function processInstant(img) {
     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
 
     const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
+    const colors = [];
 
     for (let y = 0; y < destHeight; y++) {
         for (let x = 0; x < destWidth; x++) {
@@ -1084,74 +1207,239 @@ function processInstant(img) {
             const r = imageData.data[i];
             const g = imageData.data[i + 1];
             const b = imageData.data[i + 2];
-            grid.setDirectColorAtIndex(y, x, new Color(r, g, b));
+            const color = new Color(r, g, b);
+            colors.push(color);
+
+            if (target === 'layer') {
+                if (mode === 'Current') {
+                    grid.setDirectColorAtIndex(y, x, color);
+                }
+            }
         }
     }
 
-    grid.draw();
+    if (target === 'layer') {
+        if (mode === 'new') {
+            const newLayerIndex = grid.addLayer();
+            const newLayer = grid.getLayer(newLayerIndex);
+            colors.forEach((color, i) => {
+                const row = Math.floor(i / destWidth);
+                const col = i % destWidth;
+                newLayer.cells[row][col] = color;
+            });
+        }
+        grid.draw();
+    } else if (target === 'palette') {
+        if (mode === 'Current') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                currentPalette.setColors(colors);
+            }
+        } else if (mode === 'new') {
+            paletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
+        }
+        paletteManager.updatePaletteDisplay();
+    }
 }
 
 
 document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
+
+
+// document.getElementById('loadStringBtn').addEventListener('click', () => {
+//     const input = document.getElementById('stringInput').value;
+//     const toCurrent = document.getElementById('toCurrentCheckbox').checked;
+//     const toNew = document.getElementById('toNewCheckbox').checked;
+//     const toLayer = document.getElementById('toLayerCheckbox').checked;
+//     const toPalette = document.getElementById('toPaletteCheckbox').checked;
+
+//     let colors = [];
+
+//     try {
+//         if (input.startsWith('#')) {
+//             colors = input.split(/\s+/).map(hex => hexToColor(hex));
+//         } else {
+//             const parsed = JSON.parse(input);
+//             if (Array.isArray(parsed)) {
+//                 if (typeof parsed[0] === 'string') {
+//                     colors = parsed.map(hex => hexToColor(hex));
+//                 } else if (typeof parsed[0] === 'object') {
+//                     colors = parsed.map(obj => new Color(obj.r, obj.g, obj.b, obj.a));
+//                 }
+//             } else if (typeof parsed === 'object') {
+//                 colors = [new Color(parsed.r, parsed.g, parsed.b, parsed.a)];
+//             }
+//         }
+
+//         if (toLayer) {
+//             if (toCurrent) {
+//                 applyColorsToGrid(grid, colors, grid.colCount, grid.rowCount);
+//             }
+//             if (toNew) {
+//                 const newLayerIndex = grid.addLayer();
+//                 applyColorsToGrid(grid, colors, grid.colCount, grid.rowCount, newLayerIndex);
+//             }
+//             grid.draw();
+//         }
+
+//         if (toPalette) {
+//             if (toCurrent) {
+//                 const selectedPaletteId = document.getElementById('palettePicker').value;
+//                 if (selectedPaletteId) {
+//                     const palette = paletteManager.getPalette(selectedPaletteId);
+//                     palette.setColors(colors);
+//                 }
+//             }
+//             if (toNew) {
+//                 const newPaletteId = paletteManager.addPalette(4, 4, 200, 200, "Loaded Palette", colors);
+//             }
+//             paletteManager.updatePaletteDisplay();
+//         }
+
+//         updateProcessTargetSelect();
+//     } catch (e) {
+//         console.error("Failed to parse input:", e);
+//         alert("Failed to parse input. Please check the format and try again.");
+//     }
+// });
+
+// document.getElementById('loadStringBtn').addEventListener('click', () => {
+//     const input = document.getElementById('stringInput').value;
+//     const targetOption = document.getElementById('inputTargetSelect').value;
+
+//     let colors;
+//     try {
+//         colors = JSON.parse(input).map(c => new Color(c.r, c.g, c.b, c.a));
+//     } catch (e) {
+//         alert('無効な入力形式です。正しいJSON形式のカラーオブジェクト配列を入力してください。');
+//         return;
+//     }
+
+//     const [target, mode] = targetOption.split(' ');
+
+//     switch (target) {
+//         case 'layer':
+//             if (mode === 'Current') {
+//                 // 現在のレイヤーに適用
+//                 const currentLayer = grid.currentLayer;
+//                 if (currentLayer) {
+//                     for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
+//                         const row = Math.floor(i / currentLayer.cells[0].length);
+//                         const col = i % currentLayer.cells[0].length;
+//                         currentLayer.cells[row][col] = colors[i];
+//                     }
+//                     grid.draw();
+//                 }
+//             } else if (mode === 'new') {
+//                 // 新しいレイヤーを作成して色を適用
+//                 const newLayerIndex = grid.addLayer();
+//                 const newLayer = grid.getLayer(newLayerIndex);
+//                 for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
+//                     const row = Math.floor(i / newLayer.cells[0].length);
+//                     const col = i % newLayer.cells[0].length;
+//                     newLayer.cells[row][col] = colors[i];
+//                 }
+//                 grid.draw();
+//             }
+//             break;
+
+//         case 'palette':
+//             if (mode === 'Current') {                
+//                 // 現在のパレットに適用
+//                 const currentPalette = paletteManager.getCurrentPalette();
+//                 if (currentPalette) {
+//                     currentPalette.setColors(colors);
+//                     paletteManager.updatePaletteDisplay();
+//                 }
+//             } else if (mode === 'new') {
+//                 // 新しいパレットを作成して色を適用
+//                 const rowCount = Math.ceil(Math.sqrt(colors.length));
+//                 const colCount = Math.ceil(colors.length / rowCount);
+//                 paletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
+//                 paletteManager.updatePaletteDisplay();
+//             }
+//             break;
+//     }
+// });
+
+
+
 document.getElementById('loadStringBtn').addEventListener('click', () => {
-    const input = document.getElementById('stringInput').value;
-    const toCurrent = document.getElementById('toCurrentCheckbox').checked;
-    const toNew = document.getElementById('toNewCheckbox').checked;
-    const toLayer = document.getElementById('toLayerCheckbox').checked;
-    const toPalette = document.getElementById('toPaletteCheckbox').checked;
+    const input = document.getElementById('stringInput').value.trim();
+    const targetOption = document.getElementById('inputTargetSelect').value;
 
-    let colors = [];
-
+    let colors;
     try {
-        if (input.startsWith('#')) {
-            colors = input.split(/\s+/).map(hex => hexToColor(hex));
+        const parsedInput = JSON.parse(input);
+        
+        if (Array.isArray(parsedInput)) {
+            if (typeof parsedInput[0] === 'string') {
+                // hex形式の配列
+                colors = parsedInput.map(hexToColor);
+            } else if (typeof parsedInput[0] === 'number') {
+                // 2値形式の配列
+                colors = parsedInput.map(v => v === 0 ? new Color(255, 255, 255, 255) : new Color(0, 0, 0, 255));
+            } else if (typeof parsedInput[0] === 'object') {
+                // オブジェクト形式の配列
+                colors = parsedInput.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
+            } else {
+                throw new Error('配列の要素が認識できない形式です。');
+            }
         } else {
-            const parsed = JSON.parse(input);
-            if (Array.isArray(parsed)) {
-                if (typeof parsed[0] === 'string') {
-                    colors = parsed.map(hex => hexToColor(hex));
-                } else if (typeof parsed[0] === 'object') {
-                    colors = parsed.map(obj => new Color(obj.r, obj.g, obj.b, obj.a));
-                }
-            } else if (typeof parsed === 'object') {
-                colors = [new Color(parsed.r, parsed.g, parsed.b, parsed.a)];
-            }
+            throw new Error('入力は配列形式である必要があります。');
         }
-
-        if (toLayer) {
-            if (toCurrent) {
-                applyColorsToGrid(grid, colors, grid.colCount, grid.rowCount);
-            }
-            if (toNew) {
-                const newLayerIndex = grid.addLayer();
-                applyColorsToGrid(grid, colors, grid.colCount, grid.rowCount, newLayerIndex);
-            }
-            grid.draw();
-        }
-
-        if (toPalette) {
-            if (toCurrent) {
-                const selectedPaletteId = document.getElementById('palettePicker').value;
-                if (selectedPaletteId) {
-                    const palette = paletteManager.getPalette(selectedPaletteId);
-                    palette.setColors(colors);
-                }
-            }
-            if (toNew) {
-                const newPaletteId = paletteManager.addPalette(4, 4, 200, 200, "Loaded Palette", colors);
-            }
-            paletteManager.updatePaletteDisplay();
-        }
-
-        updateProcessTargetSelect();
     } catch (e) {
-        console.error("Failed to parse input:", e);
-        alert("Failed to parse input. Please check the format and try again.");
+        alert('無効な入力形式です: ' + e.message);
+        return;
+    }
+
+    const [target, mode] = targetOption.split(' ');
+
+    switch (target) {
+        case 'layer':
+            if (mode === 'Current') {
+                // 現在のレイヤーに適用
+                const currentLayer = grid.currentLayer;
+                if (currentLayer) {
+                    for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
+                        const row = Math.floor(i / currentLayer.cells[0].length);
+                        const col = i % currentLayer.cells[0].length;
+                        currentLayer.cells[row][col] = colors[i];
+                    }
+                    grid.draw();
+                }
+            } else if (mode === 'new') {
+                // 新しいレイヤーを作成して色を適用
+                const newLayerIndex = grid.addLayer();
+                const newLayer = grid.getLayer(newLayerIndex);
+                for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
+                    const row = Math.floor(i / newLayer.cells[0].length);
+                    const col = i % newLayer.cells[0].length;
+                    newLayer.cells[row][col] = colors[i];
+                }
+                grid.draw();
+            }
+            break;
+
+        case 'palette':
+            if (mode === 'Current') {
+                // 現在のパレットに適用
+                const currentPalette = paletteManager.getCurrentPalette();
+                if (currentPalette) {
+                    currentPalette.setColors(colors);
+                    paletteManager.updatePaletteDisplay();
+                }
+            } else if (mode === 'new') {
+                // 新しいパレットを作成して色を適用
+                const rowCount = Math.ceil(Math.sqrt(colors.length));
+                const colCount = Math.ceil(colors.length / rowCount);
+                paletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
+                paletteManager.updatePaletteDisplay();
+            }
+            break;
     }
 });
-
-
 
 
 
@@ -1268,62 +1556,104 @@ document.getElementById('processImageBtn').addEventListener('click', () => {
 });
 
 // 既存のprocessImageForGridAndPalette関数を修正
+// function processImageForGridAndPalette(img) {
+//     const method = document.getElementById('extractMethod').value;
+//     const toCurrent = document.getElementById('toCurrentCheckbox').checked;
+//     const toNew = document.getElementById('toNewCheckbox').checked;
+//     const toLayer = document.getElementById('toLayerCheckbox').checked;
+//     const toPalette = document.getElementById('toPaletteCheckbox').checked;
+
+//     let imageData, colors;
+
+//     if (toLayer) {
+
+//         //imgで返る
+//         imageData = resizeImage(img, grid.colCount, grid.rowCount);
+//         colors = extractColors(imageData, method);
+
+//         if (toCurrent) {
+//             applyColorsToGrid(grid, colors, imageData.width, imageData.height);
+//         }
+//         if (toNew) {
+//             const newLayerIndex = grid.addLayer();
+//             applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerIndex);
+//         }
+//         grid.draw();
+//     }
+
+//     if (toPalette) {
+//         const paletteRowsInput = document.getElementById("paletteRows");
+//         const paletteRowsValue = paletteRowsInput.value;
+//         const paletteColsInput = document.getElementById("paletteCols");
+//         const paletteColsValue = paletteColsInput.value;
+//         imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
+//         colors = extractColors(imageData, method);
+
+//         // const paletteSize = 16;
+//         // imageData = resizeImage(img, paletteSize, paletteSize);
+//         // colors = extractColors(imageData, method);
+
+//         if (toCurrent) {
+//             //const selectedPaletteId = document.getElementById('palettePicker').value;
+//             const selectedPaletteId = paletteManager.currentPaletteId;
+//             if (selectedPaletteId) {
+//                 const palette = paletteManager.getPalette(selectedPaletteId);
+//                 // palette.setColors(colors);
+//                 applyColorsToPalette(palette, colors, imageData.width, imageData.height);
+//             }
+//         }
+//         if (toNew) {
+//             // paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", colors);
+//             const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+//             applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
+//             paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+//         }
+//         paletteManager.updatePaletteDisplay();
+//     }
+
+//     updateProcessTargetSelect();
+// }
+
+// 修正されたprocessImageForGridAndPalette関数
 function processImageForGridAndPalette(img) {
     const method = document.getElementById('extractMethod').value;
-    const toCurrent = document.getElementById('toCurrentCheckbox').checked;
-    const toNew = document.getElementById('toNewCheckbox').checked;
-    const toLayer = document.getElementById('toLayerCheckbox').checked;
-    const toPalette = document.getElementById('toPaletteCheckbox').checked;
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const [target, mode] = targetOption.split(' ');
 
     let imageData, colors;
 
-    if (toLayer) {
-
-        //imgで返る
+    if (target === 'layer') {
         imageData = resizeImage(img, grid.colCount, grid.rowCount);
         colors = extractColors(imageData, method);
 
-        if (toCurrent) {
+        if (mode === 'Current') {
             applyColorsToGrid(grid, colors, imageData.width, imageData.height);
-        }
-        if (toNew) {
+        } else if (mode === 'new') {
             const newLayerIndex = grid.addLayer();
             applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerIndex);
         }
         grid.draw();
-    }
-
-    if (toPalette) {
+    } else if (target === 'palette') {
         const paletteRowsInput = document.getElementById("paletteRows");
-        const paletteRowsValue = paletteRowsInput.value;
+        const paletteRowsValue = parseInt(paletteRowsInput.value);
         const paletteColsInput = document.getElementById("paletteCols");
-        const paletteColsValue = paletteColsInput.value;
+        const paletteColsValue = parseInt(paletteColsInput.value);
+        
         imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
         colors = extractColors(imageData, method);
 
-        // const paletteSize = 16;
-        // imageData = resizeImage(img, paletteSize, paletteSize);
-        // colors = extractColors(imageData, method);
-
-        if (toCurrent) {
-            //const selectedPaletteId = document.getElementById('palettePicker').value;
-            const selectedPaletteId = paletteManager.currentPaletteId;
-            if (selectedPaletteId) {
-                const palette = paletteManager.getPalette(selectedPaletteId);
-                // palette.setColors(colors);
-                applyColorsToPalette(palette, colors, imageData.width, imageData.height);
+        if (mode === 'Current') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
             }
-        }
-        if (toNew) {
-            // paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", colors);
+        } else if (mode === 'new') {
             const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
             applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
-            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "画像パレット", newPalette.colors);
         }
         paletteManager.updatePaletteDisplay();
     }
-
-    updateProcessTargetSelect();
 }
 
 function applyColorsToPalette(palette, colors, sourceWidth, sourceHeight) {
@@ -1536,26 +1866,26 @@ function getPaletteColors() {
 }
 
 // Ensure only one checkbox is checked in each group
-function ensureOneChecked(checkboxGroup) {
-    const checkboxes = document.querySelectorAll(checkboxGroup);
-    checkboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', () => {
-            if (checkbox.checked) {
-                checkboxes.forEach(cb => {
-                    if (cb !== checkbox) cb.checked = false;
-                });
-            } else {
-                // If no checkbox is checked, check the first one
-                if (![...checkboxes].some(cb => cb.checked)) {
-                    checkboxes[0].checked = true;
-                }
-            }
-        });
-    });
-}
+// function ensureOneChecked(checkboxGroup) {
+//     const checkboxes = document.querySelectorAll(checkboxGroup);
+//     checkboxes.forEach(checkbox => {
+//         checkbox.addEventListener('change', () => {
+//             if (checkbox.checked) {
+//                 checkboxes.forEach(cb => {
+//                     if (cb !== checkbox) cb.checked = false;
+//                 });
+//             } else {
+//                 // If no checkbox is checked, check the first one
+//                 if (![...checkboxes].some(cb => cb.checked)) {
+//                     checkboxes[0].checked = true;
+//                 }
+//             }
+//         });
+//     });
+// }
 
-ensureOneChecked('#toCurrentCheckbox, #toNewCheckbox');
-ensureOneChecked('#toLayerCheckbox, #toPaletteCheckbox');
+// ensureOneChecked('#toCurrentCheckbox, #toNewCheckbox');
+// ensureOneChecked('#toLayerCheckbox, #toPaletteCheckbox');
 
 // パレットの色を取得する関数（実装が必要）
 function getPaletteColors() {
@@ -2538,10 +2868,11 @@ updateCurrentToolDisplay('pen');
 
 
 const layerManager = new LayerManager();
-layerManager.updateLayerList();
+
 
 //GUI
 setupCollapsibleControls();
+
 
 // Initialize grid and palette
 const gridContainer = document.getElementById('gridContainer');
@@ -2551,6 +2882,9 @@ grid.draw();
 
 const transformManager = new TransformManager(grid);
 
+//レイヤーについてるボタンがgrid.drawするため、
+//先にgridが生成されている必要がある。
+layerManager.updateLayerList();
 
 
 
