@@ -195,8 +195,10 @@ class Grid {
         }
     }
 
-    //#endreigon
+    //#endregion
 
+
+    //#region draw
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
@@ -397,6 +399,8 @@ class Grid {
             }
         }
     }
+
+    //#endregion
 
     clearCells() {
         this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
@@ -832,6 +836,7 @@ class Grid {
 //     }
 // }
 
+//left top
 function handleUpdateGridCountSize() {
     const target = document.getElementById('gridTargetSelect').value;
     const newRows = parseInt(document.getElementById('rowInput').value);
@@ -843,7 +848,7 @@ function handleUpdateGridCountSize() {
         } else if (target === 'palette') {
             const currentPalette = paletteManager.getCurrentPalette();
             if (currentPalette) {
-                currentPalette.resizePalette(newRows, newCols);
+                currentPalette.resizeGridCount(newRows, newCols);                
                 paletteManager.updatePaletteDisplay();
             }
         }
@@ -885,37 +890,38 @@ function handleUpdateGridCountSize() {
 
 function handleUpdateGridSize() {
     const target = document.getElementById('gridTargetSelect').value;
-    let width = parseInt(document.getElementById('gridWidth').value);
-    let height = parseInt(document.getElementById('gridHeight').value);
-    const rowCount = grid.rowCount;
-    const colCount = grid.colCount;
+    const currentPalette = paletteManager.getCurrentPalette();
+    if (!currentPalette) {return;}
+
+    let newWidth = parseInt(document.getElementById('gridWidth').value);
+    let newHeight = parseInt(document.getElementById('gridHeight').value);
+    const rowCount = target === 'grid'? grid.rowCount : currentPalette.rowCount;
+    const colCount = target === 'grid'? grid.colCount : currentPalette.colCount
 
     let cellWidth, cellHeight;
 
     if (grid.isSquareCell) {
         // 正方形のセルを維持
-        const cellSize = Math.min(width / colCount, height / rowCount);
+        const cellSize = Math.min(newWidth / colCount, newHeight / rowCount);
         cellWidth = cellHeight = cellSize;
-        width = cellSize * colCount;
-        height = cellSize * rowCount;
+        newWidth = cellSize * colCount;
+        newHeight = cellSize * rowCount;
     } else {
-        cellWidth = width / colCount;
-        cellHeight = height / rowCount;
+        cellWidth = newWidth / colCount;
+        cellHeight = newHeight / rowCount;
     }
 
     if (target === 'grid') {
-        grid.resize(rowCount, colCount, width, height);
+        grid.resize(rowCount, colCount, newWidth, newHeight);
     } else if (target === 'palette') {
-        const currentPalette = paletteManager.getCurrentPalette();
-        if (currentPalette) {
-            currentPalette.resizePalette(newRows, newCols);
-            paletteManager.updatePaletteDisplay();
-        }
+        // currentPalette.resizePalette(newRows, newCols);
+        currentPalette.resizePalette(rowCount, colCount, newWidth, newHeight);
+        paletteManager.updatePaletteDisplay();
     }
 
     // 更新された値を入力フィールドに反映
-    document.getElementById('gridWidth').value = width.toFixed(0);
-    document.getElementById('gridHeight').value = height.toFixed(0);
+    document.getElementById('gridWidth').value = newWidth.toFixed(0);
+    document.getElementById('gridHeight').value = newHeight.toFixed(0);
     document.getElementById('cellWidth').value = cellWidth.toFixed(2);
     document.getElementById('cellHeight').value = cellHeight.toFixed(2);
 
@@ -1021,16 +1027,21 @@ function updateGridLineOpacity() {
     }
 }
 
+
 document.getElementById('isSquareCell').addEventListener('change', function() {
     grid.isSquareCell = this.checked;
 });
 document.getElementById('showGridLines').addEventListener('change', toggleGridLines);
 document.getElementById('gridLineOpacity').addEventListener('input', updateGridLineOpacity);
-document.getElementById('cellResizeLTButton').addEventListener('click', handleUpdateGridCountSize);
+
+
 
 document.getElementById('gridResizeButton').addEventListener('click', handleUpdateGridSize);
 document.getElementById('cellResizeButton').addEventListener('click', handleUpdateCellSize);
 
+document.getElementById('addRowColButton').addEventListener('click', handleAddRowCol);
+document.getElementById('cellResizeLTButton').addEventListener('click', handleUpdateGridCountSize);
+document.getElementById('anchorResizeButton').addEventListener('click', handleAnchorResizeGrid);
 
 
 
@@ -1096,8 +1107,6 @@ function updateGridSizeInputs() {
     document.getElementById('colInput').value = grid.colCount;
 }
 
-document.getElementById('addRowColButton').addEventListener('click', handleAddRowCol);
-document.getElementById('anchorResizeButton').addEventListener('click', handleAnchorResizeGrid);
 
 // Ensure only one checkbox is checked in each direction selector
 document.querySelectorAll('.direction-selector').forEach(selector => {

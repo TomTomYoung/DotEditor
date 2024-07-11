@@ -18,31 +18,177 @@ class Palette {
 
         this.colors = [];
 
+        this.isSquareCell = true;
+
         this.canvas.addEventListener('click', this.handleClick.bind(this));
     }
 
+
+    //#region props
     get width(){
         return this.canvas.width;
     }
+    set width(value){
+        this.canvas.width=value;
+    }
+
     get height(){
         return this.canvas.height;
     }
-    get cellWidth(){
-        return this.width/this.colCount;
-    }
-    get cellHeight(){
-        return this.height/this.rowCount;
+    set height(value){
+        this.canvas.height=value;
     }
 
-    //row, colは描画に関係なく、
+    // get cellWidth(){
+    //     return this.width/this.colCount;
+    // }
+    // get cellHeight(){
+    //     return this.height/this.rowCount;
+    // }
+
+    get cellWidth() {
+        if (this.isSquareCell) {
+            return Math.min(this.width / this.colCount, this.height / this.rowCount);
+        }
+        return this.width / this.colCount;
+    }
+
+    get cellHeight() {
+        if (this.isSquareCell) {
+            return Math.min(this.width / this.colCount, this.height / this.rowCount);
+        }
+        return this.height / this.rowCount;
+    }
+
+
+    //#endregion
+
+    //#region row/col
+
+    //末尾に追加
+    addRow(addCount = 1) {
+        const newRowColors = Array(this.colCount * addCount).fill(new Color(255, 255, 255, 255));
+        this.colors = [...this.colors, ...newRowColors];
+        this.rowCount += addCount;
+        this.draw();
+    }
+    //末尾に追加
+    //二次元構造を維持
+    //色配列に定点ごとに追加する
+    addCol(addCount = 1) {
+        const newColors = [];
+        for (let i = 0; i < this.colors.length; i++) {
+            newColors.push(this.colors[i]);
+            if ((i + 1) % this.colCount === 0) {
+                for (let j = 0; j < addCount; j++) {
+                    newColors.push(new Color(255, 255, 255, 255)); // 白色を追加
+                }
+            }
+        }
+        this.colCount += addCount;
+        this.colors = newColors;
+        this.draw();
+    }
+
+    addRowCol(addRowCount, addColCount) {
+        this.addRow(addRowCount);
+        this.addCol(addColCount);
+    }
+
+    insertRow(rowIndex, addCount = 1) {
+        const newRowColors = Array(this.colCount * addCount).fill(new Color(255, 255, 255, 255));
+        this.colors.splice(rowIndex * this.colCount, 0, ...newRowColors);
+        this.rowCount += addCount;
+        this.draw();
+    }    
+
+    insertCol(colIndex, addCount = 1) {
+        const newColors = [];
+        for (let i = 0; i < this.colors.length; i++) {
+            if (i % this.colCount === colIndex) {
+                for (let j = 0; j < addCount; j++) {
+                    newColors.push(new Color(255, 255, 255, 255)); // 白色を挿入
+                }
+            }
+            newColors.push(this.colors[i]);
+        }
+        this.colCount += addCount;
+        this.colors = newColors;
+        this.draw();
+    }
+
+    removeRow(rowIndex, removeCount = 1) {
+        const startIndex = rowIndex * this.colCount;
+        const endIndex = startIndex + (removeCount * this.colCount);
+        this.colors.splice(startIndex, endIndex - startIndex);
+        this.rowCount -= removeCount;
+        this.draw();
+    }
+
+    removeCol(colIndex, removeCount = 1) {
+        const newColors = this.colors.filter((_, index) => {
+            const col = index % this.colCount;
+            return col < colIndex || col >= colIndex + removeCount;
+        });
+        this.colCount -= removeCount;
+        this.colors = newColors;
+        this.draw();
+    }
+    //#endregion
+
+
+    //パレットの二次元構造を維持したresize
+    //二次元構造を維持しない、とは。
+    //色配列の要素数を単純に変更するresizeで、これは
+    //簡単にいうとパレットの色がずれる。
+    //また、DOMPaletteのCanvasには関与しないため注意が必要。
+    resizeGridCount(newRowCount, newColCount) {
+        // 現在の行数と列数を保存
+        const oldRowCount = this.rowCount;
+        const oldColCount = this.colCount;
+        const oldCellWidth = this.cellWidth;
+        const oldCellHeight = this.cellHeight;
+
+        // 行数の調整
+        if (newRowCount > oldRowCount) {
+            // 行を追加
+            this.addRow(newRowCount - oldRowCount);
+        } else if (newRowCount < oldRowCount) {
+            // 行を削除
+            this.removeRow(newRowCount, oldRowCount - newRowCount);
+        }
+
+        // 列数の調整
+        if (newColCount > oldColCount) {
+            // 列を追加
+            this.addCol(newColCount - oldColCount);
+        } else if (newColCount < oldColCount) {
+            // 列を削除
+            this.removeCol(newColCount, oldColCount - newColCount);
+        }
+
+        // 新しいサイズに合わせてcanvasを調整
+        this.canvas.width = oldCellWidth*newColCount;
+        this.canvas.height = oldCellHeight*newRowCount;
+
+        // this.パレットを再描画
+        this.draw();
+    }
+
+    //row, colはデータ構造に関係なく、
     //パレットに必要なのは色配列のサイズである。
-    resizePalette(newRowCount, newColCount) {
-
-        console.log("ok");
+    //draw時はcolのみ必要。
+    resizeColorArray(newRowCount, newColCount, newWidth, newHeight) {
 
         const oldColors = this.colors;
+        // this.rowCount = newRowCount;
+        // this.colCount = newColCount;
+        // this.colors = Array(this.rowCount * this.colCount).fill(new Color(255, 255, 255, 255));
+
         this.rowCount = newRowCount;
         this.colCount = newColCount;
+        this.canvas.width = newWidth;
+        this.canvas.height = newHeight;
         this.colors = Array(this.rowCount * this.colCount).fill(new Color(255, 255, 255, 255));
 
         // 古い色データを可能な限り保持
@@ -62,9 +208,6 @@ class Palette {
     }
 
     draw() {
-
-        //console.log("draw");
-
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         //canvas
@@ -209,9 +352,9 @@ class PaletteManager {
         domPalette.appendChild(h4);
 
         const canvas = document.createElement('canvas');
-        canvas.className = 'palette-canvas';
+        canvas.className = 'palette-canvas';//このCSSによってstyle.width, style.heightが設定される。
         canvas.width = width;
-        canvas.height = height;
+        canvas.height = height;        
         canvas.dataset.id = id;
         domPalette.appendChild(canvas);
 
@@ -237,6 +380,15 @@ class PaletteManager {
 
             const domCanvas = newDOMPalette.querySelector('canvas');
             domCanvas.getContext('2d').drawImage(palette.canvas, 0, 0);
+
+            //CSSをパレットに合わせる場合
+            domCanvas.style.width = `${palette.canvas.width}px`;
+            domCanvas.style.height = `${palette.canvas.height}px`;
+
+            // console.log("width : " + palette.canvas.width);
+            // console.log("height : " + palette.canvas.height);
+            // console.log("domwidth : " + domCanvas.width);
+            // console.log("domheight : " + domCanvas.height);                        
 
             // チェックボックスを追加
             const checkbox = document.createElement('input');
