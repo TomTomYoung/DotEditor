@@ -430,6 +430,18 @@
                                     <option value="palette Current">Current Palette</option>
                                     <option value="palette new">new Palette</option>
                                 </select>
+
+                                <div>
+                                    <input type="checkbox" id="useExistingSize" name="useExistingSize">
+                                    <label for="useExistingSize">Refer To Existing Size</label>
+                                </div>                                
+
+                                <div class="controlsLayer">
+                                    <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
+                                    <label for="inputRows">行</label>
+                                    <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
+                                    <label for="inputCols">列</label>
+                                </div>                                
     
                                 <!-- <div>
                                     <input type="checkbox" id="toCurrentCheckbox" checked>
@@ -1047,6 +1059,46 @@ class SelectionManager {
     }
 }
 
+
+
+
+
+
+
+
+
+function getTargetSize() {
+    const useExistingSize = document.getElementById('useExistingSize').checked;
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const [target, mode] = targetOption.split(' ');
+    
+    if (useExistingSize) {
+        if (target === 'layer') {
+            return {
+                rows: grid.rowCount,
+                cols: grid.colCount
+            };
+        } else if (target === 'palette') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                return {                         
+                    // rows: currentPalette.rowCount,
+                    // cols: currentPalette.colCount
+                    rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
+                    cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
+                };
+            }
+        }
+    }
+    
+    // If not using existing size or if there's no current palette, use input values
+    return {
+        rows: parseInt(document.getElementById('inputRows').value),
+        cols: parseInt(document.getElementById('inputCols').value)
+    };
+}
+
+
 //#region I/O
 
 
@@ -1169,16 +1221,25 @@ function processInstant(img) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
-    let destWidth, destHeight;
+    // let destWidth, destHeight;
 
-    if (target === 'layer') {
-        destWidth = grid.colCount;
-        destHeight = grid.rowCount;
-    } else if (target === 'palette') {
-        const currentPalette = paletteManager.getCurrentPalette();
-        destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
-        destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
-    }
+    // if (target === 'layer') {
+    //     destWidth = grid.colCount;
+    //     destHeight = grid.rowCount;
+    // } else if (target === 'palette') {
+    //     const currentPalette = paletteManager.getCurrentPalette();
+    //     destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
+    //     destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
+    // }
+
+    let { rows: destHeight, cols: destWidth } = getTargetSize();
+
+    console.log(destWidth);
+    console.log(destHeight);
+    // // 入力値が無効な場合のフォールバック
+    // if (destWidth <= 0 || isNaN(destWidth)) destWidth = 16;
+    // if (destHeight <= 0 || isNaN(destHeight)) destHeight = 16;
+        
 
     const aspectRatio = img.width / img.height;
     const targetAspectRatio = destWidth / destHeight;
@@ -1197,7 +1258,6 @@ function processInstant(img) {
     canvas.height = destHeight;
 
     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-
     const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
     const colors = [];
 
@@ -1225,7 +1285,12 @@ function processInstant(img) {
             colors.forEach((color, i) => {
                 const row = Math.floor(i / destWidth);
                 const col = i % destWidth;
-                newLayer.cells[row][col] = color;
+
+                if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
+                    newLayer.cells[row][col] = color;
+                }                
+             
+                //newLayer.cells[row][col] = color;
             });
         }
         grid.draw();
