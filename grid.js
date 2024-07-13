@@ -335,6 +335,9 @@ class Grid {
                 for (let row = 0; row < this.rowCount; row++) {
                     for (let col = 0; col < this.colCount; col++) {
                         const color = layer.cells[row][col];
+                        
+                        if (color === null || color === undefined){continue;}
+
                         if (color.a > 0) {
                             tempCtx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                             tempCtx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
