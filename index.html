@@ -15,9 +15,7 @@
             font-family: Arial, sans-serif;
         }
 
-
-     
-
+    
 
         .drag-handle {
             height: 10px;
@@ -38,13 +36,6 @@
             background-color: white; /* フロート状態でも背景色を維持 */
         }
 
-        .controls-section {
-            /* position: relative; */
-            min-width: 200px;
-            border: 1px solid #ccc;
-            overflow: auto;
-            margin-bottom: 10px;
-        }
 
         .drop-target {
             /* border: 1px solid #ccc; */
@@ -57,23 +48,37 @@
             pointer-events: none;
         }
 
+
+
+
+        .controls-section {
+            /* position: relative; */
+            min-width: 200px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            overflow: auto;
+        }
         .controls-section h3 {
             background-color: #f0f0f0;
             padding: 10px;
             margin: 0;
             border-bottom: 1px solid #ccc;
         }
-        .controls-section h3.collapsed {
+        /* .controls-section h3.collapsed {
             border-bottom: none;
-        }
+        } */
+
+        /* たたまれる側 */
         .controls-content {
             padding: 10px;
         }
 
 
         #mainContainer {
+            position: relative;
             display: flex;
             flex-direction: row;
+            gap: 10px; /* 10pxの間隔を設定 */
             /* justify-content: center; */
             /* white-space: nowrap;  */
             width: 100%;
@@ -85,12 +90,6 @@
             overflow-y: scroll;
         }
 
-
-
-
-
-
-
         #topControls {
             display: flex;
             flex-direction: row;
@@ -101,16 +100,20 @@
         }
 
         #leftControls {
+            /* position: relative; フロートができなくなる*/
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            /* justify-content: center; */
             text-align: center;
-            min-width: 20px;
-            min-height: 20px;
-            width: 20%;
+            min-width: 100px;
+            min-height: 100px;
+            /* width: 20%; */
             /* height:100%; */
+            width:200px;
             border: 1px solid #000;
-            overflow: auto;   
+            overflow-x: scroll;
+            overflow-y: scroll;
+            /* overflow: auto;    */
         }        
         #rightControls {
             display: flex;
@@ -413,119 +416,113 @@
 
         <div id="mainContainer" class ="drop-target">
 
-            <div id="leftControls" class = "drop-target">
+            <!-- Left Controls -->
+            <div id="leftControls">
 
-                 <!-- Input -->
-                 <div class="controls-section  drop-target">
-                    <div class="drag-handle"></div>
-                    <div class="float-handle"></div>
-                    <h3>Input Controls</h3>
-                    <!-- ここからたたむ -->
-                    <div class="controls-content">
-                        <div id="inputControls">
-    
-                            <div>
-                                <h4 style="border: 1px solid black;">Apply To</h4>
-    
-                                <select id="inputTargetSelect">
-                                    <option value="layer Current">Current Layer</option>
-                                    <option value="layer new">new Layer</option>
-                                    <option value="palette Current">Current Palette</option>
-                                    <option value="palette new">new Palette</option>
-                                </select>
-
+                 <!-- スクロールバー用。こいつが拡大するからスクロールがでる -->
+                <div class="drop-target">
+                    <!-- Input -->
+                    <div class="controls-section  drop-target">
+                        <div class="drag-handle"></div>
+                        <div class="float-handle"></div>
+                        <h3>Input Controls</h3>
+                        <!-- ここからたたむ -->
+                        <div class="controls-content">
+                            <div id="inputControls">
+        
                                 <div>
-                                    <input type="checkbox" id="useExistingSize" name="useExistingSize">
-                                    <label for="useExistingSize">Refer To Existing Size</label>
-                                </div>                                
-
-                                <div class="controlsLayer">
-                                    <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
-                                    <label for="inputRows">行</label>
-                                    <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
-                                    <label for="inputCols">列</label>
-                                </div>                                
-    
-                                <!-- <div>
-                                    <input type="checkbox" id="toCurrentCheckbox" checked>
-                                    <label for="toCurrentCheckbox">Current</label>
-                                    <input type="checkbox" id="toNewCheckbox">
-                                    <label for="toNewCheckbox">New</label>
-                                </div> -->
-                                <!-- <div>
-                                    <input type="checkbox" id="toLayerCheckbox" checked>
-                                    <label for="toLayerCheckbox">Layer</label>
-                                    <input type="checkbox" id="toPaletteCheckbox">
-                                    <label for="toPaletteCheckbox">Palette</label>
-                                </div> -->
-                            </div>
-    
-                            <div id="imageInputContainer">
-                                <h4 style="border: 1px solid black;">Image Input</h4>
-    
-                                <label>張り付け即適用(Apply不可)
-                                    <div id="instantImagePasteArea">instant paste</div>
-                                </label>
-                                <label>張り付け一時保持
-                                    <div id="tempImagePasteArea">temp paste</div>
-                                </label>
-                                <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
-    
-                                <div id="imageProcessingControls">
-                                    <form>
-                                        <label for="imageInput" class="custom-file-upload">
-                                            Upload Image
-                                        </label>
-                                        <input type="file" id="imageInput" accept="image/*" style="display:none;">
-                                    </form>
-    
-                                    <select id="extractMethod">
-                                        <option value="simple">Simple</option>
-                                        <option value="average">Average</option>
-                                        <option value="dithering">Dithering</option>
-                                        <option value="frequency">Frequency</option>
-                                        <option value="skip">Skip</option>
-                                        <option value="kmeans">KMeans</option>
+                                    <h4 style="border: 1px solid black;">Apply To</h4>
+        
+                                    <select id="inputTargetSelect">
+                                        <option value="layer Current">Current Layer</option>
+                                        <option value="layer new">new Layer</option>
+                                        <option value="palette Current">Current Palette</option>
+                                        <option value="palette new">new Palette</option>
                                     </select>
-    
-                                    <button id="processImageBtn">Process Image</button>
+
+                                    <div>
+                                        <input type="checkbox" id="useExistingSize" name="useExistingSize">
+                                        <label for="useExistingSize">Refer To Existing Size</label>
+                                    </div>                                
+
+                                    <div class="controlsLayer">
+                                        <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
+                                        <label for="inputRows">行</label>
+                                        <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
+                                        <label for="inputCols">列</label>
+                                    </div>                                
+                                </div>
+        
+                                <div id="imageInputContainer">
+                                    <h4 style="border: 1px solid black;">Image Input</h4>
+        
+                                    <label>張り付け即適用(Apply不可)
+                                        <div id="instantImagePasteArea">instant paste</div>
+                                    </label>
+                                    <label>張り付け一時保持
+                                        <div id="tempImagePasteArea">temp paste</div>
+                                    </label>
+                                    <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
+        
+                                    <div id="imageProcessingControls">
+                                        <form>
+                                            <label for="imageInput" class="custom-file-upload">
+                                                Upload Image
+                                            </label>
+                                            <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                                        </form>
+        
+                                        <select id="extractMethod">
+                                            <option value="simple">Simple</option>
+                                            <option value="average">Average</option>
+                                            <option value="dithering">Dithering</option>
+                                            <option value="frequency">Frequency</option>
+                                            <option value="skip">Skip</option>
+                                            <option value="kmeans">KMeans</option>
+                                        </select>
+        
+                                        <button id="processImageBtn">Process Image</button>
+                                    </div>
+                                </div>
+        
+                                <div id="stringInputContainer">
+                                    <h4 style="border: 1px solid black;">String Input</h4>
+                                    <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
+                                    <button id="loadStringBtn" class="tool-btn">Load Palette</button>
+                                </div>
+        
+                            </div>
+                        </div><!--controls-content-->
+                    </div> <!-- Input -->  
+
+                    <!-- Output -->
+                    <div class="controls-section  drop-target">
+                        <div class="drag-handle"></div>
+                        <div class="float-handle"></div>
+                        <h3>Outpt Controls</h3>
+                        <!-- ここからたたむ -->
+                        <div class="controls-content">
+                            <div class="output-container">
+                                <div class="output-box">
+                                    <h3>カラーオブジェクト出力</h3>
+                                    <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
+                                    <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
+                                    <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
+                                </div>
+                                <div class="output-box">
+                                    <h3>16進数配列出力</h3>
+                                    <textarea id="hexOutput" class="output-textarea" readonly></textarea>
+                                    <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
+                                    <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
                                 </div>
                             </div>
-    
-                            <div id="stringInputContainer">
-                                <h4 style="border: 1px solid black;">String Input</h4>
-                                <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
-                                <button id="loadStringBtn" class="tool-btn">Load Palette</button>
-                            </div>
-    
-                        </div>
-                    </div><!--controls-content-->
-                </div>   
-
-                <!-- Output -->
-                <div class="controls-section  drop-target">
-                    <div class="drag-handle"></div>
-                    <div class="float-handle"></div>
-                    <h3>Outpt Controls</h3>
-                    <!-- ここからたたむ -->
-                    <div class="controls-content">
-                        <div class="output-container">
-                            <div class="output-box">
-                                <h3>カラーオブジェクト出力</h3>
-                                <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
-                                <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
-                                <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
-                            </div>
-                            <div class="output-box">
-                                <h3>16進数配列出力</h3>
-                                <textarea id="hexOutput" class="output-textarea" readonly></textarea>
-                                <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
-                                <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
-                            </div>
-                        </div>
-                    </div>                    
-                 </div>                                
+                        </div>                    
+                    </div> <!-- Output -->       
+                
+                </div>
+                
             </div>
+
 
 
       
@@ -2635,58 +2632,59 @@ document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener(
 //#region GUI
 
 
-// function setupResizableGUI(){
+function setupResizableGUI() {
+    document.querySelectorAll('.resizable-container').forEach(container => {
+        const handles = container.querySelectorAll('.resize-handle');
+        handles.forEach(handle => {
+            handle.addEventListener('mousedown', initResize.bind(null, container));
+        });
+    });
 
-//     // const container = document.querySelector('.resizable-container');
-//     // const handles = container.querySelectorAll('.resize-handle');
-//     // handles.forEach(handle => {
-//     //     handle.addEventListener('mousedown', initResize);
-//     // });
+    function initResize(container, e) {
+        e.preventDefault();
+        const direction = e.target.className.split(' ')[1];
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startWidth = container.offsetWidth;
+        const startHeight = container.offsetHeight;
+        const startLeft = container.offsetLeft;
+        const startTop = container.offsetTop;
 
-//     document.querySelectorAll('.resizable-container').forEach(container => {
-//         const handles = container.querySelectorAll('.resize-handle');
-//         handles.forEach(handle => {
-//             handle.addEventListener('mousedown', initResize.bind(null, container));
-//         });
-//     });
+        function resize(e) {
+            switch (direction) {
+                case 'right':
+                    container.style.width = `${startWidth + e.clientX - startX}px`;
+                    break;
+                case 'bottom':
+                    container.style.height = `${startHeight + e.clientY - startY}px`;
+                    break;
+                case 'left':
+                    const newWidth = startWidth - (e.clientX - startX);
+                    container.style.width = `${newWidth}px`;
+                    container.style.left = `${startLeft + (e.clientX - startX)}px`;
+                    break;
+                case 'top':
+                    const newHeight = startHeight - (e.clientY - startY);
+                    container.style.height = `${newHeight}px`;
+                    container.style.top = `${startTop + (e.clientY - startY)}px`;
+                    break;
+            }
 
+            // フレックスレイアウト対応
+            if (direction === 'right' || direction === 'left') {
+                container.style.flexBasis = container.style.width;
+            }
+        }
 
+        function stopResize() {
+            document.removeEventListener('mousemove', resize);
+            document.removeEventListener('mouseup', stopResize);
+        }
 
-//     function initResize(e) {
-//         e.preventDefault();
-//         const direction = e.target.className.split(' ')[1];
-//         const startX = e.clientX;
-//         const startY = e.clientY;
-//         const startWidth = container.offsetWidth;
-//         const startHeight = container.offsetHeight;
-
-//         document.addEventListener('mousemove', resize);
-//         document.addEventListener('mouseup', stopResize);
-
-//         function resize(e) {
-
-
-//             if (direction === 'right') {
-//                 container.style.width = startWidth + e.clientX - startX + 'px';
-//             } else if (direction === 'bottom') {
-//                 container.style.height = startHeight + e.clientY - startY + 'px';
-//             } else if (direction === 'left') {
-//                 const newWidth = startWidth - (e.clientX - startX);
-//                 container.style.width = newWidth + 'px';
-//                 container.style.left = container.offsetLeft + (e.clientX - startX) + 'px';
-//             } else if (direction === 'top') {
-//                 const newHeight = startHeight - (e.clientY - startY);
-//                 container.style.height = newHeight + 'px';
-//                 container.style.top = container.offsetTop + (e.clientY - startY) + 'px';
-//             }
-//         }
-
-//         function stopResize() {
-//             document.removeEventListener('mousemove', resize);
-//             document.removeEventListener('mouseup', stopResize);
-//         }
-//     }    
-// }//setupResizableGUI
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('mouseup', stopResize);
+    }
+}
 
 
 function setupCollapsibleControls() {
@@ -2714,10 +2712,10 @@ function setupCollapsibleControls() {
                 heading.addEventListener('click', () => {
                     if (content.style.display === 'none') {
                         content.style.display = 'block';
-                        heading.classList.remove('collapsed');
+                        //heading.classList.remove('collapsed');
                     } else {
                         content.style.display = 'none';
-                        heading.classList.add('collapsed');
+                        //heading.classList.add('collapsed');
                     }
                 });
             }
@@ -2994,7 +2992,7 @@ const layerManager = new LayerManager();
 
 
 //GUI
-//setupResizableGUI();
+// setupResizableGUI();
 setupCollapsibleControls();
 
 
@@ -3018,7 +3016,53 @@ updateProcessTargetSelect();
 grid.updateGridOutput();
 
 
+//#region 実験的
 
+// 元のCSSを保存するオブジェクト
+const originalStyles = {};
+
+// 初期のCSSを保存する関数
+function saveOriginalCSS() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
+        originalStyles[id] = {};
+        const computedStyle = getComputedStyle(element);
+        for (let prop of computedStyle) {
+            originalStyles[id][prop] = computedStyle.getPropertyValue(prop);
+        }
+    }
+}
+
+// すべてのDOMのflexを解除する関数
+function removeAllFlex() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        if (getComputedStyle(element).display === 'flex') {
+            element.style.display = 'block';
+        }
+    }
+}
+
+// CSSを元の状態に戻す関数
+function restoreOriginalCSS() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
+        if (originalStyles[id]) {
+            for (let prop in originalStyles[id]) {
+                element.style[prop] = originalStyles[id][prop];
+            }
+        }
+    }
+}
+
+// 初期化時に元のCSSを保存
+// saveOriginalCSS();
+// document.addEventListener("DOMContentLoaded", removeAllFlex);
+
+
+//#endregion
 
 
 </script>
