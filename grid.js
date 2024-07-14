@@ -1,5 +1,6 @@
 
 class Grid {
+
     constructor(rowCount, colCount, width, height) {
         this.toolManager = ToolManager.getInstance();
         this.selectionManager = new SelectionManager(this);
@@ -150,7 +151,6 @@ class Grid {
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
     }
 
-
     //#region undo
 
     applyAction(action) {
@@ -197,7 +197,6 @@ class Grid {
 
     //#endregion
 
-
     //#region draw
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -225,99 +224,6 @@ class Grid {
             this.drawGridLine(col * this.cellWidth, 0, col * this.cellWidth, he);
         }
     }
-
-    // draw() {
-    //     this.ctx.clearRect(0, 0, this.width, this.height);
-
-    //     const tempCanvas = document.createElement('canvas');
-    //     tempCanvas.width = this.width;
-    //     tempCanvas.height = this.height;
-    //     const tempCtx = tempCanvas.getContext('2d');
-
-    //     this.layerManager.layers.forEach((layer, index) => {
-    //         if (layer.visible) {
-    //             tempCtx.clearRect(0, 0, this.width, this.height);
-    //             for (let row = 0; row < this.rowCount; row++) {
-    //                 for (let col = 0; col < this.colCount; col++) {
-    //                     const color = layer.cells[row][col];
-    //                     if (color.a > 0) {
-    //                         tempCtx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-    //                         tempCtx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    //                     }
-    //                 }
-    //             }
-    //             this.ctx.globalCompositeOperation = layer.blendMode;
-    //             this.ctx.drawImage(tempCanvas, 0, 0);
-    //         }
-    //     });
-
-    //     this.ctx.globalCompositeOperation = 'source-over';
-
-    //     if (this.onGridLine) {
-    //         this.drawGridLines();
-    //     }
-
-    //     for (let row = 0; row < this.rowCount; row++) {
-    //         for (let col = 0; col < this.colCount; col++) {
-    //             const color = this.surfaceLayer.cells[row][col];
-    //             if (color.a > 0) {
-    //                 this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-    //                 this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    //             }
-    //         }
-    //     }
-    // }
-
-    // draw() {
-    //     this.ctx.clearRect(0, 0, this.width, this.height);
-
-    //     const tempCanvas = document.createElement('canvas');
-    //     tempCanvas.width = this.width;
-    //     tempCanvas.height = this.height;
-    //     const tempCtx = tempCanvas.getContext('2d');
-
-    //     const drawLayer = (layer) => {
-    //         if (!layer.visible) return;
-
-    //         if (layer instanceof Layer) {
-    //             tempCtx.clearRect(0, 0, this.width, this.height);
-    //             for (let row = 0; row < this.rowCount; row++) {
-    //                 for (let col = 0; col < this.colCount; col++) {
-    //                     const color = layer.cells[row][col];
-    //                     if (color.a > 0) {
-    //                         tempCtx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-    //                         tempCtx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    //                     }
-    //                 }
-    //             }
-    //             this.ctx.globalAlpha = layer.opacity;
-    //             this.ctx.globalCompositeOperation = layer.blendMode;
-    //             this.ctx.drawImage(tempCanvas, 0, 0);
-    //         } else if (layer instanceof LayerGroup) {
-    //             layer.layers.forEach(drawLayer);
-    //         }
-    //     };
-
-    //     this.layerManager.layers.forEach(drawLayer);
-
-    //     this.ctx.globalCompositeOperation = 'source-over';
-    //     this.ctx.globalAlpha = 1;
-
-    //     if (this.onGridLine) {
-    //         this.drawGridLines();
-    //     }
-
-    //     // Surface layer drawing
-    //     for (let row = 0; row < this.rowCount; row++) {
-    //         for (let col = 0; col < this.colCount; col++) {
-    //             const color = this.surfaceLayer.cells[row][col];
-    //             if (color.a > 0) {
-    //                 this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-    //                 this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    //             }
-    //         }
-    //     }
-    // }
 
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
@@ -375,7 +281,6 @@ class Grid {
             }
         }
     }
-
 
     drawLine(startCell, endCell) {
         const dx = Math.abs(endCell.col - startCell.col);
@@ -525,6 +430,8 @@ class Grid {
         }
     }
 
+    //#region layer
+
     //CurrentLayerの次に
     addLayer(name = "") {
         //const index = this.layers.indexOf(targetObj.target);
@@ -555,6 +462,8 @@ class Grid {
         this.layerManager.updateLayerList();
         this.draw();
     }
+
+    //#endregion
 
     resize(newRowCount, newColCount, newWidth, newHeight) {
         const oldLayers = this.layerManager.layers;
@@ -690,7 +599,6 @@ class Grid {
         this.draw();
     }
 
-
     updateGridOutput() {
         const jsonOutput = this.exportAsJson();
         const hexOutput = this.exportAsHexArray();
@@ -717,26 +625,11 @@ class Grid {
                 }
             }
         });
-
         return canvas.toDataURL();
     }
 
-    // exportAsJson() {
-    //     const colorArray = this.layerManager.layers.flatMap(layer =>
-    //         layer.cells.flatMap(row =>
-    //             row.map(color => ({ r: color.r, g: color.g, b: color.b, a: color.a }))
-    //         )
-    //     );
-    //     return JSON.stringify(colorArray);
-    // }
-
-
     exportAsJson() {
-
-
         const targetObj = getProcessSelectedTarget();
-
-
         let colorArray;
 
         switch (targetObj.type) {
@@ -772,15 +665,6 @@ class Grid {
 
         return JSON.stringify(colorArray);
     }
-
-    // exportAsHexArray() {
-    //     const hexArray = this.layerManager.layers.flatMap(layer =>
-    //         layer.cells.flatMap(row =>
-    //             row.map(color => colorToHex(color))
-    //         )
-    //     );
-    //     return JSON.stringify(hexArray);
-    // }
 
     exportAsHexArray() {
         const targetObj = getProcessSelectedTarget();
@@ -827,18 +711,6 @@ class Grid {
 
 
 
-
-//グリッドのサイズを更新
-// function handleUpdateGridSize() {
-//     const newRows = parseInt(document.getElementById('rowInput').value);
-//     const newCols = parseInt(document.getElementById('colInput').value);
-//     if (newRows > 0 && newCols > 0) {
-//         grid.resize(newRows, newCols, grid.width, grid.height);
-//     } else {
-//         alert("Invalid grid size. Please enter positive numbers.");
-//     }
-// }
-
 //left top
 function handleUpdateGridCountSize() {
     const target = document.getElementById('gridTargetSelect').value;
@@ -860,36 +732,6 @@ function handleUpdateGridCountSize() {
         alert("Invalid grid size. Please enter positive numbers.");
     }
 }
-
-// function handleUpdateGridSize() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const width = parseInt(document.getElementById('gridWidth').value);
-//     const height = parseInt(document.getElementById('gridHeight').value);
-//     const cellWidth = width / grid.colCount;
-//     const cellHeight = height / grid.rowCount;
-//     const newRows = parseInt(document.getElementById('rowInput').value);
-//     const newCols = parseInt(document.getElementById('colInput').value);
-
-//     if (newRows > 0 && newCols > 0) {
-//         if (target === 'grid') {
-//             grid.resize(newRows, newCols, width, height);
-//         } else if (target === 'palette') {
-//             const currentPalette = paletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 currentPalette.canvas.width = width;
-//                 currentPalette.canvas.height = height;
-//                 currentPalette.cellWidth = cellWidth;
-//                 currentPalette.cellHeight = cellHeight;
-//                 currentPalette.draw();
-//             }
-//         }
-
-//         document.getElementById('cellWidth').value = cellWidth.toFixed(2);
-//         document.getElementById('cellHeight').value = cellHeight.toFixed(2);
-//     } else {
-//         alert("Invalid grid size. Please enter positive numbers.");
-//     }
-// }
 
 function handleUpdateGridSize() {
     const target = document.getElementById('gridTargetSelect').value;
@@ -929,36 +771,6 @@ function handleUpdateGridSize() {
     document.getElementById('cellHeight').value = cellHeight.toFixed(2);
 
 }
-
-// セルサイズから更新
-// function handleUpdateCellSize() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const cellWidth = parseFloat(document.getElementById('cellWidth').value);
-//     const cellHeight = parseFloat(document.getElementById('cellHeight').value);
-//     const width = cellWidth * grid.colCount;
-//     const height = cellHeight * grid.rowCount;
-//     const newRows = parseInt(document.getElementById('rowInput').value);
-//     const newCols = parseInt(document.getElementById('colInput').value);
-
-//     if (newRows > 0 && newCols > 0) {
-//         if (target === 'grid') {
-//             grid.resize(grid.rowCount, grid.colCount, width, height);
-//         } else if (target === 'palette') {
-//             const currentPalette = paletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 currentPalette.canvas.width = width;
-//                 currentPalette.canvas.height = height;
-//                 currentPalette.cellWidth = cellWidth;
-//                 currentPalette.cellHeight = cellHeight;
-//                 currentPalette.draw();
-//             }
-//         }
-//         document.getElementById('gridWidth').value = width.toFixed(0);
-//         document.getElementById('gridHeight').value = height.toFixed(0);
-//     } else {
-//         alert("Invalid grid size. Please enter positive numbers.");
-//     }
-// }
 
 function handleUpdateCellSize() {
     const target = document.getElementById('gridTargetSelect').value;
@@ -1030,26 +842,8 @@ function updateGridLineOpacity() {
     }
 }
 
-
-document.getElementById('isSquareCell').addEventListener('change', function() {
-    grid.isSquareCell = this.checked;
-});
-document.getElementById('showGridLines').addEventListener('change', toggleGridLines);
-document.getElementById('gridLineOpacity').addEventListener('input', updateGridLineOpacity);
-
-
-
-document.getElementById('gridResizeButton').addEventListener('click', handleUpdateGridSize);
-document.getElementById('cellResizeButton').addEventListener('click', handleUpdateCellSize);
-
-document.getElementById('addRowColButton').addEventListener('click', handleAddRowCol);
-document.getElementById('cellResizeLTButton').addEventListener('click', handleUpdateGridCountSize);
-document.getElementById('anchorResizeButton').addEventListener('click', handleAnchorResizeGrid);
-
-
-
-
 //#region resize追加部
+
 function handleAddRowCol() {
     const count = parseInt(document.getElementById('addCount').value) || 1;
     const addTop = document.getElementById('addTop').checked;
@@ -1109,22 +903,6 @@ function updateGridSizeInputs() {
     document.getElementById('rowInput').value = grid.rowCount;
     document.getElementById('colInput').value = grid.colCount;
 }
-
-
-// Ensure only one checkbox is checked in each direction selector
-document.querySelectorAll('.direction-selector').forEach(selector => {
-    selector.addEventListener('change', (event) => {
-        if (event.target.checked) {
-            selector.querySelectorAll('input').forEach(checkbox => {
-                if (checkbox !== event.target) checkbox.checked = false;
-            });
-        }
-    });
-});
-
-// Initialize with center checkbox checked for resize
-document.getElementById('resizeCenter').checked = true;
-
 
 //#endregion
 

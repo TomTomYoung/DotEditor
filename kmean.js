@@ -1,6 +1,7 @@
 
 
 //#region kmeans
+
 function simpleKMeans(points, k, maxIterations = 20) {
     let centroids = points.slice(0, k);
 
@@ -43,4 +44,5 @@ function averagePoint(points) {
     const sum = points.reduce((acc, p) => acc.map((v, i) => v + p[i]), Array(points[0].length).fill(0));
     return sum.map(v => v / points.length);
 }
+
 //#endregion

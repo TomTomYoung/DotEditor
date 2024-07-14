@@ -185,119 +185,11 @@ class TransformManager {
 //#region アフィン
 
 
-document.getElementById('translateBtn').addEventListener('click', () => {
-    const dx = parseInt(document.getElementById('translateX').value);
-    const dy = parseInt(document.getElementById('translateY').value);
-    const target = getProcessSelectedTarget();
-    if (target) {
-        transformManager.translate(target, dx, dy);
-        grid.draw();
-    }
-});
-
-document.getElementById('scaleBtn').addEventListener('click', () => {
-    const originX = parseInt(document.getElementById('scaleOriginX').value);
-    const originY = parseInt(document.getElementById('scaleOriginY').value);
-    const scaleX = parseFloat(document.getElementById('scaleX').value);
-    const scaleY = parseFloat(document.getElementById('scaleY').value);
-    const target = getProcessSelectedTarget();
-    if (target) {
-        transformManager.scale(target, originY, originX, scaleX, scaleY);
-        grid.draw();
-    }
-});
-
-document.getElementById('rotateBtn').addEventListener('click', () => {
-    const originX = parseInt(document.getElementById('rotateOriginX').value);
-    const originY = parseInt(document.getElementById('rotateOriginY').value);
-    const angle = parseFloat(document.getElementById('rotateAngle').value) * Math.PI / 180;
-    const target = getProcessSelectedTarget();
-    if (target) {
-        transformManager.rotate(target, originY, originX, angle);
-        grid.draw();
-    }
-});
-
-document.getElementById('flipBtn').addEventListener('click', () => {
-    const x1 = parseInt(document.getElementById('flipX1').value);
-    const y1 = parseInt(document.getElementById('flipY1').value);
-    const x2 = parseInt(document.getElementById('flipX2').value);
-    const y2 = parseInt(document.getElementById('flipY2').value);
-    const target = getProcessSelectedTarget();
-    if (target) {
-        transformManager.flip(target, x1, y1, x2, y2);
-        grid.draw();
-    }
-});
-
-document.getElementById('deleteSelectionBtn').addEventListener('click', () => {
-    grid.deleteSelection();
-});
-// JavaScript にイベントリスナーを追加
-document.getElementById('copySelectionBtn').addEventListener('click', () => {
-    grid.copiedSelection = grid.selectionManager.copySelection();
-});
-
-document.getElementById('pasteSelectionBtn').addEventListener('click', () => {
-    if (grid.copiedSelection) {
-        const targetRow = parseInt(prompt("Enter target row:", "0"));
-        const targetCol = parseInt(prompt("Enter target column:", "0"));
-        grid.selectionManager.pasteSelection(grid.copiedSelection, targetRow, targetCol);
-    }
-});
-
-// document.querySelectorAll('.tool-btn').forEach(btn => {
-//     btn.addEventListener('click', (event) => {
-//         toolManager.setCurrentTool(event.target.dataset.tool);
-//         if (event.target.dataset.tool !== 'selection') {
-//             grid.selectionManager.clearSelection();
-//         }
-//         grid.lineStartCell = null;
-//     });
-// });
-
 function updateCurrentToolDisplay(toolName) {
     document.getElementById('currentToolName').textContent = toolName;
 }
 
 
-// document.querySelectorAll('.tool-btn').forEach(btn => {
-//     btn.addEventListener('click', (event) => {
-//         toolManager.setCurrentTool(event.target.dataset.tool);
-//         grid.lineStartCell = null;
-//     });
-// });
-
-// document.querySelectorAll('.tool-btn').forEach(btn => {
-//     btn.addEventListener('click', (event) => {
-//         const toolName = event.target.dataset.tool;
-//         toolManager.setCurrentTool(toolName);
-//         updateCurrentToolDisplay(toolName);
-//         if (toolName !== 'selection') {
-//             grid.selectionManager.clearSelection();
-//         }
-//         grid.lineStartCell = null;
-//     });
-// });
-
-document.querySelectorAll('.tool-btn').forEach(btn => {
-    btn.addEventListener('click', (event) => {
-        const toolName = event.target.dataset.tool;
-        toolManager.setCurrentTool(toolName);
-        updateCurrentToolDisplay(toolName);
-
-        // 'selection' 以外のツールが選択された場合のみ、選択をクリアする
-        if (toolName !== 'selection') {
-            grid.selectionManager.clearSelection();
-            grid.draw(); // 選択がクリアされたので再描画
-        }
-
-        // 'line' ツール以外が選択された場合、lineStartCell をリセット
-        if (toolName !== 'line') {
-            grid.lineStartCell = null;
-        }
-    });
-});
 
 //#endregion
 

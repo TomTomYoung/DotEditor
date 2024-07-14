@@ -14,7 +14,6 @@ class Color {
     }
 }
 
-
 function createColorObject(r, g, b) {
     return { r, g, b, a: 255 };
 }
@@ -113,7 +112,6 @@ function adjustHSB(color, hAdjust, sAdjust, bAdjust) {
     const [r, g, b_] = hsbToRgb(h, s, b);
     return new Color(r, g, b_, color.a);
 }
-
 
 //#endregion
 

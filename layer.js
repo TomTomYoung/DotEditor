@@ -362,10 +362,6 @@ class LayerManager {
 
 
 
-document.getElementById('addLayerBtn').addEventListener('click', () => grid.addLayer());
-
-document.getElementById('removeLayerBtn').addEventListener('click', () => grid.removeLayer());
-
 
 
 //#region レイヤーハンドラ
@@ -425,11 +421,6 @@ function handleShowOnlySelectedLayer() {
     grid.draw();
 }
 
-document.getElementById('renameLayerBtn').addEventListener('click', () => handleRenameCurrentLayer());
-document.getElementById('copyLayerBtn').addEventListener('click', () => handleCopyCurrentLayer());
-document.getElementById('mergeLayerBtn').addEventListener('click', () => mergeCurrentLayer());
-document.getElementById('showSelectedLayerBtn').addEventListener('click', () => handleShowOnlySelectedLayer());
-
 
 function handleBlendModeSelect(e, layer){
     layer.blendMode = e.target.value;
@@ -446,28 +437,12 @@ function handleMoveLayerUp(layerIndex) {
     layerManager.moveLayerUp(layerIndex);
     layerManager.updateLayerList();
     grid.draw();
-
-    // const targetObj = getSelectedTarget();
-    // if (targetObj && targetObj.type === 'layer') {
-    //     const index = grid.layers.indexOf(targetObj.target);
-    //     layerManager.moveLayerUp(index);
-    //     layerManager.updateLayerList();
-    //     grid.draw();
-    // }
 }
 
 function handleMoveLayerDown(layerIndex) {
     layerManager.moveLayerDown(layerIndex);
     layerManager.updateLayerList();
     grid.draw();
-
-    // const targetObj = getSelectedTarget();
-    // if (targetObj && targetObj.type === 'layer') {
-    //     const index = grid.layers.indexOf(targetObj.target);
-    //     layerManager.moveLayerDown(index);
-    //     layerManager.updateLayerList(layerIndex);
-    //     grid.draw();
-    // }
 }
 
 function handleToggleLayerVisibility(layerIndex) {
@@ -499,7 +474,6 @@ function handleToggleLayerVisibility(layerIndex) {
     //     grid.draw();
     // }
 }
-
 
 //#endregion
 

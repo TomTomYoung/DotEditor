@@ -255,10 +255,14 @@ class Palette {
     appendTo(container) {
         container.appendChild(this.canvas);
     }
-}
+}//Palette
 
 class PaletteManager {
+
     constructor() {
+
+        console.log("ok");
+
         if (PaletteManager.instance) {
             return PaletteManager.instance;
         }
@@ -416,7 +420,6 @@ class PaletteManager {
 
 
 }
-
 
 //パレット生成
 function generateRGColorArray(rRowCount, gColCount) {
