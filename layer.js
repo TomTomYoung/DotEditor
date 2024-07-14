@@ -212,35 +212,76 @@ class LayerManager {
     }
 
     updateLayerList() {
+
         const layerList = document.getElementById('layerList');
         layerList.innerHTML = '';
 
         const createLayerItem = (layer, index, indent = 0) => {
-            const li = document.createElement('li');
-            li.style.paddingLeft = `${indent * 20}px`;
 
-            // 可視性チェックボックス
+            // tab全体
+            const li_tab = document.createElement('li');
+
+            const content_wrapper = document.createElement('div');
+            content_wrapper.style.paddingLeft = `${indent * 20}px`;
+            li_tab.appendChild(content_wrapper);
+
+
+            // 中央タブ
+            const r_tab = document.createElement('div');            
+            r_tab.style.display = 'flex';
+            r_tab.style.flexDirection = 'row';
+            content_wrapper.appendChild(r_tab);
+            
+
+            //#region 可視性チェックボックス
             const visibilityCheckbox = document.createElement('input');
             visibilityCheckbox.type = 'checkbox';
             visibilityCheckbox.className = 'layerList-visibility';
             visibilityCheckbox.checked = layer.visible;
             visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(index));
-            li.appendChild(visibilityCheckbox);
+            r_tab.appendChild(visibilityCheckbox);
+            //#endregion 可視性チェックボックス
 
-            // レイヤー選択ラジオボタン
+            //#region レイヤー選択ラジオボタン
             const radio = document.createElement('input');
             radio.type = 'radio';
             radio.name = 'layer';
             radio.value = index;
             radio.checked = index === this.currentLayerIndex;
             radio.addEventListener('change', () => this.setCurrentLayerIndex(index));
-            li.appendChild(radio);
+            r_tab.appendChild(radio);
+            //#endregion レイヤー選択ラジオボタン
+
+            //#region レイヤー操作ボタン
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'layerList-buttons';
+
+            const upButton = document.createElement('button');
+            upButton.textContent = '↑';
+            upButton.className = 'layerList-button';
+            upButton.addEventListener('click', () => handleMoveLayerUp(index));
+            buttonContainer.appendChild(upButton);
+
+            const downButton = document.createElement('button');
+            downButton.textContent = '↓';
+            downButton.className = 'layerList-button';
+            downButton.addEventListener('click', () => handleMoveLayerDown(index));
+            buttonContainer.appendChild(downButton);
+
+            r_tab.appendChild(buttonContainer);
+            //#region レイヤー操作ボタン            
+
+            // 中央タブ
+            const m_tab = document.createElement('div');            
+            m_tab.style.display = 'flex';
+            m_tab.style.flexDirection = 'column';
+            content_wrapper.appendChild(m_tab);            
 
             // レイヤー名
             const nameSpan = document.createElement('span');
             nameSpan.textContent = layer.name;
             nameSpan.addEventListener('dblclick', () => this.renameLayer(index));
-            li.appendChild(nameSpan);
+            m_tab.appendChild(nameSpan);
 
             if (!layer.layers) {  // グループでない通常のレイヤーの場合
 
@@ -260,13 +301,8 @@ class LayerManager {
                     <option value="difference" ${layer.blendMode === 'difference' ? 'selected' : ''}>Difference</option>
                     <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
                 `;
-                // blendModeSelect.addEventListener('change', (e) => {
-                //     layer.blendMode = e.target.value;
-                //     this.draw();
-                // });
-
                 blendModeSelect.addEventListener('change', (e) =>handleBlendModeSelect(e, layer));
-                li.appendChild(blendModeSelect);
+                m_tab.appendChild(blendModeSelect);
 
                 // 不透明度スライダー
                 const opacitySlider = document.createElement('input');
@@ -275,13 +311,9 @@ class LayerManager {
                 opacitySlider.max = '1';
                 opacitySlider.step = '0.1';
                 opacitySlider.value = layer.opacity || 1;
-                // opacitySlider.addEventListener('input', (e) => {
-                //     this.setLayerOpacity(index, parseFloat(e.target.value));
-                //     this.draw();
-                // });
-
+                
                 opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, index));
-                li.appendChild(opacitySlider);
+                m_tab.appendChild(opacitySlider);
 
                 // ロックボタン
                 const lockButton = document.createElement('button');
@@ -290,7 +322,10 @@ class LayerManager {
                     this.toggleLayerLock(index);
                     lockButton.textContent = layer.locked ? '🔒' : '🔓';
                 });
-                li.appendChild(lockButton);
+                //r_tab.appendChild(lockButton);
+                //li.appendChild(lockButton);
+                r_tab.insertBefore(lockButton, buttonContainer);
+                //content_wrapper.insertBefore(lockButton, m_tab);
             } else {  // グループの場合
                 // グループ展開/折りたたみボタン
                 const toggleButton = document.createElement('button');
@@ -299,28 +334,13 @@ class LayerManager {
                     layer.expanded = !layer.expanded;
                     this.updateLayerList();
                 });
-                li.insertBefore(toggleButton, nameSpan);
+                content_wrapper.insertBefore(toggleButton, nameSpan);
             }
 
-            // レイヤー操作ボタン
-            const buttonContainer = document.createElement('div');
-            buttonContainer.className = 'layerList-buttons';
+       
 
-            const upButton = document.createElement('button');
-            upButton.textContent = '↑';
-            upButton.className = 'layerList-button';
-            upButton.addEventListener('click', () => handleMoveLayerUp(index));
-            buttonContainer.appendChild(upButton);
-
-            const downButton = document.createElement('button');
-            downButton.textContent = '↓';
-            downButton.className = 'layerList-button';
-            downButton.addEventListener('click', () => handleMoveLayerDown(index));
-            buttonContainer.appendChild(downButton);
-
-            li.appendChild(buttonContainer);
-
-            return li;
+            //return li;
+            return li_tab;
         };
 
         const renderLayers = (layers, indent = 0) => {

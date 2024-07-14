@@ -265,22 +265,6 @@ function colorDistance(color1, color2) {
     return Math.sqrt(rDiff * rDiff + gDiff * gDiff + bDiff * bDiff);
 }
 
-
-//いらんと思う
-// パレット選択のためのSelect要素を更新する関数
-// function updatePalettePicker() {
-//     const select = document.getElementById('palettePicker');
-//     select.innerHTML = '<option value="">Select palette</option>';
-//     paletteManager.palettes.forEach(({ id, name }) => {
-//         const option = document.createElement('option');
-//         option.value = id;
-//         option.textContent = name;
-//         select.appendChild(option);
-//     });
-// }
-
-
-
 // スライダーの値を更新する関数
 function updateSliderValue(sliderId) {
     const slider = document.getElementById(sliderId);
@@ -294,46 +278,6 @@ function resetSlider(sliderId) {
     slider.value = 0;
     updateSliderValue(sliderId);
 }
-
-
-// 色調整を適用する関数
-// function applyColorAdjustment(target) {
-//     const rAdjust = parseInt(document.getElementById('redSlider').value);
-//     const gAdjust = parseInt(document.getElementById('greenSlider').value);
-//     const bAdjust = parseInt(document.getElementById('blueSlider').value);
-//     const hAdjust = parseInt(document.getElementById('hueSlider').value);
-//     const sAdjust = parseInt(document.getElementById('saturationSlider').value);
-//     const vAdjust = parseInt(document.getElementById('brightnessSlider').value);
-
-//     if (target.type === 'grid') {
-//         grid.layers.forEach(layer => {
-//             layer.cells = layer.cells.map(row => row.map(color => {
-//                 color = adjustRGB(color, rAdjust, gAdjust, bAdjust);
-//                 return adjustHSB(color, hAdjust, sAdjust, vAdjust);
-//             }));
-//         });
-//         grid.draw();
-//     } else if (target.type === 'layer') {
-//         const layerIndex = parseInt(target.id.split('_')[1]);
-//         grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
-//             row.map(color => {
-//                 color = adjustRGB(color, rAdjust, gAdjust, bAdjust);
-//                 return adjustHSB(color, hAdjust, sAdjust, vAdjust);
-//             })
-//         );
-//         grid.draw();
-//     } else if (target.type === 'palette') {
-//         const palette = paletteManager.getPalette(target.id);
-//         if (palette) {
-//             palette.setColors(palette.colors.map(color => {
-//                 color = adjustRGB(color, rAdjust, gAdjust, bAdjust);
-//                 return adjustHSB(color, hAdjust, sAdjust, vAdjust);
-//             }));
-//             updatePaletteDisplay();
-//         }
-//     }
-// }
-
 
 function applyColorAdjustment(targetObj) {
     const rAdjust = parseInt(document.getElementById('redSlider').value);

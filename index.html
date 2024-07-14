@@ -10,27 +10,9 @@
     </style>
 </head>
 <body>
-
-
     <div id="content">
         
     </div>
-
-
-<!-- <script src="kmean.js"></script>
-<script src="color.js"></script>
-<script src="tool.js"></script>
-<script src="layer.js"></script>
-
-<script src="palette.js"></script>
-<script src="process.js"></script>
-
-<script src="grid.js"></script>
-
-<script src="transform.js"></script>
-<script src="blendMode.js"></script>
-<script src="tetris.js"></script> -->
-
 <script>
 
 
@@ -42,44 +24,6 @@ let grid = null;
 let transformManager = null;
 
 
-// function loadHTML(id, url) {
-//             return fetch(url)
-//                 .then(response => {
-//                     if (!response.ok) {
-//                         throw new Error('Network response was not ok ' + response.statusText);
-//                     }
-//                     return response.text();
-//                 })
-//                 .then(data => {
-//                     document.getElementById(id).innerHTML = data;
-//                     return data; // 成功時にデータを返す
-//                 })
-//                 .catch(error => {
-//                     console.error('There was a problem with the fetch operation:', error);
-//                     document.getElementById(id).innerHTML = '<p>コンテンツを読み込めませんでした。</p>';
-//                     throw error; // エラー時にエラーを投げる
-//                 });
-//         }
-
-// function loadCSS(url) {
-//     return new Promise((resolve, reject) => {
-//         const link = document.createElement('link');
-//         link.rel = 'stylesheet';
-//         link.href = url;
-
-//         link.onload = () => {
-//             console.log(`CSSファイル ${url} の読み込みに成功しました`);
-//             resolve(url); // 成功時にURLを返す
-//         };
-
-//         link.onerror = () => {
-//             console.error(`CSSファイル ${url} の読み込みに失敗しました`);
-//             reject(new Error(`CSSファイル ${url} の読み込みに失敗しました`));
-//         };
-
-//         document.head.appendChild(link);
-//     });
-// }
 
 function loadHTML(id, url) {
     return fetch(url)
@@ -147,8 +91,6 @@ function loadScript(url) {
     });
 }
 
-
-
 document.addEventListener('DOMContentLoaded', () => {
     const loadTasks = [
         // loadHTML('header', 'header.html'),
@@ -177,22 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
 });
-
-//     // HTMLとCSSの読み込みをPromiseで管理
-// const loadTasks = [
-//     // loadHTML('header', 'header.html'),
-//     loadHTML('content', 'content.html'),
-//     // loadHTML('footer', 'footer.html'),
-//     loadCSS('styles1.css')
-// ];
-
-// Promise.all(loadTasks)
-//     .then(results => {
-//         console.log('すべてのHTMLとCSSの読み込みが成功しました');
-//     })
-//     .catch(error => {
-//         console.error('読み込み中にエラーが発生しました:', error);
-//     });
 
 
 
@@ -506,6 +432,8 @@ function processInstant(img) {
 }
 
 //#endregion I/O
+
+
 
 //#region image
 
@@ -948,110 +876,8 @@ function findClosestColor(r, g, b, palette) {
     return closestColor;
 }
 
-
-//#region ゴミ
-
-
-
-// function processImage(method, params) {
-//     const canvas = document.createElement('canvas');
-//     const ctx = canvas.getContext('2d');
-//     const img = document.getElementById('tempImagePasteArea').querySelector('img');
-    
-//     if (!img) {
-//         console.error('No image found in tempImagePasteArea');
-//         return;
-//     }
-
-//     canvas.width = img.width;
-//     canvas.height = img.height;
-//     ctx.drawImage(img, 0, 0, img.width, img.height);
-
-//     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-//     const extractedColors = extractColors(imageData, method, params);
-
-//     // 抽出された色をパレットに追加
-//     const paletteManager = PaletteManager.getInstance();
-//     const currentPalette = paletteManager.getCurrentPalette();
-
-//     if (currentPalette) {
-//         currentPalette.setColors(extractedColors);
-//         paletteManager.updatePaletteDisplay();
-//     } else {
-//         console.error('No current palette found');
-//     }
-// }
-
-// document.getElementById('processImageBtn').addEventListener('click', function() {
-//     const method = document.getElementById('extractionMethod').value;
-//     let params = {};
-//     switch (method) {
-//         case 'dithering':
-//             params.paletteSize = parseInt(document.getElementById('paletteSize').value);
-//             break;
-//         case 'frequency':
-//             params.colorCount = parseInt(document.getElementById('colorCount').value);
-//             break;
-//         case 'skip':
-//             params.skipFactor = parseInt(document.getElementById('skipFactor').value);
-//             break;
-//         case 'kmeans':
-//             params.k = parseInt(document.getElementById('kValue').value);
-//             break;
-//     }
-//     processImage(method, params);
-// });
-
-//#endregion
-
-
 // 抽出方法に基づいて色を抽出する関数
-// function extractColors(imageData, method) {
-//     switch (method) {
-//         case 'simple':
-//             return extractColorsSimple(imageData);
-//         case 'average':
-//             return extractColorsAverage(imageData, 1, 1);
-//         case 'dithering':
-//             const palette = getPaletteColors(); // この関数は実装が必要
-//             return extractColorsWithDithering(imageData, palette);
-//         default:
-//             return extractColorsSimple(imageData);
-//     }
-// }
-
-// function extractColors(imageData, method, params) {
-//     const { width, height, data } = imageData;
-//     let colors = [];
-
-//     switch (method) {
-//         case 'simpleAverage':
-//             colors = simpleAverageExtraction(data, width, height);
-//             break;
-//         case 'dithering':
-//             colors = ditheringExtraction(data, width, height, params.paletteSize);
-//             break;
-//         case 'frequency':
-//             colors = frequencyExtraction(data, width, height, params.colorCount);
-//             break;
-//         case 'skip':
-//             colors = skipExtraction(data, width, height, params.skipFactor);
-//             break;
-//         case 'kmeans':
-//             colors = kmeansExtraction(data, width, height, params.k);
-//             break;
-//         default:
-//             console.error('Unknown extraction method');
-//             return [];
-//     }
-
-//     return colors;
-// }
-
 function extractColors(imageData, method, params) {
-
-    // console.log("extract:"+method);
-
     const { width, height, data } = imageData;
     let colors = [];
 
@@ -1084,17 +910,6 @@ function extractColors(imageData, method, params) {
     return colors;
 }
 
-// // Process Imageボタンのイベントリスナー
-// document.getElementById('processImageBtn').addEventListener('click', () => {
-//     if (heldImage) {
-//         processImageForGridAndPalette(heldImage);
-//     } else {
-//         alert('Please select or paste an image first.');
-//     }
-// });
-
-
-
 // パレットの色を取得する関数（実装が必要）
 function getPaletteColors() {
     // 現在選択されているパレットの色を返す
@@ -1132,7 +947,8 @@ function getPaletteColors() {
     ];
 }
 
-//#endregion
+//#endregion image
+
 
 //#region パレット
 // HSBからRGBに変換する関数（既存のhsbToRgb関数を使用）
@@ -1274,10 +1090,6 @@ function gaussianTo01Sigmoid(mean, stdDev) {
 
 //#endregion
 
-
-
-
-
 // ランダムな色配列を生成する関数
 function generateRandomColorArray(count) {
     return Array(count).fill().map(() => new Color(
@@ -1295,9 +1107,6 @@ function applyGaussianNoiseToColorArray(colors, stdDev) {
         Math.max(0, Math.min(255, Math.round(color.b + generateGaussianNoise(0, stdDev))))
     ));
 }
-
-
-
 
 //数式準拠
 function gauss2D(x, y, centerX, centerY, sigma) {

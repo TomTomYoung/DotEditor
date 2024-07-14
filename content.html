@@ -27,12 +27,11 @@
         </div>
 
 
-
+         <!-- Main Controls -->
         <div id="mainContainer" class ="drop-target">
 
             <!-- Left Controls -->
             <div id="leftControls">
-
                  <!-- スクロールバー用。こいつが拡大するからスクロールがでる -->
                 <div class="drop-target">
                     <!-- Input -->
@@ -177,10 +176,6 @@
                 </div>                
             </div>
 
-
-
-      
-
             <!-- Main Grid -->
             <div class="controls-section drop-target">
                 <div class="drag-handle"></div>
@@ -192,7 +187,7 @@
 
                     </div>
                 </div><!--controls-content-->            
-            </div>
+            </div><!-- Main Grid -->
 
             <!-- Palette Container -->
             <div class="controls-section  drop-target">
@@ -205,12 +200,12 @@
                     <div id="paletteContainer">
                     </div>
                 </div><!--controls-content-->
-            </div>
-        </div>
+            </div><!-- Palette Container -->
+        </div><!-- Main Controls -->
 
+        <!-- Bottom Controls -->
         <div id="bottomControls">
-
-            <div class="controlsLayer drop-target">
+            <div class="controlsLayer drop-target">     
 
                 <!-- Grid Controls -->
                 <div class="controls-section drop-target">
@@ -220,7 +215,6 @@
                     <!-- ここからたたむ -->
                     <div class="controls-content">
                         <div id="gridControls">
-
                             <h4 style="border: 1px solid black;">Apply To</h4>
                             <select id="gridTargetSelect">
                                 <option value="grid">Main Grid</option>
@@ -320,7 +314,8 @@
 
                         </div>
                     </div>
-                </div>
+                </div><!-- Grid Controls -->
+
                 <!-- Layer Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
@@ -338,7 +333,7 @@
                             <ul id="layerList"></ul>
                         </div>
                     </div>
-                </div>
+                </div><!-- Layer Controls -->
 
                 <!-- Palette Controls -->
                 <div class="controls-section drop-target">
@@ -389,7 +384,8 @@
 
                         </div>
                     </div>
-                </div>
+                </div><!-- Palette Controls -->
+
                 <!-- Tool Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
@@ -407,7 +403,8 @@
                             <button class="tool-btn" data-tool="selection">Selection</button>
                         </div>
                     </div>
-                </div>
+                </div><!-- Tool Controls -->
+
                 <!-- Processing Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
@@ -518,7 +515,8 @@
                             <button id="applyColorAdjustment">Apply Color Adjustment</button>
                         </div>
                     </div>
-                </div>
+                </div><!-- Processing Controls -->
+
                 <!-- Transform Controls -->
                 <div class="controls-section drop-target">
                     <div class="drag-handle"></div>
@@ -596,10 +594,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
+                </div><!-- Transform Controls -->
+                
             </div><!-- bottomControls layer1 -->
-
         </div><!-- bottomControls -->
 
 
