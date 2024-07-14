@@ -77,26 +77,6 @@
                                     </label>
                                     <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
         
-                                    <!-- <div id="imageProcessingControls">
-                                        <form>
-                                            <label for="imageInput" class="custom-file-upload">
-                                                Upload Image
-                                            </label>
-                                            <input type="file" id="imageInput" accept="image/*" style="display:none;">
-                                        </form>
-        
-                                        <select id="extractMethod">
-                                            <option value="simple">Simple</option>
-                                            <option value="average">Average</option>
-                                            <option value="dithering">Dithering</option>
-                                            <option value="frequency">Frequency</option>
-                                            <option value="skip">Skip</option>
-                                            <option value="kmeans">KMeans</option>
-                                        </select>
-        
-                                        <button id="processImageBtn">Process Image</button>
-                                    </div> -->
-
 
                                     <div id="imageProcessingControls">
 
@@ -108,7 +88,8 @@
                                         </form>
 
                                         <select id="extractionMethod">
-                                            <option value="simpleAverage">Simple Average</option>
+                                            <option value="simple">Simple</option>                                            
+                                            <option value="average">Average</option>
                                             <option value="dithering">Dithering</option>
                                             <option value="frequency">Frequency</option>
                                             <option value="skip">Skip</option>
@@ -116,21 +97,52 @@
                                         </select>
                                     
                                         <div id="methodParams">
+                                            <div id="simpleParams" style="display: none;">  
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize" checked>
+                                                </div>                                                
+                                            </div>                                               
+                                            <div id="averageParams" style="display: none;">
+                                                <label for="paletteSize">Block Size:</label>
+                                                <input type="number" id="blockWidth" min="1" max="256" value="4">
+                                                <input type="number" id="blockHeight" min="1" max="256" value="4">    
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize">
+                                                </div>                                                
+                                            </div>                                            
                                             <div id="ditheringParams" style="display: none;">
                                                 <label for="paletteSize">Palette Size:</label>
                                                 <input type="number" id="paletteSize" min="2" max="256" value="16">
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize">
+                                                </div>                                                     
                                             </div>
                                             <div id="frequencyParams" style="display: none;">
                                                 <label for="colorCount">Color Count:</label>
                                                 <input type="number" id="colorCount" min="1" max="256" value="16">
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize">
+                                                </div>                                                     
                                             </div>
                                             <div id="skipParams" style="display: none;">
                                                 <label for="skipFactor">Skip Factor:</label>
                                                 <input type="number" id="skipFactor" min="1" max="100" value="10">
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize">
+                                                </div>                                                     
                                             </div>
                                             <div id="kmeansParams" style="display: none;">
                                                 <label for="kValue">K Value:</label>
                                                 <input type="number" id="kValue" min="2" max="256" value="16">
+                                                <div>
+                                                    <label for="preResize">Pre-Resize:</label>
+                                                    <input type="checkbox" class="preResize">
+                                                </div>                                                     
                                             </div>
                                         </div>
                                     
@@ -595,7 +607,7 @@
                         </div>
                     </div>
                 </div><!-- Transform Controls -->
-                
+
             </div><!-- bottomControls layer1 -->
         </div><!-- bottomControls -->
 

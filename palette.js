@@ -261,7 +261,7 @@ class PaletteManager {
 
     constructor() {
 
-        console.log("ok");
+        // console.log("ok");
 
         if (PaletteManager.instance) {
             return PaletteManager.instance;
