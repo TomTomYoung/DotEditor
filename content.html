@@ -87,7 +87,7 @@
                                             <input type="file" id="imageInput" accept="image/*" style="display:none;">
                                         </form>
 
-                                        <select id="extractionMethod">
+                                        <select id="extractMethod">
                                             <option value="simple">Simple</option>                                            
                                             <option value="average">Average</option>
                                             <option value="dithering">Dithering</option>
@@ -118,7 +118,12 @@
                                                 <div>
                                                     <label for="preResize">Pre-Resize:</label>
                                                     <input type="checkbox" class="preResize">
-                                                </div>                                                     
+                                                </div>              
+                                                <select id="ditheringReferenceSelect">
+                                                    <option value="currentPalette">Current Palette</option>                                            
+                                                    <option value="jsonInput">JSON Input</option>
+                                                    <option value="hexInput">Hex Input</option>                                                 
+                                                </select>                                       
                                             </div>
                                             <div id="frequencyParams" style="display: none;">
                                                 <label for="colorCount">Color Count:</label>

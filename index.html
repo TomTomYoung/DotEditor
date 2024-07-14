@@ -844,32 +844,82 @@ function extractColors(imageData, method, params) {
     return colors;
 }
 
-// パレットの色を取得する関数（実装が必要）
-function getPaletteColors() {
-    // 現在選択されているパレットの色を返す
-    const selectedPaletteId = document.getElementById('palettePicker').value;
-    if (selectedPaletteId) {
-        const palette = paletteManager.getPalette(selectedPaletteId);
-        return palette.colors;
-    }
-    // デフォルトのパレット色を返す（例）
-    return [
-        new Color(0, 0, 0),
-        new Color(255, 255, 255),
-        new Color(255, 0, 0),
-        new Color(0, 255, 0),
-        new Color(0, 0, 255),
-        // ... 他の色 ...
-    ];
+//既にJavaScriptオブジェクトであること
+function convertJsonToColors(jsonData) {
+    return jsonData.map(color => new Color(color.r, color.g, color.b, color.a));
 }
-// パレットの色を取得する関数（実装が必要）
-function getPaletteColors() {
-    // 現在選択されているパレットの色を返す
-    const selectedPaletteId = document.getElementById('palettePicker').value;
-    if (selectedPaletteId) {
-        const palette = paletteManager.getPalette(selectedPaletteId);
-        return palette.colors;
+//既にJavaScript配列であること
+function convertHexToColors(hexArray) {
+    return hexArray.map(hex => {
+        const [r, g, b] = hexToRgb(hex);
+        return new Color(r, g, b);
+    });
+}
+
+function convertJsonTextToColors(jsonDataText) {
+    const data = JSON.parse(jsonDataText);
+    return data.map(color => new Color(color.r, color.g, color.b, color.a));
+}
+
+function hexToRgbArray(hex) {
+    hex = hex.replace('#', '');
+    let bigint = parseInt(hex, 16);
+    let r = (bigint >> 16) & 255;
+    let g = (bigint >> 8) & 255;
+    let b = bigint & 255;
+    return [r, g, b];
+}
+function convertHexTextToColors(hexDataText) {
+    const data = JSON.parse(hexDataText);
+    return data.map(hex => {
+        const [r, g, b] = hexToRgbArray(hex);
+        return new Color(r, g, b);
+    });
+}
+
+function isJsonString(str) {
+    try {
+        JSON.parse(str);
+        return true;
+    } catch (e) {
+        return false;
     }
+}
+
+function isHexColor(str) {
+    const hexRegex = /^#([0-9A-Fa-f]{6})$/;
+    return hexRegex.test(str);
+}
+
+function detectInputType(input) {
+    if (isJsonString(input)) {
+        return 'json';
+    } else if (isHexColor(input)) {
+        return 'hex';
+    } else {
+        return 'unknown';
+    }
+}
+
+// パレットの色を取得する関数（実装が必要）
+function getPaletteColors(ditheringReference) {
+
+    if(ditheringReference==="currentPalette"){        
+        return paletteManager.getCurrentPalette().colors;
+    }
+    
+    const inputText = document.getElementById('stringInput').value;
+    //const textType = detectInputType(inputText)
+    
+    if(ditheringReference==="jsonInput"){
+        console.log("json");
+        return convertJsonTextToColors(inputText);
+    }
+    else if(ditheringReference==="hexInput"){
+        console.log("hex");
+        return convertHexTextToColors(inputText);
+    }
+
     // デフォルトのパレット色を返す（例）
     return [
         new Color(0, 0, 0),
@@ -1914,9 +1964,7 @@ function initHandler(){
         }
     });
 
-
-
-    document.getElementById('extractionMethod').addEventListener('change', function() {
+    document.getElementById('extractMethod').addEventListener('change', function() {
         const method = this.value;
         document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
         document.getElementById(`${method}Params`).style.display = 'block';
@@ -1927,7 +1975,7 @@ function initHandler(){
 
     document.getElementById('processImageBtn').addEventListener('click', () => {
         if (heldImage) {
-            const method = document.getElementById('extractionMethod').value;
+            const method = document.getElementById('extractMethod').value;
             let params = {};
 
             // console.log(method);
@@ -1942,8 +1990,10 @@ function initHandler(){
                     params.preResize = document.querySelector('#averageParams .preResize').checked; 
                     break;                
                 case 'dithering':
-                    params.palette = getPaletteColors();
+                    
                     params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
+                    const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
+                    params.palette = getPaletteColors(ditheringReference);
                     break;
 
                 case 'frequency':
