@@ -149,19 +149,29 @@ class LayerManager {
         return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
     }
     //指定位置に作成
-    createAtLayer(index, rowCount, colCount, name = "") {
+    createLayerAt(index, rowCount, colCount, name = "") {
         this.layerCount++;
         const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
         this.layers.splice(index, 0, layer);
         this.currentLayerIndex = index;
         return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
     }
-    createLayerGroup(name = "New Group") {
+    createLayerGroup(name = "") {        
         this.layerCount++;
         const group = new LayerGroup(name || `グループ ${this.layerCount}`);
         this.layers.push(group);
         return this.layers.length - 1;
     }
+    createLayerGroupAt(index, name = "") {        
+        this.layerCount++;
+        const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+        this.layers.splice(index, 0, group);
+        this.currentLayerIndex = index;
+        return {newLayer:group, newLayerIndex:this.currentLayerIndex};
+
+        // this.layers.push(group);
+        // return this.layers.length - 1;
+    }    
 
     addLayerToGroup(layerIndex, groupIndex) {
         if (layerIndex >= 0 && layerIndex < this.layers.length &&
@@ -260,7 +270,23 @@ class LayerManager {
         return null;
     }
 
+    moveLayerToGroup(layerId, groupId) {
+        const layer = this.findLayer(layerId);
+        const group = this.findLayer(groupId);
+        
+        if (layer && group instanceof LayerGroup) {
+            // レイヤーを元の位置から削除
+            this.removeLayerById(layerId);
+            // グループに追加
+            group.addLayer(layer);
+            this.updateLayerList();
+        }
+    }
+
+    
     //#endregion move
+
+
 
     //#region lock, Vis, Opacity
 

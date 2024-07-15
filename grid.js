@@ -85,7 +85,8 @@ class Grid {
         return this.cellHeight * this.rowCount;
     }
     //#endregion
-
+    
+    //#region get/set
     getLayer(index){
         return this.layers[index];
     }
@@ -132,6 +133,12 @@ class Grid {
     getColorAtIndex(row, col) {
         if (!this.isValidIndex(row, col)) return null;
         return this.currentLayer.cells[row][col];
+    }
+    //#endregion get/set
+
+    clearCells() {
+        this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
+        this.ctx.fillRect(0, 0, this.width, this.height);
     }
 
     // Grid クラスに以下のメソッドを追加
@@ -310,11 +317,7 @@ class Grid {
 
     //#endregion
 
-    clearCells() {
-        this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
-        this.ctx.fillRect(0, 0, this.width, this.height);
-    }
-
+    //#region handle
     handleMouseDown(event) {
         const rect = this.canvas.getBoundingClientRect();
         const x = event.clientX - rect.left;
@@ -429,6 +432,7 @@ class Grid {
                 break;
         }
     }
+    //#endregion handle
 
     //#region layer
 
@@ -436,14 +440,14 @@ class Grid {
     addLayer(name = "") {
         //const index = this.layers.indexOf(targetObj.target);
         const index = this.layerManager.currentLayerIndex;
-        const {newLayer, newLayerIndex} = this.layerManager.createAtLayer(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+        const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
         this.layerManager.updateLayerList();
         this.draw();
         return newLayerIndex;
     }
 
     addLayerAt(index, name = "") {
-        const {newLayer, newLayerIndex} = this.layerManager.createAtLayer(index, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+        const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
         this.layerManager.updateLayerList();
         this.draw();
         return newLayerIndex;
@@ -454,6 +458,24 @@ class Grid {
         const {newLayer, newLayerIndex} = this.layerManager.createLayer(this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
         this.layerManager.updateLayerList();
         this.draw();
+        return newLayerIndex;
+    }    
+
+
+    //CurrentLayerの次に
+    addLayerGroup(name = "") {
+
+        
+        console.log("ok");
+
+        //const index = this.layers.indexOf(targetObj.target);
+        const index = this.layerManager.currentLayerIndex;
+        const {newLayer, newLayerIndex} = this.layerManager.createLayerGroupAt(index+1, name || `グループ ${this.layerCount}`);
+        this.layerManager.updateLayerList();
+        this.draw();
+
+        console.log(newLayer);
+        
         return newLayerIndex;
     }    
 
