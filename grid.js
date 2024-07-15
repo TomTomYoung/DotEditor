@@ -22,6 +22,9 @@ class Grid {
         this.layerManager = LayerManager.getInstance();
         this.layerManager.reset();
         this.layerManager.createLayer(rowCount, colCount);
+        // this.addLayer();
+
+
 
         this.cellInitColor = new Color(255, 255, 255, 0);
 
@@ -439,11 +442,19 @@ class Grid {
     //CurrentLayerの次に
     addLayer(name = "") {
         //const index = this.layers.indexOf(targetObj.target);
-        const index = this.layerManager.currentLayerIndex;
-        const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+
+        let retIndex = this.layerManager.currentLayerIndex;
+        if(this.currentLayer instanceof LayerGroup) {
+            const layer = new Layer(this.rowCount, this.colCount, name || `レイヤー ${this.layerCount}`);            
+            this.currentLayer.addLayer(layer);            
+        }else{
+            const index = this.layerManager.currentLayerIndex;
+            const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+            retIndex=newLayerIndex
+        }
         this.layerManager.updateLayerList();
         this.draw();
-        return newLayerIndex;
+        return retIndex;
     }
 
     addLayerAt(index, name = "") {
@@ -663,9 +674,12 @@ class Grid {
                 );
                 break;
             case 'layer':
-                colorArray = targetObj.target.cells.flatMap(row =>
-                    row.map(color => ({ r: color.r, g: color.g, b: color.b, a: color.a }))
-                );
+                //Layer Groupも飛んできます。
+                if(targetObj.target instanceof Layer){
+                    colorArray = targetObj.target.cells.flatMap(row =>
+                        row.map(color => ({ r: color.r, g: color.g, b: color.b, a: color.a }))
+                    );
+                }
                 break;
             case 'palette':
                 colorArray = targetObj.target.colors.map(color => ({ r: color.r, g: color.g, b: color.b, a: color.a }));
@@ -701,9 +715,11 @@ class Grid {
                 );
                 break;
             case 'layer':
-                hexArray = targetObj.target.cells.flatMap(row =>
-                    row.map(color => colorToHex(color))
-                );
+                if(targetObj.target instanceof Layer){
+                    hexArray = targetObj.target.cells.flatMap(row =>
+                        row.map(color => colorToHex(color))
+                    );
+                }
                 break;
             case 'palette':
                 hexArray = targetObj.target.colors.map(color => colorToHex(color));

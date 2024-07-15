@@ -241,8 +241,8 @@ function processImageForGridAndPalette(img, method, params) {
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split(' ');
 
-    console.log(method);
-    console.log(params);
+    // console.log(method);
+    // console.log(params);
 
     let imageData, colors;
 

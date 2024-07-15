@@ -376,18 +376,18 @@ class LayerManager {
         const createLayerItem = (layer, index, indent = 0) => {
 
             // tab全体
-            const li_tab = document.createElement('li');
+            const list_tab = document.createElement('li');
 
             const content_wrapper = document.createElement('div');
             content_wrapper.style.paddingLeft = `${indent * 20}px`;
-            li_tab.appendChild(content_wrapper);
+            list_tab.appendChild(content_wrapper);
 
 
-            // 中央タブ
-            const r_tab = document.createElement('div');            
-            r_tab.style.display = 'flex';
-            r_tab.style.flexDirection = 'row';
-            content_wrapper.appendChild(r_tab);
+            
+            const left_tab = document.createElement('div');            
+            left_tab.style.display = 'flex';
+            left_tab.style.flexDirection = 'row';
+            content_wrapper.appendChild(left_tab);
             
 
             //#region 可視性チェックボックス
@@ -396,7 +396,7 @@ class LayerManager {
             visibilityCheckbox.className = 'layerList-visibility';
             visibilityCheckbox.checked = layer.visible;
             visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(index));
-            r_tab.appendChild(visibilityCheckbox);
+            left_tab.appendChild(visibilityCheckbox);
             //#endregion 可視性チェックボックス
 
             //#region レイヤー選択ラジオボタン
@@ -406,7 +406,7 @@ class LayerManager {
             radio.value = index;
             radio.checked = index === this.currentLayerIndex;
             radio.addEventListener('change', () => this.setCurrentLayerIndex(index));
-            r_tab.appendChild(radio);
+            left_tab.appendChild(radio);
             //#endregion レイヤー選択ラジオボタン
 
             //#region レイヤー操作ボタン
@@ -425,20 +425,20 @@ class LayerManager {
             downButton.addEventListener('click', () => handleMoveLayerDown(index));
             buttonContainer.appendChild(downButton);
 
-            r_tab.appendChild(buttonContainer);
-            //#region レイヤー操作ボタン            
+            left_tab.appendChild(buttonContainer);
+            //#endregion レイヤー操作ボタン            
 
             // 中央タブ
-            const m_tab = document.createElement('div');            
-            m_tab.style.display = 'flex';
-            m_tab.style.flexDirection = 'column';
-            content_wrapper.appendChild(m_tab);            
+            const middle_tab = document.createElement('div');            
+            middle_tab.style.display = 'flex';
+            middle_tab.style.flexDirection = 'column';
+            content_wrapper.appendChild(middle_tab);            
 
             // レイヤー名
             const nameSpan = document.createElement('span');
             nameSpan.textContent = layer.name;
             nameSpan.addEventListener('dblclick', () => this.renameLayer(index));
-            m_tab.appendChild(nameSpan);            
+            middle_tab.appendChild(nameSpan);            
 
             // ブレンドモード選択
             const blendModeSelect = document.createElement('select');
@@ -457,9 +457,9 @@ class LayerManager {
                 <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
             `;
             blendModeSelect.addEventListener('change', (e) =>handleBlendModeSelect(e, layer));
-            m_tab.appendChild(blendModeSelect);
+            middle_tab.appendChild(blendModeSelect);
 
-            // 不透明度スライダー
+            //#region 不透明度スライダー
             const opacitySlider = document.createElement('input');
             opacitySlider.type = 'range';
             opacitySlider.min = '0';
@@ -468,9 +468,10 @@ class LayerManager {
             opacitySlider.value = layer.opacity || 1;
             
             opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, index));
-            m_tab.appendChild(opacitySlider);
+            middle_tab.appendChild(opacitySlider);
+            //#endregion 不透明度スライダー
 
-            // ロックボタン
+            //#region ロックボタン
             const lockButton = document.createElement('button');
             lockButton.textContent = layer.locked ? '🔒' : '🔓';
             lockButton.addEventListener('click', () => {
@@ -479,9 +480,9 @@ class LayerManager {
             });
             //r_tab.appendChild(lockButton);
             //li.appendChild(lockButton);
-            r_tab.insertBefore(lockButton, buttonContainer);
+            left_tab.insertBefore(lockButton, buttonContainer);
             //content_wrapper.insertBefore(lockButton, m_tab);
-        
+            //#endregion ロックボタン
         
             if (layer instanceof LayerGroup) {
                 const toggleButton = document.createElement('button');
@@ -490,11 +491,11 @@ class LayerManager {
                     layer.expanded = !layer.expanded;
                     this.updateLayerList();
                 });
-                li.insertBefore(toggleButton, nameSpan);
+                left_tab.appendChild(toggleButton);
 
                 if (layer.expanded) {
                     layer.layers.forEach(subLayer => {
-                        li.appendChild(createLayerItem(subLayer, indent + 1));
+                        left_tab.appendChild(createLayerItem(subLayer, indent + 1));
                     });
                 }
             }                
@@ -507,19 +508,14 @@ class LayerManager {
             // });
             // content_wrapper.insertBefore(toggleButton, nameSpan);
             
-
-       
-
             //return li;
-            return li_tab;
+            return list_tab;
         };
 
         const renderLayers = (layers, indent = 0) => {
             layers.forEach((layer, index) => {
                 const li = createLayerItem(layer, index, indent);
                 layerList.appendChild(li);
-
-                //console.log(li);
 
                 if (layer.layers && layer.expanded) {
                     renderLayers(layer.layers, indent + 1);
