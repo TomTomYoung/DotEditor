@@ -307,11 +307,12 @@
 
         .output-container {
             display: flex;
+            flex-direction: column;
             justify-content: space-between;
             margin-top: 20px;
         }
         .output-box {
-            width: 48%;
+            width: 100%;
         }
         .output-textarea {
             width: 100%;

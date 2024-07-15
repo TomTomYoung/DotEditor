@@ -105,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadScript('process.js'),
         loadScript('grid.js'),
         loadScript('transform.js'),
+        loadScript('io.js'),
+        loadScript('selection.js'),        
         loadScript('blendMode.js'),
         loadScript('tetris.js')
     ];
@@ -124,483 +126,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-class SelectionManager {
-    constructor(grid) {
-        this.grid = grid;
-        this.selection = null;
-        this.isSelecting = false;
-        this.startCell = null;
-        this.endCell = null;
-    }
-
-    startSelection(row, col) {
-        this.isSelecting = true;
-        this.startCell = { row, col };
-        this.endCell = { row, col };
-        this.updateSelection();
-    }
-
-    updateSelection(row, col) {
-        if (this.isSelecting) {
-            this.endCell = { row, col };
-            this.updateSelectionArea();
-        }
-    }
-
-    endSelection() {
-        this.isSelecting = false;
-        this.updateSelection();
-    }
-
-    updateSelectionArea() {
-        const minRow = Math.min(this.startCell.row, this.endCell.row);
-        const maxRow = Math.max(this.startCell.row, this.endCell.row);
-        const minCol = Math.min(this.startCell.col, this.endCell.col);
-        const maxCol = Math.max(this.startCell.col, this.endCell.col);
-
-        this.selection = {
-            minRow, maxRow, minCol, maxCol
-        };
-
-        this.grid.drawSelectionOverlay();
-    }
-
-    clearSelection() {
-        this.selection = null;
-        this.grid.drawSelectionOverlay();
-    }
-
-    isSelected(row, col) {
-        if (!this.selection) return false;
-        return row >= this.selection.minRow && row <= this.selection.maxRow &&
-               col >= this.selection.minCol && col <= this.selection.maxCol;
-    }
-
-    // SelectionManager クラスに以下のメソッドを追加
-    copySelection() {
-        if (!this.selection) return null;
-
-        const { minRow, maxRow, minCol, maxCol } = this.selection;
-        const copiedCells = [];
-
-        for (let row = minRow; row <= maxRow; row++) {
-            const rowCells = [];
-            for (let col = minCol; col <= maxCol; col++) {
-                rowCells.push(this.grid.getColorAtIndex(row, col));
-            }
-            copiedCells.push(rowCells);
-        }
-
-        return {
-            cells: copiedCells,
-            width: maxCol - minCol + 1,
-            height: maxRow - minRow + 1
-        };
-    }
-
-    pasteSelection(copiedData, targetRow, targetCol) {
-        if (!copiedData) return;
-
-        for (let row = 0; row < copiedData.height; row++) {
-            for (let col = 0; col < copiedData.width; col++) {
-                const gridRow = targetRow + row;
-                const gridCol = targetCol + col;
-                if (this.grid.isValidIndex(gridRow, gridCol)) {
-                    this.grid.setColorAtIndex(gridRow, gridCol, copiedData.cells[row][col]);
-                }
-            }
-        }
-        this.grid.draw();
-    }
-}
-
-
-//#region I/O
-
-function getTargetSize() {
-    const useExistingSize = document.getElementById('useExistingSize').checked;
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
-    
-    if (useExistingSize) {
-        if (target === 'layer') {
-            return {
-                rows: grid.rowCount,
-                cols: grid.colCount
-            };
-        } else if (target === 'palette') {
-            const currentPalette = paletteManager.getCurrentPalette();
-            if (currentPalette) {
-                return {                         
-                    // rows: currentPalette.rowCount,
-                    // cols: currentPalette.colCount
-                    rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
-                    cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
-                };
-            }
-        }
-    }
-    
-    // If not using existing size or if there's no current palette, use input values
-    return {
-        rows: parseInt(document.getElementById('inputRows').value),
-        cols: parseInt(document.getElementById('inputCols').value)
-    };
-}
-
-//#region 画像からパレット生成
-// 画像から最も頻繁に使用されている色を抽出する関数
-// imageData: 画像データ, limit: 抽出する色の数
-// function extractColorsFrequency(imageData, limit) {
-//     const colorCounts = {};
-//     for (let i = 0; i < imageData.data.length; i += 4) {
-//         const color = `${imageData.data[i]},${imageData.data[i+1]},${imageData.data[i+2]}`;
-//         colorCounts[color] = (colorCounts[color] || 0) + 1;
-//     }
-//     // 頻度順にソートし、上位limit個の色を返す
-//     return Object.entries(colorCounts)
-//         .sort((a, b) => b[1] - a[1])
-//         .slice(0, limit)
-//         .map(([color]) => {
-//             const [r, g, b] = color.split(',').map(Number);
-//             return new Color(r, g, b);
-//         });
-// }
-// // 画像から等間隔で色を抽出する関数
-// function extractColorsSkip(imageData, limit) {
-//     const colors = extractColorsFrequency(imageData, imageData.width * imageData.height);
-//     const skip = Math.max(1, Math.floor(colors.length / limit));
-//     return colors.filter((_, index) => index % skip === 0).slice(0, limit);
-// }
-// // k-meansアルゴリズムを使用して画像から代表的な色を抽出する関数
-// function extractColorsKmeans(imageData, k) {
-//     const points = [];
-//     for (let i = 0; i < imageData.data.length; i += 4) {
-//         points.push([imageData.data[i], imageData.data[i+1], imageData.data[i+2]]);
-//     }
-//     const centroids = simpleKMeans(points, k);
-//     return centroids.map(centroid => new Color(Math.round(centroid[0]), Math.round(centroid[1]), Math.round(centroid[2])));
-// }
-
-
-
-
-// 画像から最も頻繁に使用されている色を抽出する関数
-function extractColorsFrequency(imageData, limit) {
-    const colorCounts = {};
-    for (let i = 0; i < imageData.data.length; i += 4) {
-        const color = `${imageData.data[i]},${imageData.data[i+1]},${imageData.data[i+2]}`;
-        colorCounts[color] = (colorCounts[color] || 0) + 1;
-    }
-    // 頻度順にソートし、上位limit個の色を返す
-    return Object.entries(colorCounts)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, limit)
-        .map(([color]) => {
-            const [r, g, b] = color.split(',').map(Number);
-            return new Color(r, g, b);
-        });
-}
-
-// 画像から等間隔で色を抽出する関数
-function extractColorsSkip(imageData, limit) {
-    const colors = extractColorsFrequency(imageData, imageData.width * imageData.height);
-    const skip = Math.max(1, Math.floor(colors.length / limit));
-    return colors.filter((_, index) => index % skip === 0).slice(0, limit);
-}
-
-// k-meansアルゴリズムを使用して画像から代表的な色を抽出する関数
-function extractColorsKmeans(imageData, k) {
-    const points = [];
-    for (let i = 0; i < imageData.data.length; i += 4) {
-        points.push([imageData.data[i], imageData.data[i+1], imageData.data[i+2]]);
-    }
-    const centroids = simpleKMeans(points, k);
-    return centroids.map(centroid => new Color(Math.round(centroid[0]), Math.round(centroid[1]), Math.round(centroid[2])));
-}
-
-
-//#endregion
-
-function handleInstantPastedImage(e) {
-    const items = e.clipboardData.items;
-    for (let i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image') !== -1) {
-            const blob = items[i].getAsFile();
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    processInstant(this);
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(blob);
-        }
-    }
-}
-
-function processInstant(img) {
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
-
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-
-    // let destWidth, destHeight;
-
-    // if (target === 'layer') {
-    //     destWidth = grid.colCount;
-    //     destHeight = grid.rowCount;
-    // } else if (target === 'palette') {
-    //     const currentPalette = paletteManager.getCurrentPalette();
-    //     destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
-    //     destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
-    // }
-
-    let { rows: destHeight, cols: destWidth } = getTargetSize();
-
-    // // 入力値が無効な場合のフォールバック
-    // if (destWidth <= 0 || isNaN(destWidth)) destWidth = 16;
-    // if (destHeight <= 0 || isNaN(destHeight)) destHeight = 16;
-        
-
-    const aspectRatio = img.width / img.height;
-    const targetAspectRatio = destWidth / destHeight;
-
-    let srcWidth, srcHeight;
-
-    if (aspectRatio > targetAspectRatio) {
-        srcWidth = img.width;
-        srcHeight = (srcWidth / destWidth) * destHeight;
-    } else {
-        srcHeight = img.height;
-        srcWidth = (srcHeight / destHeight) * destWidth;
-    }
-
-    canvas.width = destWidth;
-    canvas.height = destHeight;
-
-    ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-    const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
-    const colors = [];
-
-    for (let y = 0; y < destHeight; y++) {
-        for (let x = 0; x < destWidth; x++) {
-            const i = (y * destWidth + x) * 4;
-            const r = imageData.data[i];
-            const g = imageData.data[i + 1];
-            const b = imageData.data[i + 2];
-            const color = new Color(r, g, b);
-            colors.push(color);
-
-            if (target === 'layer') {
-                if (mode === 'Current') {
-                    grid.setDirectColorAtIndex(y, x, color);
-                }
-            }
-        }
-    }
-
-    if (target === 'layer') {
-        if (mode === 'new') {
-            const newLayerIndex = grid.addLayer();
-            const newLayer = grid.getLayer(newLayerIndex);
-            colors.forEach((color, i) => {
-                const row = Math.floor(i / destWidth);
-                const col = i % destWidth;
-
-                if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
-                    newLayer.cells[row][col] = color;
-                }                
-             
-                //newLayer.cells[row][col] = color;
-            });
-        }
-        grid.draw();
-    } else if (target === 'palette') {
-        if (mode === 'Current') {
-            const currentPalette = paletteManager.getCurrentPalette();
-            if (currentPalette) {
-                currentPalette.setColors(colors);
-            }
-        } else if (mode === 'new') {
-            paletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
-        }
-        paletteManager.updatePaletteDisplay();
-    }
-}
-
-//#endregion I/O
-
-
 
 //#region image
 
-// 画像入力を処理する関数
-function handleImageInput(file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        heldImage = new Image();
-        heldImage.onload = function() {
-            displayThumbnail(this);
-        };
-        heldImage.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-// サムネイルを表示する関数
-function displayThumbnail(img) {
-    const thumbnail = document.getElementById('imageThumbnail');
-    thumbnail.src = img.src;
-    thumbnail.style.display = 'block';
-}
+// 抽出方法に基づいて色を抽出する関数
+function extractColors(imageData, method, params) {
+    const { width, height, data } = imageData;
+    let colors = [];
 
+    switch (method) {
+        case 'simple':
+            colors = extractColorsSimple(imageData);
+            break;
+        case 'average':
+            colors = extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+            break;            
+        case 'dithering':
+            colors = extractColorsWithDithering(imageData, params.palette);
+            break;
 
-function processImageForGridAndPalette(img, method, params) {
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
-
-    console.log(method);
-    console.log(params);
-
-    let imageData, colors;
-
-    if (target === 'layer') {
-        // imageData = resizeImage(img, grid.colCount, grid.rowCount);
-        if (params.preResize) {
-            console.log("resize");
-            imageData = resizeImage(img, grid.colCount, grid.rowCount);
-        } else {
-            console.log("notResize");
-            imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
-        }        
-        colors = extractColors(imageData, method, params);
-
-        if (mode === 'Current') {
-            applyColorsToGrid(grid, colors, imageData.width, imageData.height);
-        } else if (mode === 'new') {
-            const newLayerIndex = grid.addLayer();
-            applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerIndex);
-        }
-        grid.draw();
-    } else if (target === 'palette') {
-        const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
-        const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
-        
-        // imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
-        if (params.preResize) {
-            imageData = resizeImage(img, grid.colCount, grid.rowCount);
-        } else {
-            imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
-        }        
-        colors = extractColors(imageData, method, params);
-
-        if (mode === 'Current') {
-            const currentPalette = paletteManager.getCurrentPalette();
-            if (currentPalette) {
-                applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
-            }
-        } else if (mode === 'new') {
-            const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
-            applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
-            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "画像パレット", newPalette.colors);
-        }
-        paletteManager.updatePaletteDisplay();
-    }
-}
-
-function applyColorsToPalette(palette, colors, sourceWidth, sourceHeight) {
-    const paletteWidth = palette.colCount;
-    const paletteHeight = palette.rowCount;
-    const newColors = [];
-
-    for (let y = 0; y < paletteHeight; y++) {
-        for (let x = 0; x < paletteWidth; x++) {
-            const sourceX = Math.floor(x * sourceWidth / paletteWidth);
-            const sourceY = Math.floor(y * sourceHeight / paletteHeight);
-            const index = sourceY * sourceWidth + sourceX;
-
-            if (index < colors.length) {
-                newColors.push(colors[index]);
-            } else {
-                newColors.push(new Color(255, 255, 255, 0));
-            }
-        }
+        case 'frequency':
+            colors = extractColorsFrequency(imageData, params.limit);
+            break;
+        case 'skip':
+            colors = extractColorsSkip(imageData, params.limit);
+            break;
+        case 'kmeans':
+            colors = extractColorsKmeans(imageData, params.k);
+            break;
+        default:
+            console.error('Unknown extraction method');
+            return [];
     }
 
-    palette.setColors(newColors);
-}
-
-function applyColorsToGrid(grid, colors, sourceWidth, sourceHeight, layerIndex = null) {
-    const targetLayer = layerIndex !== null ? grid.layers[layerIndex] : grid.currentLayer;
-
-    for (let y = 0; y < sourceHeight; y++) {
-        for (let x = 0; x < sourceWidth; x++) {
-            const index = y * sourceWidth + x;
-            const color = colors[index];
-
-            if (y < grid.rowCount && x < grid.colCount) {
-                targetLayer.cells[y][x] = color;
-            }
-        }
-    }
-}
-
-//resizeしない場合
-//破壊的
-// function getImageData(img) {
-//     const canvas = document.createElement('canvas');
-//     const ctx = canvas.getContext('2d');
-
-//     canvas.width = img.width;
-//     canvas.height = img.height;
-
-//     ctx.drawImage(img, 0, 0, img.width, img.height);
-
-//     return ctx.getImageData(0, 0, img.width, img.height);
-// }
-//resizeしない場合
-function getImageData(img) {
-    // 元の画像データをコピーするためのキャンバスを作成
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-
-    // キャンバスのサイズを画像のサイズに設定
-    canvas.width = img.width;
-    canvas.height = img.height;
-
-    // キャンバスに画像を描画
-    ctx.drawImage(img, 0, 0, img.width, img.height);
-
-    // 描画された画像データを取得して返す
-    return ctx.getImageData(0, 0, img.width, img.height);
-}
-function resizeImage(img, gridWidth, gridHeight) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const aspectRatio = img.width / img.height;
-    const gridAspectRatio = gridWidth / gridHeight;
-
-    let srcWidth, srcHeight, destWidth, destHeight;
-
-    if (aspectRatio > gridAspectRatio) {
-        destWidth = gridWidth;
-        destHeight = Math.min(gridHeight, Math.floor(destWidth / aspectRatio));
-    } else {
-        destHeight = gridHeight;
-        destWidth = Math.min(gridWidth, Math.floor(destHeight * aspectRatio));
-    }
-
-    srcWidth = img.width;
-    srcHeight = (srcWidth / destWidth) * destHeight;
-
-    canvas.width = destWidth;
-    canvas.height = destHeight;
-
-    ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-
-    return ctx.getImageData(0, 0, destWidth, destHeight);
+    return colors;
 }
 
 // 画像データから色を抽出する関数（シンプルな方法）
@@ -811,98 +370,8 @@ function findClosestColor(r, g, b, palette) {
     return closestColor;
 }
 
-// 抽出方法に基づいて色を抽出する関数
-function extractColors(imageData, method, params) {
-    const { width, height, data } = imageData;
-    let colors = [];
-
-    switch (method) {
-        case 'simple':
-            colors = extractColorsSimple(imageData);
-            break;
-        case 'average':
-            colors = extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
-            break;            
-        case 'dithering':
-            colors = extractColorsWithDithering(imageData, params.palette);
-            break;
-
-        case 'frequency':
-            colors = extractColorsFrequency(imageData, params.limit);
-            break;
-        case 'skip':
-            colors = extractColorsSkip(imageData, params.limit);
-            break;
-        case 'kmeans':
-            colors = extractColorsKmeans(imageData, params.k);
-            break;
-        default:
-            console.error('Unknown extraction method');
-            return [];
-    }
-
-    return colors;
-}
-
-//既にJavaScriptオブジェクトであること
-function convertJsonToColors(jsonData) {
-    return jsonData.map(color => new Color(color.r, color.g, color.b, color.a));
-}
-//既にJavaScript配列であること
-function convertHexToColors(hexArray) {
-    return hexArray.map(hex => {
-        const [r, g, b] = hexToRgb(hex);
-        return new Color(r, g, b);
-    });
-}
-
-function convertJsonTextToColors(jsonDataText) {
-    const data = JSON.parse(jsonDataText);
-    return data.map(color => new Color(color.r, color.g, color.b, color.a));
-}
-
-function hexToRgbArray(hex) {
-    hex = hex.replace('#', '');
-    let bigint = parseInt(hex, 16);
-    let r = (bigint >> 16) & 255;
-    let g = (bigint >> 8) & 255;
-    let b = bigint & 255;
-    return [r, g, b];
-}
-function convertHexTextToColors(hexDataText) {
-    const data = JSON.parse(hexDataText);
-    return data.map(hex => {
-        const [r, g, b] = hexToRgbArray(hex);
-        return new Color(r, g, b);
-    });
-}
-
-function isJsonString(str) {
-    try {
-        JSON.parse(str);
-        return true;
-    } catch (e) {
-        return false;
-    }
-}
-
-function isHexColor(str) {
-    const hexRegex = /^#([0-9A-Fa-f]{6})$/;
-    return hexRegex.test(str);
-}
-
-function detectInputType(input) {
-    if (isJsonString(input)) {
-        return 'json';
-    } else if (isHexColor(input)) {
-        return 'hex';
-    } else {
-        return 'unknown';
-    }
-}
-
-// パレットの色を取得する関数（実装が必要）
-function getPaletteColors(ditheringReference) {
+// パレットの色を取得する関数
+function getDitheringPaletteColors(ditheringReference) {
 
     if(ditheringReference==="currentPalette"){        
         return paletteManager.getCurrentPalette().colors;
@@ -933,417 +402,7 @@ function getPaletteColors(ditheringReference) {
 
 //#endregion image
 
-
-//#region パレット
-// HSBからRGBに変換する関数（既存のhsbToRgb関数を使用）
-
-function generateHSBColorArray(hueCount, saturationCount) {
-    const colorArray = [];
-    for (let h = 0; h < hueCount; h++) {
-        for (let s = 0; s < saturationCount; s++) {
-            const hue = (h / (hueCount - 1)) * 360;
-            const saturation = (s / (saturationCount - 1)) * 100;
-            const [r, g, b] = hsbToRgb(hue, saturation, 100);
-            colorArray.push(new Color(r, g, b));
-        }
-    }
-    return colorArray;
-}
-
-
-//#region ノイズ
-
-// 一次元ガウスノイズを生成する関数(ボックスミュラー)
-// 二つの独立した一様分布の乱数 $U_1$ と $U_2$ を生成します（コードでは Math.random() を使用）。
-// これらを用いて、標準正規分布（平均0、分散1）に従う乱数 $Z_0$ を生成します。
-// 最後に、所望の平均 $\mu$ と標準偏差 $\sigma$ に調整します。
-function generateGaussianNoise(mean, stdDev) {
-    const u1 = Math.random();
-    const u2 = Math.random();
-    const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-    return z0 * stdDev + mean;
-}
-
-//一次元配列->二次元化
-// function generate2DGaussianNoise(width, height, stdDev) {
-//     const noise = Array(height).fill().map(() => Array(width).fill().map(() => generateGaussianNoise(0, stdDev)));
-//     return noise;
-// }
-//一次元ガウスノイズの配列返す
-function generateGaussianArray(mean, stdDev, length) {
-    const noiseArray = [];
-    for (let i = 0; i < length; i++) {
-        noiseArray.push(generateGaussianNoise(mean, stdDev));
-    }
-    return noiseArray;
-}
-//ヒスト化
-function toHistogram(data) {
-    const numBins = data.length;
-    const min = Math.min(...data);
-    const max = Math.max(...data);
-    const binWidth = (max - min) / numBins;
-
-    const histogram = Array(numBins).fill(0);
-
-    data.forEach(value => {
-        const binIndex = Math.min(
-            numBins - 1,
-            Math.floor((value - min) / binWidth)
-        );
-        histogram[binIndex]++;
-    });
-
-    return histogram;
-}
-
-function createHistogram(data, numBins) {
-    const min = Math.min(...data);
-    const max = Math.max(...data);
-    const binWidth = (max - min) / numBins;
-
-    // ヒストグラムの配列を初期化
-    const histogram = Array(numBins).fill(0);
-
-    // データをヒストグラムに分配
-    data.forEach(value => {
-        const binIndex = Math.min(
-            numBins - 1, // 上限を設定
-            Math.floor((value - min) / binWidth)
-        );
-        histogram[binIndex]++;
-    });
-
-    return histogram;
-}
-//0-1化
-function normalizeArray(array) {
-    const min = Math.min(...array);
-    const max = Math.max(...array);
-
-    return array.map(value => (value - min) / (max - min));
-}
-
-//#region ガウス亜種
-
-//出力0-1線形変換
-// 簡単で計算が速い
-// -3 から +3 の範囲を 0 から 1 にマッピング
-// 範囲外の値はクリッピングされる
-function gaussianTo01Linear(mean, stdDev) {
-    const noise = generateGaussianNoise(mean, stdDev);
-    return Math.max(0, Math.min(1, (noise + 3) / 6));
-}
-
-//累積分布関数
-// 統計的に正確な変換
-// 常に0-1の範囲に収まる
-// 計算コストが少し高い
-function gaussianTo01CDF(mean, stdDev) {
-    const noise = generateGaussianNoise(mean, stdDev);
-    return 0.5 * (1 + erf((noise - mean) / (stdDev * Math.sqrt(2))));
-}
-
-// Error function (erf) approximation
-function erf(x) {
-    const sign = (x >= 0) ? 1 : -1;
-    const t = 1.0 / (1.0 + 0.3275911 * Math.abs(x));
-    const y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-    return sign * y;
-}
-
-//タンジェント
-// 滑らかな変換
-// 常に0-1の範囲に収まる
-// 中央付近の変化が線形変換よりも大きい
-function gaussianTo01Tan(mean, stdDev) {
-    const noise = generateGaussianNoise(mean, stdDev);
-    return 0.5 + Math.atan(noise / 2) / Math.PI;
-}
-
-//シグモイド
-// S字カーブの変換
-// 常に0-1の範囲に収まる
-// 中央付近の変化が大きく、端の方が緩やか
-function gaussianTo01Sigmoid(mean, stdDev) {
-    const noise = generateGaussianNoise(mean, stdDev);
-    return 1 / (1 + Math.exp(-noise));
-}
-
-//#endregion
-
-//#endregion
-
-// ランダムな色配列を生成する関数
-function generateRandomColorArray(count) {
-    return Array(count).fill().map(() => new Color(
-        Math.floor(Math.random() * 256),
-        Math.floor(Math.random() * 256),
-        Math.floor(Math.random() * 256)
-    ));
-}
-
-// 一次元色配列にガウスノイズを適用する関数
-function applyGaussianNoiseToColorArray(colors, stdDev) {
-    return colors.map(color => new Color(
-        Math.max(0, Math.min(255, Math.round(color.r + generateGaussianNoise(0, stdDev)))),
-        Math.max(0, Math.min(255, Math.round(color.g + generateGaussianNoise(0, stdDev)))),
-        Math.max(0, Math.min(255, Math.round(color.b + generateGaussianNoise(0, stdDev))))
-    ));
-}
-
-//数式準拠
-function gauss2D(x, y, centerX, centerY, sigma) {
-    const dx = x - centerX;
-    const dy = y - centerY;
-    const exponent = -(dx*dx + dy*dy) / (2 * sigma * sigma);
-    return Math.exp(exponent);
-}
-
-function applyGaussian2DNoiseToColorArray(rows, cols, centerX, centerY, sigma) {
-    const colors = [];
-    let min = Infinity;
-    let max = -Infinity;
-
-    // ガウス値を生成し、最小値と最大値を記録
-    const gaussValues = [];
-    for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-            const value = gauss2D(x, y, centerX, centerY, sigma);
-            gaussValues.push(value);
-            min = Math.min(min, value);
-            max = Math.max(max, value);
-        }
-    }
-
-    // ガウス値を-3から3の範囲にスケーリングし、色に変換
-    for (const value of gaussValues) {
-        const scaled = -3 + (value - min) / (max - min) * 6;
-        const intensity = Math.round((scaled + 3) / 6 * 255);
-        colors.push(new Color(intensity, intensity, intensity));
-    }
-
-    return colors;
-}
-
-
-
-
-
-// 一次元パーリンノイズを生成する関数
-function generatePerlinNoise1D(size, octaves = 4, persistence = 0.5) {
-    const noise = Array(size).fill(0);
-    for (let octave = 0; octave < octaves; octave++) {
-        const frequency = 1 << octave;
-        const amplitude = persistence ** octave;
-        for (let i = 0; i < size; i++) {
-            const sample = (i / size) * frequency;
-            const left = Math.floor(sample);
-            const right = (left + 1) % size;
-            const t = sample - left;
-            noise[i] += (lerp(Math.random(), Math.random(), t) * amplitude);
-        }
-    }
-    return noise;
-}
-
-// 二次元パーリンノイズを生成する関数
-function generatePerlinNoise2D(width, height, octaves = 4, persistence = 0.5) {
-    const noise = Array(height).fill().map(() => Array(width).fill(0));
-    for (let octave = 0; octave < octaves; octave++) {
-        const frequency = 1 << octave;
-        const amplitude = persistence ** octave;
-        for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-                const sampleX = (x / width) * frequency;
-                const sampleY = (y / height) * frequency;
-                const left = Math.floor(sampleX);
-                const top = Math.floor(sampleY);
-                const right = (left + 1) % width;
-                const bottom = (top + 1) % height;
-                const tx = sampleX - left;
-                const ty = sampleY - top;
-                const topLeft = Math.random();
-                const topRight = Math.random();
-                const bottomLeft = Math.random();
-                const bottomRight = Math.random();
-                noise[y][x] += (bilerp(topLeft, topRight, bottomLeft, bottomRight, tx, ty) * amplitude);
-            }
-        }
-    }
-    return noise;
-}
-
-// 線形補間関数
-function lerp(a, b, t) {
-    return a + t * (b - a);
-}
-
-// 双線形補間関数
-function bilerp(tl, tr, bl, br, tx, ty) {
-    const top = lerp(tl, tr, tx);
-    const bottom = lerp(bl, br, tx);
-    return lerp(top, bottom, ty);
-}
-
-
-
-
-
-
-function generateRGPlaneWithGaussianB(rows, cols, bMean = 128, bStdDev = 50) {
-    const colors = [];
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            const rValue = Math.round((r / (rows - 1)) * 255);
-            const gValue = Math.round((c / (cols - 1)) * 255);
-            const bValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(bMean, bStdDev))));
-            colors.push(new Color(rValue, gValue, bValue));
-        }
-    }
-    return colors;
-}
-
-
-function generateRGPlaneWithGaussianHistB(rows, cols, bMean = 128, bStdDev = 50) {
-    const length = rows * cols;
-    const bValues = normalizeArray(toHistogram(generateGaussianArray(bMean, bStdDev, length)));
-
-    console.log(bValues);
-
-    const colors = [];
-    let index = 0;
-
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            const rValue = Math.round((r / (rows - 1)) * 255);
-            const gValue = Math.round((c / (cols - 1)) * 255);
-            const bValue = 255 * bValues[index++];
-            colors.push(new Color(rValue, gValue, bValue));
-        }
-    }
-    return colors;
-}
-
-
-// function generateRGPlaneWithGaussianHistB2D(rows, cols, meanVector, covMatrix) {
-//     // 二次元ガウシアンノイズを生成
-//     const bValues2D = normalize2DArray(toHistogram2D(generate2DGaussianArray(meanVector, covMatrix, rows, cols)));
-
-//     const numBins = rows * cols;
-
-//     const min = Math.min(...bValues2D);
-//     const max = Math.max(...bValues2D);
-//     const binWidth = (max - min) / numBins;
-//     const histogram = Array(numBins).fill(0);
-
-//     bValues2D.forEach(value => {
-//         const binIndex = Math.min(
-//             numBins - 1,
-//             Math.floor((value - min) / binWidth)
-//         );
-//         histogram[binIndex]++;
-//     });
-
-//     const normalizedHistogram = histogram.map(value => (value - Math.min(...histogram)) / (Math.max(...histogram) - Math.min(...histogram)));
-
-//     // 正規化されたヒストグラムを使用してカラー配列を生成
-//     const colors = [];
-//     let index = 0;
-
-//     for (let r = 0; r < rows; r++) {
-//         for (let c = 0; c < cols; c++) {
-//             const rValue = Math.round((r / (rows - 1)) * 255);
-//             const gValue = Math.round((c / (cols - 1)) * 255);
-//             const bValue = 255 * normalizedHistogram[index++];
-//             colors.push(new Color(rValue, gValue, bValue));
-//         }
-//     }
-
-//     return colors;
-// }
-
-// document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
-//     const rows = parseInt(document.getElementById('paletteRows').value);
-//     const cols = parseInt(document.getElementById('paletteCols').value);
-//     const meanVector = [128, 128]; // Bチャンネルの平均値（0-255の範囲で調整可能）
-//     const covMatrix = [[50, 0], [0, 50]]; // Bチャンネルの共分散行列
-
-//     const colors = generateRGPlaneWithGaussianHistB2D(rows, cols, meanVector, covMatrix);
-//     const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
-//     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-//     updatePaletteDisplay();
-// });
-
-// function generateRGPlaneWithGaussianHistB2D(rows, cols, meanVector, covMatrix) {
-//     // 二次元ガウシアンノイズを生成し、ヒストグラム化して正規化
-//     const gaussianNoise = generate2DGaussianArray(meanVector, covMatrix, rows, cols);
-//     const histogram = toHistogram2D(gaussianNoise);
-//     const normalizedHistogram = normalize2DArray([histogram])[0]; // 2D配列として正規化し、1D配列に戻す
-
-//     // 正規化されたヒストグラムを使用してカラー配列を生成
-//     const colors = [];
-//     let index = 0;
-
-//     for (let r = 0; r < rows; r++) {
-//         for (let c = 0; c < cols; c++) {
-//             const rValue = Math.round((r / (rows - 1)) * 255);
-//             const gValue = Math.round((c / (cols - 1)) * 255);
-//             const bValue = Math.round(normalizedHistogram[index % normalizedHistogram.length] * 255);
-//             colors.push(new Color(rValue, gValue, bValue));
-//             index++;
-//         }
-//     }
-
-//     return colors;
-// }
-
-// document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
-//     const rows = parseInt(document.getElementById('paletteRows').value);
-//     const cols = parseInt(document.getElementById('paletteCols').value);
-//     const meanVector = [128, 128]; // Bチャンネルの平均値（0-255の範囲で調整可能）
-//     const covMatrix = [[2500, 0], [0, 2500]]; // Bチャンネルの共分散行列 (50^2 = 2500)
-
-//     const colors = generateRGPlaneWithGaussianHistB2D(rows, cols, meanVector, covMatrix);
-//     const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
-//     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-//     updatePaletteDisplay();
-// });
-
-function generateRGPlaneWithGaussianHistB2D(rows, cols, centerR, centerG, sigma) {
-    const colors = [];
-    const maxDistance = Math.sqrt(Math.pow(rows/2, 2) + Math.pow(cols/2, 2));
-
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            const rValue = Math.round((r / (rows - 1)) * 255);
-            const gValue = Math.round((c / (cols - 1)) * 255);
-
-            // 中心からの距離を計算
-            const dr = r - centerR;
-            const dg = c - centerG;
-            const distance = Math.sqrt(dr * dr + dg * dg);
-
-            // ガウス関数を使用してB値を計算
-            const gaussianValue = Math.exp(-(distance * distance) / (2 * sigma * sigma));
-
-            // B値を0-255の範囲にスケーリング
-            const bValue = Math.round(gaussianValue * 255);
-
-            colors.push(new Color(rValue, gValue, bValue));
-        }
-    }
-
-    return colors;
-}
-
-
-
-
-//#endregion
-
 //#region GUI
-
 
 function setupResizableGUI() {
     document.querySelectorAll('.resizable-container').forEach(container => {
@@ -1681,11 +740,6 @@ function setupCollapsibleControls() {
 
 //#endregion
 
-
-
-
-
-
 function init(){
     paletteManager = new PaletteManager();
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
@@ -1714,7 +768,7 @@ function init(){
     //レイヤーについてるボタンがgrid.drawするため、
     //先にgridが生成されている必要がある。
     layerManager.updateLayerList();
-    updateProcessTargetSelect();
+    //updateProcessTargetSelect();
 
     // Initial grid output update
     grid.updateGridOutput();
@@ -1724,6 +778,9 @@ function init(){
 }
 
 function initHandler(){
+
+
+
 
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -1993,7 +1050,7 @@ function initHandler(){
                     
                     params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
                     const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-                    params.palette = getPaletteColors(ditheringReference);
+                    params.palette = getDitheringPaletteColors(ditheringReference);
                     break;
 
                 case 'frequency':
@@ -2198,14 +1255,12 @@ function initHandler(){
     document.getElementById('resizeCenter').checked = true;
 
 
-    document.getElementById('addLayerBtn').addEventListener('click', () => grid.addLayer());
-
-    document.getElementById('removeLayerBtn').addEventListener('click', () => grid.removeLayer());
-
-    document.getElementById('renameLayerBtn').addEventListener('click', () => handleRenameCurrentLayer());
-    document.getElementById('copyLayerBtn').addEventListener('click', () => handleCopyCurrentLayer());
-    document.getElementById('mergeLayerBtn').addEventListener('click', () => mergeCurrentLayer());
-    document.getElementById('showSelectedLayerBtn').addEventListener('click', () => handleShowOnlySelectedLayer());
+    // document.getElementById('addLayerBtn').addEventListener('click', () => grid.addLayer());
+    // document.getElementById('removeLayerBtn').addEventListener('click', () => grid.removeLayer());
+    // document.getElementById('renameLayerBtn').addEventListener('click', () => handleRenameCurrentLayer());
+    // document.getElementById('copyLayerBtn').addEventListener('click', () => handleCopyCurrentLayer());
+    // document.getElementById('mergeLayerBtn').addEventListener('click', () => mergeCurrentLayer());
+    // document.getElementById('showSelectedLayerBtn').addEventListener('click', () => handleShowOnlySelectedLayer());
 
 
     document.getElementById('invertBtn').addEventListener('click', () => {
@@ -2516,53 +1571,6 @@ function initHandler(){
 
 }
 
-//#region 実験的
-
-// 元のCSSを保存するオブジェクト
-const originalStyles = {};
-
-// 初期のCSSを保存する関数
-function saveOriginalCSS() {
-    const allElements = document.getElementsByTagName('*');
-    for (let element of allElements) {
-        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
-        originalStyles[id] = {};
-        const computedStyle = getComputedStyle(element);
-        for (let prop of computedStyle) {
-            originalStyles[id][prop] = computedStyle.getPropertyValue(prop);
-        }
-    }
-}
-
-// すべてのDOMのflexを解除する関数
-function removeAllFlex() {
-    const allElements = document.getElementsByTagName('*');
-    for (let element of allElements) {
-        if (getComputedStyle(element).display === 'flex') {
-            element.style.display = 'block';
-        }
-    }
-}
-
-// CSSを元の状態に戻す関数
-function restoreOriginalCSS() {
-    const allElements = document.getElementsByTagName('*');
-    for (let element of allElements) {
-        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
-        if (originalStyles[id]) {
-            for (let prop in originalStyles[id]) {
-                element.style[prop] = originalStyles[id][prop];
-            }
-        }
-    }
-}
-
-// 初期化時に元のCSSを保存
-// saveOriginalCSS();
-// document.addEventListener("DOMContentLoaded", removeAllFlex);
-
-
-//#endregion
 
 
 </script>

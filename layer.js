@@ -3,17 +3,19 @@
 
 class Layer {
     constructor(rowCount, colCount, name = "") {
+        this.id = `layer_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         this.name = name;
         this.blendMode = 'normal';
         this.visible = true;
-        this.opacity = 1; // 新しいプロパティ
-        this.locked = false; // 新しいプロパティ
+        this.opacity = 1;
+        this.locked = false;
     }
 }
 
 class LayerGroup {
     constructor(name = "New Group") {
+        this.id = `group_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         this.name = name;
         this.layers = [];
         this.visible = true;
@@ -32,6 +34,11 @@ class LayerGroup {
         return null;
     }
 
+    removeLayerById(id) {
+        this.layers = this.layers.filter(layer => layer.id !== id);
+    }    
+
+    //#region move
     moveLayerUp(index) {
         if (index > 0 && index < this.layers.length) {
             [this.layers[index], this.layers[index - 1]] = [this.layers[index - 1], this.layers[index]];
@@ -43,15 +50,29 @@ class LayerGroup {
             [this.layers[index], this.layers[index + 1]] = [this.layers[index + 1], this.layers[index]];
         }
     }
+
+    moveLayerUpById(id) {
+        const index = this.layers.findIndex(layer => layer.id === id);
+        if (index > 0) {
+            [this.layers[index], this.layers[index - 1]] = [this.layers[index - 1], this.layers[index]];
+        }
+    }
+
+    moveLayerDown(id) {
+        const index = this.layers.findIndex(layer => layer.id === id);
+        if (index < this.layers.length - 1) {
+            [this.layers[index], this.layers[index + 1]] = [this.layers[index + 1], this.layers[index]];
+        }
+    }
+    //#endregion move
 }
 
 class LayerManager {
-    constructor() {
 
+    constructor() {
         if (LayerManager.instance) {
             return LayerManager.instance;
         }
-
         this.layers = [];
         this.currentLayerIndex = -1;
         this.layerCount = 0;
@@ -82,6 +103,43 @@ class LayerManager {
 
 
 
+    //#region reset/clear
+
+    reset() {
+        this.layers = [];
+        this.currentLayerIndex = -1;
+        this.layerCount = 0;
+    }
+
+    clearGrid() {
+        this.layers.forEach(layer => {
+            if (layer instanceof Layer) {
+                layer.cells = layer.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
+            } else if (layer instanceof LayerGroup) {
+                this.clearLayerGroup(layer);
+            }
+        });
+    }
+
+    clearCurrentLayer() {
+        const currentLayer = this.getCurrentLayer();
+        if (currentLayer && currentLayer instanceof Layer) {
+            currentLayer.cells = currentLayer.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
+        }
+    }
+
+    clearLayerGroup(group) {
+        group.layers.forEach(layer => {
+            if (layer instanceof Layer) {
+                layer.cells = layer.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
+            } else if (layer instanceof LayerGroup) {
+                this.clearLayerGroup(layer);
+            }
+        });
+    }
+    //#endregion reset/clear
+
+    //#region create/add/insert/remove
     //末尾に作成
     createLayer(rowCount, colCount, name = "") {
         this.layerCount++;
@@ -98,7 +156,6 @@ class LayerManager {
         this.currentLayerIndex = index;
         return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
     }
-
     createLayerGroup(name = "New Group") {
         this.layerCount++;
         const group = new LayerGroup(name || `グループ ${this.layerCount}`);
@@ -127,16 +184,44 @@ class LayerManager {
             this.currentLayerIndex = Math.min(this.currentLayerIndex, this.layers.length - 1);
         }
     }
+    removeLayerById(id) {
+        this.layers = this.layers.filter(layer => {
+            if (layer instanceof LayerGroup) {
+                layer.removeLayerById(id);
+                return true;
+            }
+            //当該id以外を返す（結果当該idを削除）
+            return layer.id !== id;
+        });
+        //currentLayerIdが存在する場合
+        // if (this.currentLayerId === id) {
+        //     this.currentLayerId = this.layers[0]?.id || null;
+        // }
+    }
 
+    //#endregion create/add/insert/remove
 
+    findLayer(id, layers = this.layers) {
+        for (const layer of layers) {
+            if (layer.id === id) return layer;
+            if (layer instanceof LayerGroup) {
+                const found = this.findLayer(id, layer.layers);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
 
+    //#region move
+
+    //ボタン用
     moveLayerUp(index) {
         if (index > 0 && index < this.layers.length) {
             [this.layers[index], this.layers[index - 1]] = [this.layers[index - 1], this.layers[index]];
             this.currentLayerIndex = index - 1;
         }
     }
-
+    //ボタン用
     moveLayerDown(index) {
         if (index >= 0 && index < this.layers.length - 1) {
             [this.layers[index], this.layers[index + 1]] = [this.layers[index + 1], this.layers[index]];
@@ -144,6 +229,40 @@ class LayerManager {
         }
     }
 
+    //ドラッグアンドドロップ用
+    moveLayer(draggedId, targetId) {
+        const draggedLayer = this.findLayer(draggedId);
+        const targetLayer = this.findLayer(targetId);
+
+        if (!draggedLayer || !targetLayer) return;
+
+        // 同じ親内での移動
+        const parent = this.findParent(draggedId) || this;
+        const draggedIndex = parent.layers.indexOf(draggedLayer);
+        const targetIndex = parent.layers.indexOf(targetLayer);
+
+        if (draggedIndex !== -1 && targetIndex !== -1) {
+            parent.layers.splice(draggedIndex, 1);
+            parent.layers.splice(targetIndex, 0, draggedLayer);
+        }
+
+        this.updateLayerList();
+    }    
+
+    findParent(layerId, parent = this) {
+        for (const layer of parent.layers) {
+            if (layer.id === layerId) return parent;
+            if (layer instanceof LayerGroup) {
+                const found = this.findParent(layerId, layer);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    //#endregion move
+
+    //#region lock, Vis, Opacity
 
     setLayerOpacity(index, opacity) {
         if (index >= 0 && index < this.layers.length) {
@@ -157,18 +276,30 @@ class LayerManager {
         }
     }
 
+    toggleLayerLockById(id) {
+        const layer = this.findLayer(id);
+        if (layer) {
+            layer.locked = !layer.locked;
+        }
+    }    
+
     toggleLayerVisibility(index) {
         if (index >= 0 && index < this.layers.length) {
             this.layers[index].visible = !this.layers[index].visible;
         }
     }
 
-
-    reset() {
-        this.layers = [];
-        this.currentLayerIndex = -1;
-        this.layerCount = 0;
+    toggleLayerVisibilityById(id) {
+        const layer = this.findLayer(id);
+        if (layer) {
+            layer.visible = !layer.visible;
+        }
     }
+
+    //#endregion lock, Vis, Opacity
+
+
+
 
     renameLayer(index, newName) {
         if (index >= 0 && index < this.layers.length) {
@@ -281,61 +412,75 @@ class LayerManager {
             const nameSpan = document.createElement('span');
             nameSpan.textContent = layer.name;
             nameSpan.addEventListener('dblclick', () => this.renameLayer(index));
-            m_tab.appendChild(nameSpan);
+            m_tab.appendChild(nameSpan);            
 
-            if (!layer.layers) {  // グループでない通常のレイヤーの場合
+            // ブレンドモード選択
+            const blendModeSelect = document.createElement('select');
+            blendModeSelect.innerHTML = `
+                <option value="normal" ${layer.blendMode === 'normal' ? 'selected' : ''}>Normal</option>
+                <option value="multiply" ${layer.blendMode === 'multiply' ? 'selected' : ''}>Multiply</option>
+                <option value="screen" ${layer.blendMode === 'screen' ? 'selected' : ''}>Screen</option>
+                <option value="overlay" ${layer.blendMode === 'overlay' ? 'selected' : ''}>Overlay</option>
+                <option value="darken" ${layer.blendMode === 'darken' ? 'selected' : ''}>Darken</option>
+                <option value="lighten" ${layer.blendMode === 'lighten' ? 'selected' : ''}>Lighten</option>
+                <option value="color-dodge" ${layer.blendMode === 'color-dodge' ? 'selected' : ''}>Color Dodge</option>
+                <option value="color-burn" ${layer.blendMode === 'color-burn' ? 'selected' : ''}>Color Burn</option>
+                <option value="hard-light" ${layer.blendMode === 'hard-light' ? 'selected' : ''}>Hard Light</option>
+                <option value="soft-light" ${layer.blendMode === 'soft-light' ? 'selected' : ''}>Soft Light</option>
+                <option value="difference" ${layer.blendMode === 'difference' ? 'selected' : ''}>Difference</option>
+                <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
+            `;
+            blendModeSelect.addEventListener('change', (e) =>handleBlendModeSelect(e, layer));
+            m_tab.appendChild(blendModeSelect);
 
-                // ブレンドモード選択
-                const blendModeSelect = document.createElement('select');
-                blendModeSelect.innerHTML = `
-                    <option value="normal" ${layer.blendMode === 'normal' ? 'selected' : ''}>Normal</option>
-                    <option value="multiply" ${layer.blendMode === 'multiply' ? 'selected' : ''}>Multiply</option>
-                    <option value="screen" ${layer.blendMode === 'screen' ? 'selected' : ''}>Screen</option>
-                    <option value="overlay" ${layer.blendMode === 'overlay' ? 'selected' : ''}>Overlay</option>
-                    <option value="darken" ${layer.blendMode === 'darken' ? 'selected' : ''}>Darken</option>
-                    <option value="lighten" ${layer.blendMode === 'lighten' ? 'selected' : ''}>Lighten</option>
-                    <option value="color-dodge" ${layer.blendMode === 'color-dodge' ? 'selected' : ''}>Color Dodge</option>
-                    <option value="color-burn" ${layer.blendMode === 'color-burn' ? 'selected' : ''}>Color Burn</option>
-                    <option value="hard-light" ${layer.blendMode === 'hard-light' ? 'selected' : ''}>Hard Light</option>
-                    <option value="soft-light" ${layer.blendMode === 'soft-light' ? 'selected' : ''}>Soft Light</option>
-                    <option value="difference" ${layer.blendMode === 'difference' ? 'selected' : ''}>Difference</option>
-                    <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
-                `;
-                blendModeSelect.addEventListener('change', (e) =>handleBlendModeSelect(e, layer));
-                m_tab.appendChild(blendModeSelect);
+            // 不透明度スライダー
+            const opacitySlider = document.createElement('input');
+            opacitySlider.type = 'range';
+            opacitySlider.min = '0';
+            opacitySlider.max = '1';
+            opacitySlider.step = '0.1';
+            opacitySlider.value = layer.opacity || 1;
+            
+            opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, index));
+            m_tab.appendChild(opacitySlider);
 
-                // 不透明度スライダー
-                const opacitySlider = document.createElement('input');
-                opacitySlider.type = 'range';
-                opacitySlider.min = '0';
-                opacitySlider.max = '1';
-                opacitySlider.step = '0.1';
-                opacitySlider.value = layer.opacity || 1;
-                
-                opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, index));
-                m_tab.appendChild(opacitySlider);
-
-                // ロックボタン
-                const lockButton = document.createElement('button');
+            // ロックボタン
+            const lockButton = document.createElement('button');
+            lockButton.textContent = layer.locked ? '🔒' : '🔓';
+            lockButton.addEventListener('click', () => {
+                this.toggleLayerLock(index);
                 lockButton.textContent = layer.locked ? '🔒' : '🔓';
-                lockButton.addEventListener('click', () => {
-                    this.toggleLayerLock(index);
-                    lockButton.textContent = layer.locked ? '🔒' : '🔓';
-                });
-                //r_tab.appendChild(lockButton);
-                //li.appendChild(lockButton);
-                r_tab.insertBefore(lockButton, buttonContainer);
-                //content_wrapper.insertBefore(lockButton, m_tab);
-            } else {  // グループの場合
-                // グループ展開/折りたたみボタン
+            });
+            //r_tab.appendChild(lockButton);
+            //li.appendChild(lockButton);
+            r_tab.insertBefore(lockButton, buttonContainer);
+            //content_wrapper.insertBefore(lockButton, m_tab);
+        
+        
+            if (layer instanceof LayerGroup) {
                 const toggleButton = document.createElement('button');
                 toggleButton.textContent = layer.expanded ? '▼' : '▶';
                 toggleButton.addEventListener('click', () => {
                     layer.expanded = !layer.expanded;
                     this.updateLayerList();
                 });
-                content_wrapper.insertBefore(toggleButton, nameSpan);
-            }
+                li.insertBefore(toggleButton, nameSpan);
+
+                if (layer.expanded) {
+                    layer.layers.forEach(subLayer => {
+                        li.appendChild(createLayerItem(subLayer, indent + 1));
+                    });
+                }
+            }                
+            // // グループ展開/折りたたみボタン
+            // const toggleButton = document.createElement('button');
+            // toggleButton.textContent = layer.expanded ? '▼' : '▶';
+            // toggleButton.addEventListener('click', () => {
+            //     layer.expanded = !layer.expanded;
+            //     this.updateLayerList();
+            // });
+            // content_wrapper.insertBefore(toggleButton, nameSpan);
+            
 
        
 
@@ -359,6 +504,8 @@ class LayerManager {
         renderLayers(this.layers);
     }
 
+    //#region draw
+
     // 再帰的にレイヤーを描画するメソッド
     drawLayers(ctx) {
         const drawLayer = (layer) => {
@@ -378,6 +525,8 @@ class LayerManager {
         this.layers.forEach(drawLayer);
     }
 
+    //#endregion draw
+
 }
 
 
@@ -386,6 +535,18 @@ class LayerManager {
 
 //#region レイヤーハンドラ
 
+
+function handleClearGrid() {
+    const layerManager = LayerManager.getInstance();
+    layerManager.clearGrid();
+    grid.draw();
+}
+
+function handleClearCurrentLayer() {
+    const layerManager = LayerManager.getInstance();
+    layerManager.clearCurrentLayer();
+    grid.draw();
+}
 
 //draw不要操作
 //Layer以外のリネームができても良い

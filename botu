@@ -1,0 +1,49 @@
+
+
+//#region 実験的
+
+// 元のCSSを保存するオブジェクト
+const originalStyles = {};
+
+// 初期のCSSを保存する関数
+function saveOriginalCSS() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
+        originalStyles[id] = {};
+        const computedStyle = getComputedStyle(element);
+        for (let prop of computedStyle) {
+            originalStyles[id][prop] = computedStyle.getPropertyValue(prop);
+        }
+    }
+}
+
+// すべてのDOMのflexを解除する関数
+function removeAllFlex() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        if (getComputedStyle(element).display === 'flex') {
+            element.style.display = 'block';
+        }
+    }
+}
+
+// CSSを元の状態に戻す関数
+function restoreOriginalCSS() {
+    const allElements = document.getElementsByTagName('*');
+    for (let element of allElements) {
+        const id = element.id || element.tagName + Array.from(element.parentNode.children).indexOf(element);
+        if (originalStyles[id]) {
+            for (let prop in originalStyles[id]) {
+                element.style[prop] = originalStyles[id][prop];
+            }
+        }
+    }
+}
+
+// 初期化時に元のCSSを保存
+// saveOriginalCSS();
+// document.addEventListener("DOMContentLoaded", removeAllFlex);
+
+
+//#endregion

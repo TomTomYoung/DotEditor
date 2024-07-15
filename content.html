@@ -174,13 +174,38 @@
                         <h3>Outpt Controls</h3>
                         <!-- ここからたたむ -->
                         <div class="controls-content">
+
                             <div class="output-container">
+
+                                <h4 style="border: 1px solid black;">Output From</h4>                                
+                                <select id="outputTargetSelect">
+                                    <option value="grid">Main Grid</option>                                    
+                                    <option value="layer_current">Current Layer</option>                                    
+                                    <option value="palette_current">Current Palette</option>
+                                    <option value="layer_id">Layer By ID</option>
+                                    <option value="layer_name">Layer By Name</option>
+                                    <option value="palette_id">Palette By ID</option>
+                                    <option value="palette_name">Palette By Name</option>                                    
+                                </select>
+
+                                <h4 style="border: 1px solid black;">String Output</h4>          
+                                
+                                
+                                <div>
+                                    <label for="syncOutputObjBox">Sync To Changes</label>
+                                    <input type="checkbox" id="syncOutputObjBox" checked>
+                                </div>                                
                                 <div class="output-box">
                                     <h3>カラーオブジェクト出力</h3>
                                     <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
                                     <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
                                     <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
                                 </div>
+
+                                <div>
+                                    <label for="syncOutputHexBox">Sync To Changes</label>
+                                    <input type="checkbox" id="syncOutputHexBox" checked>
+                                </div>                                
                                 <div class="output-box">
                                     <h3>16進数配列出力</h3>
                                     <textarea id="hexOutput" class="output-textarea" readonly></textarea>
@@ -341,12 +366,21 @@
                     <!-- ここからたたむ -->
                     <div class="controls-content">
                         <div id="layerControls">
-                            <button id="addLayerBtn" class="layerControls-btn">Add Layer</button>
-                            <button id="removeLayerBtn" class="layerControls-btn">Remove Layer</button>
-                            <button id="showSelectedLayerBtn" class="layerControls-btn">Show Only Selected</button>
+                            <button onclick="handleClearGrid()">Clear Grid</button>
+                            <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
+                            <button onclick="grid.addLayer()">Add Layer</button>                    
+                            <button onclick="grid.removeLayer()">Remove Layer</button>
+                            <button onclick="handleShowOnlySelectedLayer()">Show Only Selected</button>
+                            <button onclick="handleRenameCurrentLayer()">Rename Layer</button>
+                            <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
+                            <button onclick="mergeCurrentLayer()">Merge Layer</button>
+
+                            <!-- <button id="addLayerBtn" class="layerControls-btn">Add Layer</button> -->
+                            <!-- <button id="removeLayerBtn" class="layerControls-btn">Remove Layer</button> -->
+                            <!-- <button id="showSelectedLayerBtn" class="layerControls-btn">Show Only Selected</button>
                             <button id="renameLayerBtn" class="layerControls-btn">Rename Layer</button>
                             <button id="copyLayerBtn" class="layerControls-btn">Copy Layer</button>
-                            <button id="mergeLayerBtn" class="layerControls-btn">Merge Layer</button>
+                            <button id="mergeLayerBtn" class="layerControls-btn">Merge Layer</button> -->
                             <ul id="layerList"></ul>
                         </div>
                     </div>
@@ -432,9 +466,21 @@
                         <div id="processingControls">
 
                             <h4 style="border: 1px solid black;">Apply To</h4>                            
-                            <select id="processTargetSelect">
+                            <!-- <select id="processTargetSelect">
                                 <option value="">Select target</option>
-                            </select>
+                            </select> -->
+
+                            <select id="processTargetSelect">
+                                <option value="grid_main">Main Grid</option>
+                                <option value="layer_current" selected>Current Layer</option>
+                                <option value="palette_current">Current Palette</option>
+                                <option value="selection">Selection</option>
+                                <option value="layer_id">Layer By ID</option>
+                                <option value="layer_name">Layer By Name</option>
+                                <option value="palette_id">Palette By ID</option>
+                                <option value="palette_name">Palette By Name</option>                                
+                                
+                            </select>                            
 
                             <h4 style="border: 1px solid black;">Color Processing</h4>                            
                             <div>

@@ -115,3 +115,64 @@ function adjustHSB(color, hAdjust, sAdjust, bAdjust) {
 
 //#endregion
 
+
+
+//既にJavaScriptオブジェクトであること
+function convertJsonToColors(jsonData) {
+    return jsonData.map(color => new Color(color.r, color.g, color.b, color.a));
+}
+//既にJavaScript配列であること
+function convertHexToColors(hexArray) {
+    return hexArray.map(hex => {
+        const [r, g, b] = hexToRgb(hex);
+        return new Color(r, g, b);
+    });
+}
+
+function convertJsonTextToColors(jsonDataText) {
+    const data = JSON.parse(jsonDataText);
+    return data.map(color => new Color(color.r, color.g, color.b, color.a));
+}
+
+function hexToRgbArray(hex) {
+    hex = hex.replace('#', '');
+    let bigint = parseInt(hex, 16);
+    let r = (bigint >> 16) & 255;
+    let g = (bigint >> 8) & 255;
+    let b = bigint & 255;
+    return [r, g, b];
+}
+
+function convertHexTextToColors(hexDataText) {
+    const data = JSON.parse(hexDataText);
+    return data.map(hex => {
+        const [r, g, b] = hexToRgbArray(hex);
+        return new Color(r, g, b);
+    });
+}
+
+function isJsonString(str) {
+    try {
+        JSON.parse(str);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+function isHexColor(str) {
+    const hexRegex = /^#([0-9A-Fa-f]{6})$/;
+    return hexRegex.test(str);
+}
+
+function detectInputType(input) {
+    if (isJsonString(input)) {
+        return 'json';
+    } else if (isHexColor(input)) {
+        return 'hex';
+    } else {
+        return 'unknown';
+    }
+}
+
+
