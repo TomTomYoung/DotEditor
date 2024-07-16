@@ -540,7 +540,7 @@ class LayerManager {
         }
     }
 
-    findLayerAndParent(layerId, parent = null, layers = this.layers) {
+    findLayerAndParent(layerId, parent = this, layers = this.layers) {
         for (let i = 0; i < layers.length; i++) {
             if (layers[i].id === layerId) {
                 return { layer: layers[i], parent, index: i };
@@ -552,6 +552,20 @@ class LayerManager {
         }
         return { layer: null, parent: null, index: -1 };
     }    
+
+    findParent(layerId, parent = this) {
+        for (let i = 0; i < parent.layers.length; i++) {
+            if (parent.layers[i].id === layerId) {
+                return parent;
+            }
+            if (parent.layers[i] instanceof LayerGroup) {
+                const result = this.findParent(layerId, parent.layers[i]);
+                if (result) return result;
+            }
+        }
+        return null;
+    }    
+
 
     //ドラッグアンドドロップ用
     // moveLayer(draggedId, targetId) {
@@ -573,16 +587,49 @@ class LayerManager {
     //     this.updateLayerList();
     // }    
 
-    findParent(layerId, parent = this) {
-        for (const layer of parent.layers) {
-            if (layer.id === layerId) return parent;
-            if (layer instanceof LayerGroup) {
-                const found = this.findParent(layerId, layer);
-                if (found) return found;
-            }
-        }
-        return null;
-    }
+    // findParent(layerId, parent = this) {
+    //     for (const layer of parent.layers) {
+    //         if (layer.id === layerId) return parent;
+    //         if (layer instanceof LayerGroup) {
+    //             const found = this.findParent(layerId, layer);
+    //             if (found) return found;
+    //         }
+    //     }
+    //     return null;
+    // }
+
+    // findParent(parentId, parent = this) {
+    //     for (const layer of parent.layers) {
+    //         if (layer.id === parentId) {
+    //             if (layer instanceof LayerGroup) {
+    //                 return parent;
+    //             }
+    //         }
+    //         else if (layer instanceof LayerGroup) {
+    //             const found = this.findParent(parentId, layer);
+    //             if (found) return found;
+    //         }
+    //     }
+    //     return null;
+    // }    
+
+    // findParentById(parentId, parent = this) {
+    //     if (!parent.layers || !Array.isArray(parent.layers)) {
+    //         return null;
+    //     }
+    
+    //     for (const layer of parent.layers) {
+    //         if (layer instanceof LayerGroup) {
+    //             if (layer.id === parentId) {
+    //                 return parent;
+    //             }
+    
+    //             const found = this.findParentById(parentId, layer);
+    //             if (found) return found;
+    //         }
+    //     }
+    //     return null;
+    // }    
 
     moveLayerToGroup(layerId, groupId) {
         const layer = this.findLayer(layerId);
@@ -787,7 +834,7 @@ class LayerManager {
             radio.name = 'layer';            
             radio.checked = layer.id === this.currentLayerId;
             radio.addEventListener('change', () => this.setCurrentLayer(layer.id));
-            li.appendChild(radio);            
+            left_tab.appendChild(radio);            
             //#endregion レイヤー選択ラジオボタン
 
             //#region レイヤー操作ボタン
