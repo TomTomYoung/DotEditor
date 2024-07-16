@@ -439,6 +439,7 @@ class LayerManager {
     }
 
 
+    //上下のレイヤーを得る
     getAdjacentLayer(currentLayerId, direction) {
         const path = this.getLayerPath(currentLayerId);
         if (path.length === 0) return null;
@@ -475,6 +476,9 @@ class LayerManager {
         return null;
     }
 
+    //深さ優先で最初にたどり着く葉ノード
+    //LayerまたはLayer配列が空のLayerGroup
+    //多分上方向移動時、Groupから抜ける動作
     getLastDescendant(path) {
         let layer = this.getLayerByPath(path);
         while (layer instanceof LayerGroup && layer.layers.length > 0) {
@@ -483,7 +487,7 @@ class LayerManager {
         }
         return layer;
     }
-
+    //多分下方向移動時、Groupから抜ける動作
     getNextLayerInParent(path) {
         while (path.length > 1) {
             path.pop();
@@ -592,6 +596,7 @@ class LayerManager {
             }
 
             this.currentLayerId = newLayer.id;
+            this.currentLayer = newLayer;
             this.updateLayerList(); // UI更新
             return newLayer.id;
         }
@@ -617,6 +622,7 @@ class LayerManager {
 
             this.removeLayer(sourceLayerId);
             this.currentLayerId = targetLayerId;
+            this.currentLayer = targetLayer;
             this.updateLayerList(); // UI更新
             return true;
         }
@@ -837,10 +843,10 @@ function handleClearCurrentLayer() {
 //ただし下手な場合分けは機能不全を起こす
 function handleRenameCurrentLayer() {
 
-    const currentIndex = layerManager.currentLayerIndex;
+    const currentId = layerManager.currentLayerId;
     const newName = prompt('新しいレイヤー名を入力してください:');
     if (newName) {
-        layerManager.renameLayer(currentIndex, newName);
+        layerManager.renameLayer(currentId, newName);
         layerManager.updateLayerList();
     }
 
@@ -858,18 +864,18 @@ function handleRenameCurrentLayer() {
 }
 //ブレンドモードによってはdrawが必要
 function handleCopyCurrentLayer() {
-    const currentIndex = layerManager.currentLayerIndex;
-    const newIndex = layerManager.copyLayer(currentIndex);
+    const currentId = layerManager.currentLayerId;
+    const newIndex = layerManager.copyLayer(currentId);
     if (newIndex !== -1) {
         layerManager.updateLayerList();
         grid.draw();
     }
 }
 
-function mergeCurrentLayer() {
-    const currentIndex = layerManager.currentLayerIndex;
-    if (currentIndex > 0) {
-        if (layerManager.mergeLayers(currentIndex - 1, currentIndex)) {
+function handleMergeCurrentLayer() {
+    const currentId = layerManager.currentLayerId;
+    if (currentId > 0) {
+        if (layerManager.mergeLayers(currentId - 1, currentId)) {
             layerManager.updateLayerList();
             grid.draw();
         }

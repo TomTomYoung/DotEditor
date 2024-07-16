@@ -105,7 +105,8 @@ class Grid {
 
         const action = {
             type: 'setColor',
-            layerIndex: this.layerManager.currentLayerIndex,
+            //layerIndex: this.layerManager.currentLayerIndex,
+            layerId: this.layerManager.currentLayerId,
             row, col,
             oldColor: this.currentLayer.cells[row][col],
             newColor: color
@@ -122,7 +123,8 @@ class Grid {
 
         const action = {
             type: 'setColor',
-            layerIndex: this.layerManager.currentLayerIndex,
+            //layerIndex: this.layerManager.currentLayerIndex,
+            layerId: this.layerManager.currentLayerId,
             row, col,
             oldColor: this.currentLayer.cells[row][col],
             newColor: color
@@ -443,18 +445,18 @@ class Grid {
     addLayer(name = "") {
         //const index = this.layers.indexOf(targetObj.target);
 
-        let retIndex = this.layerManager.currentLayerIndex;
+        let retId = this.layerManager.currentLayerId;
         if(this.currentLayer instanceof LayerGroup) {
             const layer = new Layer(this.rowCount, this.colCount, name || `レイヤー ${this.layerCount}`);            
             this.currentLayer.addLayer(layer);            
         }else{
-            const index = this.layerManager.currentLayerIndex;
+            const index = this.layerManager.currentLayerId;
             const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
-            retIndex=newLayerIndex
+            retId=newLayerIndex
         }
         this.layerManager.updateLayerList();
         this.draw();
-        return retIndex;
+        return retId;
     }
 
     addLayerAt(index, name = "") {

@@ -1282,8 +1282,8 @@ function initHandler(){
                 return;
             }
             if (targetObj.type === 'layer') {
-                const layerIndex = layerManager.currentLayerIndex;
-                grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row => row.map(color => scaleColors([color], factor)[0]));
+                //const layerIndex = layerManager.currentLayerIndex;
+                grid.currentLayer.cells = grid.layers[layerIndex].cells.map(row => row.map(color => scaleColors([color], factor)[0]));
                 grid.draw();
             }
             else if (targetObj.type === 'palette') {
@@ -1339,10 +1339,13 @@ function initHandler(){
             grid.draw();
         } else if (target.type === 'layer') {
             //const layerIndex = parseInt(target.id.split('_')[1]);
-            const layerIndex = layerManager.currentLayerIndex;
-            grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            //const layerIndex = layerManager.currentLayerIndex;
+            grid.currentLayer.cells = grid.currentLayer.cells.map(row =>
                 row.map(color => reduceTopalette([color], palette.colors, includeWhite)[0])
             );
+            // grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            //     row.map(color => reduceTopalette([color], palette.colors, includeWhite)[0])
+            // );
             grid.draw();
         } else if (target.type === 'palette') {
             const targetPalette = paletteManager.getPalette(target.id);
@@ -1374,8 +1377,11 @@ function initHandler(){
             grid.draw();
         } else if (target.type === 'layer') {
             //const layerIndex = parseInt(target.id.split('_')[1]);
-            const layerIndex = layerManager.currentLayerIndex;
-            grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            //const layerIndex = layerManager.currentLayerIndex;
+            // grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            //     row.map(color => rotateColor(color, origin, angle1, angle2))
+            // );
+            grid.currentLayer.cells = grid.currentLayer.cells.map(row =>
                 row.map(color => rotateColor(color, origin, angle1, angle2))
             );
             grid.draw();
@@ -1424,8 +1430,11 @@ function initHandler(){
             grid.draw();
         } else if (target.type === 'layer') {
             //const layerIndex = parseInt(target.id.split('_')[1]);
-            const layerIndex = layerManager.currentLayerIndex;
-            grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            // const layerIndex = layerManager.currentLayerIndex;
+            // grid.layers[layerIndex].cells = grid.layers[layerIndex].cells.map(row =>
+            //     row.map(color => rotateFunction(color, origin, angle))
+            // );
+            grid.currentLayer.cells = grid.currentLayer.cells.map(row =>
                 row.map(color => rotateFunction(color, origin, angle))
             );
             grid.draw();
