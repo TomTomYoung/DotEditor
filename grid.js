@@ -443,24 +443,28 @@ class Grid {
 
     //CurrentLayerの次に
     addLayer(name = "") {
-        //const index = this.layers.indexOf(targetObj.target);
+        const currentId = this.layerManager.currentLayerId;        
+        const parent = this.layerManager.findParent(currentId);
+        const parentId = parent.id;
+        let retId = currentId;
 
-        let retId = this.layerManager.currentLayerId;
         if(this.currentLayer instanceof LayerGroup) {
-            const layer = new Layer(this.rowCount, this.colCount, name || `レイヤー ${this.layerCount}`);            
+            const layer = new Layer(this.rowCount, this.colCount, name || `レイヤー ${this.layerManager.layerCount}`);            
+            this.layerManager.layerCount++;
             this.currentLayer.addLayer(layer);            
         }else{
-            const index = this.layerManager.currentLayerId;
-            const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index+1, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
-            retId=newLayerIndex
+            const id = this.layerManager.currentLayerId;
+            const {newLayer, newLayerIndex: newLayerId} = this.layerManager.createLayerAtNext(this.rowCount, this.colCount, name, currentId, parentId);
+            retId=newLayerId
         }
         this.layerManager.updateLayerList();
         this.draw();
         return retId;
     }
 
-    addLayerAt(index, name = "") {
-        const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index, this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+    //ParentとIndexが既知であること。
+    addLayerAt(index, parentId, name = "") {
+        const {newLayer, newLayerIndex} = this.layerManager.createLayerAt(index, this.rowCount, this.colCount, name, parentId);
         this.layerManager.updateLayerList();
         this.draw();
         return newLayerIndex;
@@ -468,32 +472,30 @@ class Grid {
 
     addLayerAtLast(name = "") {
         //createLayerは末尾に作成する
-        const {newLayer, newLayerIndex} = this.layerManager.createLayer(this.rowCount, this.colCount,  name || `レイヤー ${this.layerCount}`);
+        const {newLayer, newLayerIndex} = this.layerManager.createLayer(this.rowCount, this.colCount, name);
         this.layerManager.updateLayerList();
         this.draw();
         return newLayerIndex;
     }    
-
 
     //CurrentLayerの次に
     addLayerGroup(name = "") {
-
+        const current = this.layerManager.currentLayer;
+        const currentId = this.layerManager.currentLayerId;        
+        const parent = this.layerManager.findParent(currentId);
+        const parentId = parent.id;
         
-        console.log("ok");
+        const index = parent.layers.indexOf(current);
 
-        //const index = this.layers.indexOf(targetObj.target);
-        const index = this.layerManager.currentLayerIndex;
-        const {newLayer, newLayerIndex} = this.layerManager.createLayerGroupAt(index+1, name || `グループ ${this.layerCount}`);
+        const {newLayer, newLayerIndex: newLayerId} = this.layerManager.createLayerGroupAt(index+1, name, parentId);
         this.layerManager.updateLayerList();
         this.draw();
-
-        console.log(newLayer);
         
-        return newLayerIndex;
+        return newLayerId;
     }    
 
-    removeLayer(index) {
-        this.layerManager.removeLayer(index);
+    removeLayer(id) {
+        this.layerManager.removeLayer(id);
         this.layerManager.updateLayerList();
         this.draw();
     }

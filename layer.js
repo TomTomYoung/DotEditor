@@ -170,19 +170,25 @@ class LayerManager {
         return { newLayer: layer, newLayerId: layer.id };
     }
 
-    //Insertと違い、Layer作成から実行
-    createLayerAt(index, rowCount, colCount, name = "", parentId = null) {
+    createLayerAtNext(rowCount, colCount, name = "", currentId, parentId = null) {
         this.layerCount++;
+
+        const current = this.findLayer(currentId);
+
         const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
         if (parentId) {
             const parent = this.findLayer(parentId);
             if (parent instanceof LayerGroup) {
-                parent.layers.splice(index, 0, layer);
+                const currentIndex = parent.layers.indexOf(current);
+                parent.layers.splice(currentIndex, 0, layer);
             } else {
                 throw new Error("Parent is not a LayerGroup");
             }
         } else {
-            this.layers.splice(index, 0, layer);
+            const currentIndex = this.layers.indexOf(current);
+            this.layers.splice(currentIndex, 0, layer);
+
+            //this.layers.push(layer);
         }
         this.currentLayerId = layer.id;
         this.currentLayer = layer;
@@ -207,6 +213,53 @@ class LayerManager {
         return { newGroup: group, newGroupId: group.id };
     }
 
+    createLayerGroupAtNext(name = "", currentId, parentId = null) {
+        this.layerCount++;
+
+        const current = this.findLayer(currentId);
+        // const current = this.currentLayer.id;
+        
+        const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+        
+        if (parentId) {//LayerGroupである
+            const parent = this.findLayer(parentId);
+            if (parent instanceof LayerGroup) {
+                const index = parent.layers.indexOf(current);
+                parent.layers.splice(index, 0, group);
+            } else {
+                throw new Error("Parent is not a LayerGroup");
+            }
+        } else {
+            const index = this.layers.indexOf(current);
+            this.layers.splice(index, 0, group);
+        }
+        this.currentLayerId = group.id;
+        this.currentLayer = group;
+        return { newGroup: group, newGroupId: group.id };
+    }
+
+
+    //ParentとIndexが既知の時
+    // //Insertと違い、Layer作成から実行
+    createLayerAt(index, rowCount, colCount, name = "", parentId = null) {
+        this.layerCount++;
+        const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
+        if (parentId) {
+            const parent = this.findLayer(parentId);
+            if (parent instanceof LayerGroup) {
+                parent.layers.splice(index, 0, layer);
+            } else {
+                throw new Error("Parent is not a LayerGroup");
+            }
+        } else {
+            this.layers.splice(index, 0, layer);
+        }
+        this.currentLayerId = layer.id;
+        this.currentLayer = layer;
+        return { newLayer: layer, newLayerId: layer.id };
+    }
+
+    //ParentとIndexが既知の時
     createLayerGroupAt(index, name = "", parentId = null) {
         this.layerCount++;
         const group = new LayerGroup(name || `グループ ${this.layerCount}`);
@@ -439,6 +492,15 @@ class LayerManager {
     }
 
 
+    getNext(currentLayerId){
+        return this.getAdjacentLayer(currentLayerId, "down");
+    }
+
+    //upがindex-1です。
+    getPrev(currentLayerId){
+        return this.getAdjacentLayer(currentLayerId, "up");
+    }
+
     //上下のレイヤーを得る
     getAdjacentLayer(currentLayerId, direction) {
         const path = this.getLayerPath(currentLayerId);
@@ -605,7 +667,7 @@ class LayerManager {
 
     mergeLayers(targetLayerId, sourceLayerId) {
         const targetLayer = this.findLayer(targetLayerId);
-        const sourceLayer = this.findLayer(sourceLayerId);
+        const sourceLayer = this.findLayer(sourceLayerId);            
 
         if (targetLayer && sourceLayer && 
             !(targetLayer instanceof LayerGroup) && 
@@ -619,6 +681,8 @@ class LayerManager {
                     targetLayer.cells[row][col] = applyBlendMode(baseColor, blendColor, sourceLayer.blendMode);
                 }
             }
+
+            console.log("remove temae");
 
             this.removeLayer(sourceLayerId);
             this.currentLayerId = targetLayerId;
@@ -873,9 +937,22 @@ function handleCopyCurrentLayer() {
 }
 
 function handleMergeCurrentLayer() {
+    
+    const current = layerManager.currentLayer;
     const currentId = layerManager.currentLayerId;
-    if (currentId > 0) {
-        if (layerManager.mergeLayers(currentId - 1, currentId)) {
+    const parent = layerManager.findParent(currentId);
+    const parentId = parent.id;
+
+    let index = -1;
+    if(parent){
+        index = parent.layers.indexOf(current);
+    }
+    else{
+        index = this.layers.indexOf(current);
+    }
+
+    if (index > 0) {
+        if (layerManager.mergeLayers(layerManager.getPrev(currentId).id, currentId)) {
             layerManager.updateLayerList();
             grid.draw();
         }
