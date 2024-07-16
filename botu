@@ -47,3 +47,155 @@ function restoreOriginalCSS() {
 
 
 //#endregion
+
+
+
+//#index layerManager
+
+    //末尾に作成
+    // createLayer(rowCount, colCount, name = "") {
+    //     this.layerCount++;
+    //     const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
+    //     this.layers.push(layer);
+    //     this.currentLayerIndex = this.layers.length - 1;
+    //     this.currentLayerId = layer.id;
+    //     return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
+    // }
+    // //指定位置に作成
+    // createLayerAt(index, rowCount, colCount, name = "") {
+    //     this.layerCount++;
+    //     const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
+    //     this.layers.splice(index, 0, layer);
+    //     this.currentLayerIndex = index;
+    //     this.currentLayerId = layer.id;
+    //     return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
+    // }
+    // createLayerGroup(name = "") {        
+    //     this.layerCount++;
+    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+    //     this.layers.push(group);
+    //     this.currentLayerIndex = this.layers.length - 1;
+    //     this.currentLayerId = group.id;        
+    //     return this.layers.length - 1;
+    // }
+    // createLayerGroupAt(index, name = "") {        
+    //     this.layerCount++;
+    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+    //     this.layers.splice(index, 0, group);
+    //     this.currentLayerIndex = index;
+    //     this.currentLayerId = group.id;  
+    //     return {newLayer:group, newLayerIndex:this.currentLayerIndex};
+
+    //     // this.layers.push(group);
+    //     // return this.layers.length - 1;
+    // }    
+
+    // addLayerToGroup(layerIndex, groupIndex) {
+    //     if (layerIndex >= 0 && layerIndex < this.layers.length &&
+    //         groupIndex >= 0 && groupIndex < this.layers.length &&
+    //         this.layers[groupIndex] instanceof LayerGroup) {
+
+    //         const layer = this.layers.splice(layerIndex, 1)[0];
+    //         this.layers[groupIndex].addLayer(layer);
+
+    //         //Group内部に立ち入らない
+    //         this.currentLayerIndex = groupIndex;
+    //         this.currentLayerId = this.layers[groupIndex].id;  
+    //     }
+    // }
+
+    // InsertLayer(index, layer){
+    //     this.layerCount++;
+    //     this.layers.splice(index, 0, layer);
+    //     this.currentLayerIndex = index;
+    //     this.currentLayerId = layer.id;
+    // }
+
+    // removeLayer(index) {
+    //     if (this.layers.length > 1 && index >= 0 && index < this.layers.length) {
+    //         this.layers.splice(index, 1);
+    //         this.currentLayerIndex = Math.min(this.currentLayerIndex, this.layers.length - 1);
+    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
+    //     }
+    // }
+    // removeLayerById(id) {
+    //     this.layers = this.layers.filter(layer => {
+    //         if (layer instanceof LayerGroup) {
+    //             layer.removeLayerById(id);
+    //             return true;
+    //         }            
+    //         //当該id以外を返す（結果当該idを削除）
+    //         return layer.id !== id;
+    //     });
+
+    //     this.currentLayerIndex = Math.min(this.currentLayerIndex, this.layers.length - 1);
+    //     this.currentLayerId = this.layers[this.currentLayerIndex].id;
+
+    //     //currentLayerIdが存在する場合
+    //     // if (this.currentLayerId === id) {
+    //     //     this.currentLayerId = this.layers[0]?.id || null;
+    //     // }
+    // }
+
+    //ボタン用
+    // moveLayerUp(index) {
+    //     if (index > 0 && index < this.layers.length) {
+    //         [this.layers[index], this.layers[index - 1]] = [this.layers[index - 1], this.layers[index]];
+    //         this.currentLayerIndex = index - 1;
+    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
+    //     }
+    // }
+    // //ボタン用
+    // moveLayerDown(index) {
+    //     if (index >= 0 && index < this.layers.length - 1) {
+    //         [this.layers[index], this.layers[index + 1]] = [this.layers[index + 1], this.layers[index]];
+    //         this.currentLayerIndex = index + 1;
+    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
+    //     }
+    // }
+
+
+
+    // renameLayer(index, newName) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         this.layers[index].name = newName;
+    //     }
+    // }
+
+    // copyLayer(index) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         const originalLayer = this.layers[index];
+    //         const newLayer = new Layer(originalLayer.cells.length, originalLayer.cells[0].length, `${originalLayer.name} (Copy)`);
+    //         newLayer.cells = JSON.parse(JSON.stringify(originalLayer.cells));
+    //         newLayer.blendMode = originalLayer.blendMode;
+    //         newLayer.visible = originalLayer.visible;
+    //         this.layers.push(newLayer);
+    //         return this.layers.length - 1; // 新しいレイヤーのインデックスを返す
+    //     }
+    //     return -1;
+    // }
+
+    // mergeLayers(targetIndex, sourceIndex) {
+    //     if (targetIndex >= 0 && targetIndex < this.layers.length &&
+    //         sourceIndex >= 0 && sourceIndex < this.layers.length &&
+    //         targetIndex !== sourceIndex) {
+    //         const targetLayer = this.layers[targetIndex];
+    //         const sourceLayer = this.layers[sourceIndex];
+
+    //         for (let row = 0; row < targetLayer.cells.length; row++) {
+    //             for (let col = 0; col < targetLayer.cells[0].length; col++) {
+    //                 const baseColor = targetLayer.cells[row][col];
+    //                 const blendColor = sourceLayer.cells[row][col];
+    //                 targetLayer.cells[row][col] = applyBlendMode(baseColor, blendColor, sourceLayer.blendMode);
+    //             }
+    //         }
+
+    //         this.layers.splice(sourceIndex, 1);
+    //         this.currentLayerIndex = targetIndex;
+    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
+    //         return true;
+    //     }
+    //     return false;
+    // }
+
+//#endregion

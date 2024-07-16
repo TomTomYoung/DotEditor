@@ -74,7 +74,8 @@ class LayerManager {
             return LayerManager.instance;
         }
         this.layers = [];
-        this.currentLayerIndex = -1;
+        //this.currentLayerIndex = -1;
+        this.currentLayer = null;
         this.currentLayerId = -1;
         this.layerCount = 0;
 
@@ -88,14 +89,20 @@ class LayerManager {
         return LayerManager.instance;
     }
 
-    getCurrentLayer() {
-        return this.layers[this.currentLayerIndex];
+    getCurrentLayer() {        
+        return this.currentLayer;
+        //return this.layers[this.currentLayerIndex];
     }
 
-    setCurrentLayerIndex(index) {
-        if (index >= 0 && index < this.layers.length) {
-            this.currentLayerIndex = index;
-        }
+    // setCurrentLayerIndex(index) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         this.currentLayerIndex = index;
+    //     }
+    // }
+
+    setCurrentLayer(layer, id){
+        this.currentLayer = layer;
+        this.currentLayerId = id;
     }
 
     getLayerCount() {
@@ -108,7 +115,8 @@ class LayerManager {
 
     reset() {
         this.layers = [];
-        this.currentLayerIndex = -1;
+        // this.currentLayerIndex = -1;
+        this.currentLayer = null;
         this.currentLayerId = -1;
         this.layerCount = 0;
     }
@@ -142,57 +150,7 @@ class LayerManager {
     //#endregion reset/clear
 
     //#region create/add/insert/remove
-    //末尾に作成
-    // createLayer(rowCount, colCount, name = "") {
-    //     this.layerCount++;
-    //     const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
-    //     this.layers.push(layer);
-    //     this.currentLayerIndex = this.layers.length - 1;
-    //     this.currentLayerId = layer.id;
-    //     return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
-    // }
-    // //指定位置に作成
-    // createLayerAt(index, rowCount, colCount, name = "") {
-    //     this.layerCount++;
-    //     const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
-    //     this.layers.splice(index, 0, layer);
-    //     this.currentLayerIndex = index;
-    //     this.currentLayerId = layer.id;
-    //     return {newLayer:layer, newLayerIndex:this.currentLayerIndex};
-    // }
-    // createLayerGroup(name = "") {        
-    //     this.layerCount++;
-    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
-    //     this.layers.push(group);
-    //     this.currentLayerIndex = this.layers.length - 1;
-    //     this.currentLayerId = group.id;        
-    //     return this.layers.length - 1;
-    // }
-    // createLayerGroupAt(index, name = "") {        
-    //     this.layerCount++;
-    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
-    //     this.layers.splice(index, 0, group);
-    //     this.currentLayerIndex = index;
-    //     this.currentLayerId = group.id;  
-    //     return {newLayer:group, newLayerIndex:this.currentLayerIndex};
 
-    //     // this.layers.push(group);
-    //     // return this.layers.length - 1;
-    // }    
-
-    // addLayerToGroup(layerIndex, groupIndex) {
-    //     if (layerIndex >= 0 && layerIndex < this.layers.length &&
-    //         groupIndex >= 0 && groupIndex < this.layers.length &&
-    //         this.layers[groupIndex] instanceof LayerGroup) {
-
-    //         const layer = this.layers.splice(layerIndex, 1)[0];
-    //         this.layers[groupIndex].addLayer(layer);
-
-    //         //Group内部に立ち入らない
-    //         this.currentLayerIndex = groupIndex;
-    //         this.currentLayerId = this.layers[groupIndex].id;  
-    //     }
-    // }
 
     createLayer(rowCount, colCount, name = "", parentId = null) {
         this.layerCount++;
@@ -208,9 +166,11 @@ class LayerManager {
             this.layers.push(layer);
         }
         this.currentLayerId = layer.id;
+        this.currentLayer = layer;
         return { newLayer: layer, newLayerId: layer.id };
     }
 
+    //Insertと違い、Layer作成から実行
     createLayerAt(index, rowCount, colCount, name = "", parentId = null) {
         this.layerCount++;
         const layer = new Layer(rowCount, colCount, name || `レイヤー ${this.layerCount}`);
@@ -225,6 +185,7 @@ class LayerManager {
             this.layers.splice(index, 0, layer);
         }
         this.currentLayerId = layer.id;
+        this.currentLayer = layer;
         return { newLayer: layer, newLayerId: layer.id };
     }
 
@@ -242,6 +203,7 @@ class LayerManager {
             this.layers.push(group);
         }
         this.currentLayerId = group.id;
+        this.currentLayer = group;
         return { newGroup: group, newGroupId: group.id };
     }
 
@@ -259,54 +221,9 @@ class LayerManager {
             this.layers.splice(index, 0, group);
         }
         this.currentLayerId = group.id;
+        this.currentLayer = group;
         return { newGroup: group, newGroupId: group.id };
     }
-
-    addLayerToGroup(layerId, groupId) {
-        const layer = this.findLayer(layerId);
-        const group = this.findLayer(groupId);
-
-        if (layer && group instanceof LayerGroup) {
-            this.removeLayer(layerId);
-            group.layers.push(layer);
-            this.currentLayerId = groupId;
-        } else {
-            throw new Error("Invalid layer or group");
-        }
-    }
-
-    // InsertLayer(index, layer){
-    //     this.layerCount++;
-    //     this.layers.splice(index, 0, layer);
-    //     this.currentLayerIndex = index;
-    //     this.currentLayerId = layer.id;
-    // }
-
-    // removeLayer(index) {
-    //     if (this.layers.length > 1 && index >= 0 && index < this.layers.length) {
-    //         this.layers.splice(index, 1);
-    //         this.currentLayerIndex = Math.min(this.currentLayerIndex, this.layers.length - 1);
-    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
-    //     }
-    // }
-    // removeLayerById(id) {
-    //     this.layers = this.layers.filter(layer => {
-    //         if (layer instanceof LayerGroup) {
-    //             layer.removeLayerById(id);
-    //             return true;
-    //         }            
-    //         //当該id以外を返す（結果当該idを削除）
-    //         return layer.id !== id;
-    //     });
-
-    //     this.currentLayerIndex = Math.min(this.currentLayerIndex, this.layers.length - 1);
-    //     this.currentLayerId = this.layers[this.currentLayerIndex].id;
-
-    //     //currentLayerIdが存在する場合
-    //     // if (this.currentLayerId === id) {
-    //     //     this.currentLayerId = this.layers[0]?.id || null;
-    //     // }
-    // }
 
     insertLayer(parentId, index, layer) {
         this.layerCount++;
@@ -314,6 +231,7 @@ class LayerManager {
         if (parent instanceof LayerGroup || parent === this) {
             parent.layers.splice(index, 0, layer);
             this.currentLayerId = layer.id;
+            this.currentLayer = layer;
         }
     }
 
@@ -338,32 +256,114 @@ class LayerManager {
             if (this.currentLayerId === id) {
                 const flatLayers = this.getFlattenedLayers();
                 this.currentLayerId = flatLayers.length > 0 ? flatLayers[0].id : null;
+                this.currentLayer = this.findLayer(this.currentLayerId);
             }
         }
     }
 
-    getFlattenedLayers() {
-        const flattenLayers = (layers) => {
-            return layers.reduce((acc, layer) => {
-                if (layer instanceof LayerGroup) {
-                    return [...acc, ...flattenLayers(layer.layers)];
-                }
-                return [...acc, layer];
-            }, []);
-        };
-        return flattenLayers(this.layers);
-    }
 
-    moveLayer(id, targetParentId, targetIndex) {
-        const layer = this.findLayer(id);
-        if (!layer) return;
 
-        this.removeLayer(id);
-        this.insertLayer(targetParentId, targetIndex, layer);
-    }
 
 
     //#endregion create/add/insert/remove
+
+
+    //#region move
+
+    // Currentのみの切り替え
+    moveSelectionUp() {
+        const upperLayer = this.getAdjacentLayer(this.currentLayerId, 'up');
+        if (upperLayer) {
+            //this.setCurrentLayer(upperLayer.id);
+            this.currentLayer = upperLayer;
+            this.currentLayerId = upperLayer.id;
+            console.log('Moved selection up to:', upperLayer.name);
+        } else {
+            console.log('Already at the top layer');
+        }
+    }
+
+    moveSelectionDown() {
+        const lowerLayer = this.getAdjacentLayer(this.currentLayerId, 'down');
+        if (lowerLayer) {
+            // this.setCurrentLayer(lowerLayer.id);
+            this.currentLayer = lowerLayer;
+            this.currentLayerId = lowerLayer.id;            
+            console.log('Moved selection down to:', lowerLayer.name);
+        } else {
+            console.log('Already at the bottom layer');
+        }
+    }    
+
+
+
+
+    //レイヤーをGroupの末尾に移動
+    moveLayerToGroup(layerId, groupId) {
+        const layer = this.findLayer(layerId);
+        const group = this.findLayer(groupId);
+
+        if (layer && group instanceof LayerGroup) {
+                        
+            this.removeLayer(layerId);
+            group.layers.push(layer);
+
+            this.currentLayer = layer;
+            this.currentLayerId = layer.id;
+        } else {
+            throw new Error("Invalid layer or group");
+        }
+    }
+
+    //既存のレイヤーをGroupの指定位置へ移動
+    moveLayerToGroupAt(id, targetParentId, targetIndex) {
+        const layer = this.findLayer(id);
+        if (!layer) return;
+        this.removeLayer(id);
+        //insertはcurrentLayerおよびcurrentLayerIdを更新する
+        this.insertLayer(targetParentId, targetIndex, layer);
+    }    
+
+
+
+
+    //順序入れ替え
+    //Groupはまたがない
+    moveLayerUp(layerId) {
+        const { layer, parent, index } = this.findLayerAndParent(layerId);
+        if (layer && parent && index > 0) {
+            parent.layers.splice(index, 1);
+            parent.layers.splice(index - 1, 0, layer);
+            this.currentLayer = layer;
+            this.currentLayerId = layerId;
+        } else if (layer && !parent && index > 0) {
+            // ルートレベルのレイヤー移動
+            this.layers.splice(index, 1);
+            this.layers.splice(index - 1, 0, layer);
+            this.currentLayer = layer;
+            this.currentLayerId = layerId;
+        }
+    }
+
+    moveLayerDown(layerId) {
+        const { layer, parent, index } = this.findLayerAndParent(layerId);
+        if (layer && parent && index < parent.layers.length - 1) {
+            parent.layers.splice(index, 1);
+            parent.layers.splice(index + 1, 0, layer);
+            this.currentLayer = layer;
+            this.currentLayerId = layerId;
+        } else if (layer && !parent && index < this.layers.length - 1) {
+            // ルートレベルのレイヤー移動
+            this.layers.splice(index, 1);
+            this.layers.splice(index + 1, 0, layer);
+            this.currentLayer = layer;
+            this.currentLayerId = layerId;
+        }
+    }
+
+    //#endregion move
+
+    //#region 探索/path
 
     findLayer(id, layers = this.layers) {
         for (const layer of layers) {
@@ -375,6 +375,32 @@ class LayerManager {
         }
         return null;
     }
+
+    findParent(layerId, parent = this) {
+        for (let i = 0; i < parent.layers.length; i++) {
+            if (parent.layers[i].id === layerId) {
+                return parent;
+            }
+            if (parent.layers[i] instanceof LayerGroup) {
+                const result = this.findParent(layerId, parent.layers[i]);
+                if (result) return result;
+            }
+        }
+        return null;
+    }        
+
+    findLayerAndParent(layerId, parent = this, layers = this.layers) {
+        for (let i = 0; i < layers.length; i++) {
+            if (layers[i].id === layerId) {
+                return { layer: layers[i], parent, index: i };
+            }
+            if (layers[i] instanceof LayerGroup) {
+                const result = this.findLayerAndParent(layerId, layers[i], layers[i].layers);
+                if (result.layer) return result;
+            }
+        }
+        return { layer: null, parent: null, index: -1 };
+    }    
 
     // レイヤーの階層構造を考慮したインデックスを取得
     getLayerPath(id) {
@@ -399,7 +425,7 @@ class LayerManager {
         return path;
     }
 
-    // パスに基づいてレイヤーを取得
+    // パス（indexのリスト）に基づいてレイヤーを取得
     getLayerByPath(path) {
         let current = this.layers;
         for (const index of path) {
@@ -471,212 +497,62 @@ class LayerManager {
         return null;
     }
 
-    // 使用例を示すメソッド
-    moveSelectionUp() {
-        const upperLayer = this.getAdjacentLayer(this.currentLayerId, 'up');
-        if (upperLayer) {
-            this.setCurrentLayer(upperLayer.id);
-            console.log('Moved selection up to:', upperLayer.name);
-        } else {
-            console.log('Already at the top layer');
-        }
+    //配列木構造をフラットな配列に変換する
+    getFlattenedLayers() {
+        const flattenLayers = (layers) => {
+            return layers.reduce((acc, layer) => {
+                if (layer instanceof LayerGroup) {
+                    return [...acc, ...flattenLayers(layer.layers)];
+                }
+                return [...acc, layer];
+            }, []);
+        };
+        return flattenLayers(this.layers);
     }
 
-    moveSelectionDown() {
-        const lowerLayer = this.getAdjacentLayer(this.currentLayerId, 'down');
-        if (lowerLayer) {
-            this.setCurrentLayer(lowerLayer.id);
-            console.log('Moved selection down to:', lowerLayer.name);
-        } else {
-            console.log('Already at the bottom layer');
-        }
-    }
+    //#endregion 探索/path
 
 
-    //#region move
 
-    //ボタン用
-    // moveLayerUp(index) {
-    //     if (index > 0 && index < this.layers.length) {
-    //         [this.layers[index], this.layers[index - 1]] = [this.layers[index - 1], this.layers[index]];
-    //         this.currentLayerIndex = index - 1;
-    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
-    //     }
-    // }
-    // //ボタン用
-    // moveLayerDown(index) {
-    //     if (index >= 0 && index < this.layers.length - 1) {
-    //         [this.layers[index], this.layers[index + 1]] = [this.layers[index + 1], this.layers[index]];
-    //         this.currentLayerIndex = index + 1;
-    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
-    //     }
-    // }
-
-    moveLayerUp(layerId) {
-        const { layer, parent, index } = this.findLayerAndParent(layerId);
-        if (layer && parent && index > 0) {
-            parent.layers.splice(index, 1);
-            parent.layers.splice(index - 1, 0, layer);
-            this.currentLayerId = layerId;
-        } else if (layer && !parent && index > 0) {
-            // ルートレベルのレイヤー移動
-            this.layers.splice(index, 1);
-            this.layers.splice(index - 1, 0, layer);
-            this.currentLayerId = layerId;
-        }
-    }
-
-    moveLayerDown(layerId) {
-        const { layer, parent, index } = this.findLayerAndParent(layerId);
-        if (layer && parent && index < parent.layers.length - 1) {
-            parent.layers.splice(index, 1);
-            parent.layers.splice(index + 1, 0, layer);
-            this.currentLayerId = layerId;
-        } else if (layer && !parent && index < this.layers.length - 1) {
-            // ルートレベルのレイヤー移動
-            this.layers.splice(index, 1);
-            this.layers.splice(index + 1, 0, layer);
-            this.currentLayerId = layerId;
-        }
-    }
-
-    findLayerAndParent(layerId, parent = this, layers = this.layers) {
-        for (let i = 0; i < layers.length; i++) {
-            if (layers[i].id === layerId) {
-                return { layer: layers[i], parent, index: i };
-            }
-            if (layers[i] instanceof LayerGroup) {
-                const result = this.findLayerAndParent(layerId, layers[i], layers[i].layers);
-                if (result.layer) return result;
-            }
-        }
-        return { layer: null, parent: null, index: -1 };
-    }    
-
-    findParent(layerId, parent = this) {
-        for (let i = 0; i < parent.layers.length; i++) {
-            if (parent.layers[i].id === layerId) {
-                return parent;
-            }
-            if (parent.layers[i] instanceof LayerGroup) {
-                const result = this.findParent(layerId, parent.layers[i]);
-                if (result) return result;
-            }
-        }
-        return null;
-    }    
-
-
-    //ドラッグアンドドロップ用
-    // moveLayer(draggedId, targetId) {
-    //     const draggedLayer = this.findLayer(draggedId);
-    //     const targetLayer = this.findLayer(targetId);
-
-    //     if (!draggedLayer || !targetLayer) return;
-
-    //     // 同じ親内での移動
-    //     const parent = this.findParent(draggedId) || this;
-    //     const draggedIndex = parent.layers.indexOf(draggedLayer);
-    //     const targetIndex = parent.layers.indexOf(targetLayer);
-
-    //     if (draggedIndex !== -1 && targetIndex !== -1) {
-    //         parent.layers.splice(draggedIndex, 1);
-    //         parent.layers.splice(targetIndex, 0, draggedLayer);
-    //     }
-
-    //     this.updateLayerList();
-    // }    
-
-    // findParent(layerId, parent = this) {
-    //     for (const layer of parent.layers) {
-    //         if (layer.id === layerId) return parent;
-    //         if (layer instanceof LayerGroup) {
-    //             const found = this.findParent(layerId, layer);
-    //             if (found) return found;
-    //         }
-    //     }
-    //     return null;
-    // }
-
-    // findParent(parentId, parent = this) {
-    //     for (const layer of parent.layers) {
-    //         if (layer.id === parentId) {
-    //             if (layer instanceof LayerGroup) {
-    //                 return parent;
-    //             }
-    //         }
-    //         else if (layer instanceof LayerGroup) {
-    //             const found = this.findParent(parentId, layer);
-    //             if (found) return found;
-    //         }
-    //     }
-    //     return null;
-    // }    
-
-    // findParentById(parentId, parent = this) {
-    //     if (!parent.layers || !Array.isArray(parent.layers)) {
-    //         return null;
-    //     }
-    
-    //     for (const layer of parent.layers) {
-    //         if (layer instanceof LayerGroup) {
-    //             if (layer.id === parentId) {
-    //                 return parent;
-    //             }
-    
-    //             const found = this.findParentById(parentId, layer);
-    //             if (found) return found;
-    //         }
-    //     }
-    //     return null;
-    // }    
-
-    moveLayerToGroup(layerId, groupId) {
-        const layer = this.findLayer(layerId);
-        const group = this.findLayer(groupId);
-        
-        if (layer && group instanceof LayerGroup) {
-            // レイヤーを元の位置から削除
-            this.removeLayerById(layerId);
-            // グループに追加
-            group.addLayer(layer);
-            this.updateLayerList();
-        }
-    }
-
-    
-    //#endregion move
 
 
 
     //#region lock, Vis, Opacity
 
-    setLayerOpacity(index, opacity) {
-        if (index >= 0 && index < this.layers.length) {
-            this.layers[index].opacity = Math.max(0, Math.min(1, opacity));
-        }
-    }
+    // setLayerOpacity(index, opacity) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         this.layers[index].opacity = Math.max(0, Math.min(1, opacity));
+    //     }
+    // }
 
-    toggleLayerLock(index) {
-        if (index >= 0 && index < this.layers.length) {
-            this.layers[index].locked = !this.layers[index].locked;
+    setLayerOpacity(id, opacity) {
+        const layer = this.findLayer(id);
+        if(layer){
+            layer.opacity = Math.max(0, Math.min(1, opacity));
         }
-    }
+    }    
 
-    toggleLayerLockById(id) {
+    // toggleLayerLock(index) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         this.layers[index].locked = !this.layers[index].locked;
+    //     }
+    // }
+
+
+    toggleLayerLock(id) {
         const layer = this.findLayer(id);
         if (layer) {
             layer.locked = !layer.locked;
         }
     }    
 
-    toggleLayerVisibility(index) {
-        if (index >= 0 && index < this.layers.length) {
-            this.layers[index].visible = !this.layers[index].visible;
-        }
-    }
+    // toggleLayerVisibility(index) {
+    //     if (index >= 0 && index < this.layers.length) {
+    //         this.layers[index].visible = !this.layers[index].visible;
+    //     }
+    // }
 
-    toggleLayerVisibilityById(id) {
+    toggleLayerVisibility(id) {
         const layer = this.findLayer(id);
         if (layer) {
             layer.visible = !layer.visible;
@@ -687,48 +563,6 @@ class LayerManager {
 
 
 
-
-    // renameLayer(index, newName) {
-    //     if (index >= 0 && index < this.layers.length) {
-    //         this.layers[index].name = newName;
-    //     }
-    // }
-
-    // copyLayer(index) {
-    //     if (index >= 0 && index < this.layers.length) {
-    //         const originalLayer = this.layers[index];
-    //         const newLayer = new Layer(originalLayer.cells.length, originalLayer.cells[0].length, `${originalLayer.name} (Copy)`);
-    //         newLayer.cells = JSON.parse(JSON.stringify(originalLayer.cells));
-    //         newLayer.blendMode = originalLayer.blendMode;
-    //         newLayer.visible = originalLayer.visible;
-    //         this.layers.push(newLayer);
-    //         return this.layers.length - 1; // 新しいレイヤーのインデックスを返す
-    //     }
-    //     return -1;
-    // }
-
-    // mergeLayers(targetIndex, sourceIndex) {
-    //     if (targetIndex >= 0 && targetIndex < this.layers.length &&
-    //         sourceIndex >= 0 && sourceIndex < this.layers.length &&
-    //         targetIndex !== sourceIndex) {
-    //         const targetLayer = this.layers[targetIndex];
-    //         const sourceLayer = this.layers[sourceIndex];
-
-    //         for (let row = 0; row < targetLayer.cells.length; row++) {
-    //             for (let col = 0; col < targetLayer.cells[0].length; col++) {
-    //                 const baseColor = targetLayer.cells[row][col];
-    //                 const blendColor = sourceLayer.cells[row][col];
-    //                 targetLayer.cells[row][col] = applyBlendMode(baseColor, blendColor, sourceLayer.blendMode);
-    //             }
-    //         }
-
-    //         this.layers.splice(sourceIndex, 1);
-    //         this.currentLayerIndex = targetIndex;
-    //         this.currentLayerId = this.layers[this.currentLayerIndex].id;
-    //         return true;
-    //     }
-    //     return false;
-    // }
 
     renameLayer(layerId, newName) {
         const layer = this.findLayer(layerId);
@@ -794,7 +628,7 @@ class LayerManager {
         const layerList = document.getElementById('layerList');
         layerList.innerHTML = '';
 
-        const createLayerItem = (layer, index, indent = 0) => {
+        const createLayerItem = (layer, indent = 0) => {
 
             // tab全体
             const list_tab = document.createElement('li');
@@ -816,7 +650,7 @@ class LayerManager {
             visibilityCheckbox.type = 'checkbox';
             visibilityCheckbox.className = 'layerList-visibility';
             visibilityCheckbox.checked = layer.visible;
-            visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(index));
+            visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(layer.id));
             left_tab.appendChild(visibilityCheckbox);
             //#endregion 可視性チェックボックス
 
@@ -833,7 +667,7 @@ class LayerManager {
             radio.type = 'radio';
             radio.name = 'layer';            
             radio.checked = layer.id === this.currentLayerId;
-            radio.addEventListener('change', () => this.setCurrentLayer(layer.id));
+            radio.addEventListener('change', () => this.setCurrentLayer(layer, layer.id));
             left_tab.appendChild(radio);            
             //#endregion レイヤー選択ラジオボタン
 
@@ -844,13 +678,13 @@ class LayerManager {
             const upButton = document.createElement('button');
             upButton.textContent = '↑';
             upButton.className = 'layerList-button';
-            upButton.addEventListener('click', () => handleMoveLayerUp(index));
+            upButton.addEventListener('click', () => handleMoveLayerUp(layer.id));
             buttonContainer.appendChild(upButton);
 
             const downButton = document.createElement('button');
             downButton.textContent = '↓';
             downButton.className = 'layerList-button';
-            downButton.addEventListener('click', () => handleMoveLayerDown(index));
+            downButton.addEventListener('click', () => handleMoveLayerDown(layer.id));
             buttonContainer.appendChild(downButton);
 
             left_tab.appendChild(buttonContainer);
@@ -865,7 +699,7 @@ class LayerManager {
             // レイヤー名
             const nameSpan = document.createElement('span');
             nameSpan.textContent = layer.name;
-            nameSpan.addEventListener('dblclick', () => this.renameLayer(index));
+            nameSpan.addEventListener('dblclick', () => this.renameLayer(layer.id));
             middle_tab.appendChild(nameSpan);            
 
             // ブレンドモード選択
@@ -895,7 +729,7 @@ class LayerManager {
             opacitySlider.step = '0.1';
             opacitySlider.value = layer.opacity || 1;
             
-            opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, index));
+            opacitySlider.addEventListener('input', (e)=>handleOpacitySlider(e, layer.id));
             middle_tab.appendChild(opacitySlider);
             //#endregion 不透明度スライダー
 
@@ -903,7 +737,7 @@ class LayerManager {
             const lockButton = document.createElement('button');
             lockButton.textContent = layer.locked ? '🔒' : '🔓';
             lockButton.addEventListener('click', () => {
-                this.toggleLayerLock(index);
+                this.toggleLayerLock(layer.id);
                 lockButton.textContent = layer.locked ? '🔒' : '🔓';
             });
             //r_tab.appendChild(lockButton);
@@ -942,7 +776,7 @@ class LayerManager {
 
         const renderLayers = (layers, indent = 0) => {
             layers.forEach((layer, index) => {
-                const li = createLayerItem(layer, index, indent);
+                const li = createLayerItem(layer, indent);
                 layerList.appendChild(li);
 
                 if (layer.layers && layer.expanded) {
@@ -1046,7 +880,7 @@ function mergeCurrentLayer() {
 
 function handleShowOnlySelectedLayer() {
     layerManager.layers.forEach((layer, index) => {
-        layer.visible = (index === layerManager.currentLayerIndex);
+        layer.visible = (layerManager.layers[index].id=== layerManager.currentLayerId);
     });
     layerManager.updateLayerList();
     grid.draw();
@@ -1058,20 +892,20 @@ function handleBlendModeSelect(e, layer){
     grid.draw();
 }
 
-function handleOpacitySlider(e, index){
-    layerManager.setLayerOpacity(index, parseFloat(e.target.value));
+function handleOpacitySlider(e, id){
+    layerManager.setLayerOpacity(id, parseFloat(e.target.value));
     grid.draw();
 }
 
 //GUI構築はupdateLayerListが行う
-function handleMoveLayerUp(layerIndex) {
-    layerManager.moveLayerUp(layerIndex);
+function handleMoveLayerUp(id) {
+    layerManager.moveLayerUp(id);
     layerManager.updateLayerList();
     grid.draw();
 }
 
-function handleMoveLayerDown(layerIndex) {
-    layerManager.moveLayerDown(layerIndex);
+function handleMoveLayerDown(id) {
+    layerManager.moveLayerDown(id);
     layerManager.updateLayerList();
     grid.draw();
 }
