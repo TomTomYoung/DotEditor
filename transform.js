@@ -185,9 +185,9 @@ class TransformManager {
 //#region アフィン
 
 
-function updateCurrentToolDisplay(toolName) {
-    document.getElementById('currentToolName').textContent = toolName;
-}
+// function updateCurrentToolDisplay(toolName) {
+//     document.getElementById('currentToolName').textContent = toolName;
+// }
 
 
 

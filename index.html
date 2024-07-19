@@ -748,7 +748,7 @@ function init(){
 
     toolManager = new ToolManager();
     // 初期ツールを設定
-    updateCurrentToolDisplay('pen');
+    toolManager.updateCurrentToolDisplay('pen');
 
     layerManager = new LayerManager();
 
@@ -775,13 +775,20 @@ function init(){
     grid.updateGridOutput();
 
     initHandler();
+    updateToolButtonStates();
 
 }
 
+function updateToolButtonStates() {
+        const currentTool = ToolManager.getInstance().getCurrentTool().name;
+        document.querySelectorAll('.tool-btn').forEach(button => {
+            const toolName = button.id.replace('Btn', '');
+            button.classList.toggle('active', toolName === currentTool);
+        });
+        ToolManager.getInstance().updateCurrentToolDisplay();
+    }
+
 function initHandler(){
-
-
-
 
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -1547,55 +1554,41 @@ function initHandler(){
 
     // document.querySelectorAll('.tool-btn').forEach(btn => {
     //     btn.addEventListener('click', (event) => {
-    //         toolManager.setCurrentTool(event.target.dataset.tool);
-    //         if (event.target.dataset.tool !== 'selection') {
-    //             grid.selectionManager.clearSelection();
-    //         }
-    //         grid.lineStartCell = null;
-    //     });
-    // });
-
-
-
-    // document.querySelectorAll('.tool-btn').forEach(btn => {
-    //     btn.addEventListener('click', (event) => {
-    //         toolManager.setCurrentTool(event.target.dataset.tool);
-    //         grid.lineStartCell = null;
-    //     });
-    // });
-
-    // document.querySelectorAll('.tool-btn').forEach(btn => {
-    //     btn.addEventListener('click', (event) => {
     //         const toolName = event.target.dataset.tool;
     //         toolManager.setCurrentTool(toolName);
-    //         updateCurrentToolDisplay(toolName);
+    //         toolManager.updateCurrentToolDisplay(toolName);
+
+    //         // 'selection' 以外のツールが選択された場合のみ、選択をクリアする
     //         if (toolName !== 'selection') {
     //             grid.selectionManager.clearSelection();
+    //             grid.draw(); // 選択がクリアされたので再描画
     //         }
-    //         grid.lineStartCell = null;
+
+    //         // 'line' ツール以外が選択された場合、lineStartCell をリセット
+    //         if (toolName !== 'line') {
+    //             grid.lineStartCell = null;
+    //         }
     //     });
     // });
+
+
 
     document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.addEventListener('click', (event) => {
+            //const toolName = event.target.id.replace('Btn', '');
             const toolName = event.target.dataset.tool;
             toolManager.setCurrentTool(toolName);
-            updateCurrentToolDisplay(toolName);
+            //toolManager.updateCurrentToolDisplay(toolName);
 
-            // 'selection' 以外のツールが選択された場合のみ、選択をクリアする
-            if (toolName !== 'selection') {
-                grid.selectionManager.clearSelection();
-                grid.draw(); // 選択がクリアされたので再描画
-            }
-
-            // 'line' ツール以外が選択された場合、lineStartCell をリセット
-            if (toolName !== 'line') {
-                grid.lineStartCell = null;
-            }
+            updateToolButtonStates();
         });
     });
 
-}
+    document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        grid.selectionManager.clearSelection();
+        grid.draw();
+    });
+}//initHandler
 
 
 

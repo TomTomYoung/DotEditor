@@ -452,13 +452,21 @@
                     <!-- ここからたたむ -->
                     <div class="controls-content">
                         <div id="toolControls">
-                            <div id="currentTool">Current Tool: <span id="currentToolName">Pen</span></div>
+                            <div id="currentToolInfo"></div>
+                            <!-- <div id="currentTool">Current Tool: <span id="currentToolName">Pen</span></div> -->
                             <button class="tool-btn" data-tool="point">Point</button>
                             <button class="tool-btn" data-tool="pen">Pen</button>
                             <button class="tool-btn" data-tool="eraser">Eraser</button>
                             <button class="tool-btn" data-tool="line">Line</button>
                             <button class="tool-btn" data-tool="fill">Fill</button>
-                            <button class="tool-btn" data-tool="selection">Selection</button>
+                            <!-- <button class="tool-btn" data-tool="selection">Selection</button> -->
+                            <button class="tool-btn" data-tool="eyedropper">Eyedropper</button>
+                            
+                            <button class="tool-btn" data-tool="rectangleSelection">Rectangle Selection</button>
+                            <button class="tool-btn" data-tool="individualSelection">Individual Selection</button>
+                            <button class="tool-btn" data-tool="fillSelection">Fill Selection</button>
+                            <button class="tool-btn" data-tool="lassoSelection">Lasso Selection</button>
+                            <button id="clearSelectionBtn">Clear Selection</button>
                         </div>
                     </div>
                 </div><!-- Tool Controls -->

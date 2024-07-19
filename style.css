@@ -277,11 +277,52 @@
             border: 1px solid #000;
         }
         .tool-btn {
+            padding: 5px 10px;
             background-color: #f0f0f0;
             border: 1px solid #ccc;
             border-radius: 3px;
             cursor: pointer;
         }
+        
+        .tool-btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* #selectionTools {
+            width: 100%;
+            margin-top: 5px;
+        } */
+        
+        #colorPreview {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-left: 5px;
+            border: 1px solid #000;
+            vertical-align: middle;
+        }        
+
+        /* #currentTool {
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        #currentToolName {
+            color: #007bff;
+            text-transform: capitalize;
+        } */
+
+        #currentToolInfo {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 5px;
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+
+
 
         #transformControls{
             display: flex;
@@ -338,12 +379,3 @@
             cursor: pointer;
         }
 
-        #currentTool {
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        #currentToolName {
-            color: #007bff;
-            text-transform: capitalize;
-        }

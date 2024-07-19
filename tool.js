@@ -7,6 +7,10 @@ class Tool {
         this.currentColor = color;
     }
 
+    use(grid, x, y) {
+        // このメソッドは各ツールで上書きされます
+    }    
+
     setColor(color) {
         this.currentColor = color;
     }
@@ -27,7 +31,12 @@ class ToolManager {
             line: new Tool('line'),
             point: new Tool('point'),
             fill: new Tool('fill'),
-            selection: new Tool('selection')
+            //selection: new Tool('selection'),
+            eyedropper: new Tool('eyedropper'),
+            rectangleSelection: new Tool('rectangleSelection'),
+            individualSelection: new Tool('individualSelection'),
+            fillSelection: new Tool('fillSelection'),
+            lassoSelection: new Tool('lassoSelection')            
         };
         this.currentTool = this.tools.pen;
         ToolManager.instance = this;
@@ -56,5 +65,43 @@ class ToolManager {
 
     getCurrentColor() {
         return this.currentTool.getColor();
+    }
+
+
+    updateCurrentToolDisplay() {
+        const toolName = this.currentTool.name;
+        const color = this.currentTool.getColor();
+        const toolInfoElement = document.getElementById('currentToolInfo');
+        
+        let colorDisplay = '';
+        if (color) {
+            colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
+            if (color.a !== undefined) {
+                colorDisplay += `, A: ${color.a}`;
+            }
+        }
+
+        toolInfoElement.innerHTML = `
+            <strong>Current Tool:</strong> ${toolName}<br>
+            <strong>Color:</strong> ${colorDisplay}
+            <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
+        `;
+    }
+
+}
+
+
+// スポイトツールの実装
+class Eyedropper extends Tool {
+    constructor() {
+        super('eyedropper');
+    }
+
+    use(grid, x, y) {
+        const color = grid.getColorAtIndex(y, x);
+        if (color) {
+            ToolManager.getInstance().setCurrentColor(color);
+            ToolManager.getInstance().updateCurrentToolDisplay();
+        }
     }
 }

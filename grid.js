@@ -331,11 +331,16 @@ class Grid {
 
         switch (this.toolManager.getCurrentTool().name) {
             case 'point':
+
+                
+
                 this.setColorAtIndex(cell.row, cell.col, this.toolManager.getCurrentColor());
                 this.draw();
                 break;
 
             case 'pen':
+                
+
             case 'eraser':
                 this.isDrawing = true;
                 this.lastCell = cell;
@@ -358,10 +363,26 @@ class Grid {
                 this.draw();
                 break;
 
-            case 'selection':
+            // case 'selection':
+            //     this.selectionManager.startSelection(cell.row, cell.col);
+            //     this.draw();
+            //     break;
+            case 'rectangleSelection':
+                this.selectionManager.selectionMode = 'rectangle';
                 this.selectionManager.startSelection(cell.row, cell.col);
-                this.draw();
                 break;
+            case 'individualSelection':
+                this.selectionManager.selectionMode = 'individual';
+                this.selectionManager.startSelection(cell.row, cell.col);
+                break;
+            case 'fillSelection':
+                this.selectionManager.selectionMode = 'fill';
+                this.selectionManager.startSelection(cell.row, cell.col);
+                break;
+            case 'lassoSelection':
+                this.selectionManager.selectionMode = 'lasso';
+                this.selectionManager.startSelection(cell.row, cell.col);
+                break;                
 
             default:
                 console.log('Unknown tool');
@@ -394,12 +415,21 @@ class Grid {
                 }
                 break;
 
-            case 'selection':
+            // case 'selection':
+            //     if (this.selectionManager.isSelecting) {
+            //         this.selectionManager.updateSelection(cell.row, cell.col);
+            //         this.draw();
+            //     }
+            //     break;
+            case 'rectangleSelection':
+            case 'individualSelection':
+            case 'lassoSelection':
                 if (this.selectionManager.isSelecting) {
                     this.selectionManager.updateSelection(cell.row, cell.col);
                     this.draw();
                 }
-                break;
+                break;  
+
 
             default:
                 // その他のツールでは特に何もしない
@@ -427,10 +457,17 @@ class Grid {
                 }
                 break;
 
-            case 'selection':
+            // case 'selection':
+            //     this.selectionManager.endSelection();
+            //     this.draw();
+            //     break;
+            case 'rectangleSelection':
+            case 'individualSelection':
+            case 'fillSelection':
+            case 'lassoSelection':
                 this.selectionManager.endSelection();
                 this.draw();
-                break;
+                break;              
 
             default:
                 // その他のツールでは特に何もしない
@@ -619,22 +656,33 @@ class Grid {
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
     }
 
+    // drawSelectionOverlay() {
+    //     this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
+
+    //     if (this.selectionManager.selection) {
+    //         const { minRow, maxRow, minCol, maxCol } = this.selectionManager.selection;
+    //         for (let row = minRow; row <= maxRow; row++) {
+    //             for (let col = minCol; col <= maxCol; col++) {
+    //                 if (row === minRow || row === maxRow || col === minCol || col === maxCol) {
+    //                     this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     this.draw();
+    // }
+
     drawSelectionOverlay() {
         this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
 
-        if (this.selectionManager.selection) {
-            const { minRow, maxRow, minCol, maxCol } = this.selectionManager.selection;
-            for (let row = minRow; row <= maxRow; row++) {
-                for (let col = minCol; col <= maxCol; col++) {
-                    if (row === minRow || row === maxRow || col === minCol || col === maxCol) {
-                        this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
-                    }
-                }
-            }
-        }
+        this.selectionManager.selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+        });
 
         this.draw();
-    }
+    }    
 
     updateGridOutput() {
         const jsonOutput = this.exportAsJson();
