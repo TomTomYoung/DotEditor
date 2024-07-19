@@ -973,7 +973,7 @@ function initHandler(){
         paletteManager.updatePaletteDisplay();
     });
 
-    document.getElementById('addRGBPaletteBtn').addEventListener('click', () => {
+    document.getElementById('addRGBSplitPaletteButton').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = [
@@ -984,6 +984,22 @@ function initHandler(){
         const name = `RGB Palette ${paletteManager.nextId}`;
         paletteManager.addPalette(rows * 3, cols, 200, 200, name, colors);
         paletteManager.updatePaletteDisplay();
+    });
+
+    document.getElementById('addRGBSetPaletteButton').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const rgcolors = generateRGColorArray(rows, cols);
+        const rgname = `RG Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, rgname, rgcolors);
+        const gbcolors = generateGBColorArray(rows, cols);
+        const gbname = `GB Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, gbname, gbcolors);
+        const brcolors = generateBRColorArray(rows, cols);
+        const brname = `BR Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, brname, brcolors);                
+        paletteManager.updatePaletteDisplay();        
+    
     });
 
     document.getElementById('addHSBPaletteBtn').addEventListener('click', () => {
