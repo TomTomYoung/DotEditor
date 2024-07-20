@@ -180,7 +180,7 @@ function processInstant(img) {
 
             if (target === 'layer') {
                 if (mode === 'Current') {
-                    grid.setDirectColorAtIndex(y, x, color);
+                    grid.setColorAtIndex(y, x, color);
                 }
             }
         }

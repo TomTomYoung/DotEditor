@@ -3,12 +3,11 @@ class Grid {
 
     constructor(rowCount, colCount, width, height) {
         this.toolManager = ToolManager.getInstance();
+
         this.selectionManager = new SelectionManager(this);
-        // Grid クラスに以下のプロパティを追加
         this.copiedSelection = null;
 
-        this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
-
+        //Canvas
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
         this.canvas.height = height;
@@ -19,19 +18,20 @@ class Grid {
         this._cellWidth = width / this.colCount;
         this._cellHeight = height / this.rowCount;
 
+        //LayerManager
         this.layerManager = LayerManager.getInstance();
         this.layerManager.reset();
         this.layerManager.createLayer(rowCount, colCount);
-        // this.addLayer();
 
-
-
+        this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
+        
+        //Cell
         this.cellInitColor = new Color(255, 255, 255, 0);
 
+        //Grid
         this.onGridLine = true;
-        this.lineColor = '#000000';
-        this.lineWidth = 1;
-
+        this.gridLineColor = '#000000';
+        this.gridLineWidth = 1;
         this.isSquareCell = true;
 
         this.dirtyRegion = new Set();
@@ -43,11 +43,15 @@ class Grid {
         this.history = [];
         this.historyIndex = -1;
 
+        this.setupEventListeners();
+    }
+
+    setupEventListeners() {
         this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
         this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
         this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
         this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
-    }
+    }    
 
     //#region props
     get layers(){
@@ -100,30 +104,30 @@ class Grid {
         return { row, col };
     }
 
-    setDirectColorAtIndex(row, col, color) {
-        if (!this.isValidIndex(row, col)) return false;
+    // setDirectColorAtIndex(row, col, color) {
+    //     if (!this.isValidIndex(row, col)) return false;
 
+    //     const action = {
+    //         type: 'setColor',            
+    //         layerId: this.layerManager.currentLayerId,
+    //         row, col,
+    //         oldColor: this.currentLayer.cells[row][col],
+    //         newColor: color
+    //     };
+    //     this.addToHistory(action);
+    //     this.applyAction(action);
+    //     this.updateGridOutput();
+    //     return true;
+    // }
+
+    setColorAtIndex(row, col, color) {       
+        if (!this.isValidIndex(row, col)) return false;        
+        //選択範囲が存在し、かつその範囲に無いなら離脱（選択範囲内しか描けない）
+        //if (this.selectionManager.selection && !this.selectionManager.isSelected(row, col)) return false;
+        if (this.selectionManager.selection.size>0 && !this.selectionManager.isSelected(row, col)) return false;
+        
         const action = {
-            type: 'setColor',
-            //layerIndex: this.layerManager.currentLayerIndex,
-            layerId: this.layerManager.currentLayerId,
-            row, col,
-            oldColor: this.currentLayer.cells[row][col],
-            newColor: color
-        };
-        this.addToHistory(action);
-        this.applyAction(action);
-        this.updateGridOutput();
-        return true;
-    }
-
-    setColorAtIndex(row, col, color) {
-        if (!this.isValidIndex(row, col)) return false;
-        if (this.selectionManager.selection && !this.selectionManager.isSelected(row, col)) return false;
-
-        const action = {
-            type: 'setColor',
-            //layerIndex: this.layerManager.currentLayerIndex,
+            type: 'setColor',            
             layerId: this.layerManager.currentLayerId,
             row, col,
             oldColor: this.currentLayer.cells[row][col],
@@ -166,9 +170,16 @@ class Grid {
     //#region undo
 
     applyAction(action) {
+        
+        // console.log(action);
+        // console.log(action.layerId);
+        // console.log(this.layerManager.layers);
+        // console.log(this.layerManager.findLayer(action.layerId));
+        
         switch (action.type) {
             case 'setColor':
-                this.layerManager.layers[action.layerIndex].cells[action.row][action.col] = action.newColor;
+
+                this.layerManager.findLayer(action.layerId).cells[action.row][action.col] = action.newColor;
                 this.dirtyRegion.add(`${action.row},${action.col}`);
                 break;
         }
@@ -216,8 +227,8 @@ class Grid {
     }
 
     drawGridLine(sx, sy, ex, ey) {
-        this.ctx.strokeStyle = this.lineColor;
-        this.ctx.lineWidth = this.lineWidth;
+        this.ctx.strokeStyle = this.gridLineColor;
+        this.ctx.lineWidth = this.gridLineWidth;
 
         this.ctx.beginPath();
         this.ctx.moveTo(sx, sy);
@@ -301,13 +312,12 @@ class Grid {
         const sy = startCell.row < endCell.row ? 1 : -1;
         let err = dx - dy;
 
+        //スプレッド構文（シャローコピー）
         let currentCell = {...startCell};
 
         while (true) {
             this.setColorAtIndex(currentCell.row, currentCell.col, this.toolManager.getCurrentColor());
-
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
-
             const e2 = 2 * err;
             if (e2 > -dy) {
                 err -= dy;
@@ -323,157 +333,47 @@ class Grid {
     //#endregion
 
     //#region handle
+
     handleMouseDown(event) {
         const rect = this.canvas.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         const cell = this.getGridIndex(x, y);
 
-        switch (this.toolManager.getCurrentTool().name) {
-            case 'point':
-
-                
-
-                this.setColorAtIndex(cell.row, cell.col, this.toolManager.getCurrentColor());
-                this.draw();
-                break;
-
-            case 'pen':
-                
-
-            case 'eraser':
-                this.isDrawing = true;
-                this.lastCell = cell;
-                this.setColorAtIndex(cell.row, cell.col, this.toolManager.getCurrentColor());
-                this.draw();
-                break;
-
-            case 'line':
-                if (!this.lineStartCell) {
-                    this.lineStartCell = cell;
-                } else {
-                    this.drawLine(this.lineStartCell, cell);
-                    this.lineStartCell = null;
-                    this.draw();
-                }
-                break;
-
-            case 'fill':
-                this.fill(cell.row, cell.col);
-                this.draw();
-                break;
-
-            // case 'selection':
-            //     this.selectionManager.startSelection(cell.row, cell.col);
-            //     this.draw();
-            //     break;
-            case 'rectangleSelection':
-                this.selectionManager.selectionMode = 'rectangle';
-                this.selectionManager.startSelection(cell.row, cell.col);
-                break;
-            case 'individualSelection':
-                this.selectionManager.selectionMode = 'individual';
-                this.selectionManager.startSelection(cell.row, cell.col);
-                break;
-            case 'fillSelection':
-                this.selectionManager.selectionMode = 'fill';
-                this.selectionManager.startSelection(cell.row, cell.col);
-                break;
-            case 'lassoSelection':
-                this.selectionManager.selectionMode = 'lasso';
-                this.selectionManager.startSelection(cell.row, cell.col);
-                break;                
-
-            default:
-                console.log('Unknown tool');
-                break;
-        }
+        this.isDrawing = true;
+        this.lastCell = cell;
+        this.toolManager.getCurrentTool().handleMouseDown(this, cell);
+        this.draw();
     }
 
     handleMouseMove(event) {
+        if (!this.isDrawing) return;
+
         const rect = this.canvas.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         const cell = this.getGridIndex(x, y);
 
-        switch (this.toolManager.getCurrentTool().name) {
-            case 'pen':
-            case 'eraser':
-                if (this.isDrawing) {
-                    if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-                        this.drawLine(this.lastCell, cell);
-                        this.lastCell = cell;
-                        this.draw();
-                    }
-                }
-                break;
-
-            case 'line':
-                if (this.lineStartCell) {
-                    // ここで一時的な線を描画するロジックを実装できます
-                    // 例: this.drawTemporaryLine(this.lineStartCell, cell);
-                }
-                break;
-
-            // case 'selection':
-            //     if (this.selectionManager.isSelecting) {
-            //         this.selectionManager.updateSelection(cell.row, cell.col);
-            //         this.draw();
-            //     }
-            //     break;
-            case 'rectangleSelection':
-            case 'individualSelection':
-            case 'lassoSelection':
-                if (this.selectionManager.isSelecting) {
-                    this.selectionManager.updateSelection(cell.row, cell.col);
-                    this.draw();
-                }
-                break;  
-
-
-            default:
-                // その他のツールでは特に何もしない
-                break;
+        if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+            this.toolManager.getCurrentTool().handleMouseMove(this, cell);
+            this.lastCell = cell;
+            this.draw();
         }
     }
 
     handleMouseUp(event) {
+        if (!this.isDrawing) return;
+
         const rect = this.canvas.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         const cell = this.getGridIndex(x, y);
 
-        switch (this.toolManager.getCurrentTool().name) {
-            case 'pen':
-            case 'eraser':
-                this.isDrawing = false;
-                break;
-
-            case 'line':
-                if (this.lineStartCell) {
-                    this.drawLine(this.lineStartCell, cell);
-                    this.lineStartCell = null;
-                    this.draw();
-                }
-                break;
-
-            // case 'selection':
-            //     this.selectionManager.endSelection();
-            //     this.draw();
-            //     break;
-            case 'rectangleSelection':
-            case 'individualSelection':
-            case 'fillSelection':
-            case 'lassoSelection':
-                this.selectionManager.endSelection();
-                this.draw();
-                break;              
-
-            default:
-                // その他のツールでは特に何もしない
-                break;
-        }
+        this.isDrawing = false;
+        this.toolManager.getCurrentTool().handleMouseUp(this, cell);
+        this.draw();
     }
+
     //#endregion handle
 
     //#region layer
@@ -634,23 +534,7 @@ class Grid {
         this.updateGridOutput();
     }
 
-    fill(row, col) {
-        const targetColor = this.getColorAtIndex(row, col);
-        const newColor = this.toolManager.getCurrentColor();
-        const stack = [[row, col]];
 
-        while (stack.length > 0) {
-            const [r, c] = stack.pop();
-            if (r < 0 || r >= this.rowCount || c < 0 || c >= this.colCount) continue;
-            if (!this.colorEquals(this.getColorAtIndex(r, c), targetColor)) continue;
-
-            this.setColorAtIndex(r, c, newColor);
-
-            stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
-        }
-
-        this.draw();
-    }
 
     colorEquals(color1, color2) {
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;

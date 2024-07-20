@@ -137,9 +137,9 @@ function drawTetris() {
     for (let row = 0; row < grid.rowCount; row++) {
         for (let col = 0; col < grid.colCount; col++) {
             if (gameBoard[row][col] === 0) {
-                grid.setDirectColorAtIndex(row, col, new Color(255, 255, 255, 255));  // 白い背景
+                grid.setColorAtIndex(row, col, new Color(255, 255, 255, 255));  // 白い背景
             } else {
-                grid.setDirectColorAtIndex(row, col, new Color(100, 100, 100, 255));  // 固定ブロック
+                grid.setColorAtIndex(row, col, new Color(100, 100, 100, 255));  // 固定ブロック
             }
         }
     }
@@ -149,7 +149,7 @@ function drawTetris() {
         currentPiece.piece.forEach((row, i) => {
             row.forEach((value, j) => {
                 if (value) {
-                    grid.setDirectColorAtIndex(currentPiece.row + i, currentPiece.col + j, new Color(0, 0, 255, 255));
+                    grid.setColorAtIndex(currentPiece.row + i, currentPiece.col + j, new Color(0, 0, 255, 255));
                 }
             });
         });
