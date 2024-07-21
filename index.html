@@ -783,16 +783,16 @@ function init(){
 
 
         // Usage example
-    // const stampPalette = new StampPalette(4, 4, 50, 50);
-    // stampPalette.appendTo(document.getElementById('stampPaletteContainer'));
+    const stampPalette = new StampPalette(4, 4, 50, 50);
+    stampPalette.appendTo(document.getElementById('paletteContainer'));
 
-    // // Example of setting a stamp
-    // const exampleStamp = [
-    //     [new Color(255, 0, 0), new Color(0, 255, 0), new Color(0, 0, 255)],
-    //     [new Color(255, 255, 0), new Color(255, 0, 255), new Color(0, 255, 255)],
-    //     [new Color(128, 128, 128), new Color(255, 255, 255), new Color(0, 0, 0)]
-    // ];
-    // stampPalette.setStamp(0, exampleStamp);
+    // Example of setting a stamp
+    const exampleStamp = [
+        [new Color(255, 0, 0), new Color(0, 255, 0), new Color(0, 0, 255)],
+        [new Color(255, 255, 0), new Color(255, 0, 255), new Color(0, 255, 255)],
+        [new Color(128, 128, 128), new Color(255, 255, 255), new Color(0, 0, 0)]
+    ];
+    stampPalette.setStamp(0, exampleStamp);
 }
 
 function updateToolButtonStates() {

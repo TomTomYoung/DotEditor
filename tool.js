@@ -169,6 +169,22 @@ class EyedropperTool extends BaseTool {
 }
 
 
+// // スポイトツールの実装
+// class Eyedropper extends Tool {
+//     constructor() {
+//         super('eyedropper');
+//     }
+
+//     use(grid, x, y) {
+//         const color = grid.getColorAtIndex(y, x);
+//         if (color) {
+//             ToolManager.getInstance().setCurrentColor(color);
+//             ToolManager.getInstance().updateCurrentToolDisplay();
+//         }
+//     }
+// }
+
+
 // 選択ツール
 // class SelectionTool extends BaseTool {
 //     constructor() {
@@ -294,6 +310,340 @@ class StampTool extends BaseTool {
     }
 }
 
+// RectPen tool
+class RectPen extends BaseTool {
+    constructor() {
+        super('rectPen');
+        this.width = 3;
+        this.height = 3;
+        this.origin = { x: 0, y: 0 };
+        this.mode = 'fill'; // 'fill' or 'outline'
+    }
+
+    handleMouseDown(grid, cell) {
+        this.origin = { x: cell.col, y: cell.row };
+        this.drawRect(grid);
+    }
+
+    drawRect(grid) {
+        const startX = this.origin.x - Math.floor(this.width / 2);
+        const startY = this.origin.y - Math.floor(this.height / 2);
+
+        for (let y = startY; y < startY + this.height; y++) {
+            for (let x = startX; x < startX + this.width; x++) {
+                if (this.mode === 'fill' || 
+                    y === startY || y === startY + this.height - 1 || 
+                    x === startX || x === startX + this.width - 1) {
+                    grid.setColorAtIndex(y, x, this.getColor());
+                }
+            }
+        }
+    }
+}
+
+// CirclePen tool
+class CirclePen extends BaseTool {
+    constructor() {
+        super('circlePen');
+        this.radius = 2;
+        this.origin = { x: 0, y: 0 };
+        this.mode = 'fill'; // 'fill' or 'outline'
+    }
+
+    handleMouseDown(grid, cell) {
+        this.origin = { x: cell.col, y: cell.row };
+        this.drawCircle(grid);
+    }
+
+    drawCircle(grid) {
+        let x = this.radius;
+        let y = 0;
+        let err = 0;
+
+        while (x >= y) {
+            if (this.mode === 'fill') {
+                for (let i = -x; i <= x; i++) {
+                    grid.setColorAtIndex(this.origin.y + y, this.origin.x + i, this.getColor());
+                    grid.setColorAtIndex(this.origin.y - y, this.origin.x + i, this.getColor());
+                }
+                for (let i = -y; i <= y; i++) {
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x + x, this.getColor());
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x - x, this.getColor());
+                }
+            } else {
+                this.setPixel(grid, this.origin.x + x, this.origin.y + y);
+                this.setPixel(grid, this.origin.x + y, this.origin.y + x);
+                this.setPixel(grid, this.origin.x - y, this.origin.y + x);
+                this.setPixel(grid, this.origin.x - x, this.origin.y + y);
+                this.setPixel(grid, this.origin.x - x, this.origin.y - y);
+                this.setPixel(grid, this.origin.x - y, this.origin.y - x);
+                this.setPixel(grid, this.origin.x + y, this.origin.y - x);
+                this.setPixel(grid, this.origin.x + x, this.origin.y - y);
+            }
+
+            y += 1;
+            err += 1 + 2 * y;
+            if (2 * (err - x) + 1 > 0) {
+                x -= 1;
+                err += 1 - 2 * x;
+            }
+        }
+    }
+
+    setPixel(grid, x, y) {
+        grid.setColorAtIndex(y, x, this.getColor());
+    }
+}
+
+// DRectPen tool
+class DRectPen extends BaseTool {
+    constructor() {
+        super('dRectPen');
+        this.startCell = null;
+        this.endCell = null;
+        this.mode = 'fill'; // 'fill' or 'outline'
+    }
+
+    handleMouseDown(grid, cell) {
+        this.startCell = cell;
+    }
+
+    handleMouseMove(grid, cell) {
+        if (grid.isDrawing) {
+            this.endCell = cell;
+            grid.draw(); // Redraw the grid to show the preview
+            this.drawPreview(grid);
+        }
+    }
+
+    handleMouseUp(grid, cell) {
+        this.endCell = cell;
+        this.drawRect(grid);
+        this.startCell = null;
+        this.endCell = null;
+    }
+
+    drawPreview(grid) {
+        if (this.startCell && this.endCell) {
+            const ctx = grid.ctx;
+            const startX = Math.min(this.startCell.col, this.endCell.col) * grid.cellWidth;
+            const startY = Math.min(this.startCell.row, this.endCell.row) * grid.cellHeight;
+            const width = Math.abs(this.endCell.col - this.startCell.col + 1) * grid.cellWidth;
+            const height = Math.abs(this.endCell.row - this.startCell.row + 1) * grid.cellHeight;
+
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(startX, startY, width, height);
+        }
+    }
+
+    drawRect(grid) {
+        const minCol = Math.min(this.startCell.col, this.endCell.col);
+        const maxCol = Math.max(this.startCell.col, this.endCell.col);
+        const minRow = Math.min(this.startCell.row, this.endCell.row);
+        const maxRow = Math.max(this.startCell.row, this.endCell.row);
+
+        for (let row = minRow; row <= maxRow; row++) {
+            for (let col = minCol; col <= maxCol; col++) {
+                if (this.mode === 'fill' || 
+                    row === minRow || row === maxRow || 
+                    col === minCol || col === maxCol) {
+                    grid.setColorAtIndex(row, col, this.getColor());
+                }
+            }
+        }
+    }
+}
+
+// DCirclePen tool
+class DCirclePen extends BaseTool {
+    constructor() {
+        super('dCirclePen');
+        this.centerCell = null;
+        this.radiusCell = null;
+        this.mode = 'fill'; // 'fill' or 'outline'
+    }
+
+    handleMouseDown(grid, cell) {
+        this.centerCell = cell;
+    }
+
+    handleMouseMove(grid, cell) {
+        if (grid.isDrawing) {
+            this.radiusCell = cell;
+            grid.draw(); // Redraw the grid to show the preview
+            this.drawPreview(grid);
+        }
+    }
+
+    handleMouseUp(grid, cell) {
+        this.radiusCell = cell;
+        this.drawCircle(grid);
+        this.centerCell = null;
+        this.radiusCell = null;
+    }
+
+    drawPreview(grid) {
+        if (this.centerCell && this.radiusCell) {
+            const ctx = grid.ctx;
+            const centerX = (this.centerCell.col + 0.5) * grid.cellWidth;
+            const centerY = (this.centerCell.row + 0.5) * grid.cellHeight;
+            const radius = Math.sqrt(
+                Math.pow((this.radiusCell.col - this.centerCell.col) * grid.cellWidth, 2) +
+                Math.pow((this.radiusCell.row - this.centerCell.row) * grid.cellHeight, 2)
+            );
+
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+    }
+
+    drawCircle(grid) {
+        const radius = Math.round(Math.sqrt(
+            Math.pow(this.radiusCell.col - this.centerCell.col, 2) +
+            Math.pow(this.radiusCell.row - this.centerCell.row, 2)
+        ));
+
+        let x = radius;
+        let y = 0;
+        let err = 0;
+
+        while (x >= y) {
+            if (this.mode === 'fill') {
+                for (let i = -x; i <= x; i++) {
+                    grid.setColorAtIndex(this.centerCell.row + y, this.centerCell.col + i, this.getColor());
+                    grid.setColorAtIndex(this.centerCell.row - y, this.centerCell.col + i, this.getColor());
+                }
+                for (let i = -y; i <= y; i++) {
+                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col + x, this.getColor());
+                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col - x, this.getColor());
+                }
+            } else {
+                this.setPixel(grid, this.centerCell.col + x, this.centerCell.row + y);
+                this.setPixel(grid, this.centerCell.col + y, this.centerCell.row + x);
+                this.setPixel(grid, this.centerCell.col - y, this.centerCell.row + x);
+                this.setPixel(grid, this.centerCell.col - x, this.centerCell.row + y);
+                this.setPixel(grid, this.centerCell.col - x, this.centerCell.row - y);
+                this.setPixel(grid, this.centerCell.col - y, this.centerCell.row - x);
+                this.setPixel(grid, this.centerCell.col + y, this.centerCell.row - x);
+                this.setPixel(grid, this.centerCell.col + x, this.centerCell.row - y);
+            }
+
+            y += 1;
+            err += 1 + 2 * y;
+            if (2 * (err - x) + 1 > 0) {
+                x -= 1;
+                err += 1 - 2 * x;
+            }
+        }
+    }
+
+    setPixel(grid, x, y) {
+        grid.setColorAtIndex(y, x, this.getColor());
+    }
+}
+
+// FilterPen tool
+class FilterPen extends BaseTool {
+    constructor() {
+        super('filterPen');
+        this.width = 3;
+        this.height = 3;
+        this.filterCells = [
+            [1/9, 1/9, 1/9],
+            [1/9, 1/9, 1/9],
+            [1/9, 1/9, 1/9]
+        ]; // Default: box blur
+        this.mode = 'single'; // 'single' or 'multiple'
+    }
+
+    handleMouseDown(grid, cell) {
+        this.applyFilter(grid, cell);
+    }
+
+    applyFilter(grid, cell) {
+        const startX = cell.col - Math.floor(this.width / 2);
+        const startY = cell.row - Math.floor(this.height / 2);
+
+        if (this.mode === 'single') {
+            this.applySingleFilter(grid, startX, startY);
+        } else {
+            this.applyMultipleFilter(grid, startX, startY);
+        }
+    }
+
+    applySingleFilter(grid, startX, startY) {
+        let newColor = new Color(0, 0, 0, 0);
+
+        for (let y = 0; y < this.height; y++) {
+            for (let x = 0; x < this.width; x++) {
+                const gridX = startX + x;
+                const gridY = startY + y;
+                if (grid.isValidIndex(gridY, gridX)) {
+                    const cellColor = grid.getColorAtIndex(gridY, gridX);
+                    const weight = this.filterCells[y][x];
+                    newColor.r += cellColor.r * weight;
+                    newColor.g += cellColor.g * weight;
+                    newColor.b += cellColor.b * weight;
+                    newColor.a += cellColor.a * weight;
+                }
+            }
+        }
+
+        newColor.r = Math.round(newColor.r);
+        newColor.g = Math.round(newColor.g);
+        newColor.b = Math.round(newColor.b);
+        newColor.a = Math.round(newColor.a);
+
+        grid.setColorAtIndex(startY + Math.floor(this.height / 2), startX + Math.floor(this.width / 2), newColor);
+    }
+
+    applyMultipleFilter(grid, startX, startY) {
+        const tempGrid = Array(this.height).fill().map(() => Array(this.width).fill(new Color(0, 0, 0, 0)));
+
+        for (let y = 0; y < this.height; y++) {
+            for (let x = 0; x < this.width; x++) {
+                tempGrid[y][x] = this.applySingleFilterToCell(grid, startX + x, startY + y);
+            }
+        }
+
+        for (let y = 0; y < this.height; y++) {
+            for (let x = 0; x < this.width; x++) {
+                grid.setColorAtIndex(startY + y, startX + x, tempGrid[y][x]);
+            }
+        }
+    }
+
+    applySingleFilterToCell(grid, centerX, centerY) {
+        let newColor = new Color(0, 0, 0, 0);
+
+        for (let y = 0; y < this.height; y++) {
+            for (let x = 0; x < this.width; x++) {
+                const gridX = centerX + x - Math.floor(this.width / 2);
+                const gridY = centerY + y - Math.floor(this.height / 2);
+                if (grid.isValidIndex(gridY, gridX)) {
+                    const cellColor = grid.getColorAtIndex(gridY, gridX);
+                    const weight = this.filterCells[y][x];
+                    newColor.r += cellColor.r * weight;
+                    newColor.g += cellColor.g * weight;
+                    newColor.b += cellColor.b * weight;
+                    newColor.a += cellColor.a * weight;
+                }
+            }
+        }
+
+        newColor.r = Math.round(newColor.r);
+        newColor.g = Math.round(newColor.g);
+        newColor.b = Math.round(newColor.b);
+        newColor.a = Math.round(newColor.a);
+
+        return newColor;
+    }
+}
+
 
 // class Tool {
 //     constructor(name, color = new Color(0, 0, 0)) {
@@ -313,6 +663,10 @@ class StampTool extends BaseTool {
 //         return this.currentColor;
 //     }
 // }
+
+
+
+
 
 
 // ToolManager クラス
@@ -391,17 +745,3 @@ class ToolManager {
 }
 
 
-// スポイトツールの実装
-class Eyedropper extends Tool {
-    constructor() {
-        super('eyedropper');
-    }
-
-    use(grid, x, y) {
-        const color = grid.getColorAtIndex(y, x);
-        if (color) {
-            ToolManager.getInstance().setCurrentColor(color);
-            ToolManager.getInstance().updateCurrentToolDisplay();
-        }
-    }
-}

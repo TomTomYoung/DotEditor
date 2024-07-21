@@ -57,9 +57,14 @@ class StampPalette {
         const index = row * this.colCount + col;
 
         if (this.stamps[index]) {
-            const stampTool = ToolManager.getInstance().tools.stamp;
-            stampTool.setStampData(this.stamps[index]);
-            ToolManager.getInstance().setCurrentTool('stamp');
+            let currentTool = null;
+            const toolManager = ToolManager.getInstance();
+            if (toolManager) {                
+                currentTool = toolManager.getCurrentTool();
+            }
+            if (currentTool instanceof StampTool) {                
+                currentTool.setStampData(this.stamps[index]);
+            }
         }
     }
 
@@ -93,18 +98,18 @@ class Palette {
 
 
     //#region props
-    get width(){
+    get width() {
         return this.canvas.width;
     }
-    set width(value){
-        this.canvas.width=value;
+    set width(value) {
+        this.canvas.width = value;
     }
 
-    get height(){
+    get height() {
         return this.canvas.height;
     }
-    set height(value){
-        this.canvas.height=value;
+    set height(value) {
+        this.canvas.height = value;
     }
 
     // get cellWidth(){
@@ -168,7 +173,7 @@ class Palette {
         this.colors.splice(rowIndex * this.colCount, 0, ...newRowColors);
         this.rowCount += addCount;
         this.draw();
-    }    
+    }
 
     insertCol(colIndex, addCount = 1) {
         const newColors = [];
@@ -236,8 +241,8 @@ class Palette {
         }
 
         // 新しいサイズに合わせてcanvasを調整
-        this.canvas.width = oldCellWidth*newColCount;
-        this.canvas.height = oldCellHeight*newRowCount;
+        this.canvas.width = oldCellWidth * newColCount;
+        this.canvas.height = oldCellHeight * newRowCount;
 
         // this.パレットを再描画
         this.draw();
@@ -347,7 +352,7 @@ class PaletteManager {
         return PaletteManager.instance;
     }
 
-    get currentPaletteIndex(){
+    get currentPaletteIndex() {
         return this.palettes.indexOf(this.getCurrentPalette());
     }
 
@@ -426,7 +431,7 @@ class PaletteManager {
         const canvas = document.createElement('canvas');
         canvas.className = 'palette-canvas';//このCSSによってstyle.width, style.heightが設定される。
         canvas.width = width;
-        canvas.height = height;        
+        canvas.height = height;
         canvas.dataset.id = id;
         domPalette.appendChild(canvas);
 
@@ -690,7 +695,7 @@ function applyGaussianNoiseToColorArray(colors, stdDev) {
 function gauss2D(x, y, centerX, centerY, sigma) {
     const dx = x - centerX;
     const dy = y - centerY;
-    const exponent = -(dx*dx + dy*dy) / (2 * sigma * sigma);
+    const exponent = -(dx * dx + dy * dy) / (2 * sigma * sigma);
     return Math.exp(exponent);
 }
 
@@ -902,7 +907,7 @@ function generateRGPlaneWithGaussianHistB(rows, cols, bMean = 128, bStdDev = 50)
 
 function generateRGPlaneWithGaussianHistB2D(rows, cols, centerR, centerG, sigma) {
     const colors = [];
-    const maxDistance = Math.sqrt(Math.pow(rows/2, 2) + Math.pow(cols/2, 2));
+    const maxDistance = Math.sqrt(Math.pow(rows / 2, 2) + Math.pow(cols / 2, 2));
 
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
