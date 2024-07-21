@@ -467,11 +467,11 @@ function setupCollapsibleControls() {
 
     sections.forEach(section => {
         const headings = section.querySelectorAll('h3');
-        const contents = section.querySelectorAll('.controls-content');
+        const contents = section.querySelectorAll('.folding-content');
         const dragHandles = section.querySelectorAll('.drag-handle');
         const floatHandles = section.querySelectorAll('.float-handle');
 
-        // 各h3とcontrols-contentのペアに対して処理を行う
+        // 各h3とfolding-contentのペアに対して処理を行う
         headings.forEach((heading, index) => {
             const content = contents[index];
             if (content) {
@@ -524,7 +524,7 @@ function setupCollapsibleControls() {
 
 
                         //const dropTarget = document.getElementById('mainContainer'); // または適切なコンテナ要素
-                        const dropTarget = getDropTarget(draggedElement);
+                        const dropTarget = getClosestDropTarget(draggedElement);
                         const { element: closestElement, insertBefore } = getInsertPosition(dropTarget, draggedElement);
 
                         if (closestElement) {
@@ -556,59 +556,22 @@ function setupCollapsibleControls() {
 
 
 
-        // floatHandles.forEach(floatHandle => {
-        //     floatHandle.addEventListener('mousedown', (e) => {
-        //         e.preventDefault()
-        //         let draggedElement = floatHandle.closest('.controls-section');
-        //         // ここから下はドラッグ処理のコード...
-        //         // （以前のコードをそのまま使用）
-        //         const rect = section.getBoundingClientRect();
-        //         const offsetX = e.clientX - rect.left;
-        //         const offsetY = e.clientY - rect.top;
-
-        //         const onMouseMove = (e) => {
-        //             if (!draggedElement.classList.contains('dragging')) {
-        //                 draggedElement.classList.add('dragging');
-        //                 document.body.appendChild(draggedElement);
-        //             }
-
-        //             draggedElement.style.left = `${e.clientX - offsetX}px`;
-        //             draggedElement.style.top = `${e.clientY - offsetY}px`;
-        //         };
-
-        //         const onMouseUp = () => {
-        //             if (draggedElement) {
-        //                 draggedElement.classList.remove('dragging');
-        //                 document.removeEventListener('mousemove', onMouseMove);
-        //                 document.removeEventListener('mouseup', onMouseUp);
-
-        //                 // draggedElement.style.left = '';
-        //                 // draggedElement.style.top = '';
-        //                 draggedElement = null;
-        //             }
-        //         };
-        //         document.addEventListener('mousemove', onMouseMove);
-        //         document.addEventListener('mouseup', onMouseUp);
-        //     });
-        // });//floathandle.forEach
-
-
         floatHandles.forEach(floatHandle => {
             floatHandle.addEventListener('mousedown', (e) => {
                 e.preventDefault();
-                let draggedElement = floatHandle.closest('.controls-section');
+                let floatingElement = floatHandle.closest('.controls-section');
 
                 // 初期位置を設定
-                const rect = draggedElement.getBoundingClientRect();
+                const rect = floatingElement.getBoundingClientRect();
                 let offsetX = e.clientX - rect.left;
                 let offsetY = e.clientY - rect.top;
 
                 // スタイルを設定してフロート状態にする
                 //draggedElement.style.position = 'absolute';
                 // draggedElement.style.zIndex = '1000';
-                draggedElement.style.left = `${rect.left}px`;
-                draggedElement.style.top = `${rect.top}px`;
-                draggedElement.classList.add('floating');
+                floatingElement.style.left = `${rect.left}px`;
+                floatingElement.style.top = `${rect.top}px`;
+                floatingElement.classList.add('floating');
 
                 const onMouseMove = (e) => {
                     // 新しい位置を計算
@@ -616,8 +579,8 @@ function setupCollapsibleControls() {
                     let newY = e.clientY - offsetY;
 
                     // 位置を更新
-                    draggedElement.style.left = `${newX}px`;
-                    draggedElement.style.top = `${newY}px`;
+                    floatingElement.style.left = `${newX}px`;
+                    floatingElement.style.top = `${newY}px`;
                 };
 
                 const onMouseUp = () => {
@@ -632,24 +595,45 @@ function setupCollapsibleControls() {
 
     });//sections.forEach
 
-    function getDropTarget(element) {
-        const elements = document.querySelectorAll('.drop-target');
-
-        console.log(elements);
-
+    function getClosestDropTarget(droppingElement) {
+        const dropTargetElements = document.querySelectorAll('.drop-target');
         let closest = null;
         let minDistance = Infinity;
 
-        elements.forEach(el => {
-            if (el !== element) {
+        // dropTargetElements.forEach(el => {
+        //     if (el !== droppingElement) {
+        //         const rect = el.getBoundingClientRect();
+        //         const distance = Math.abs(rect.top - droppingElement.getBoundingClientRect().top);
+        //         if (distance < minDistance) {
+        //             minDistance = distance;
+        //             closest = el;
+        //         }
+        //     }
+        // });
+
+        dropTargetElements.forEach(el => {
+            if (el !== droppingElement) {
                 const rect = el.getBoundingClientRect();
-                const distance = Math.abs(rect.top - element.getBoundingClientRect().top);
+                const droppingRect = droppingElement.getBoundingClientRect();
+                
+                // 各矩形の中心点を計算
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const droppingCenterX = droppingRect.left + droppingRect.width / 2;
+                const droppingCenterY = droppingRect.top + droppingRect.height / 2;
+                
+                // 中心点間の距離を計算
+                const distance = Math.sqrt(
+                    Math.pow(centerX - droppingCenterX, 2) + 
+                    Math.pow(centerY - droppingCenterY, 2)
+                );
+                
                 if (distance < minDistance) {
                     minDistance = distance;
                     closest = el;
                 }
             }
-        });
+        });        
 
         return closest;
     }

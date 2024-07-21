@@ -8,6 +8,8 @@
             font-family: Arial, sans-serif;
         }
 
+
+
         .drag-handle {
             height: 10px;
             background-color: #ddd;
@@ -20,6 +22,8 @@
             cursor: move;
             width: 100%; /* 幅を100%に設定 */
         }
+
+
         .controls-section.floating {
             position: absolute;
             z-index: 1000;
@@ -57,7 +61,7 @@
         } */
 
         /* たたまれる側 */
-        .controls-content {            
+        .folding-content {            
             padding: 10px;
         }
 
