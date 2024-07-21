@@ -263,6 +263,37 @@ class LassoSelectionTool extends BaseTool {
     }
 }
 
+// StampTool class
+class StampTool extends BaseTool {
+    constructor() {
+        super('stamp');
+        this.stampData = null;
+    }
+
+    setStampData(data) {
+        this.stampData = data;
+    }
+
+    handleMouseDown(grid, cell) {
+        if (!this.stampData) return;
+
+        const stampRows = this.stampData.length;
+        const stampCols = this.stampData[0].length;
+        const startRow = cell.row - Math.floor(stampRows / 2);
+        const startCol = cell.col - Math.floor(stampCols / 2);
+
+        for (let i = 0; i < stampRows; i++) {
+            for (let j = 0; j < stampCols; j++) {
+                const gridRow = startRow + i;
+                const gridCol = startCol + j;
+                if (grid.isValidIndex(gridRow, gridCol)) {
+                    grid.setColorAtIndex(gridRow, gridCol, this.stampData[i][j]);
+                }
+            }
+        }
+    }
+}
+
 
 // class Tool {
 //     constructor(name, color = new Color(0, 0, 0)) {
@@ -304,7 +335,8 @@ class ToolManager {
             rectangleSelection: new RectangleSelectionTool(),
             individualSelection: new IndividualSelectionTool(),
             fillSelection: new FillSelectionTool(),
-            lassoSelection: new LassoSelectionTool()                     
+            lassoSelection: new LassoSelectionTool(),        
+            stamp: new StampTool()         
         };
         this.currentTool = this.tools.pen;
         ToolManager.instance = this;

@@ -1,4 +1,72 @@
+class StampPalette {
+    constructor(rowCount, colCount, cellWidth, cellHeight) {
+        this.rowCount = rowCount;
+        this.colCount = colCount;
+        this.cellWidth = cellWidth;
+        this.cellHeight = cellHeight;
+        this.stamps = Array(rowCount * colCount).fill(null);
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = colCount * cellWidth;
+        this.canvas.height = rowCount * cellHeight;
+        this.ctx = this.canvas.getContext('2d');
+        this.setupEventListeners();
+    }
 
+    setupEventListeners() {
+        this.canvas.addEventListener('click', this.handleClick.bind(this));
+    }
+
+    setStamp(index, stampData) {
+        this.stamps[index] = stampData;
+        this.drawThumbnail(index);
+    }
+
+    drawThumbnail(index) {
+        const stampData = this.stamps[index];
+        if (!stampData) return;
+
+        const row = Math.floor(index / this.colCount);
+        const col = index % this.colCount;
+        const thumbnailCanvas = document.createElement('canvas');
+        thumbnailCanvas.width = this.cellWidth;
+        thumbnailCanvas.height = this.cellHeight;
+        const thumbnailCtx = thumbnailCanvas.getContext('2d');
+
+        const stampRows = stampData.length;
+        const stampCols = stampData[0].length;
+        const cellWidth = this.cellWidth / stampCols;
+        const cellHeight = this.cellHeight / stampRows;
+
+        for (let i = 0; i < stampRows; i++) {
+            for (let j = 0; j < stampCols; j++) {
+                const color = stampData[i][j];
+                thumbnailCtx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+                thumbnailCtx.fillRect(j * cellWidth, i * cellHeight, cellWidth, cellHeight);
+            }
+        }
+
+        this.ctx.drawImage(thumbnailCanvas, col * this.cellWidth, row * this.cellHeight);
+    }
+
+    handleClick(event) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const col = Math.floor(x / this.cellWidth);
+        const row = Math.floor(y / this.cellHeight);
+        const index = row * this.colCount + col;
+
+        if (this.stamps[index]) {
+            const stampTool = ToolManager.getInstance().tools.stamp;
+            stampTool.setStampData(this.stamps[index]);
+            ToolManager.getInstance().setCurrentTool('stamp');
+        }
+    }
+
+    appendTo(container) {
+        container.appendChild(this.canvas);
+    }
+}
 
 
 class Palette {

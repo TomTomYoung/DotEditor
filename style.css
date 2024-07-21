@@ -40,6 +40,7 @@
 
         .controls-section {
             /* position: relative; */
+            
             min-width: 200px;
             margin-bottom: 10px;
             border: 1px solid #ccc;
@@ -56,7 +57,7 @@
         } */
 
         /* たたまれる側 */
-        .controls-content {
+        .controls-content {            
             padding: 10px;
         }
 
@@ -122,7 +123,7 @@
             flex-direction: row;
             /* justify-content: center; */
             /* text-align: center; */
-            width: 100%;
+            /* width: 100%; */
         }
 
         #inputControls{
@@ -314,12 +315,12 @@
         } */
 
         #currentToolInfo {
-            width: 100%;
+            /* width: 100%; */
             margin-bottom: 10px;
             padding: 5px;
             background-color: #f8f8f8;
             border: 1px solid #ddd;
-            border-radius: 3px;
+            border-radius: 10px;
         }
 
 
