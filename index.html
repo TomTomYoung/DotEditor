@@ -22,6 +22,7 @@ let toolManager = null;
 let layerManager = null;
 let grid = null;
 let transformManager = null;
+let viewManager = null;
 
 
 
@@ -106,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadScript('process.js'),
         loadScript('grid.js'),
         loadScript('transform.js'),
+        loadScript('view.js'),        
         loadScript('io.js'),
         loadScript('selection.js'),        
         loadScript('blendMode.js'),
@@ -748,6 +750,7 @@ function init(){
     grid.appendTo(gridContainer);
     grid.draw();
 
+    viewManager = ViewManager.getInstance(grid);
     transformManager = new TransformManager(grid);
 
     //レイヤーについてるボタンがgrid.drawするため、

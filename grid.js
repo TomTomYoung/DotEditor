@@ -104,22 +104,6 @@ class Grid {
         return { row, col };
     }
 
-    // setDirectColorAtIndex(row, col, color) {
-    //     if (!this.isValidIndex(row, col)) return false;
-
-    //     const action = {
-    //         type: 'setColor',            
-    //         layerId: this.layerManager.currentLayerId,
-    //         row, col,
-    //         oldColor: this.currentLayer.cells[row][col],
-    //         newColor: color
-    //     };
-    //     this.addToHistory(action);
-    //     this.applyAction(action);
-    //     this.updateGridOutput();
-    //     return true;
-    // }
-
     setColorAtIndex(row, col, color) {       
         if (!this.isValidIndex(row, col)) return false;        
         //選択範囲が存在し、かつその範囲に無いなら離脱（選択範囲内しか描けない）
@@ -170,12 +154,6 @@ class Grid {
     //#region undo
 
     applyAction(action) {
-        
-        // console.log(action);
-        // console.log(action.layerId);
-        // console.log(this.layerManager.layers);
-        // console.log(this.layerManager.findLayer(action.layerId));
-        
         switch (action.type) {
             case 'setColor':
 
@@ -249,7 +227,9 @@ class Grid {
     }
 
     draw() {
+        const viewManager = ViewManager.getInstance(this);
         this.ctx.clearRect(0, 0, this.width, this.height);
+        viewManager.applyTransform(this.ctx);
 
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = this.width;
@@ -303,6 +283,8 @@ class Grid {
                 }
             }
         }
+
+        viewManager.restoreTransform(this.ctx);
     }
 
     drawLine(startCell, endCell) {
@@ -334,28 +316,73 @@ class Grid {
 
     //#region handle
 
+    //#region Viewなし
+    // handleMouseDown(event) {
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = event.clientX - rect.left;
+    //     const y = event.clientY - rect.top;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     this.isDrawing = true;
+    //     this.lastCell = cell;
+    //     this.toolManager.getCurrentTool().handleMouseDown(this, cell);
+    //     this.draw();
+    // }
+
+    // handleMouseMove(event) {
+    //     if (!this.isDrawing) return;
+
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = event.clientX - rect.left;
+    //     const y = event.clientY - rect.top;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+    //         this.toolManager.getCurrentTool().handleMouseMove(this, cell);
+    //         this.lastCell = cell;
+    //         this.draw();
+    //     }
+    // }
+
+    // handleMouseUp(event) {
+    //     if (!this.isDrawing) return;
+
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = event.clientX - rect.left;
+    //     const y = event.clientY - rect.top;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     this.isDrawing = false;
+    //     this.toolManager.getCurrentTool().handleMouseUp(this, cell);
+    //     this.draw();
+    // }
+    //#endregion Viewなし
+
+    //Viewを考慮
     handleMouseDown(event) {
+        const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
+        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
         const cell = this.getGridIndex(x, y);
 
         this.isDrawing = true;
         this.lastCell = cell;
-        this.toolManager.getCurrentTool().handleMouseDown(this, cell);
+        this.toolManager.getCurrentTool().handleMouseDown(this, cell, x, y);
         this.draw();
     }
 
     handleMouseMove(event) {
         if (!this.isDrawing) return;
 
+        const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
+        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
         const cell = this.getGridIndex(x, y);
 
         if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-            this.toolManager.getCurrentTool().handleMouseMove(this, cell);
+            this.toolManager.getCurrentTool().handleMouseMove(this, cell, x, y);
             this.lastCell = cell;
             this.draw();
         }
@@ -364,15 +391,17 @@ class Grid {
     handleMouseUp(event) {
         if (!this.isDrawing) return;
 
+        const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
+        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
         const cell = this.getGridIndex(x, y);
 
         this.isDrawing = false;
-        this.toolManager.getCurrentTool().handleMouseUp(this, cell);
+        this.toolManager.getCurrentTool().handleMouseUp(this, cell, x, y);
         this.draw();
     }
+
 
     //#endregion handle
 

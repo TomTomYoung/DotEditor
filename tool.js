@@ -645,6 +645,61 @@ class FilterPen extends BaseTool {
 }
 
 
+
+// 虫眼鏡ツール
+class MagnifierTool extends BaseTool {
+    constructor() {
+        super('magnifier');
+        this.isZoomingIn = true;
+    }
+
+    handleMouseDown(grid, cell) {
+        const viewManager = ViewManager.getInstance(grid);
+        const factor = this.isZoomingIn ? 1.2 : 1 / 1.2;
+        const centerX = cell.col * grid.cellWidth;
+        const centerY = cell.row * grid.cellHeight;
+        viewManager.zoom(factor, centerX, centerY);
+    }
+
+    toggleZoomMode() {
+        this.isZoomingIn = !this.isZoomingIn;
+    }
+}
+
+// 平行移動ツール
+class PanTool extends BaseTool {
+    constructor() {
+        super('pan');
+        this.lastX = null;
+        this.lastY = null;
+    }
+
+    handleMouseDown(grid, cell) {
+        this.lastX = cell.col * grid.cellWidth;
+        this.lastY = cell.row * grid.cellHeight;
+    }
+
+    handleMouseMove(grid, cell) {
+        if (grid.isDrawing) {
+            const viewManager = ViewManager.getInstance(grid);
+            const currentX = cell.col * grid.cellWidth;
+            const currentY = cell.row * grid.cellHeight;
+            const dx = this.lastX - currentX;
+            const dy = this.lastY - currentY;
+            viewManager.pan(dx, dy);
+            this.lastX = currentX;
+            this.lastY = currentY;
+        }
+    }
+
+    handleMouseUp(grid, cell) {
+        this.lastX = null;
+        this.lastY = null;
+    }
+}
+
+
+
 // class Tool {
 //     constructor(name, color = new Color(0, 0, 0)) {
 //         this.name = name;
@@ -690,7 +745,10 @@ class ToolManager {
             individualSelection: new IndividualSelectionTool(),
             fillSelection: new FillSelectionTool(),
             lassoSelection: new LassoSelectionTool(),        
-            stamp: new StampTool()         
+            stamp: new StampTool(),
+            
+            magnifier: new MagnifierTool(),
+            pan: new PanTool()        
         };
         this.currentTool = this.tools.pen;
         ToolManager.instance = this;

@@ -2,6 +2,34 @@
 
 function initHandler(){
 
+    //#region View Controls
+    document.getElementById('zoomIn').addEventListener('click', () => {
+        viewManager.zoom(1.2, grid.width / 2, grid.height / 2);
+    });
+
+    document.getElementById('zoomOut').addEventListener('click', () => {
+        viewManager.zoom(1 / 1.2, grid.width / 2, grid.height / 2);
+    });
+
+    document.getElementById('panLeft').addEventListener('click', () => viewManager.pan(-20, 0));
+    document.getElementById('panRight').addEventListener('click', () => viewManager.pan(20, 0));
+    document.getElementById('panUp').addEventListener('click', () => viewManager.pan(0, -20));
+    document.getElementById('panDown').addEventListener('click', () => viewManager.pan(0, 20));
+    document.getElementById('resetView').addEventListener('click', () => viewManager.reset());
+
+    document.getElementById('magnifierTool').addEventListener('click', () => {
+        toolManager.setCurrentTool('magnifier');
+        document.getElementById('magnifierTool').classList.add('active');
+        document.getElementById('panTool').classList.remove('active');
+    });
+
+    document.getElementById('panTool').addEventListener('click', () => {
+        toolManager.setCurrentTool('pan');
+        document.getElementById('panTool').classList.add('active');
+        document.getElementById('magnifierTool').classList.remove('active');
+    });
+    //#endregion View Controls
+
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);

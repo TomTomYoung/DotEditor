@@ -253,7 +253,6 @@
             overflow: hidden;
             cursor: pointer;
         } 
-
         /* ダブルコロンは疑似要素、CSS定義の子divみたいなやつ */
         /* 黒丸 */
         .eye::before {
@@ -300,16 +299,14 @@
         #paletteControls {
             display: flex;
             flex-direction: column;
-            text-align: center;
-            /* width: 100%; */
+            text-align: center;            
             border: 1px solid #000;
         }
 
         #processingControls {
             display: flex;
             flex-direction: column;
-            text-align: center;
-            /* margin-top: 20px; */
+            text-align: center;            
             border: 1px solid #000;
         }
         #processingControls select, #processingControls input {
