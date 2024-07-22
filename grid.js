@@ -416,31 +416,8 @@ class Grid {
     handleMouseDown(event) {
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-
-        //offsetX, offsetYの回転後が返ると考える(scale, translate込み)
         const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
-        // const x2 = x / viewManager.viewport.scale + viewManager.viewport.x;
-        // const y2 = y / viewManager.viewport.scale + viewManager.viewport.y;
         const cell = this.getGridIndex(x, y);
-
-        // console.log("offsetX:"+event.offsetX);
-        // console.log("offsetY:"+event.offsetY);
-        // console.log("left:"+rect.left);
-        // console.log("top:"+rect.top);
-        // console.log("x:"+x);
-        // console.log("y:"+y);
-        // console.log("x2:"+x2);
-        // console.log("y2:"+y2);
-        // console.log("cell.col:"+cell.col);
-        // console.log("cell.row:"+cell.row);
-                
-        // console.log("Mouse event:", event.clientX, event.clientY);
-        // console.log("Transformed coordinates:", x, y);
-        // console.log("Grid cell:", cell.col, cell.row);
-        // console.log("Viewport:", viewManager.viewport);
-        // console.log("Canvas size:", this.canvas.width, this.canvas.height);
-        // console.log("Cell size:", this.cellWidth, this.cellHeight);
-        // console.log("Grid size:", this.colCount, this.rowCount);
 
         this.isDrawing = true;
         this.lastCell = cell;
