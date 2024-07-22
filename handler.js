@@ -2,6 +2,63 @@
 
 function initHandler(){
 
+
+
+    //#region Convolution
+
+    document.getElementById('applyFilterBtn').addEventListener('click', applyFilter);
+    document.querySelectorAll('.filterBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => outputFilterToTextArea(e.target.dataset.filter));
+    });
+
+    document.getElementById('generateGaussianBtn').addEventListener('click', () => {
+        const size = parseInt(document.getElementById('gaussianSize').value);
+        const sigma = parseFloat(document.getElementById('gaussianSigma').value);
+
+        try {
+            const gaussianFilter = generateGaussianFilter(size, sigma);
+            const filterText = gaussianFilter.map(row => row.map(v => v.toFixed(6)).join(', ')).join('\n');
+            document.getElementById('filterInput').value = filterText;
+        } catch (error) {
+            alert(error.message);
+        }
+    });    
+    //#endregion Convolution
+
+
+    //#region Shift
+
+
+    // Event listeners
+    document.getElementById('applyShiftBtn').addEventListener('click', () => {
+        const input = document.getElementById('shiftInput').value.split(',').map(Number);
+        const direction = document.getElementById('shiftDirection').value;
+        shiftGrid(grid, input, direction);
+    });
+
+    document.getElementById('applyColorAdjustBtn').addEventListener('click', () => {
+        const input = JSON.parse(document.getElementById('colorAdjustInput').value);
+        const channel = document.getElementById('colorChannel').value;
+        adjustColor(grid, input, channel);
+    });
+
+    document.getElementById('generateArrayBtn').addEventListener('click', () => {
+        const type = document.getElementById('arrayType').value;
+        const size = parseInt(document.getElementById('arraySize').value);
+        const param1 = parseFloat(document.getElementById('arrayParam1').value);
+        const param2 = parseFloat(document.getElementById('arrayParam2').value);
+        const dimension = document.getElementById('arrayDimension').value;
+        
+        const result = dimension === '1d' 
+            ? generateArray1D(type, size, param1, param2)
+            : generateArray2D(type, size, param1, param2);
+        
+        document.getElementById('generatedArrayOutput').value = JSON.stringify(result);
+    });
+
+    //#endregion Shift
+
+
     //#region View Controls
 
     document.getElementById('rotateClockwise').addEventListener('click', () => {

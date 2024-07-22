@@ -652,6 +652,68 @@
                             </div>
 
                             <button id="applyColorAdjustment">Apply Color Adjustment</button>
+
+
+                            <h4>Convolution Filter</h4>
+                            <textarea id="filterInput" rows="5" cols="30" placeholder="Enter filter values"></textarea>
+                            <button id="applyFilterBtn">Apply Filter</button>
+                            <div>
+                                <button class="filterBtn" data-filter="gaussian3x3">Gaussian 3x3</button>
+                                <button class="filterBtn" data-filter="gaussian5x5">Gaussian 5x5</button>
+                                <button class="filterBtn" data-filter="sharpen">Sharpen</button>
+                                <button class="filterBtn" data-filter="edgeDetection">Edge Detection</button>
+                                <button class="filterBtn" data-filter="emboss">Emboss</button>
+                            </div>                            
+
+                            <h4>Generate Gaussian Filter</h4>
+                            <label for="gaussianSize">Size (odd number): </label>
+                            <input type="number" id="gaussianSize" min="3" step="2" value="3">
+                            <label for="gaussianSigma">Sigma: </label>
+                            <input type="number" id="gaussianSigma" min="0.1" step="0.1" value="1">
+                            <button id="generateGaussianBtn">Generate</button>
+
+                            <h4>Array Processing</h4>
+  
+                            <div>
+                              <h5>Shift Grid</h5>
+                              <textarea id="shiftInput" rows="3" cols="30" placeholder="Enter comma-separated values"></textarea>
+                              <select id="shiftDirection">
+                                <option value="row">Shift Rows</option>
+                                <option value="col">Shift Columns</option>
+                              </select>
+                              <button id="applyShiftBtn">Apply Shift</button>
+                            </div>
+                          
+                            <div>
+                                <h5>Color Adjustment</h5>
+                                <textarea id="colorAdjustInput" rows="3" cols="30" placeholder="Enter comma-separated values or 2D array"></textarea>
+                                <select id="colorChannel">
+                                  <option value="r">Red</option>
+                                  <option value="g">Green</option>
+                                  <option value="b">Blue</option>
+                                </select>
+                                <button id="applyColorAdjustBtn">Apply Color Adjustment</button>
+                              </div>
+                            
+                              <div>
+                                <h5>Generate Array</h5>
+                                <select id="arrayType">
+                                  <option value="linear">Linear</option>
+                                  <option value="gaussian">Gaussian</option>
+                                  <option value="random">Random</option>
+                                  <option value="sine">Sine</option>
+                                </select>
+                                <input type="number" id="arraySize" placeholder="Array size" value="10">
+                                <input type="number" id="arrayParam1" placeholder="Start/Mean/Min">
+                                <input type="number" id="arrayParam2" placeholder="End/StdDev/Max">
+                                <select id="arrayDimension">
+                                  <option value="1d">1D</option>
+                                  <option value="2d">2D</option>
+                                </select>
+                                <button id="generateArrayBtn">Generate Array</button>
+                              </div>
+                            
+                              <textarea id="generatedArrayOutput" rows="5" cols="30" readonly></textarea>
                         </div>
                     </div>
                 </div><!-- Processing Controls -->
