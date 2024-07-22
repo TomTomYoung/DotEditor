@@ -718,9 +718,10 @@ class LayerManager {
             //#region 可視性チェックボックス
             const visibilityCheckbox = document.createElement('input');
             visibilityCheckbox.type = 'checkbox';
-            visibilityCheckbox.className = 'layerList-visibility';
+            //visibilityCheckbox.className = 'layerList-visibility';
+            visibilityCheckbox.className = 'eye';
             visibilityCheckbox.checked = layer.visible;
-            visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(layer.id));
+            visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(visibilityCheckbox, layer.id));
             left_tab.appendChild(visibilityCheckbox);
             //#endregion 可視性チェックボックス
 
@@ -993,8 +994,14 @@ function handleMoveLayerDown(id) {
     grid.draw();
 }
 
-function handleToggleLayerVisibility(layerIndex) {
+function handleToggleLayerVisibility(element, layerIndex) {
 
+    console.log(element);
+
+    element.classList.toggle('closed');
+
+    console.log(element);
+    
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。
     layerManager.toggleLayerVisibility(layerIndex);

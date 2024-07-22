@@ -58,7 +58,7 @@
                                         <label for="useExistingSize">Refer To Existing Size</label>
                                     </div>                                
 
-                                    <div class="controlsLayer">
+                                    <div class="flexRow">
                                         <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
                                         <label for="inputRows">行</label>
                                         <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
@@ -246,13 +246,13 @@
         </div><!-- Main Controls -->
 
         <!-- Bottom Controls -->
-        <div id="bottomControls">
-            <div class="controlsLayer drop-target">     
+        <div id="bottomControls" class="drop-target">
+            <div class="flexRow">     
 
 
                 
                 <!-- Grid Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Grid Controls</h3>
@@ -361,7 +361,7 @@
                 </div><!-- Grid Controls -->
 
                 <!-- Layer Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Layer Controls</h3>
@@ -378,20 +378,13 @@
                             <button onclick="handleRenameCurrentLayer()">Rename Layer</button>
                             <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
                             <button onclick="handleMergeCurrentLayer()">Merge Layer</button>
-
-                            <!-- <button id="addLayerBtn" class="layerControls-btn">Add Layer</button> -->
-                            <!-- <button id="removeLayerBtn" class="layerControls-btn">Remove Layer</button> -->
-                            <!-- <button id="showSelectedLayerBtn" class="layerControls-btn">Show Only Selected</button>
-                            <button id="renameLayerBtn" class="layerControls-btn">Rename Layer</button>
-                            <button id="copyLayerBtn" class="layerControls-btn">Copy Layer</button>
-                            <button id="mergeLayerBtn" class="layerControls-btn">Merge Layer</button> -->
                             <ul id="layerList"></ul>
                         </div>
                     </div>
                 </div><!-- Layer Controls -->
 
                 <!-- Palette Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Palette Controls</h3>
@@ -399,7 +392,7 @@
                     <div class="folding-content">
                         <div id="paletteControls">
 
-                            <div class="controlsLayer">
+                            <div class="flexRow">
                                 <input type="number" id="paletteRows" min="1" value="32" style="width: 50px;">
                                 <label for="paletteRows">行</label>
                                 <input type="number" id="paletteCols" min="1" value="32" style="width: 50px;">
@@ -447,7 +440,7 @@
                 </div><!-- Palette Controls -->
 
                 <!-- Tool Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Tool Controls</h3>
@@ -476,7 +469,7 @@
                 </div><!-- Tool Controls -->
 
                 <!-- Processing Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Processing Controls</h3>
@@ -523,7 +516,7 @@
 
                             <button id="invertBtn">Invert</button>
 
-                            <div class="controlsLayer">
+                            <div class="flexRow">
                                 <button id="colorRotateBtn">Rotate Color</button>
                                 <label>Origin
                                     <input type="number" id="rotateRParam" placeholder="R origin" value="128" style="width: 50px; margin: 0;">
@@ -600,7 +593,7 @@
                 </div><!-- Processing Controls -->
 
                 <!-- Transform Controls -->
-                <div class="controls-section drop-target">
+                <div class="controls-section">
                     <div class="drag-handle"></div>
                     <div class="float-handle"></div>
                     <h3>Transform Controls</h3>
@@ -611,7 +604,7 @@
                             <div>
                                 <label style="border: 1px solid black; width: 100%; display: block;">Translate</label>
 
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="translateX">X:</label>
                                     <input type="number" id="translateX" value="0" style="width: 50px; margin: 0;">
                                     <label for="translateY">Y:</label>
@@ -623,7 +616,7 @@
                                 <label style="border: 1px solid black; width: 100%; display: block;">Scale</label>
 
                                 <label>Origin</label>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="scaleOriginX">X:</label>
                                     <input type="number" id="scaleOriginX" value="0" style="width: 50px; margin: 0;">
                                     <label for="scaleOriginY">Y:</label>
@@ -631,7 +624,7 @@
                                 </div>
 
                                 <label>Scale Coefficient</label>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="scaleX">X:</label>
                                     <input type="number" id="scaleX" value="1" step="0.1" style="width: 50px; margin: 0;">
                                     <label for="scaleY">Y:</label>
@@ -644,13 +637,13 @@
                                 <label style="border: 1px solid black; width: 100%; display: block;">Rotate</label>
 
                                 <label>Origin</label>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="rotateOriginX">X:</label>
                                     <input type="number" id="rotateOriginX" value="0" style="width: 50px; margin: 0;">
                                     <label for="rotateOriginY">Y:</label>
                                     <input type="number" id="rotateOriginY" value="0" style="width: 50px; margin: 0;">
                                 </div>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="rotateAngle">Angle (degrees):</label>
                                     <input type="number" id="rotateAngle" value="0" style="width: 50px; margin: 0;">
                                 </div>
@@ -660,13 +653,13 @@
                             <div>
                                 <label style="border: 1px solid black; width: 100%; display: block;">Flip</label>
                                 <label>Line</label>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="flipX1">X1:</label>
                                     <input type="number" id="flipX1" value="0" style="width: 50px; margin: 0;">
                                     <label for="flipY1">Y1:</label>
                                     <input type="number" id="flipY1" value="0" style="width: 50px; margin: 0;">
                                 </div>
-                                <div id="controlsLayer">
+                                <div id="flexRow">
                                     <label for="flipX2">X2:</label>
                                     <input type="number" id="flipX2" value="0" style="width: 50px; margin: 0;">
                                     <label for="flipY2">Y2:</label>
