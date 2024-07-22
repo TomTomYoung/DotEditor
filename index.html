@@ -762,8 +762,9 @@ function init(){
     grid.updateGridOutput();
 
     initHandler();
-    updateToolButtonStates();
 
+    toolManager.updateToolButtonStates();
+    viewManager.updateViewportInfo();
 
 
 
@@ -780,14 +781,7 @@ function init(){
     stampPalette.setStamp(0, exampleStamp);
 }
 
-function updateToolButtonStates() {
-        const currentTool = ToolManager.getInstance().getCurrentTool().name;
-        document.querySelectorAll('.tool-btn').forEach(button => {
-            const toolName = button.id.replace('Btn', '');
-            button.classList.toggle('active', toolName === currentTool);
-        });
-        ToolManager.getInstance().updateCurrentToolDisplay();
-    }
+
 
 </script>
 </body>

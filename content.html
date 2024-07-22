@@ -258,24 +258,59 @@
                     <h3>View Controls</h3>
                     <!-- ここからたたむ -->
                     <div class="folding-content">
-                        <div class="view-buttons">
-                            <button id="zoomIn" class="view-btn">Zoom In</button>
-                            <button id="zoomOut" class="view-btn">Zoom Out</button>
+
+
+                        <div id="viewportInfo">
+                            <p>X: <span id="viewportX"></span></p>
+                            <p>Y: <span id="viewportY"></span></p>
+                            <p>Scale: <span id="viewportScale"></span></p>
+                            <p>Rotation: <span id="viewportRotation"></span>°</p>
                         </div>
-                        <div class="view-buttons">
-                            <button id="panLeft" class="view-btn">Pan Left</button>
-                            <button id="panRight" class="view-btn">Pan Right</button>
+
+                        <!-- zoom -->
+                        <div id="zoomControls">
+                            <label for="zoomFactor">Zoom Factor</label>
+                            <input type="number" id="zoomFactor" value="1.2" min="1.1" max="2" step="0.1">                                                 
+                            <div class="view-buttons">
+                                <button id="zoomIn" class="view-btn">Zoom In</button>
+                                <button id="zoomOut" class="view-btn">Zoom Out</button>
+                            </div>
                         </div>
-                        <div class="view-buttons">
-                            <button id="panUp" class="view-btn">Pan Up</button>
-                            <button id="panDown" class="view-btn">Pan Down</button>
+
+                        <!-- pan -->
+                        <div id="panControls">
+                            <label for="panDistance">Pan Distance</label>  
+                            <input type="number" id="panDistance" value="20" min="1" max="100">                                          
+                            <div class="view-buttons">
+                                <button id="panLeft" class="view-btn">Pan Left</button>
+                                <button id="panRight" class="view-btn">Pan Right</button>
+                            </div>
+                            <div class="view-buttons">
+                                <button id="panUp" class="view-btn">Pan Up</button>
+                                <button id="panDown" class="view-btn">Pan Down</button>
+                            </div>
                         </div>
+
+                        <!-- rot -->
+                        <div id="rotationControls">
+                            <label for="rotationAngle">Rotation Angle (degrees)</label>
+                            <input type="number" id="rotationAngle" value="15" min="0" max="360">                                                        
+                            <div class="view-buttons">
+                                <button id="rotateClockwise">Rotate Clockwise</button>
+                                <button id="rotateCounterClockwise">Rotate Counter-Clockwise</button>                         
+                            </div>
+                        </div>   
+
+                        <!-- reset -->
                         <div class="view-buttons">
                             <button id="resetView" class="view-btn">Reset View</button>
                         </div>
+
+
                         <div class="view-tools">
                             <button id="magnifierTool" class="tool-btn">Magnifier Tool</button>
                             <button id="panTool" class="tool-btn">Pan Tool</button>
+                            <button id="rotateTool" class="tool-btn">Rotate Tool</button>
                         </div>
                     </div>
                 </div>

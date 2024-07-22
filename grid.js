@@ -104,6 +104,14 @@ class Grid {
         return { row, col };
     }
 
+    //View考慮
+    // getGridIndex(x, y) {
+    //     const viewManager = new ViewManager();
+    //     const col = Math.floor(x / (this.cellWidth * viewManager.viewport.scale));
+    //     const row = Math.floor(y / (this.cellHeight * viewManager.viewport.scale));
+    //     return { row, col };
+    // }    
+
     setColorAtIndex(row, col, color) {       
         if (!this.isValidIndex(row, col)) return false;        
         //選択範囲が存在し、かつその範囲に無いなら離脱（選択範囲内しか描けない）
@@ -359,16 +367,84 @@ class Grid {
     //#endregion Viewなし
 
     //Viewを考慮
+    // handleMouseDown(event) {
+    //     const viewManager = ViewManager.getInstance(this);
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+    //     const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     this.isDrawing = true;
+    //     this.lastCell = cell;
+    //     this.toolManager.getCurrentTool().handleMouseDown(event, this, cell);
+    //     this.draw();
+    // }
+
+    // handleMouseMove(event) {
+    //     if (!this.isDrawing) return;
+
+    //     const viewManager = ViewManager.getInstance(this);
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+    //     const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+    //         this.toolManager.getCurrentTool().handleMouseMove(event, this, cell);
+    //         this.lastCell = cell;
+    //         this.draw();
+    //     }
+    // }
+
+    // handleMouseUp(event) {
+    //     if (!this.isDrawing) return;
+
+    //     const viewManager = ViewManager.getInstance(this);
+    //     const rect = this.canvas.getBoundingClientRect();
+    //     const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
+    //     const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+    //     const cell = this.getGridIndex(x, y);
+
+    //     this.isDrawing = false;
+    //     this.toolManager.getCurrentTool().handleMouseUp(event, this, cell);
+    //     this.draw();
+    // }
+
+
+
+    //Rotate考慮
     handleMouseDown(event) {
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
-        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+
+        //offsetX, offsetYの回転後が返ると考える(scale, translate込み)
+        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
+        // const x2 = x / viewManager.viewport.scale + viewManager.viewport.x;
+        // const y2 = y / viewManager.viewport.scale + viewManager.viewport.y;
         const cell = this.getGridIndex(x, y);
+
+        // console.log("offsetX:"+event.offsetX);
+        // console.log("offsetY:"+event.offsetY);
+        // console.log("left:"+rect.left);
+        // console.log("top:"+rect.top);
+        // console.log("x:"+x);
+        // console.log("y:"+y);
+        // console.log("x2:"+x2);
+        // console.log("y2:"+y2);
+        // console.log("cell.col:"+cell.col);
+        // console.log("cell.row:"+cell.row);
+                
+        // console.log("Mouse event:", event.clientX, event.clientY);
+        // console.log("Transformed coordinates:", x, y);
+        // console.log("Grid cell:", cell.col, cell.row);
+        // console.log("Viewport:", viewManager.viewport);
+        // console.log("Canvas size:", this.canvas.width, this.canvas.height);
+        // console.log("Cell size:", this.cellWidth, this.cellHeight);
+        // console.log("Grid size:", this.colCount, this.rowCount);
 
         this.isDrawing = true;
         this.lastCell = cell;
-        this.toolManager.getCurrentTool().handleMouseDown(this, cell, x, y);
+        this.toolManager.getCurrentTool().handleMouseDown(event, this, cell);
         this.draw();
     }
 
@@ -377,12 +453,11 @@ class Grid {
 
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
-        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
         const cell = this.getGridIndex(x, y);
 
         if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-            this.toolManager.getCurrentTool().handleMouseMove(this, cell, x, y);
+            this.toolManager.getCurrentTool().handleMouseMove(event, this, cell);
             this.lastCell = cell;
             this.draw();
         }
@@ -393,14 +468,61 @@ class Grid {
 
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / viewManager.viewport.scale + viewManager.viewport.x;
-        const y = (event.clientY - rect.top) / viewManager.viewport.scale + viewManager.viewport.y;
+        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
         const cell = this.getGridIndex(x, y);
 
         this.isDrawing = false;
-        this.toolManager.getCurrentTool().handleMouseUp(this, cell, x, y);
+        this.toolManager.getCurrentTool().handleMouseUp(event, this, cell);
         this.draw();
     }
+
+    // getRotatedCoordinates(event, rect, viewManager) {
+    //     // Calculate the center of the canvas
+    //     const centerX = rect.width / 2;
+    //     const centerY = rect.height / 2;
+    //     //rect中心が原点(0,0)
+    //     // Translate mouse coordinates to be relative to the center
+    //     let mouseX = event.clientX - rect.left - centerX;
+    //     let mouseY = event.clientY - rect.top - centerY;
+    //     // Apply inverse rotation
+    //     const rotation = -viewManager.viewport.rotation;
+    //     const rotatedX = mouseX * Math.cos(rotation) - mouseY * Math.sin(rotation);
+    //     const rotatedY = mouseX * Math.sin(rotation) + mouseY * Math.cos(rotation);
+
+    //     //x,yはoffsetX, offsetYの回転後に相当する
+    //     // Translate back and apply scale and pan
+    //     const x = (rotatedX + centerX) / viewManager.viewport.scale + viewManager.viewport.x;
+    //     const y = (rotatedY + centerY) / viewManager.viewport.scale + viewManager.viewport.y;
+    //     return [x, y];
+    // }    
+
+    getRotatedCoordinates(event, rect, viewManager) {
+        // Calculate the center of the canvas
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+    
+        // Translate mouse coordinates to be relative to the center
+        let mouseX = event.clientX - rect.left - centerX;
+        let mouseY = event.clientY - rect.top - centerY;
+    
+        // Apply inverse scale
+        mouseX /= viewManager.viewport.scale;
+        mouseY /= viewManager.viewport.scale;
+    
+        // Apply inverse rotation
+        const rotation = -viewManager.viewport.rotation;
+        const cos = Math.cos(rotation);
+        const sin = Math.sin(rotation);
+        const rotatedX = mouseX * cos - mouseY * sin;
+        const rotatedY = mouseX * sin + mouseY * cos;
+    
+        // Translate back to the canvas coordinate system and apply pan
+        const x = rotatedX + centerX / viewManager.viewport.scale + viewManager.viewport.x;
+        const y = rotatedY + centerY / viewManager.viewport.scale + viewManager.viewport.y;
+    
+        return [x, y];
+    }
+        
 
 
     //#endregion handle

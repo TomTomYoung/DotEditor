@@ -3,32 +3,103 @@
 function initHandler(){
 
     //#region View Controls
+
+    document.getElementById('rotateClockwise').addEventListener('click', () => {
+        const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
+        viewManager.rotate(angle);
+        viewManager.updateViewportInfo();
+    });
+    
+    document.getElementById('rotateCounterClockwise').addEventListener('click', () => {
+        const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
+        viewManager.rotate(-angle);
+        viewManager.updateViewportInfo();
+    });
+
+    // document.getElementById('zoomIn').addEventListener('click', () => {
+    //     viewManager.zoom(1.2, grid.width / 2, grid.height / 2);
+    //     viewManager.updateViewportInfo();
+    // });
+    // document.getElementById('zoomOut').addEventListener('click', () => {
+    //     viewManager.zoom(1 / 1.2, grid.width / 2, grid.height / 2);
+    //     viewManager.updateViewportInfo();
+    // });
+
     document.getElementById('zoomIn').addEventListener('click', () => {
-        viewManager.zoom(1.2, grid.width / 2, grid.height / 2);
+        const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
+        viewManager.zoom(zoomFactor, grid.width / 2, grid.height / 2);
+        viewManager.updateViewportInfo();
     });
-
     document.getElementById('zoomOut').addEventListener('click', () => {
-        viewManager.zoom(1 / 1.2, grid.width / 2, grid.height / 2);
+        const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
+        viewManager.zoom(1 / zoomFactor, grid.width / 2, grid.height / 2);
+        viewManager.updateViewportInfo();
+    });    
+
+
+
+    // document.getElementById('panLeft').addEventListener('click', () => {
+    //     viewManager.pan(-20, 0);
+    //     viewManager.updateViewportInfo();
+    // });
+    // document.getElementById('panRight').addEventListener('click', () => {
+    //     viewManager.pan(20, 0);
+    //     viewManager.updateViewportInfo();
+    // });
+    // document.getElementById('panUp').addEventListener('click', () => {
+    //     viewManager.pan(0, -20);
+    //     viewManager.updateViewportInfo();
+    // });
+    // document.getElementById('panDown').addEventListener('click', () => {
+    //     viewManager.pan(0, 20);
+    //     viewManager.updateViewportInfo();
+    // });
+
+    const panDistance = () => parseInt(document.getElementById('panDistance').value);
+
+    document.getElementById('panLeft').addEventListener('click', () => {
+        viewManager.pan(-panDistance(), 0);
+        viewManager.updateViewportInfo();
     });
 
-    document.getElementById('panLeft').addEventListener('click', () => viewManager.pan(-20, 0));
-    document.getElementById('panRight').addEventListener('click', () => viewManager.pan(20, 0));
-    document.getElementById('panUp').addEventListener('click', () => viewManager.pan(0, -20));
-    document.getElementById('panDown').addEventListener('click', () => viewManager.pan(0, 20));
-    document.getElementById('resetView').addEventListener('click', () => viewManager.reset());
+    document.getElementById('panRight').addEventListener('click', () => {
+        viewManager.pan(panDistance(), 0);
+        viewManager.updateViewportInfo();
+    });
+
+    document.getElementById('panUp').addEventListener('click', () => {
+        viewManager.pan(0, -panDistance());
+        viewManager.updateViewportInfo();
+    });
+
+    document.getElementById('panDown').addEventListener('click', () => {
+        viewManager.pan(0, panDistance());
+        viewManager.updateViewportInfo();
+    });
+
+
+    document.getElementById('resetView').addEventListener('click', () => {
+        viewManager.reset();
+        viewManager.updateViewportInfo();
+    });
 
     document.getElementById('magnifierTool').addEventListener('click', () => {
         toolManager.setCurrentTool('magnifier');
-        document.getElementById('magnifierTool').classList.add('active');
-        document.getElementById('panTool').classList.remove('active');
+        
     });
 
     document.getElementById('panTool').addEventListener('click', () => {
         toolManager.setCurrentTool('pan');
-        document.getElementById('panTool').classList.add('active');
-        document.getElementById('magnifierTool').classList.remove('active');
+    });
+
+    document.getElementById('rotateTool').addEventListener('click', () => {
+        toolManager.setCurrentTool('rotate');
     });
     //#endregion View Controls
+
+
+
+
 
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -820,7 +891,7 @@ function initHandler(){
             toolManager.setCurrentTool(toolName);
             //toolManager.updateCurrentToolDisplay(toolName);
 
-            updateToolButtonStates();
+            toolManager.updateToolButtonStates();
         });
     });
 
