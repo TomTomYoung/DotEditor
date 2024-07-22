@@ -25,7 +25,6 @@ function initHandler(){
     });    
     //#endregion Convolution
 
-
     //#region Shift
 
 
@@ -57,7 +56,6 @@ function initHandler(){
     });
 
     //#endregion Shift
-
 
     //#region View Controls
 
@@ -171,33 +169,127 @@ function initHandler(){
         paletteManager.updatePaletteDisplay();
     });
 
+    // document.getElementById('addRGPlaneGaussianHistBPaletteBtn').addEventListener('click', () => {
+    //     const rows = parseInt(document.getElementById('paletteRows').value);
+    //     const cols = parseInt(document.getElementById('paletteCols').value);
+    //     const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
+    //     const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
 
-
-
-    document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
-        const rows = parseInt(document.getElementById('paletteRows').value);
-        const cols = parseInt(document.getElementById('paletteCols').value);
-        const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
-        const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
-
-        const colors = generateRGPlaneWithGaussianB(rows, cols, bMean, bStdDev);
-        const name = `RG Plane with Gaussian B Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
-    });
-
-
+    //     const colors = generateRGPlaneWithGaussianHistB(rows, cols, bMean, bStdDev);
+    //     const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
+    //     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+    //     paletteManager.updatePaletteDisplay();
+    // });    
     document.getElementById('addRGPlaneGaussianHistBPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
-        const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
-        const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
-
-        const colors = generateRGPlaneWithGaussianHistB(rows, cols, bMean, bStdDev);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+        const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, false, false, true);
         const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
         paletteManager.addPalette(rows, cols, 200, 200, name, colors);
         paletteManager.updatePaletteDisplay();
+    });    
+    document.getElementById('addGBPlaneGaussianHistRPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+        const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, true, false, false);
+        const name = `GB Plane with Gaussian Hist R Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });   
+    document.getElementById('addBRPlaneGaussianHistGPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+        const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, false, true, false);
+        const name = `BR Plane with Gaussian Hist G Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });           
+
+
+    //任意
+    document.getElementById('addGaussianRGBHistPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+        const applyToR = document.getElementById('applyToR').checked;
+        const applyToG = document.getElementById('applyToG').checked;
+        const applyToB = document.getElementById('applyToB').checked;
+    
+        const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, applyToR, applyToG, applyToB);
+        const name = `Gaussian RGB Histogram Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });    
+
+
+    //#region Gaussian Value
+    // document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
+    //     const rows = parseInt(document.getElementById('paletteRows').value);
+    //     const cols = parseInt(document.getElementById('paletteCols').value);
+    //     const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
+    //     const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
+
+    //     const colors = generateRGPlaneWithGaussianB(rows, cols, bMean, bStdDev);
+    //     const name = `RG Plane with Gaussian B Palette ${paletteManager.nextId}`;
+    //     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+    //     paletteManager.updatePaletteDisplay();
+    // });
+    document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+
+        const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, false, false, true);
+        const name = `RG Plane with Gaussian B Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });    
+    document.getElementById('addGBPlaneGaussianRPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+
+        const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, true, false, false);
+        const name = `GB Plane with Gaussian R Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });        
+    document.getElementById('addBRPlaneGaussianGPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+
+        const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, false, true, false);
+        const name = `BR Plane with Gaussian G Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
+    });        
+
+    document.getElementById('addGaussianRGBPaletteBtn').addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('paletteRows').value);
+        const cols = parseInt(document.getElementById('paletteCols').value);
+        const mean = parseInt(document.getElementById('gaussianMean').value);
+        const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+        const applyToR = document.getElementById('applyToR').checked;
+        const applyToG = document.getElementById('applyToG').checked;
+        const applyToB = document.getElementById('applyToB').checked;
+    
+        const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, applyToR, applyToG, applyToB);
+        const name = `Gaussian RGB Palette ${paletteManager.nextId}`;
+        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        paletteManager.updatePaletteDisplay();
     });
+    //#endregion Gaussian Value
 
 
     document.getElementById('add1DPerlinNoisePaletteBtn').addEventListener('click', () => {

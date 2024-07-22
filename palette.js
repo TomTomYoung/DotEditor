@@ -785,14 +785,41 @@ function bilerp(tl, tr, bl, br, tx, ty) {
 
 
 
+// 一次元ガウスノイズを生成する関数(ボックスミュラー)をB値に用いる
+//generateGaussianRGBPaletteに統合された
+//mean128であるから128を中心に分散する
+// function generateRGPlaneWithGaussianB(rows, cols, bMean = 128, bStdDev = 50) {
+//     const colors = [];
+//     for (let r = 0; r < rows; r++) {
+//         for (let c = 0; c < cols; c++) {
+//             const rValue = Math.round((r / (rows - 1)) * 255);
+//             const gValue = Math.round((c / (cols - 1)) * 255);
+//             const bValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(bMean, bStdDev))));
+//             colors.push(new Color(rValue, gValue, bValue));
+//         }
+//     }
+//     return colors;
+// }
 
-function generateRGPlaneWithGaussianB(rows, cols, bMean = 128, bStdDev = 50) {
+//任意の値をボックスミュラー
+function generateGaussianRGBPalette(rows, cols, mean, stdDev, applyToR, applyToG, applyToB) {
     const colors = [];
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-            const rValue = Math.round((r / (rows - 1)) * 255);
-            const gValue = Math.round((c / (cols - 1)) * 255);
-            const bValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(bMean, bStdDev))));
+            let rValue = Math.round((r / (rows - 1)) * 255);
+            let gValue = Math.round((c / (cols - 1)) * 255);
+            let bValue = Math.round((r + c) / (rows + cols - 2) * 255);
+
+            if (applyToR) {
+                rValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(mean, stdDev))));
+            }
+            if (applyToG) {
+                gValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(mean, stdDev))));
+            }
+            if (applyToB) {
+                bValue = Math.max(0, Math.min(255, Math.round(generateGaussianNoise(mean, stdDev))));
+            }
+
             colors.push(new Color(rValue, gValue, bValue));
         }
     }
@@ -802,9 +829,8 @@ function generateRGPlaneWithGaussianB(rows, cols, bMean = 128, bStdDev = 50) {
 
 function generateRGPlaneWithGaussianHistB(rows, cols, bMean = 128, bStdDev = 50) {
     const length = rows * cols;
+    //一次元ガウシアン
     const bValues = normalizeArray(toHistogram(generateGaussianArray(bMean, bStdDev, length)));
-
-    console.log(bValues);
 
     const colors = [];
     let index = 0;
@@ -815,6 +841,28 @@ function generateRGPlaneWithGaussianHistB(rows, cols, bMean = 128, bStdDev = 50)
             const gValue = Math.round((c / (cols - 1)) * 255);
             const bValue = 255 * bValues[index++];
             colors.push(new Color(rValue, gValue, bValue));
+        }
+    }
+    return colors;
+}
+
+//任意の値をガウシアンヒスト（これを正規化して0-1としてから*255）とする
+function generateRGPlaneWithGaussianHist(rows, cols, mean = 128, stdDev = 50, applyToR, applyToG, applyToB) {
+    const length = rows * cols;
+    const rValues = applyToR ? normalizeArray(toHistogram(generateGaussianArray(mean, stdDev, length))) : null;
+    const gValues = applyToG ? normalizeArray(toHistogram(generateGaussianArray(mean, stdDev, length))) : null;
+    const bValues = applyToB ? normalizeArray(toHistogram(generateGaussianArray(mean, stdDev, length))) : null;
+
+    const colors = [];
+    let index = 0;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const rValue = applyToR ? 255 * rValues[index] : Math.round((r / (rows - 1)) * 255);
+            const gValue = applyToG ? 255 * gValues[index] : Math.round((c / (cols - 1)) * 255);
+            const bValue = applyToB ? 255 * bValues[index] : Math.round(((r + c) / (rows + cols - 2)) * 255);
+            colors.push(new Color(rValue, gValue, bValue));
+            index++;
         }
     }
     return colors;
