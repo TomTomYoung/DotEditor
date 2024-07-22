@@ -716,14 +716,24 @@ class LayerManager {
             
 
             //#region 可視性チェックボックス
-            const visibilityCheckbox = document.createElement('input');
-            visibilityCheckbox.type = 'checkbox';
-            //visibilityCheckbox.className = 'layerList-visibility';
+            const visibilityCheckbox = document.createElement('div');
             visibilityCheckbox.className = 'eye';
-            visibilityCheckbox.checked = layer.visible;
-            visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(visibilityCheckbox, layer.id));
+            if (!layer.visible) {
+                visibilityCheckbox.classList.add('closed');
+            }
+            visibilityCheckbox.addEventListener('click', () => handleToggleLayerVisibility(visibilityCheckbox, layer.id));
             left_tab.appendChild(visibilityCheckbox);
-            //#endregion 可視性チェックボックス
+
+            
+            // //#region 可視性チェックボックス
+            // const visibilityCheckbox = document.createElement('input');
+            // visibilityCheckbox.type = 'checkbox';
+            // //visibilityCheckbox.className = 'layerList-visibility';
+            // visibilityCheckbox.className = 'eye';
+            // visibilityCheckbox.checked = layer.visible;
+            // visibilityCheckbox.addEventListener('change', () => handleToggleLayerVisibility(visibilityCheckbox, layer.id));
+            // left_tab.appendChild(visibilityCheckbox);
+            // //#endregion 可視性チェックボックス
 
             //#region レイヤー選択ラジオボタン
             // const radio = document.createElement('input');
@@ -996,11 +1006,13 @@ function handleMoveLayerDown(id) {
 
 function handleToggleLayerVisibility(element, layerIndex) {
 
-    console.log(element);
-
     element.classList.toggle('closed');
 
-    console.log(element);
+    // console.log('Before toggle:', element.className);
+    // element.classList.toggle('closed');
+    // setTimeout(() => {
+    //     console.log('After toggle:', element.className);
+    // }, 0);
     
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。

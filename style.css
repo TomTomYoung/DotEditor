@@ -242,17 +242,20 @@
             cursor: pointer;
         }
 
+
         .eye {
             position: relative;
-            width: 50px;
-            height: 30px;
+            width: 40px;
+            height: 20px;
             background: #fff;
             border: 2px solid #000;
             border-radius: 50%;
             overflow: hidden;
             cursor: pointer;
-        }
+        } 
 
+        /* ダブルコロンは疑似要素、CSS定義の子divみたいなやつ */
+        /* 黒丸 */
         .eye::before {
             content: '';
             position: absolute;
@@ -263,13 +266,11 @@
             background: #000;
             border-radius: 50%;
             transform: translate(-50%, -50%);
+            opacity: 1; /* 初期状態で完全に不透明 */
             transition: opacity 0.3s;
         }
 
-        .eye.closed::before {
-            opacity: 0;
-        }
-
+        /* 横棒 */
         .eye::after {
             content: '';
             position: absolute;
@@ -280,13 +281,19 @@
             background: #000;
             transform: translate(-50%, -50%);
             transition: transform 0.3s;
+            opacity: 0; /* 初期状態で完全に透明 */
+        }        
+
+        /* 黒丸を消す */
+        .eye.closed::before {
+            opacity: 0;
         }
 
+        /* 横棒の回転->やめた */
         .eye.closed::after {
-            transform: translate(-50%, -50%) rotate(90deg);
+            /* transform: translate(-50%, -50%) rotate(90deg); */
+            opacity: 1;
         }
-
-
 
 
 
