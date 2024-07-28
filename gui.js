@@ -187,6 +187,141 @@ class WindowManager {
             win.toggleFold();
         }
     }
+
+
+
+    // New method to get window dimensions
+    getWindowDimensions(windowId) {
+        const window = this.windows.find(w => w.id === windowId);
+        if (window) {
+            return {
+                width: window.width,
+                height: window.height
+            };
+        }
+        return null;
+    }
+
+
+    //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
+    // New method to arrange windows horizontally
+    arrangeWindowsHorizontally(windowIds) {
+        let currentX = 0;
+        windowIds.forEach((id, index) => {
+            const window = this.windows.find(w => w.id === id);
+            if (window) {
+                window.left = currentX;
+                window.top = 0;  // Align all windows to the top
+                currentX += window.width;
+                if (index < windowIds.length - 1) {
+                    currentX += 10;  // Add a 10px gap between windows
+                }
+            }
+        });
+    }
+
+    // New method to arrange windows vertically
+    arrangeWindowsVertically(windowIds) {
+        let currentY = 0;
+        windowIds.forEach((id, index) => {
+            const window = this.windows.find(w => w.id === id);
+            if (window) {
+                window.left = 0;  // Align all windows to the left
+                window.top = currentY;
+                currentY += window.height;
+                if (index < windowIds.length - 1) {
+                    currentY += 10;  // Add a 10px gap between windows
+                }
+            }
+        });
+    }
+
+    //畳んで並べる
+    arrangeWindowsVerticallyFolded(windowIds) {
+        let currentY = 0;
+        windowIds.forEach((id, index) => {
+            const window = this.windows.find(w => w.id === id);
+            if (window) {
+                window.left = 0;  // Align all windows to the left
+                window.top = currentY;
+                
+                // Fold the window if it's not the first one
+                if (index > 0) {
+                    window.fold();
+                } else {
+                    window.unfold();  // Ensure the first window is unfolded
+                }
+
+                currentY += window.isFolded ? window.barHeight : window.height;
+                if (index < windowIds.length - 1) {
+                    currentY += 5;  // Add a smaller gap (5px) between folded windows
+                }
+            }
+        });
+    }
+
+    getMaxWidthWindowId(windowIds) {
+        let maxWidth = -Infinity;
+        let maxWidthWindowId = null;
+
+        windowIds.forEach(id => {
+            const window = this.windows.find(w => w.id === id);
+            if (window && window.width > maxWidth) {
+                maxWidth = window.width;
+                maxWidthWindowId = window.id;
+            }
+        });
+
+        return maxWidthWindowId;
+    }
+
+    getMaxHeightWindowId(windowIds) {
+        let maxHeight = -Infinity;
+        let maxHeightWindowId = null;
+
+        windowIds.forEach(id => {
+            const window = this.windows.find(w => w.id === id);
+            if (window && window.height > maxHeight) {
+                maxHeight = window.height;
+                maxHeightWindowId = window.id;
+            }
+        });
+
+        return maxHeightWindowId;
+    }    
+
+    getMinWidthWindowId(windowIds) {
+        let minWidth = Infinity;
+        let minWidthWindowId = null;
+
+        windowIds.forEach(id => {
+            const window = this.windows.find(w => w.id === id);
+            if (window && window.width < minWidth) {
+                minWidth = window.width;
+                minWidthWindowId = window.id;
+            }
+        });
+
+        return minWidthWindowId;
+    }
+
+    getMinHeightWindowId(windowIds) {
+        let minHeight = Infinity;
+        let minHeightWindowId = null;
+
+        windowIds.forEach(id => {
+            const window = this.windows.find(w => w.id === id);
+            if (window && window.height < minHeight) {
+                minHeight = window.height;
+                minHeightWindowId = window.id;
+            }
+        });
+
+        return minHeightWindowId;
+    }    
+
+
+    
 }
 
 class Window {
@@ -333,21 +468,55 @@ class Window {
         content.appendChild(element);
     }
 
-    toggleFold(id) {
-        this.isFolded = !this.isFolded;
-        const content = this.element.querySelector('.window-content');
-        const foldButton = this.element.querySelector('.window-bar button');
-        if (this.isFolded) {
+    // toggleFold() {
+    //     this.isFolded = !this.isFolded;
+    //     const content = this.element.querySelector('.window-content');
+    //     const foldButton = this.element.querySelector('.window-bar button');
+    //     if (this.isFolded) {
+    //         content.style.display = 'none';
+    //         this.element.style.height = `${this.barHeight}px`;
+    //         foldButton.textContent = '▲';
+    //     } else {
+    //         content.style.display = 'block';
+    //         this.element.style.height = `${this._height}px`;
+    //         foldButton.textContent = '▼';
+    //     }
+    //     this.updateDockedWindows();
+    // }
+
+
+    fold() {
+        if (!this.isFolded) {
+            this.isFolded = true;
+            const content = this.element.querySelector('.window-content');
             content.style.display = 'none';
             this.element.style.height = `${this.barHeight}px`;
+            const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▲';
-        } else {
+            this.updateDockedWindows();
+        }
+    }
+
+    unfold() {
+        if (this.isFolded) {
+            this.isFolded = false;
+            const content = this.element.querySelector('.window-content');
             content.style.display = 'block';
             this.element.style.height = `${this._height}px`;
+            const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▼';
+            this.updateDockedWindows();
         }
-        this.updateDockedWindows();
     }
+
+    toggleFold() {
+        if (this.isFolded) {
+            this.unfold();
+        } else {
+            this.fold();
+        }
+    }
+
 
     updateDockedWindows() {
         if (this.rightDock) {
