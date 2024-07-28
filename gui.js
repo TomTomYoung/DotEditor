@@ -205,6 +205,8 @@ class Window {
         this.leftDock = null;
         this.createWindowElement();
         this.applyStyles();
+
+        this.windowManager = WindowManager.getInstance();
     }
 
     createWindowElement() {
@@ -331,7 +333,7 @@ class Window {
         content.appendChild(element);
     }
 
-    toggleFold() {
+    toggleFold(id) {
         this.isFolded = !this.isFolded;
         const content = this.element.querySelector('.window-content');
         const foldButton = this.element.querySelector('.window-bar button');
