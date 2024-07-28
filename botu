@@ -199,3 +199,841 @@ function restoreOriginalCSS() {
     // }
 
 //#endregion
+
+
+
+
+
+<div>
+
+<div id="tetrisControls" style="display: none;">
+    <button id="startClearTetrisBtn">Start Clear Tetris</button>
+    <button id="startTetrisBtn">Start Tetris</button>
+    <button id="stopTetrisBtn">Stop Tetris</button>
+    <span>Score: <span id="tetrisScore">0</span></span>
+    <div>
+        <label for="fallSpeedInput">Fall Speed:</label>
+        <input type="number" id="fallSpeedInput" min="0.1" max="10" step="0.1" value="1">
+        <button id="updateFallSpeedBtn">Update Speed</button>
+    </div>
+</div>
+
+<div id="topControls">
+
+    <button id="showTetrisBtn">Show Tetris Game</button>
+
+    <input type="color" id="colorPicker" value="#000000">
+
+    <button id="undoBtn" class="tool-btn">Undo</button>
+    <button id="redoBtn" class="tool-btn">Redo</button>
+    <button id="exportBtn" class="tool-btn">Export (1:1)</button>
+    <button id="exportPixelBtn" class="tool-btn">Export (1 cell = 1 pixel)</button>
+</div>
+
+
+ <!-- Main Controls -->
+<div id="mainContainer" class ="drop-target">
+
+    <!-- Left Controls -->
+    <div id="leftControls">
+         <!-- スクロールバー用。こいつが拡大するからスクロールがでる -->
+        <div class="drop-target">
+            <!-- Input -->
+            <div class="controls-section  drop-target">
+                <div class="drag-handle"></div>
+                <div class="float-handle"></div>
+                <h3>Input Controls</h3>
+                <!-- ここからたたむ -->
+                <div class="folding-content">
+                    <div id="inputControls">
+
+                        <div>
+                            <h4 style="border: 1px solid black;">Apply To</h4>
+
+                            <select id="inputTargetSelect">
+                                <option value="layer Current">Current Layer</option>
+                                <option value="layer new">new Layer</option>
+                                <option value="palette Current">Current Palette</option>
+                                <option value="palette new">new Palette</option>
+                            </select>
+
+                            <div>
+                                <input type="checkbox" id="useExistingSize" name="useExistingSize" checked>
+                                <label for="useExistingSize">Refer To Existing Size</label>
+                            </div>                                
+
+                            <div class="flexRow">
+                                <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
+                                <label for="inputRows">行</label>
+                                <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
+                                <label for="inputCols">列</label>
+                            </div>                                
+                        </div>
+
+                        <div id="imageInputContainer">
+                            <h4 style="border: 1px solid black;">Image Input</h4>
+
+                            <label>張り付け即適用(Apply不可)
+                                <div id="instantImagePasteArea">instant paste</div>
+                            </label>
+                            <label>張り付け一時保持
+                                <div id="tempImagePasteArea">temp paste</div>
+                            </label>
+                            <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
+
+
+                            <div id="imageProcessingControls">
+
+                                <form>
+                                    <label for="imageInput" class="custom-file-upload">
+                                        Upload Image
+                                    </label>
+                                    <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                                </form>
+
+                                <select id="extractMethod">
+                                    <option value="simple">Simple</option>                                            
+                                    <option value="average">Average</option>
+                                    <option value="dithering">Dithering</option>
+                                    <option value="frequency">Frequency</option>
+                                    <option value="skip">Skip</option>
+                                    <option value="kmeans">KMeans</option>
+                                </select>
+                            
+                                <div id="methodParams">
+                                    <div id="simpleParams" style="display: none;">  
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize" checked>
+                                        </div>                                                
+                                    </div>                                               
+                                    <div id="averageParams" style="display: none;">
+                                        <label for="paletteSize">Block Size:</label>
+                                        <input type="number" id="blockWidth" min="1" max="256" value="4">
+                                        <input type="number" id="blockHeight" min="1" max="256" value="4">    
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize">
+                                        </div>                                                
+                                    </div>                                            
+                                    <div id="ditheringParams" style="display: none;">
+                                        <label for="paletteSize">Palette Size:</label>
+                                        <input type="number" id="paletteSize" min="2" max="256" value="16">
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize">
+                                        </div>              
+                                        <select id="ditheringReferenceSelect">
+                                            <option value="currentPalette">Current Palette</option>                                            
+                                            <option value="jsonInput">JSON Input</option>
+                                            <option value="hexInput">Hex Input</option>                                                 
+                                        </select>                                       
+                                    </div>
+                                    <div id="frequencyParams" style="display: none;">
+                                        <label for="colorCount">Color Count:</label>
+                                        <input type="number" id="colorCount" min="1" max="256" value="16">
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize">
+                                        </div>                                                     
+                                    </div>
+                                    <div id="skipParams" style="display: none;">
+                                        <label for="skipFactor">Skip Factor:</label>
+                                        <input type="number" id="skipFactor" min="1" max="100" value="10">
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize">
+                                        </div>                                                     
+                                    </div>
+                                    <div id="kmeansParams" style="display: none;">
+                                        <label for="kValue">K Value:</label>
+                                        <input type="number" id="kValue" min="2" max="256" value="16">
+                                        <div>
+                                            <label for="preResize">Pre-Resize:</label>
+                                            <input type="checkbox" class="preResize">
+                                        </div>                                                     
+                                    </div>
+                                </div>
+                            
+                                <button id="processImageBtn">Process Image</button>
+                            </div>                                    
+
+
+                        </div>
+
+                        <div id="stringInputContainer">
+                            <h4 style="border: 1px solid black;">String Input</h4>
+                            <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
+                            <button id="loadStringBtn" class="tool-btn">Load Palette</button>
+                        </div>
+
+                    </div>
+                </div><!--folding-content-->
+            </div> <!-- Input -->  
+
+            <!-- Output -->
+            <div class="controls-section  drop-target">
+                <div class="drag-handle"></div>
+                <div class="float-handle"></div>
+                <h3>Outpt Controls</h3>
+                <!-- ここからたたむ -->
+                <div class="folding-content">
+
+                    <div class="outputControls">
+
+                        <h4 style="border: 1px solid black;">Output From</h4>                                
+                        <select id="outputTargetSelect">
+                            <option value="grid">Main Grid</option>                                    
+                            <option value="layer_current">Current Layer</option>                                    
+                            <option value="palette_current">Current Palette</option>
+                            <option value="layer_id">Layer By ID</option>
+                            <option value="layer_name">Layer By Name</option>
+                            <option value="palette_id">Palette By ID</option>
+                            <option value="palette_name">Palette By Name</option>                                    
+                        </select>
+
+                        <h4 style="border: 1px solid black;">String Output</h4>          
+                        
+                        
+                        <div>
+                            <label for="syncOutputObjBox">Sync To Changes</label>
+                            <input type="checkbox" id="syncOutputObjBox" checked>
+                        </div>                                
+                        <div class="output-box">
+                            <h3>カラーオブジェクト出力</h3>
+                            <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
+                            <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
+                            <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
+                        </div>
+
+                        <div>
+                            <label for="syncOutputHexBox">Sync To Changes</label>
+                            <input type="checkbox" id="syncOutputHexBox" checked>
+                        </div>                                
+                        <div class="output-box">
+                            <h3>16進数配列出力</h3>
+                            <textarea id="hexOutput" class="output-textarea" readonly></textarea>
+                            <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
+                            <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
+                        </div>
+                    </div>
+                </div>                    
+            </div> <!-- Output -->                       
+        </div>                
+    </div>
+
+    <!-- Main Grid -->
+    <div class="controls-section drop-target">
+        <div class="drag-handle"></div>
+        <div class="float-handle"></div>
+        <h3>Main Grid</h3>
+        <!-- ここからたたむ -->
+        <div class="folding-content">
+            <div id="gridContainer">
+
+            </div>
+        </div><!--folding-content-->            
+    </div><!-- Main Grid -->
+
+    <!-- Palette Container -->
+    <div class="controls-section  drop-target">
+        <div class="drag-handle"></div>
+        <div class="float-handle"></div>
+        <h3>Palette Container</h3>
+
+        <!-- ここからたたむ -->
+        <div class="folding-content">
+            <div id="paletteContainer">
+            </div>
+        </div><!--folding-content-->
+    </div><!-- Palette Container -->
+</div><!-- Main Controls -->
+
+<!-- Bottom Controls -->
+<div id="bottomControls" class="drop-target">
+    <div class="flexRow">     
+
+
+
+        <!-- View Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>View Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+
+
+                <div id="viewportInfo">
+                    <p>X: <span id="viewportX"></span></p>
+                    <p>Y: <span id="viewportY"></span></p>
+                    <p>Scale: <span id="viewportScale"></span></p>
+                    <p>Rotation: <span id="viewportRotation"></span>°</p>
+                </div>
+
+                <!-- zoom -->
+                <div id="zoomControls">
+                    <label for="zoomFactor">Zoom Factor</label>
+                    <input type="number" id="zoomFactor" value="1.2" min="1.1" max="2" step="0.1">                                                 
+                    <div class="view-buttons">
+                        <button id="zoomIn" class="view-btn">Zoom In</button>
+                        <button id="zoomOut" class="view-btn">Zoom Out</button>
+                    </div>
+                </div>
+
+                <!-- pan -->
+                <div id="panControls">
+                    <label for="panDistance">Pan Distance</label>  
+                    <input type="number" id="panDistance" value="20" min="1" max="100">                                          
+                    <div class="view-buttons">
+                        <button id="panLeft" class="view-btn">Pan Left</button>
+                        <button id="panRight" class="view-btn">Pan Right</button>
+                    </div>
+                    <div class="view-buttons">
+                        <button id="panUp" class="view-btn">Pan Up</button>
+                        <button id="panDown" class="view-btn">Pan Down</button>
+                    </div>
+                </div>
+
+                <!-- rot -->
+                <div id="rotationControls">
+                    <label for="rotationAngle">Rotation Angle (degrees)</label>
+                    <input type="number" id="rotationAngle" value="15" min="0" max="360">                                                        
+                    <div class="view-buttons">
+                        <button id="rotateClockwise">Rotate Clockwise</button>
+                        <button id="rotateCounterClockwise">Rotate Counter-Clockwise</button>                         
+                    </div>
+                </div>   
+
+                <!-- reset -->
+                <div class="view-buttons">
+                    <button id="resetView" class="view-btn">Reset View</button>
+                </div>
+
+
+                <div class="view-tools">
+                    <button id="magnifierTool" class="tool-btn">Magnifier Tool</button>
+                    <button id="panTool" class="tool-btn">Pan Tool</button>
+                    <button id="rotateTool" class="tool-btn">Rotate Tool</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Grid Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="gridControls">
+                    <h4 style="border: 1px solid black;">Apply To</h4>
+                    <select id="gridTargetSelect">
+                        <option value="grid">Main Grid</option>
+                        <option value="palette">Current Palette</option>
+                    </select>
+
+                    <h4 style="border: 1px solid black;">Grid Size</h4>
+
+                    <div>
+                        <label for="isSquareCell">Is SquareCell</label>
+                        <input type="checkbox" id="isSquareCell" checked>
+                    </div>
+
+                    <div>
+                        <label for="gridWidth">Grid Width:</label>
+                        <input type="number" id="gridWidth" min="1" value="500">
+                    </div>
+                    <div>
+                        <label for="gridHeight">Grid Height:</label>
+                        <input type="number" id="gridHeight" min="1" value="500">
+                    </div>
+                    <button id="gridResizeButton" style="width: 100%;">Grid Resize</button>
+                    <div>
+                        <label for="cellWidth">Cell Width:</label>
+                        <input type="number" id="cellWidth" min="1" value="31.25">
+                    </div>
+                    <div>
+                        <label for="cellHeight">Cell Height:</label>
+                        <input type="number" id="cellHeight" min="1" value="31.25">
+                    </div>
+                    <button id="cellResizeButton" style="width: 100%;">Cell Resize</button>
+
+                    <h4 style="border: 1px solid black;">Grid Lines</h4>
+                    <div>
+                        <label for="showGridLines">Show Grid Lines</label>
+                        <input type="checkbox" id="showGridLines" checked>
+                    </div>
+                    <div>
+                        <label for="gridLineOpacity">Grid Line Opacity:</label>
+                        <input type="range" id="gridLineOpacity" min="0" max="1" step="0.1" value="1">
+                    </div>
+
+                    <div id="addRowColControls">
+                        <h4 style="border: 1px solid black;">Add Row/Column</h4>
+
+                        <label>
+                            追加方向の選択
+                            <div class="direction-selector">
+
+                                <div></div>
+                                <div><input type="checkbox" id="addTop"></div>
+                                <div></div>
+                                <div><input type="checkbox" id="addLeft"></div>
+                                <div></div>
+                                <div><input type="checkbox" id="addRight"></div>
+                                <div></div>
+                                <div><input type="checkbox" id="addBottom"></div>
+                                <div></div>
+                            </div>
+                        </label>
+
+                        <div>
+                            <label for="addCount">Count:</label>
+                            <input type="number" id="addCount" min="1" value="1">
+                        </div>
+                        <button id="addRowColButton" style="width: 100%;">Add Row/Column</button>
+                    </div>
+
+                    <h4 style="border: 1px solid black;">Resize</h4>
+
+                    <div>
+                        <label for="rowInput">Rows:</label>
+                        <input type="number" id="rowInput" min="1" value="16">
+                    </div>
+                    <div>
+                        <label for="colInput">Columns:</label>
+                        <input type="number" id="colInput" min="1" value="16">
+                    </div>
+
+                    <button id="cellResizeLTButton">Resize(Left Top)</button>
+
+                    <div id="anchorResizeControls">
+                        <div class="direction-selector">
+                            <div><input type="checkbox" id="resizeTopLeft"></div>
+                            <div><input type="checkbox" id="resizeTop"></div>
+                            <div><input type="checkbox" id="resizeTopRight"></div>
+                            <div><input type="checkbox" id="resizeLeft"></div>
+                            <div><input type="checkbox" id="resizeCenter"></div>
+                            <div><input type="checkbox" id="resizeRight"></div>
+                            <div><input type="checkbox" id="resizeBottomLeft"></div>
+                            <div><input type="checkbox" id="resizeBottom"></div>
+                            <div><input type="checkbox" id="resizeBottomRight"></div>
+                        </div>
+                        <button id="anchorResizeButton" style="width: 100%;">Anchor Resize</button>
+                    </div>
+
+
+                </div>
+            </div>
+        </div><!-- Grid Controls -->
+
+        <!-- Layer Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Layer Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="layerControls">
+                    <button onclick="handleClearGrid()">Clear Grid</button>
+                    <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
+                    <button onclick="grid.addLayer()">Add Layer</button>  
+                    <button onclick="grid.addLayerGroup()">Add Layer Group</button>  
+                                      
+                    <button onclick="grid.removeLayer(grid.currentLayer.id)">Remove Layer</button>
+                    <button onclick="handleShowOnlySelectedLayer()">Show Only Selected</button>
+                    <button onclick="handleRenameCurrentLayer()">Rename Layer</button>
+                    <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
+                    <button onclick="handleMergeCurrentLayer()">Merge Layer</button>
+                    <ul id="layerList"></ul>
+                </div>
+            </div>
+        </div><!-- Layer Controls -->
+
+        <!-- Palette Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Palette Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="paletteControls">
+
+                    <div class="flexRow">
+                        <input type="number" id="paletteRows" min="1" value="32" style="width: 50px;">
+                        <label for="paletteRows">行</label>
+                        <input type="number" id="paletteCols" min="1" value="32" style="width: 50px;">
+                        <label for="paletteCols">列</label>
+                    </div>
+
+                    <button id="addBlankPaletteBtn">Add Blank Palette</button>
+
+                    <!-- 新しく追加するボタン -->
+                    <label>RG Palette
+                        <button id="addRGPaletteBtn">Add</button>
+                        <button id="setRGPaletteBtn">Set</button>
+                    </label>
+                    <label>GB Palette
+                        <button id="addGBPaletteBtn">Add</button>
+                        <button id="setGBPaletteBtn">Set</button>
+                    </label>
+
+                    <label>BR Palette
+                        <button id="addBRPaletteBtn">Add</button>
+                        <button id="setBRPaletteBtn">Set</button>
+                    </label>
+        
+                    <label>RGB Palette</label>
+                    <button id="addRGBSplitPaletteButton">Split</button>
+                    <button id="addRGBSetPaletteButton">3Set</button>
+                    
+                
+
+                    <button id="addHSBPaletteBtn">Add HSB Palette</button>
+
+                    <button id="addRandomPaletteBtn">Add Random Palette</button>
+                    <button id="add1DGaussianNoisePaletteBtn">Add 1D Gaussian Noise Palette</button>
+                    <button id="add2DGaussianNoisePaletteBtn">Add 2D Gaussian Noise Palette</button>
+                    <button id="add1DPerlinNoisePaletteBtn">Add 1D Perlin Noise Palette</button>
+                    <button id="add2DPerlinNoisePaletteBtn">Add 2D Perlin Noise Palette</button>
+
+                    <div>
+                    <label for="gaussianMean">Mean:</label>
+                    <input type="number" id="gaussianMean" value="128" min="0" max="255">
+                    </div>
+                    <div>
+                    <label for="gaussianStdDev">Standard Deviation:</label>
+                    <input type="number" id="gaussianStdDev" value="50" min="0" max="128">
+                    </div>
+                    <div>
+                    <button id="addRGPlaneGaussianBPaletteBtn">Add RG Plane with Gaussian B Value</button>
+                    <button id="addGBPlaneGaussianRPaletteBtn">Add GB Plane with Gaussian R Value</button>                                
+                    <button id="addBRPlaneGaussianGPaletteBtn">Add BR Plane with Gaussian G Value</button>
+                    <button id="addRGPlaneGaussianHistBPaletteBtn">Add RG Plane with Gaussian Hist B</button>
+                    <button id="addGBPlaneGaussianHistRPaletteBtn">Add GB Plane with Gaussian Hist R</button>                                
+                    <button id="addBRPlaneGaussianHistGPaletteBtn">Add BR Plane with Gaussian Hist G</button>
+                                                        
+
+                    <label>Apply to:</label>
+                    <input type="checkbox" id="applyToR" checked> R
+                    <input type="checkbox" id="applyToG" checked> G
+                    <input type="checkbox" id="applyToB" checked> B
+                    </div>                            
+
+                    <button id="addGaussianRGBPaletteBtn">Add Gaussian RGB Palette</button>
+                    <button id="addGaussianRGBHistPaletteBtn">Add Gaussian RGB Hist Palette</button>
+                    
+
+
+                    <!-- <button id="addRGPlaneGaussianHistBPaletteBtn">Add RG Plane with Gaussian Hist B Palette</button> -->
+                    <button id="addRGPlaneGaussianHistB2DPaletteBtn">Add RG Plane with Gaussian Hist B 2D Palette</button>
+
+
+                </div>
+            </div>
+        </div><!-- Palette Controls -->
+
+        <!-- Tool Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Tool Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="toolControls">
+                    <div id="currentToolInfo"></div>
+                    <!-- <div id="currentTool">Current Tool: <span id="currentToolName">Pen</span></div> -->
+                    <button class="tool-btn" data-tool="point">Point</button>
+                    <button class="tool-btn" data-tool="pen">Pen</button>
+                    <button class="tool-btn" data-tool="eraser">Eraser</button>
+                    <button class="tool-btn" data-tool="line">Line</button>
+                    <button class="tool-btn" data-tool="fill">Fill</button>
+                    <!-- <button class="tool-btn" data-tool="selection">Selection</button> -->
+                    <button class="tool-btn" data-tool="eyedropper">Eyedropper</button>
+                    
+                    <button class="tool-btn" data-tool="rectangleSelection">Rectangle Selection</button>
+                    <button class="tool-btn" data-tool="individualSelection">Individual Selection</button>
+                    <button class="tool-btn" data-tool="fillSelection">Fill Selection</button>
+                    <button class="tool-btn" data-tool="lassoSelection">Lasso Selection</button>
+                    <button id="clearSelectionBtn">Clear Selection</button>
+
+                    <button class="tool-btn" data-tool="stamp">Stamp</button>
+                </div>
+            </div>
+        </div><!-- Tool Controls -->
+
+        <!-- Processing Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Processing Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="processingControls">
+
+                    <h4 style="border: 1px solid black;">Apply To</h4>                            
+                    <!-- <select id="processTargetSelect">
+                        <option value="">Select target</option>
+                    </select> -->
+
+                    <select id="processTargetSelect">
+                        <option value="grid_main">Main Grid</option>
+                        <option value="layer_current" selected>Current Layer</option>
+                        <option value="palette_current">Current Palette</option>
+                        <option value="selection">Selection</option>
+                        <option value="layer_id">Layer By ID</option>
+                        <option value="layer_name">Layer By Name</option>
+                        <option value="palette_id">Palette By ID</option>
+                        <option value="palette_name">Palette By Name</option>                                
+                        
+                    </select>                            
+
+                    <h4 style="border: 1px solid black;">Color Processing</h4>                            
+                    <div>
+                        <button id="colorScaleBtn">Scale</button>
+                        <input type="number" id="scaleParam" placeholder="Scale factor" step="0.1" value="1">
+                    </div>
+
+                    <div>
+                        <button id="reduceColorsBtn">Reduce Colors</button>
+                        <input type="number" id="reduceParam" placeholder="Number of colors" min="1" value="16">
+                    </div>
+
+                    <div>
+                        <button id="reduceToBtn">Reduce To Palette</button>
+                        <select id="palettePicker">
+                            <option value="">Select palette</option>
+                        </select>
+                        <input type="checkbox" id="includeWhite" checked>
+                        <label for="includeWhite">Include White</label>
+                    </div>
+
+                    <button id="invertBtn">Invert</button>
+
+                    <div class="flexRow">
+                        <button id="colorRotateBtn">Rotate Color</button>
+                        <label>Origin
+                            <input type="number" id="rotateRParam" placeholder="R origin" value="128" style="width: 50px; margin: 0;">
+                            <input type="number" id="rotateGParam" placeholder="G origin" value="128" style="width: 50px; margin: 0;">
+                            <input type="number" id="rotateBParam" placeholder="B origin" value="128" style="width: 50px; margin: 0;">
+                        </label>
+                        <label>Angle
+                            <input type="number" id="rotateAngle1" placeholder="Angle 1" value="0" style="width: 50px; margin: 0;">
+                            <input type="number" id="rotateAngle2" placeholder="Angle 2" value="0" style="width: 50px; margin: 0;">
+                        </label>
+
+                    </div>
+                    <div>
+                        <button id="planeRotateBtn">Rotate Plane</button>
+                        <select id="planePicker">
+                            <option value="rg">RG Plane</option>
+                            <option value="gb">GB Plane</option>
+                            <option value="br">BR Plane</option>
+                        </select>
+                        <label>Origin
+                            <input type="number" id="planeRotateX" placeholder="X origin" value="128" style="width: 50px; margin: 0;">
+                            <input type="number" id="planeRotateY" placeholder="Y origin" value="128" style="width: 50px; margin: 0;">
+                        </label>
+                        <label>Angle
+                            <input type="number" id="planeRotateAngle" placeholder="Angle" value="0" style="width: 50px; margin: 0;">
+                        </label>
+
+                    </div>
+
+                    <button id="deleteSelectionBtn">Delete Selection</button>
+                    <button id="copySelectionBtn">Copy Selection</button>
+                    <button id="pasteSelectionBtn">Paste Selection</button>
+
+
+                    <h4 style="border: 1px solid black">tone correction</h4>
+                    <label>下部アジャストボタンで適用</label>
+                    <label>RGB Adjustment</label>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="redSlider">Reset</button>
+                        <input type="range" id="redSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="redValue">0</span>
+                    </div>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="greenSlider">Reset</button>
+                        <input type="range" id="greenSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="greenValue">0</span>
+                    </div>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="blueSlider">Reset</button>
+                        <input type="range" id="blueSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="blueValue">0</span>
+                    </div>
+
+                    <label>HSB Adjustment</label>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="hueSlider">Reset</button>
+                        <input type="range" id="hueSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="hueValue">0</span>
+                    </div>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="saturationSlider">Reset</button>
+                        <input type="range" id="saturationSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="saturationValue">0</span>
+                    </div>
+                    <div class="slider-container">
+                        <button class="reset-btn" data-target="brightnessSlider">Reset</button>
+                        <input type="range" id="brightnessSlider" min="-100" max="100" value="0" class="slider">
+                        <span class="slider-value" id="brightnessValue">0</span>
+                    </div>
+
+                    <button id="applyColorAdjustment">Apply Color Adjustment</button>
+
+
+                    <h4>Convolution Filter</h4>
+                    <textarea id="filterInput" rows="5" cols="30" placeholder="Enter filter values"></textarea>
+                    <button id="applyFilterBtn">Apply Filter</button>
+                    <div>
+                        <button class="filterBtn" data-filter="gaussian3x3">Gaussian 3x3</button>
+                        <button class="filterBtn" data-filter="gaussian5x5">Gaussian 5x5</button>
+                        <button class="filterBtn" data-filter="sharpen">Sharpen</button>
+                        <button class="filterBtn" data-filter="edgeDetection">Edge Detection</button>
+                        <button class="filterBtn" data-filter="emboss">Emboss</button>
+                    </div>                            
+
+                    <h4>Generate Gaussian Filter</h4>
+                    <label for="gaussianSize">Size (odd number): </label>
+                    <input type="number" id="gaussianSize" min="3" step="2" value="3">
+                    <label for="gaussianSigma">Sigma: </label>
+                    <input type="number" id="gaussianSigma" min="0.1" step="0.1" value="1">
+                    <button id="generateGaussianBtn">Generate</button>
+
+                    <h4>Array Processing</h4>
+
+                    <div>
+                      <h5>Shift Grid</h5>
+                      <textarea id="shiftInput" rows="3" cols="30" placeholder="Enter comma-separated values"></textarea>
+                      <select id="shiftDirection">
+                        <option value="row">Shift Rows</option>
+                        <option value="col">Shift Columns</option>
+                      </select>
+                      <button id="applyShiftBtn">Apply Shift</button>
+                    </div>
+                  
+                    <div>
+                        <h5>Color Adjustment</h5>
+                        <textarea id="colorAdjustInput" rows="3" cols="30" placeholder="Enter comma-separated values or 2D array"></textarea>
+                        <select id="colorChannel">
+                          <option value="r">Red</option>
+                          <option value="g">Green</option>
+                          <option value="b">Blue</option>
+                        </select>
+                        <button id="applyColorAdjustBtn">Apply Color Adjustment</button>
+                      </div>
+                    
+                      <div>
+                        <h5>Generate Array</h5>
+                        <select id="arrayType">
+                          <option value="linear">Linear</option>
+                          <option value="gaussian">Gaussian</option>
+                          <option value="random">Random</option>
+                          <option value="sine">Sine</option>
+                        </select>
+                        <input type="number" id="arraySize" placeholder="Array size" value="10">
+                        <input type="number" id="arrayParam1" placeholder="Start/Mean/Min">
+                        <input type="number" id="arrayParam2" placeholder="End/StdDev/Max">
+                        <select id="arrayDimension">
+                          <option value="1d">1D</option>
+                          <option value="2d">2D</option>
+                        </select>
+                        <button id="generateArrayBtn">Generate Array</button>
+                      </div>
+                    
+                      <textarea id="generatedArrayOutput" rows="5" cols="30" readonly></textarea>
+                </div>
+            </div>
+        </div><!-- Processing Controls -->
+
+        <!-- Transform Controls -->
+        <div class="controls-section">
+            <div class="drag-handle"></div>
+            <div class="float-handle"></div>
+            <h3>Transform Controls</h3>
+            <!-- ここからたたむ -->
+            <div class="folding-content">
+                <div id="transformControls">
+
+                    <div>
+                        <label style="border: 1px solid black; width: 100%; display: block;">Translate</label>
+
+                        <div id="flexRow">
+                            <label for="translateX">X:</label>
+                            <input type="number" id="translateX" value="0" style="width: 50px; margin: 0;">
+                            <label for="translateY">Y:</label>
+                            <input type="number" id="translateY" value="0" style="width: 50px; margin: 0;">
+                        </div>
+                        <button id="translateBtn" style="width: 100%;">Translate</button>
+                    </div>
+                    <div>
+                        <label style="border: 1px solid black; width: 100%; display: block;">Scale</label>
+
+                        <label>Origin</label>
+                        <div id="flexRow">
+                            <label for="scaleOriginX">X:</label>
+                            <input type="number" id="scaleOriginX" value="0" style="width: 50px; margin: 0;">
+                            <label for="scaleOriginY">Y:</label>
+                            <input type="number" id="scaleOriginY" value="0" style="width: 50px; margin: 0;">
+                        </div>
+
+                        <label>Scale Coefficient</label>
+                        <div id="flexRow">
+                            <label for="scaleX">X:</label>
+                            <input type="number" id="scaleX" value="1" step="0.1" style="width: 50px; margin: 0;">
+                            <label for="scaleY">Y:</label>
+                            <input type="number" id="scaleY" value="1" step="0.1" style="width: 50px; margin: 0;">
+                        </div>
+                        <button id="scaleBtn" style="width: 100%;">Scale</button>
+                    </div>
+
+                    <div>
+                        <label style="border: 1px solid black; width: 100%; display: block;">Rotate</label>
+
+                        <label>Origin</label>
+                        <div id="flexRow">
+                            <label for="rotateOriginX">X:</label>
+                            <input type="number" id="rotateOriginX" value="0" style="width: 50px; margin: 0;">
+                            <label for="rotateOriginY">Y:</label>
+                            <input type="number" id="rotateOriginY" value="0" style="width: 50px; margin: 0;">
+                        </div>
+                        <div id="flexRow">
+                            <label for="rotateAngle">Angle (degrees):</label>
+                            <input type="number" id="rotateAngle" value="0" style="width: 50px; margin: 0;">
+                        </div>
+                        <button id="rotateBtn" style="width: 100%;">Rotate</button>
+                    </div>
+
+                    <div>
+                        <label style="border: 1px solid black; width: 100%; display: block;">Flip</label>
+                        <label>Line</label>
+                        <div id="flexRow">
+                            <label for="flipX1">X1:</label>
+                            <input type="number" id="flipX1" value="0" style="width: 50px; margin: 0;">
+                            <label for="flipY1">Y1:</label>
+                            <input type="number" id="flipY1" value="0" style="width: 50px; margin: 0;">
+                        </div>
+                        <div id="flexRow">
+                            <label for="flipX2">X2:</label>
+                            <input type="number" id="flipX2" value="0" style="width: 50px; margin: 0;">
+                            <label for="flipY2">Y2:</label>
+                            <input type="number" id="flipY2" value="0" style="width: 50px; margin: 0;">
+                        </div>
+                        <button id="flipBtn">Flip</button>
+                    </div>
+                </div>
+            </div>
+        </div><!-- Transform Controls -->
+
+
+    
+    </div><!-- bottomControls layer1 -->
+</div><!-- bottomControls -->
+
+
+
+</div><!-- Controls -->
+
