@@ -205,13 +205,50 @@ class WindowManager {
 
     //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
     // New method to arrange windows horizontally
-    arrangeWindowsHorizontally(windowIds) {
+    // arrangeWindowsHorizontally(windowIds) {
+    //     let currentX = 0;
+    //     windowIds.forEach((id, index) => {
+    //         const window = this.windows.find(w => w.id === id);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = 0;  // Align all windows to the top
+    //             currentX += window.width;
+    //             if (index < windowIds.length - 1) {
+    //                 currentX += 10;  // Add a 10px gap between windows
+    //             }
+    //         }
+    //     });
+    // }
+
+    // // New method to arrange windows vertically
+    // arrangeWindowsVertically(windowIds) {
+    //     let currentY = 0;
+    //     windowIds.forEach((id, index) => {
+    //         const window = this.windows.find(w => w.id === id);
+    //         if (window) {
+    //             window.left = 0;  // Align all windows to the left
+    //             window.top = currentY;
+    //             currentY += window.height;
+    //             if (index < windowIds.length - 1) {
+    //                 currentY += 10;  // Add a 10px gap between windows
+    //             }
+    //         }
+    //     });
+    // }
+
+    arrangeWindowsHorizontally(windowIds, width) {
         let currentX = 0;
         windowIds.forEach((id, index) => {
             const window = this.windows.find(w => w.id === id);
             if (window) {
                 window.left = currentX;
                 window.top = 0;  // Align all windows to the top
+
+                // Resize the window if a width is provided
+                if (width !== undefined) {
+                    window.width = width;
+                }
+
                 currentX += window.width;
                 if (index < windowIds.length - 1) {
                     currentX += 10;  // Add a 10px gap between windows
@@ -220,14 +257,19 @@ class WindowManager {
         });
     }
 
-    // New method to arrange windows vertically
-    arrangeWindowsVertically(windowIds) {
+    arrangeWindowsVertically(windowIds, height) {
         let currentY = 0;
         windowIds.forEach((id, index) => {
             const window = this.windows.find(w => w.id === id);
             if (window) {
                 window.left = 0;  // Align all windows to the left
                 window.top = currentY;
+
+                // Resize the window if a height is provided
+                if (height !== undefined) {
+                    window.height = height;
+                }
+
                 currentY += window.height;
                 if (index < windowIds.length - 1) {
                     currentY += 10;  // Add a 10px gap between windows
@@ -321,7 +363,7 @@ class WindowManager {
     }    
 
 
-    
+
 }
 
 class Window {
