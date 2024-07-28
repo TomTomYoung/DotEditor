@@ -137,19 +137,21 @@
         }
 
         #inputControls{
-            min-width: 200px;            
+            min-width: 200px;  
+            width: 400px;          
             height: 600px;
             text-align: center;
             border: 1px solid #000;            
         }
+
+
+        /* Main Grid */
         #gridContainer {
             min-width: 600px;            
             height: 600px;
             border: 1px solid #000;
             margin: 20px;
         }
-
-
 
         #paletteContainer {
             display: flex;
@@ -158,12 +160,6 @@
             min-width: 420px;
             height: 600px;
             border: 1px solid #000;
-        }
-        .palette-container {
-            /* display: flex;
-            flex-wrap: wrap; */
-            gap: 10px;
-            margin-bottom: 20px;
         }
         .palette-item {
             border: 1px solid #ccc;
@@ -175,6 +171,8 @@
             height: 200px;
         }
 
+
+
         #gridControls {
             display: flex;
             flex-direction: column;
@@ -183,10 +181,9 @@
             margin-bottom: 10px;
             border: 1px solid #000;
         }
-        #gridControls input {
+        /* #gridControls input {
             width: 50px;
-        }
-
+        } */
         .direction-selector {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -195,6 +192,11 @@
             justify-content: center;
             border: 1px solid #000;
         }
+
+
+
+
+
 
         .custom-file-upload {
             /* display: inline-block; */
@@ -304,6 +306,7 @@
         }
 
         #processingControls {
+            width: 400px;
             display: flex;
             flex-direction: column;
             text-align: center;            
@@ -390,11 +393,16 @@
             resize: vertical;
         }
 
-        .output-container {
-            display: flex;
+        #outputControls {
+            min-width: 200px;  
+            width: 400px;          
+            height: 600px;
+            text-align: center;
+            border: 1px solid #000;             
+            /* display: flex;
             flex-direction: column;
             justify-content: space-between;
-            margin-top: 20px;
+            margin-top: 20px; */
         }
         .output-box {
             width: 100%;

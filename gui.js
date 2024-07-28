@@ -18,13 +18,22 @@ class GUIManager {
 
     initializeGUI() {
         this.createWindowForElement('inputControls', 'Input Controls');
+        this.createWindowForElement('outputControls', 'Output Controls');
         this.createWindowForElement('gridContainer', 'Grid');
         this.createWindowForElement('paletteContainer', 'Palette');
-        // 他の要素も同様に処理
+        
+        this.createWindowForElement('viewControls', 'View Controls');
+        this.createWindowForElement('layerControls', 'Layer Controls');        
+        this.createWindowForElement('gridControls', 'Grid Controls');
+
+        this.createWindowForElement('paletteControls', 'Palette Controls');
+        this.createWindowForElement('toolControls', 'Tool Controls');
+        this.createWindowForElement('processingControls', 'Processing Controls');
+        this.createWindowForElement('transformControls', 'Transform Controls');
     }
 
     createWindowForElement(elementId, title) {
-        const element = document.getElementById(elementId);
+        const element = document.getElementById(elementId);        
         if (element) {
             const rect = element.getBoundingClientRect();
             const window = this.windowManager.createWindow(
@@ -207,9 +216,13 @@ class Window {
         bar.innerHTML = `<span>Window ${this.id}</span><span><button onclick="windowManager.toggleFold('${this.id}')">▼</button><button onclick="windowManager.removeWindow('${this.id}')">✖</button></span>`;
         this.element.appendChild(bar);
 
+        const innerWindow = document.createElement('div');
+        innerWindow.className = 'inner-window';
+        this.element.appendChild(innerWindow);
+
         const content = document.createElement('div');
         content.className = 'window-content';
-        this.element.appendChild(content);
+        innerWindow.appendChild(content);
 
         const rightResize = document.createElement('div');
         rightResize.className = 'resize-bar right-resize';
@@ -227,14 +240,35 @@ class Window {
                 backgroundColor: '#f0f0f0',
                 border: '1px solid #999',
                 boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
-                overflow: 'scroll',
+                // overflow: 'scroll',
+                overflow: 'hidden',
                 left: `${this._x}px`,
                 top: `${this._y}px`,
                 width: `${this._width}px`,
                 height: `${this._height}px`
             },
+            innerWindow: {
+                // display: 'flex',
+                width:'100%',
+                height:'100%',
+                
+                // position: 'absolute',
+                // backgroundColor: '#f0f0f0',
+                // border: '1px solid #999',
+                // boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',                
+
+                minWidth: '100px',
+                minHeight: '100px',          
+                // width: '100px',
+                // height: '100px',                  
+                // position: 'absolute',
+                // backgroundColor: '#f0f0f0',
+                overflow: 'scroll',
+                // overflow: 'hidden',
+                
+            },
             windowBar: {
-                width: '100%',
+                // width: '100%',
                 backgroundColor: '#ddd',
                 cursor: 'move',
                 userSelect: 'none',
@@ -245,8 +279,13 @@ class Window {
             windowContent: {
                 display: 'flex',
                 flexDirection: 'column',
-                width: '100%',
-                height: '100%'
+                // minWidth: '100px',
+                // minHeight: '100px',          
+                // width: '100px',
+                // height: '100px',      
+                // width: '100%',
+                // height: '100%',
+                // overflow: 'scroll',
             },
             resizeBar: {
                 position: 'absolute',
@@ -271,6 +310,9 @@ class Window {
         Object.assign(this.element.style, styles.window);
         Object.assign(this.element.querySelector('.window-bar').style, styles.windowBar);
         Object.assign(this.element.querySelector('.window-content').style, styles.windowContent);
+
+        const innerWindow = this.element.querySelector('.inner-window');
+        Object.assign(innerWindow.style, styles.innerWindow);
 
         const rightResizeBar = this.element.querySelector('.right-resize');
         Object.assign(rightResizeBar.style, styles.resizeBar, styles.rightResize);
