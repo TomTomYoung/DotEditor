@@ -1037,3 +1037,324 @@ function restoreOriginalCSS() {
 
 </div><!-- Controls -->
 
+
+
+//#region GUI
+
+function setupResizableGUI() {
+    document.querySelectorAll('.resizable-container').forEach(container => {
+        const handles = container.querySelectorAll('.resize-handle');
+        handles.forEach(handle => {
+            handle.addEventListener('mousedown', initResize.bind(null, container));
+        });
+    });
+
+    function initResize(container, e) {
+        e.preventDefault();
+        const direction = e.target.className.split(' ')[1];
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startWidth = container.offsetWidth;
+        const startHeight = container.offsetHeight;
+        const startLeft = container.offsetLeft;
+        const startTop = container.offsetTop;
+
+        function resize(e) {
+            switch (direction) {
+                case 'right':
+                    container.style.width = `${startWidth + e.clientX - startX}px`;
+                    break;
+                case 'bottom':
+                    container.style.height = `${startHeight + e.clientY - startY}px`;
+                    break;
+                case 'left':
+                    const newWidth = startWidth - (e.clientX - startX);
+                    container.style.width = `${newWidth}px`;
+                    container.style.left = `${startLeft + (e.clientX - startX)}px`;
+                    break;
+                case 'top':
+                    const newHeight = startHeight - (e.clientY - startY);
+                    container.style.height = `${newHeight}px`;
+                    container.style.top = `${startTop + (e.clientY - startY)}px`;
+                    break;
+            }
+
+            // フレックスレイアウト対応
+            if (direction === 'right' || direction === 'left') {
+                container.style.flexBasis = container.style.width;
+            }
+        }
+
+        function stopResize() {
+            document.removeEventListener('mousemove', resize);
+            document.removeEventListener('mouseup', stopResize);
+        }
+
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('mouseup', stopResize);
+    }
+}
+
+function setupCollapsibleControls() {
+
+    const sections = document.querySelectorAll('.controls-section');
+    let draggedElement = null;
+
+    sections.forEach(section => {
+        const headings = section.querySelectorAll('h3');
+        const contents = section.querySelectorAll('.folding-content');
+        const dragHandles = section.querySelectorAll('.drag-handle');
+        const floatHandles = section.querySelectorAll('.float-handle');
+
+        // 各h3とfolding-contentのペアに対して処理を行う
+        headings.forEach((heading, index) => {
+            const content = contents[index];
+            if (content) {
+
+                content.style.display = 'block';
+                heading.style.cursor = 'pointer';
+
+                heading.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                });
+                heading.addEventListener('click', () => {
+                    if (content.style.display === 'none') {
+                        content.style.display = 'block';
+                        //heading.classList.remove('collapsed');
+                    } else {
+                        content.style.display = 'none';
+                        //heading.classList.add('collapsed');
+                    }
+                });
+            }
+        });
+
+        dragHandles.forEach(dragHandle => {
+            dragHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault()
+
+                //ツリー構造上の一番近い親をたどる
+                let draggedElement = dragHandle.closest('.controls-section');
+                
+                //const rect = section.getBoundingClientRect();
+                // const offsetX = e.clientX - rect.left;
+                // const offsetY = e.clientY - rect.top;
+                const offsetX = e.offsetX;
+                const offsetY = e.offsetY;
+
+                const onMouseMove = (e) => {
+                    //すでにdraggingならそれで良し。
+                    //そうでなければdraggingクラスにする。
+                    if (!draggedElement.classList.contains('dragging')) {
+                        draggedElement.classList.add('dragging');
+                        document.body.appendChild(draggedElement);
+                    }
+
+                    draggedElement.style.left = `${e.clientX - offsetX}px`;
+                    draggedElement.style.top = `${e.clientY - offsetY}px`;
+                };
+
+                const onMouseUp = () => {
+                    if (draggedElement) {
+                        draggedElement.classList.remove('dragging');
+                        document.removeEventListener('mousemove', onMouseMove);
+                        document.removeEventListener('mouseup', onMouseUp);
+
+                        const dropTarget = getClosestDropTarget(draggedElement);
+                        const { element: closestElement, insertBefore } = getInsertPosition(dropTarget, draggedElement);
+
+                        if (closestElement) {
+                            if (insertBefore) {
+                                dropTarget.insertBefore(draggedElement, closestElement);
+                            } else {
+                                dropTarget.insertBefore(draggedElement, closestElement.nextSibling);
+                            }
+                        } else {
+                            // コンテナが空の場合や、ドラッグ要素が最も遠い位置にある場合
+                            dropTarget.appendChild(draggedElement);
+                        }
+
+                        draggedElement.style.left = '';
+                        draggedElement.style.top = '';
+
+                        //draggedElement.style.position = 'static';
+                        draggedElement.classList.remove('floating');
+                        draggedElement = null;
+                    }
+                };
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        });//dragHandles.forEach
+
+
+
+        floatHandles.forEach(floatHandle => {
+            floatHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                let floatingElement = floatHandle.closest('.controls-section');
+
+                // 初期位置を設定
+                const rect = floatingElement.getBoundingClientRect();
+                let offsetX = e.clientX - rect.left;
+                let offsetY = e.clientY - rect.top;
+
+                // スタイルを設定してフロート状態にする
+                //draggedElement.style.position = 'absolute';
+                // draggedElement.style.zIndex = '1000';
+                floatingElement.style.left = `${rect.left}px`;
+                floatingElement.style.top = `${rect.top}px`;
+                floatingElement.classList.add('floating');
+
+                const onMouseMove = (e) => {
+                    // 新しい位置を計算
+                    let newX = e.clientX - offsetX;
+                    let newY = e.clientY - offsetY;
+
+                    // 位置を更新
+                    floatingElement.style.left = `${newX}px`;
+                    floatingElement.style.top = `${newY}px`;
+                };
+
+                const onMouseUp = () => {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                };
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        });   //floathandle.forEach
+
+    });//sections.forEach
+
+    function getClosestDropTarget(droppingElement) {
+        const dropTargetElements = document.querySelectorAll('.drop-target');
+        let closest = null;
+        let minDistance = Infinity;
+
+        // dropTargetElements.forEach(el => {
+        //     if (el !== droppingElement) {
+        //         const rect = el.getBoundingClientRect();
+        //         const distance = Math.abs(rect.top - droppingElement.getBoundingClientRect().top);
+        //         if (distance < minDistance) {
+        //             minDistance = distance;
+        //             closest = el;
+        //         }
+        //     }
+        // });
+
+        dropTargetElements.forEach(el => {
+            if (el !== droppingElement) {
+                const rect = el.getBoundingClientRect();
+                const droppingRect = droppingElement.getBoundingClientRect();
+                
+                // 各矩形の中心点を計算
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const droppingCenterX = droppingRect.left + droppingRect.width / 2;
+                const droppingCenterY = droppingRect.top + droppingRect.height / 2;
+                
+                // 中心点間の距離を計算
+                const distance = Math.sqrt(
+                    Math.pow(centerX - droppingCenterX, 2) + 
+                    Math.pow(centerY - droppingCenterY, 2)
+                );
+                
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closest = el;
+                }
+            }
+        });        
+
+        return closest;
+    }
+
+    // function getDropTarget(element) {
+    //     const elements = document.querySelectorAll('.controls-section');
+    //     let closest = null;
+    //     let minDistance = Infinity;
+    //     let insertBefore = true;
+
+    //     const draggedRect = element.getBoundingClientRect();
+    //     const draggedCenter = {
+    //         x: draggedRect.left + draggedRect.width / 2,
+    //         y: draggedRect.top + draggedRect.height / 2
+    //     };
+
+    //     elements.forEach(el => {
+    //         if (el !== element) {
+    //             const rect = el.getBoundingClientRect();
+    //             const elementCenter = {
+    //                 x: rect.left + rect.width / 2,
+    //                 y: rect.top + rect.height / 2
+    //             };
+
+    //             // ユークリッド距離を使用して2D平面上の距離を計算
+    //             const distance = Math.sqrt(
+    //                 Math.pow(elementCenter.x - draggedCenter.x, 2) +
+    //                 Math.pow(elementCenter.y - draggedCenter.y, 2)
+    //             );
+
+    //             if (distance < minDistance) {
+    //                 minDistance = distance;
+    //                 closest = el;
+
+    //                 // 左右の判定を優先し、同じ列にある場合は上下で判定
+    //                 if (Math.abs(elementCenter.x - draggedCenter.x) > rect.width / 4) {
+    //                     insertBefore = draggedCenter.x < elementCenter.x;
+    //                 } else {
+    //                     insertBefore = draggedCenter.y < elementCenter.y;
+    //                 }
+    //             }
+    //         }
+    //     });
+
+    //     return { target: closest, insertBefore };
+    // }
+
+    function getInsertPosition(container, draggedElement) {
+        const containerRect = container.getBoundingClientRect();
+        const draggedRect = draggedElement.getBoundingClientRect();
+        const draggedCenter = {
+            x: draggedRect.left + draggedRect.width / 2 - containerRect.left,
+            y: draggedRect.top + draggedRect.height / 2 - containerRect.top
+        };
+
+        let closestElement = null;
+        let minDistance = Infinity;
+        let insertBefore = true;
+
+        Array.from(container.children).forEach(child => {
+            if (child !== draggedElement) {
+                const childRect = child.getBoundingClientRect();
+                const childCenter = {
+                    x: childRect.left + childRect.width / 2 - containerRect.left,
+                    y: childRect.top + childRect.height / 2 - containerRect.top
+                };
+
+                const distance = Math.sqrt(
+                    Math.pow(childCenter.x - draggedCenter.x, 2) +
+                    Math.pow(childCenter.y - draggedCenter.y, 2)
+                );
+
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestElement = child;
+
+                    // 左右の判定を優先し、同じ列にある場合は上下で判定
+                    if (Math.abs(childCenter.x - draggedCenter.x) > childRect.width / 4) {
+                        insertBefore = draggedCenter.x < childCenter.x;
+                    } else {
+                        insertBefore = draggedCenter.y < childCenter.y;
+                    }
+                }
+            }
+        });
+
+        return { element: closestElement, insertBefore };
+    }
+}
+
+//#endregion
