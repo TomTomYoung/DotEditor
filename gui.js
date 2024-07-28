@@ -1,0 +1,359 @@
+// GUIManager: 全体のGUI管理を担当するシングルトン
+class GUIManager {
+    constructor() {
+        if (GUIManager.instance) {
+            return GUIManager.instance;
+        }
+        GUIManager.instance = this;
+        this.windowManager = WindowManager.getInstance();
+        this.initializeGUI();
+    }
+
+    static getInstance() {
+        if (!GUIManager.instance) {
+            GUIManager.instance = new GUIManager();
+        }
+        return GUIManager.instance;
+    }
+
+    initializeGUI() {
+        this.createWindowForElement('inputControls', 'Input Controls');
+        this.createWindowForElement('gridContainer', 'Grid');
+        this.createWindowForElement('paletteContainer', 'Palette');
+        // 他の要素も同様に処理
+    }
+
+    createWindowForElement(elementId, title) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            const rect = element.getBoundingClientRect();
+            const window = this.windowManager.createWindow(
+                elementId,
+                rect.left,
+                rect.top,
+                rect.width,
+                rect.height
+            );
+            window.setTitle(title);
+            window.setContent(element);
+        }
+    }
+}
+
+// WindowManager: ウィンドウの管理を担当するシングルトン
+class WindowManager {
+    constructor() {
+        if (WindowManager.instance) {
+            return WindowManager.instance;
+        }
+        WindowManager.instance = this;
+        this.container = document.getElementById('mainContainer');
+        this.windows = [];
+        this.activeWindow = null;
+        this.isDragging = false;
+        this.isResizing = false;
+        this.resizeDirection = '';
+        this.offsetX = 0;
+        this.offsetY = 0;
+        this.dockingThreshold = 20;
+
+        this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
+        document.addEventListener('mousemove', this.onMouseMove.bind(this));
+        document.addEventListener('mouseup', this.onMouseUp.bind(this));
+    }
+
+    static getInstance() {
+        if (!WindowManager.instance) {
+            WindowManager.instance = new WindowManager();
+        }
+        return WindowManager.instance;
+    }
+
+    createWindow(id, x, y, width, height) {
+        const win = new Window(id, x, y, width, height);
+        this.windows.push(win);
+        this.container.appendChild(win.element);
+        return win;
+    }
+
+    onMouseDown(e) {
+        const windowElement = e.target.closest('.window');
+        if (!windowElement) return;
+
+        const win = this.windows.find(w => w.element === windowElement);
+        if (!win) return;
+
+        this.activeWindow = win;
+        this.bringToFront(win);
+
+        if (e.target.classList.contains('window-bar')) {
+            this.isDragging = true;
+            this.offsetX = e.clientX - win.left;
+            this.offsetY = e.clientY - win.top;
+        } else if (e.target.classList.contains('resize-bar')) {
+            this.isResizing = true;
+            this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
+            this.offsetX = e.clientX;
+            this.offsetY = e.clientY;
+        }
+    }
+
+    onMouseMove(e) {
+        if (this.isDragging) {
+            this.dragWindow(e);
+        } else if (this.isResizing) {
+            this.resizeWindow(e);
+        }
+    }
+
+    onMouseUp() {
+        this.isDragging = false;
+        this.isResizing = false;
+        this.activeWindow = null;
+    }
+
+    dragWindow(e) {
+        const win = this.activeWindow;
+        const newX = e.clientX - this.offsetX;
+        const newY = e.clientY - this.offsetY;
+
+        win.left = newX;
+        win.top = newY;
+
+        this.checkDocking(win);
+    }
+
+    resizeWindow(e) {
+        const win = this.activeWindow;
+        if (this.resizeDirection === 'right') {
+            const newWidth = e.clientX - win.left;
+            win.width = Math.max(100, newWidth);
+        } else if (this.resizeDirection === 'bottom') {
+            const newHeight = e.clientY - win.top;
+            win.height = Math.max(100, newHeight);
+        }
+    }
+
+    checkDocking(win) {
+        if (win.leftDock) win.leftDock.rightDock = null;
+        if (win.topDock) win.topDock.bottomDock = null;
+        win.leftDock = null;
+        win.topDock = null;
+    
+        for (let i = 0; i < this.windows.length; i++) {
+            const other = this.windows[i];
+            if (other === win) continue;
+    
+            if (other.right + this.dockingThreshold > win.left && win.left > other.right &&
+                other.top < win.top && win.top < other.bottom) {
+                win.leftDock = other;
+                other.rightDock = win;
+                win.left = other.right;
+            } else if (other.bottom + this.dockingThreshold > win.top && win.top > other.bottom &&
+                other.left < win.left && win.left < other.right) {
+                win.topDock = other;
+                other.bottomDock = win;
+                win.top = other.bottom;
+            }
+        }
+    }
+
+    bringToFront(win) {
+        const maxZ = Math.max(...this.windows.map(w => parseInt(w.element.style.zIndex) || 0));
+        win.element.style.zIndex = maxZ + 1;
+    }
+
+    removeWindow(id) {
+        const index = this.windows.findIndex(w => w.id === id);
+        if (index !== -1) {
+            const win = this.windows[index];
+            win.remove();
+            this.windows.splice(index, 1);
+        }
+    }
+
+    toggleFold(id) {
+        const win = this.windows.find(w => w.id === id);
+        if (win) {
+            win.toggleFold();
+        }
+    }
+}
+
+class Window {
+    constructor(id, x, y, width, height) {
+        this.id = id;
+        this._x = x;
+        this._y = y;
+        this._width = width;
+        this._height = height;
+        this.element = null;
+        this.isFolded = false;
+        this.barHeight = 30;
+        this.topDock = null;
+        this.rightDock = null;
+        this.bottomDock = null;
+        this.leftDock = null;
+        this.createWindowElement();
+        this.applyStyles();
+    }
+
+    createWindowElement() {
+        this.element = document.createElement('div');
+        this.element.className = 'window';
+
+        const bar = document.createElement('div');
+        bar.className = 'window-bar';
+        bar.innerHTML = `<span>Window ${this.id}</span><span><button onclick="windowManager.toggleFold('${this.id}')">▼</button><button onclick="windowManager.removeWindow('${this.id}')">✖</button></span>`;
+        this.element.appendChild(bar);
+
+        const content = document.createElement('div');
+        content.className = 'window-content';
+        this.element.appendChild(content);
+
+        const rightResize = document.createElement('div');
+        rightResize.className = 'resize-bar right-resize';
+        this.element.appendChild(rightResize);
+
+        const bottomResize = document.createElement('div');
+        bottomResize.className = 'resize-bar bottom-resize';
+        this.element.appendChild(bottomResize);
+    }
+
+    applyStyles() {
+        const styles = {
+            window: {
+                position: 'absolute',
+                backgroundColor: '#f0f0f0',
+                border: '1px solid #999',
+                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
+                overflow: 'scroll',
+                left: `${this._x}px`,
+                top: `${this._y}px`,
+                width: `${this._width}px`,
+                height: `${this._height}px`
+            },
+            windowBar: {
+                width: '100%',
+                backgroundColor: '#ddd',
+                cursor: 'move',
+                userSelect: 'none',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+            },
+            windowContent: {
+                display: 'flex',
+                flexDirection: 'column',
+                width: '100%',
+                height: '100%'
+            },
+            resizeBar: {
+                position: 'absolute',
+                backgroundColor: '#ccc'
+            },
+            rightResize: {
+                top: '0',
+                right: '0',
+                width: '5px',
+                height: '100%',
+                cursor: 'e-resize'
+            },
+            bottomResize: {
+                bottom: '0',
+                left: '0',
+                width: '100%',
+                height: '5px',
+                cursor: 's-resize'
+            }
+        };
+
+        Object.assign(this.element.style, styles.window);
+        Object.assign(this.element.querySelector('.window-bar').style, styles.windowBar);
+        Object.assign(this.element.querySelector('.window-content').style, styles.windowContent);
+
+        const rightResizeBar = this.element.querySelector('.right-resize');
+        Object.assign(rightResizeBar.style, styles.resizeBar, styles.rightResize);
+
+        const bottomResizeBar = this.element.querySelector('.bottom-resize');
+        Object.assign(bottomResizeBar.style, styles.resizeBar, styles.bottomResize);
+    }
+
+    setTitle(title) {
+        const titleSpan = this.element.querySelector('.window-bar span');
+        titleSpan.textContent = title;
+    }
+
+    setContent(element) {
+        const content = this.element.querySelector('.window-content');
+        content.appendChild(element);
+    }
+
+    toggleFold() {
+        this.isFolded = !this.isFolded;
+        const content = this.element.querySelector('.window-content');
+        const foldButton = this.element.querySelector('.window-bar button');
+        if (this.isFolded) {
+            content.style.display = 'none';
+            this.element.style.height = `${this.barHeight}px`;
+            foldButton.textContent = '▲';
+        } else {
+            content.style.display = 'block';
+            this.element.style.height = `${this._height}px`;
+            foldButton.textContent = '▼';
+        }
+        this.updateDockedWindows();
+    }
+
+    updateDockedWindows() {
+        if (this.rightDock) {
+            this.rightDock.left = this.right;
+            this.rightDock.top = this.top;
+        }
+        if (this.bottomDock) {
+            this.bottomDock.left = this.left;
+            this.bottomDock.top = this.bottom;
+        }
+    }
+
+    remove() {
+        if (this.topDock) this.topDock.bottomDock = null;
+        if (this.rightDock) this.rightDock.leftDock = null;
+        if (this.bottomDock) this.bottomDock.topDock = null;
+        if (this.leftDock) this.leftDock.rightDock = null;
+        this.element.remove();
+    }
+
+    get left() { return this._x; }
+    set left(value) {
+        this._x = value;
+        this.element.style.left = `${this._x}px`;
+        this.updateDockedWindows();
+    }
+
+    get top() { return this._y; }
+    set top(value) {
+        this._y = value;
+        this.element.style.top = `${this._y}px`;
+        this.updateDockedWindows();
+    }
+
+    get right() { return this._x + this._width; }
+    get bottom() { return this._y + (this.isFolded ? this.barHeight : this._height); }
+
+    get width() { return this._width; }
+    set width(value) {
+        this._width = value;
+        this.element.style.width = `${this._width}px`;
+        this.updateDockedWindows();
+    }
+
+    get height() { return this._height; }
+    set height(value) {
+        this._height = value;
+        if (!this.isFolded) {
+            this.element.style.height = `${this._height}px`;
+        }
+        this.updateDockedWindows();
+    }
+}

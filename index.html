@@ -23,7 +23,7 @@ let layerManager = null;
 let grid = null;
 let transformManager = null;
 let viewManager = null;
-
+let guiManager = null;
 
 
 //#region load
@@ -116,6 +116,9 @@ document.addEventListener('DOMContentLoaded', () => {
         loadScript('blendMode.js'),
         
         loadScript('handler.js'),
+
+        loadScript('gui.js'),
+
         loadScript('tetris.js')
     ];
 
@@ -783,6 +786,10 @@ function init(){
         [new Color(128, 128, 128), new Color(255, 255, 255), new Color(0, 0, 0)]
     ];
     stampPalette.setStamp(0, exampleStamp);
+
+
+    // 使用例
+    guiManager = GUIManager.getInstance();
 }
 
 
