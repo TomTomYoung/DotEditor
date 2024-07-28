@@ -124,6 +124,99 @@ function handleInstantPastedImage(e) {
     }
 }
 
+// function processInstant(img) {
+//     const targetOption = document.getElementById('inputTargetSelect').value;
+//     const [target, mode] = targetOption.split(' ');
+
+//     const canvas = document.createElement('canvas');
+//     const ctx = canvas.getContext('2d');
+
+    
+
+//     // let destWidth, destHeight;
+
+//     // if (target === 'layer') {
+//     //     destWidth = grid.colCount;
+//     //     destHeight = grid.rowCount;
+//     // } else if (target === 'palette') {
+//     //     const currentPalette = paletteManager.getCurrentPalette();
+//     //     destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
+//     //     destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
+//     // }
+
+//     let { rows: destHeight, cols: destWidth } = getTargetSize();
+
+//     // // 入力値が無効な場合のフォールバック
+//     // if (destWidth <= 0 || isNaN(destWidth)) destWidth = 16;
+//     // if (destHeight <= 0 || isNaN(destHeight)) destHeight = 16;
+        
+
+//     const aspectRatio = img.width / img.height;
+//     const targetAspectRatio = destWidth / destHeight;
+
+//     let srcWidth, srcHeight;
+
+//     if (aspectRatio > targetAspectRatio) {
+//         srcWidth = img.width;
+//         srcHeight = (srcWidth / destWidth) * destHeight;
+//     } else {
+//         srcHeight = img.height;
+//         srcWidth = (srcHeight / destHeight) * destWidth;
+//     }
+
+//     canvas.width = destWidth;
+//     canvas.height = destHeight;
+
+//     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
+//     const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
+//     const colors = [];
+
+//     for (let y = 0; y < destHeight; y++) {
+//         for (let x = 0; x < destWidth; x++) {
+//             const i = (y * destWidth + x) * 4;
+//             const r = imageData.data[i];
+//             const g = imageData.data[i + 1];
+//             const b = imageData.data[i + 2];
+//             const color = new Color(r, g, b);
+//             colors.push(color);
+
+//             if (target === 'layer') {
+//                 if (mode === 'Current') {
+//                     grid.setColorAtIndex(y, x, color);
+//                 }
+//             }
+//         }
+//     }
+
+//     if (target === 'layer') {
+//         if (mode === 'new') {
+//             const newLayerIndex = grid.addLayer();
+//             const newLayer = grid.getLayer(newLayerIndex);
+//             colors.forEach((color, i) => {
+//                 const row = Math.floor(i / destWidth);
+//                 const col = i % destWidth;
+
+//                 if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
+//                     newLayer.cells[row][col] = color;
+//                 }                
+             
+//                 //newLayer.cells[row][col] = color;
+//             });
+//         }
+//         grid.draw();
+//     } else if (target === 'palette') {
+//         if (mode === 'Current') {
+//             const currentPalette = paletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 currentPalette.setColors(colors);
+//             }
+//         } else if (mode === 'new') {
+//             paletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
+//         }
+//         paletteManager.updatePaletteDisplay();
+//     }
+// }
+
 function processInstant(img) {
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split(' ');
@@ -131,22 +224,24 @@ function processInstant(img) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
-    // let destWidth, destHeight;
-
-    // if (target === 'layer') {
-    //     destWidth = grid.colCount;
-    //     destHeight = grid.rowCount;
-    // } else if (target === 'palette') {
-    //     const currentPalette = paletteManager.getCurrentPalette();
-    //     destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
-    //     destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
-    // }
-
     let { rows: destHeight, cols: destWidth } = getTargetSize();
+    const useExistingSize = document.getElementById('useExistingSize').checked;
 
-    // // 入力値が無効な場合のフォールバック
-    // if (destWidth <= 0 || isNaN(destWidth)) destWidth = 16;
-    // if (destHeight <= 0 || isNaN(destHeight)) destHeight = 16;
+    if (!useExistingSize) {
+        // 入力された行数と列数を使用
+        destHeight = parseInt(document.getElementById('inputRows').value);
+        destWidth = parseInt(document.getElementById('inputCols').value);
+
+        // グリッドまたはパレットのサイズを変更
+        if (target === 'layer') {
+            grid.resize(destHeight, destWidth, grid.width, grid.height);
+        } else if (target === 'palette') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                currentPalette.resizeGridCount(destHeight, destWidth);
+            }
+        }
+    }
         
 
     const aspectRatio = img.width / img.height;
@@ -214,6 +309,7 @@ function processInstant(img) {
         paletteManager.updatePaletteDisplay();
     }
 }
+
 
 //#endregion I/O
 
