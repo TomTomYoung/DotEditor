@@ -283,8 +283,12 @@ function processInstant(img) {
 
     if (target === 'layer') {
         if (mode === 'new') {
-            const newLayerIndex = grid.addLayer();
-            const newLayer = grid.getLayer(newLayerIndex);
+            const {newLayer, newLayerId} = grid.addLayer();
+            
+            // console.log(newLayerId);
+            // console.log(newLayer);
+            
+
             colors.forEach((color, i) => {
                 const row = Math.floor(i / destWidth);
                 const col = i % destWidth;
@@ -356,8 +360,8 @@ function processImageForGridAndPalette(img, method, params) {
         if (mode === 'Current') {
             applyColorsToGrid(grid, colors, imageData.width, imageData.height);
         } else if (mode === 'new') {
-            const newLayerIndex = grid.addLayer();
-            applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerIndex);
+            const {newLayer, newLayerId} = grid.addLayer();
+            applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerId);
         }
         grid.draw();
     } else if (target === 'palette') {
