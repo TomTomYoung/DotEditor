@@ -4,8 +4,9 @@
 function getTargetSize() {
     const useExistingSize = document.getElementById('useExistingSize').checked;
     const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
+    const [target, mode] = targetOption.split('_');
     
+    //既存のGridサイズ、あるいはパレットサイズ
     if (useExistingSize) {
         if (target === 'layer') {
             return {
@@ -23,7 +24,7 @@ function getTargetSize() {
                 };
             }
         }
-    }
+    }//if (useExistingSize)
     
     // If not using existing size or if there's no current palette, use input values
     return {
@@ -33,41 +34,6 @@ function getTargetSize() {
 }
 
 //#region 画像からパレット生成
-// 画像から最も頻繁に使用されている色を抽出する関数
-// imageData: 画像データ, limit: 抽出する色の数
-// function extractColorsFrequency(imageData, limit) {
-//     const colorCounts = {};
-//     for (let i = 0; i < imageData.data.length; i += 4) {
-//         const color = `${imageData.data[i]},${imageData.data[i+1]},${imageData.data[i+2]}`;
-//         colorCounts[color] = (colorCounts[color] || 0) + 1;
-//     }
-//     // 頻度順にソートし、上位limit個の色を返す
-//     return Object.entries(colorCounts)
-//         .sort((a, b) => b[1] - a[1])
-//         .slice(0, limit)
-//         .map(([color]) => {
-//             const [r, g, b] = color.split(',').map(Number);
-//             return new Color(r, g, b);
-//         });
-// }
-// // 画像から等間隔で色を抽出する関数
-// function extractColorsSkip(imageData, limit) {
-//     const colors = extractColorsFrequency(imageData, imageData.width * imageData.height);
-//     const skip = Math.max(1, Math.floor(colors.length / limit));
-//     return colors.filter((_, index) => index % skip === 0).slice(0, limit);
-// }
-// // k-meansアルゴリズムを使用して画像から代表的な色を抽出する関数
-// function extractColorsKmeans(imageData, k) {
-//     const points = [];
-//     for (let i = 0; i < imageData.data.length; i += 4) {
-//         points.push([imageData.data[i], imageData.data[i+1], imageData.data[i+2]]);
-//     }
-//     const centroids = simpleKMeans(points, k);
-//     return centroids.map(centroid => new Color(Math.round(centroid[0]), Math.round(centroid[1]), Math.round(centroid[2])));
-// }
-
-
-
 
 // 画像から最も頻繁に使用されている色を抽出する関数
 function extractColorsFrequency(imageData, limit) {
@@ -102,7 +68,6 @@ function extractColorsKmeans(imageData, k) {
     const centroids = simpleKMeans(points, k);
     return centroids.map(centroid => new Color(Math.round(centroid[0]), Math.round(centroid[1]), Math.round(centroid[2])));
 }
-
 
 //#endregion
 
@@ -219,54 +184,72 @@ function handleInstantPastedImage(e) {
 
 function processInstant(img) {
     const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
+    const [target, mode] = targetOption.split('_');
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
-    let { rows: destHeight, cols: destWidth } = getTargetSize();
-    const useExistingSize = document.getElementById('useExistingSize').checked;
+    //既存のサイズ
+    //オブジェクトの分割代入
+    //getTargetSize()関数が返すオブジェクトから rows と cols プロパティを取り出し、
+    //それらを destHeight と destWidth という新しい変数に割り当て
+    let { rows: destGridHeight, cols: destGridWidth } = getTargetSize();
 
+    //inputからサイズを入力（resizeが発生する）
+    const useExistingSize = document.getElementById('useExistingSize').checked;
     if (!useExistingSize) {
+
+        //getTargetSizeは!useExistingSizeならinputからとる
         // 入力された行数と列数を使用
-        destHeight = parseInt(document.getElementById('inputRows').value);
-        destWidth = parseInt(document.getElementById('inputCols').value);
+        // destHeight = parseInt(document.getElementById('inputRows').value);
+        // destWidth = parseInt(document.getElementById('inputCols').value);
 
         // グリッドまたはパレットのサイズを変更
         if (target === 'layer') {
-            grid.resize(destHeight, destWidth, grid.width, grid.height);
+            grid.resize(destGridHeight, destGridWidth, grid.width, grid.height);
         } else if (target === 'palette') {
             const currentPalette = paletteManager.getCurrentPalette();
             if (currentPalette) {
-                currentPalette.resizeGridCount(destHeight, destWidth);
+                currentPalette.resizeGridCount(destGridHeight, destGridWidth);
             }
         }
     }
         
 
-    const aspectRatio = img.width / img.height;
-    const targetAspectRatio = destWidth / destHeight;
+    //aspectRatioが大きい=横に長い
+    const imageAspectRatio = img.width / img.height;
+    const targetGridAspectRatio = destGridWidth / destGridHeight;
 
+    //sourceから切り取るサイズ
     let srcWidth, srcHeight;
 
-    if (aspectRatio > targetAspectRatio) {
+    if (imageAspectRatio > targetGridAspectRatio) {
         srcWidth = img.width;
-        srcHeight = (srcWidth / destWidth) * destHeight;
+        srcHeight = (srcWidth / destGridWidth) * destGridHeight;
     } else {
         srcHeight = img.height;
-        srcWidth = (srcHeight / destHeight) * destWidth;
+        srcWidth = (srcHeight / destGridHeight) * destGridWidth;
     }
 
-    canvas.width = destWidth;
-    canvas.height = destHeight;
+    canvas.width = destGridWidth;
+    canvas.height = destGridHeight;
 
-    ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-    const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
+    // image: 描画する画像オブジェクト。
+    // sx: 画像の切り取り開始位置の x 座標。
+    // sy: 画像の切り取り開始位置の y 座標。
+    // sWidth: 切り取る画像の幅。
+    // sHeight: 切り取る画像の高さ。
+    // dx: 描画先のキャンバスの x 座標。
+    // dy: 描画先のキャンバスの y 座標。
+    // dWidth: キャンバス上での描画幅。
+    // dHeight: キャンバス上での描画高さ。
+    ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destGridWidth, destGridHeight);
+    const imageData = ctx.getImageData(0, 0, destGridWidth, destGridHeight);
     const colors = [];
 
-    for (let y = 0; y < destHeight; y++) {
-        for (let x = 0; x < destWidth; x++) {
-            const i = (y * destWidth + x) * 4;
+    for (let y = 0; y < destGridHeight; y++) {
+        for (let x = 0; x < destGridWidth; x++) {
+            const i = (y * destGridWidth + x) * 4;
             const r = imageData.data[i];
             const g = imageData.data[i + 1];
             const b = imageData.data[i + 2];
@@ -283,21 +266,13 @@ function processInstant(img) {
 
     if (target === 'layer') {
         if (mode === 'new') {
-            const {newLayer, newLayerId} = grid.addLayer();
-            
-            // console.log(newLayerId);
-            // console.log(newLayer);
-            
-
+            const {newLayer, newLayerId} = grid.addLayer();            
             colors.forEach((color, i) => {
-                const row = Math.floor(i / destWidth);
-                const col = i % destWidth;
-
+                const row = Math.floor(i / destGridWidth);
+                const col = i % destGridWidth;
                 if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
                     newLayer.cells[row][col] = color;
-                }                
-             
-                //newLayer.cells[row][col] = color;
+                }                             
             });
         }
         grid.draw();
@@ -308,7 +283,7 @@ function processInstant(img) {
                 currentPalette.setColors(colors);
             }
         } else if (mode === 'new') {
-            paletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
+            paletteManager.addPalette(destGridHeight, destGridWidth, 200, 200, '新しいパレット', colors);
         }
         paletteManager.updatePaletteDisplay();
     }
@@ -330,6 +305,7 @@ function handleImageInput(file) {
     };
     reader.readAsDataURL(file);
 }
+
 // サムネイルを表示する関数
 function displayThumbnail(img) {
     const thumbnail = document.getElementById('imageThumbnail');
@@ -337,9 +313,11 @@ function displayThumbnail(img) {
     thumbnail.style.display = 'block';
 }
 
+
+//GridとPaletteに対する処理
 function processImageForGridAndPalette(img, method, params) {
     const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split(' ');
+    const [target, mode] = targetOption.split('_');
 
     // console.log(method);
     // console.log(params);
