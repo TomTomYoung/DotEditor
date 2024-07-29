@@ -192,6 +192,11 @@ class LayerManager {
         }
         this.currentLayerId = layer.id;
         this.currentLayer = layer;
+
+        if(!layer||layer.id){
+            new Error("createLayerAtNext failed");
+        }
+
         return { newLayer: layer, newLayerId: layer.id };
     }
 

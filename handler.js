@@ -623,8 +623,7 @@ function initHandler(){
                     }
                 } else if (mode === 'new') {
                     // 新しいレイヤーを作成して色を適用
-                    const newLayerIndex = grid.addLayer();
-                    const newLayer = grid.getLayer(newLayerIndex);
+                    const {newLayer, newLayerId} = grid.addLayer();                    
                     for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
                         const row = Math.floor(i / newLayer.cells[0].length);
                         const col = i % newLayer.cells[0].length;
@@ -737,15 +736,6 @@ function initHandler(){
     });
     // Initialize with center checkbox checked for resize
     document.getElementById('resizeCenter').checked = true;
-
-
-    // document.getElementById('addLayerBtn').addEventListener('click', () => grid.addLayer());
-    // document.getElementById('removeLayerBtn').addEventListener('click', () => grid.removeLayer());
-    // document.getElementById('renameLayerBtn').addEventListener('click', () => handleRenameCurrentLayer());
-    // document.getElementById('copyLayerBtn').addEventListener('click', () => handleCopyCurrentLayer());
-    // document.getElementById('mergeLayerBtn').addEventListener('click', () => mergeCurrentLayer());
-    // document.getElementById('showSelectedLayerBtn').addEventListener('click', () => handleShowOnlySelectedLayer());
-
 
     document.getElementById('invertBtn').addEventListener('click', () => {
         const targetObj = getProcessSelectedTarget();
