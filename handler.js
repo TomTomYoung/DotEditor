@@ -590,7 +590,7 @@ function initHandler(){
 
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
-    document.getElementById('loadStringBtn').addEventListener('click', () => {
+    document.getElementById('loadStringButton').addEventListener('click', () => {
         const input = document.getElementById('stringInput').value.trim();
         const targetOption = document.getElementById('inputTargetSelect').value;
 

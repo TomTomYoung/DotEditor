@@ -90,7 +90,10 @@ class WindowManager {
         // this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
         // document.addEventListener('mousemove', this.onMouseMove.bind(this), { passive: false });
         // document.addEventListener('mouseup', this.onMouseUp.bind(this));
-        this.container.addEventListener('selectstart', this.onSelectStart.bind(this));
+        // this.container.addEventListener('selectstart', this.onSelectStart.bind(this));
+        // this.container.addEventListener('selectionchange', this.onSelectionChange.bind(this));
+        // this.container.addEventListener('dragstart', this.onDragstart.bind(this));
+        // this.container.addEventListener('drag', this.onDrag.bind(this));
     }
 
     static getInstance() {
@@ -107,11 +110,33 @@ class WindowManager {
         return win;
     }
 
-    //なんかこれで封印しないとエラーでるわ。
-    onSelectStart(e) {
-        e.preventDefault();
-        return false;
-    }
+    //なんかこれe.preventDefault();で封印しないとエラーでるが
+    //封印するとコピペできない
+    // onSelectStart(e) {
+    //     //e.preventDefault();
+    //     // if (!e || !e.target) {
+    //     //     console.error('WindowManager.onSelectStart : イベントオブジェクトまたはターゲットが無効です');
+    //     //     return;
+    //     // }             
+
+    //     console.log("onSelectStart");
+    //     return false;
+    // }
+
+    // onSelectionChange(e){
+    //     console.log("onSelectionchange");
+    //     e.preventDefault();
+    // }
+
+    // onDragstart(e){
+    //     console.log("onDragstart");
+    //     //e.preventDefault();
+    // }
+
+    // onDrag(e){
+    //     console.log("onDrag");
+    //     //e.preventDefault();
+    // }
 
     onMouseDown(e) {        
         //e.preventDefault();
@@ -144,7 +169,8 @@ class WindowManager {
     }
 
     onMouseMove(e) {
-        //e.preventDefault();
+        // console.log("onMouseMove");
+        // e.preventDefault();
         if (!e || !e.target) {
             console.error('WindowManager.onMouseMove : イベントオブジェクトまたはターゲットが無効です');
             return;

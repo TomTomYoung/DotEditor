@@ -217,6 +217,9 @@ function extractColorsKmeans(imageData, k) {
 
 //即時貼り付けハンドラ
 function handleInstantPastedImage(e) {
+
+    console.log("ok");
+    
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
         if (items[i].type.indexOf('image') !== -1) {
