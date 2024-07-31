@@ -52,14 +52,14 @@
                 <div id="imageInputContainer">
                     <h4 style="border: 1px solid black;">Image Input</h4>
 
-                    <label>張り付け即適用(Apply不可)
+                    <label>Apply immediately
                         <div id="instantImagePasteArea">instant paste</div>
                     </label>
-                    <label>張り付け一時保持
+                    <label>Temporary hold
                         <div id="tempImagePasteArea">temp paste</div>
                     </label>
-                    <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
 
+                    <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
 
                     <div id="imageProcessingControls">
 
@@ -142,7 +142,7 @@
 
                 <div id="stringInputContainer">
                     <h4 style="border: 1px solid black;">String Input</h4>
-                    <textarea id="stringInput" placeholder="Enter hex colors, JSON array, or paste image URL"></textarea>
+                    <textarea id="stringInput" placeholder='Enter JSON string hex colors ["#FF5733", "#33FF57", "#3357FF"], JSON binary array [0, 1, 0, 1], or paste JSON color object array [{"r": 255, "g": 87, "b": 51}, {"r": 51, "g": 255, "b": 87, "a": 128}]'></textarea>
                     <button id="loadStringBtn" class="tool-btn">Load Palette</button>
                 </div>
 

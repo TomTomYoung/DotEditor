@@ -597,7 +597,7 @@ function initHandler(){
         let colors;
         try {
             const parsedInput = JSON.parse(input);
-            
+
             if (Array.isArray(parsedInput)) {
                 if (typeof parsedInput[0] === 'string') {
                     // hex形式の配列
@@ -619,13 +619,18 @@ function initHandler(){
             return;
         }
 
-        const [target, mode] = targetOption.split(' ');
+        //console.log(colors);
+
+        const [target, mode] = targetOption.split('_');
 
         switch (target) {
             case 'layer':
                 if (mode === 'Current') {
                     // 現在のレイヤーに適用
                     const currentLayer = grid.currentLayer;
+                    
+                    //console.log(currentLayer);
+
                     if (currentLayer) {
                         for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
                             const row = Math.floor(i / currentLayer.cells[0].length);
