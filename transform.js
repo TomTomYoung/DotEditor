@@ -127,7 +127,7 @@ class TransformManager {
     // }
 
 
-    applyTransform(targetObj, transformFunc) {
+    applyTransformToTarget(targetObj, transformFunc) {
         const newCells = Array(this.grid.rowCount).fill().map(() =>
             Array(this.grid.colCount).fill(new Color(255, 255, 255, 0))
         );

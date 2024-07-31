@@ -3,6 +3,27 @@
 function initHandler(){
 
 
+    //#region Top
+    document.getElementById('colorPicker').addEventListener('input', (event) => {
+        const newColor = hexToColor(event.target.value);
+        toolManager.setCurrentColor(newColor);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => grid.undo());
+
+    document.getElementById('redoBtn').addEventListener('click', () => grid.redo());
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        const dataURL = grid.export(grid.cellWidth);
+        window.open(dataURL);
+    });
+
+    document.getElementById('exportPixelBtn').addEventListener('click', () => {
+        const dataURL = grid.export(1);
+        window.open(dataURL);
+    });
+
+    //#endregion Top
 
     //#region Convolution
 
@@ -152,9 +173,7 @@ function initHandler(){
     });
     //#endregion View Controls
 
-
-
-
+    //#region Palette
 
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -228,7 +247,6 @@ function initHandler(){
         paletteManager.updatePaletteDisplay();
     });    
 
-
     //#region Gaussian Value
     // document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
     //     const rows = parseInt(document.getElementById('paletteRows').value);
@@ -290,7 +308,6 @@ function initHandler(){
         paletteManager.updatePaletteDisplay();
     });
     //#endregion Gaussian Value
-
 
     document.getElementById('add1DPerlinNoisePaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -357,9 +374,6 @@ function initHandler(){
         paletteManager.addPalette(rows, cols, 200, 200, name, noisyColors);
         paletteManager.updatePaletteDisplay();
     });
-
-
-
 
     document.getElementById('addRGPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -478,10 +492,6 @@ function initHandler(){
         paletteManager.updatePaletteDisplay();
     });
 
-
-
-
-
     document.getElementById('addBlankPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
@@ -504,6 +514,10 @@ function initHandler(){
             paletteManager.updatePaletteDisplay();
         }
     });
+
+    //#endregion Palette
+
+    //#region I/O
 
     document.getElementById('extractMethod').addEventListener('change', function() {
         const method = this.value;
@@ -573,7 +587,6 @@ function initHandler(){
             handleImageInput(event.target.files[0]);
         }
     });
-
 
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
@@ -652,25 +665,6 @@ function initHandler(){
         }
     });
 
-    document.getElementById('colorPicker').addEventListener('input', (event) => {
-        const newColor = hexToColor(event.target.value);
-        toolManager.setCurrentColor(newColor);
-    });
-
-    document.getElementById('undoBtn').addEventListener('click', () => grid.undo());
-
-    document.getElementById('redoBtn').addEventListener('click', () => grid.redo());
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-        const dataURL = grid.export(grid.cellWidth);
-        window.open(dataURL);
-    });
-
-    document.getElementById('exportPixelBtn').addEventListener('click', () => {
-        const dataURL = grid.export(1);
-        window.open(dataURL);
-    });
-
     document.getElementById('copyJsonBtn').addEventListener('click', () => {
         const output = document.getElementById('jsonOutput');
         output.select();
@@ -707,15 +701,16 @@ function initHandler(){
         URL.revokeObjectURL(url);
     });
 
+    //#endregion I/O
 
+    //#region Grid Controls
 
     document.getElementById('isSquareCell').addEventListener('change', function() {
         grid.isSquareCell = this.checked;
     });
     document.getElementById('showGridLines').addEventListener('change', toggleGridLines);
+    
     document.getElementById('gridLineOpacity').addEventListener('input', updateGridLineOpacity);
-
-
 
     document.getElementById('gridResizeButton').addEventListener('click', handleUpdateGridSize);
     document.getElementById('cellResizeButton').addEventListener('click', handleUpdateCellSize);
@@ -736,6 +731,10 @@ function initHandler(){
     });
     // Initialize with center checkbox checked for resize
     document.getElementById('resizeCenter').checked = true;
+
+    //#endregion Grid Controls
+
+    //#region Process
 
     document.getElementById('invertBtn').addEventListener('click', () => {
         const targetObj = getProcessSelectedTarget();
@@ -920,8 +919,6 @@ function initHandler(){
         }
     });
 
-
-
     // イベントリスナーの設定
     document.querySelectorAll('.slider').forEach(slider => {
         slider.addEventListener('input', () => updateSliderValue(slider.id));
@@ -940,6 +937,9 @@ function initHandler(){
         }
     });
 
+    //#endregion Process
+
+    //#region Transform
 
     document.getElementById('translateBtn').addEventListener('click', () => {
         const dx = parseInt(document.getElementById('translateX').value);
@@ -1021,8 +1021,6 @@ function initHandler(){
     //     });
     // });
 
-
-
     document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.addEventListener('click', (event) => {
             //const toolName = event.target.id.replace('Btn', '');
@@ -1038,4 +1036,7 @@ function initHandler(){
         grid.selectionManager.clearSelection();
         grid.draw();
     });
+
+    //#endregion Transform
+
 }//initHandler

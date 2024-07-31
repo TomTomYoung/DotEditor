@@ -1,5 +1,9 @@
 
 
+        #tetrisControls {
+            /* align-items: center; */
+        }
+
 
         html, body {
             /* display: flex;
@@ -15,11 +19,13 @@
         #content {
             width: 100%;
             height: 100%;
+            border: none;  
         }        
 
         #mainFrame{
             width: 100%;
-            height: 100%;            
+            height: 100%;    
+            border: none;        
         }
 
         #mainContainer {
@@ -29,7 +35,8 @@
             gap: 10px; /* 10pxの間隔を設定 */            
             width: 100%;     
             height: 100%;
-            border: 1px solid #000;
+            /* border: 1px solid #000; */
+            border: none;  
             /* max-width: 800px;  */
             /* height: 600px; */
             /* overflow: auto;            */
@@ -43,7 +50,8 @@
             justify-content: center;
             text-align: center;
             width: 100%;
-            border: 1px solid #000;
+            /* border: 1px solid #000; */
+            border: none;
         }
 
         #leftControls {            

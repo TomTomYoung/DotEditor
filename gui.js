@@ -32,9 +32,6 @@ class GUIManager {
         this.createWindowForElement('transformControls', 'Transform Controls');
 
         this.defaultAlign();
-        
-
-
     }
 
     defaultAlign(){
@@ -89,9 +86,12 @@ class WindowManager {
         this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
         document.addEventListener('mousemove', this.onMouseMove.bind(this));
         document.addEventListener('mouseup', this.onMouseUp.bind(this));
+
+        // this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
+        // document.addEventListener('mousemove', this.onMouseMove.bind(this), { passive: false });
+        // document.addEventListener('mouseup', this.onMouseUp.bind(this));
+        this.container.addEventListener('selectstart', this.onSelectStart.bind(this));
     }
-
-
 
     static getInstance() {
         if (!WindowManager.instance) {
@@ -107,7 +107,18 @@ class WindowManager {
         return win;
     }
 
-    onMouseDown(e) {
+    //なんかこれで封印しないとエラーでるわ。
+    onSelectStart(e) {
+        e.preventDefault();
+        return false;
+    }
+
+    onMouseDown(e) {        
+        //e.preventDefault();
+        if (!e || !e.target) {
+            console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
+            return;
+        }        
         const windowElement = e.target.closest('.window');
         if (!windowElement) return;
 
@@ -121,23 +132,34 @@ class WindowManager {
             this.isDragging = true;
             this.offsetX = e.clientX - win.left;
             this.offsetY = e.clientY - win.top;
-        } else if (e.target.classList.contains('resize-bar')) {
+        } else if (e.target.classList.contains('resize-bar')) {       
             this.isResizing = true;
             this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
             this.offsetX = e.clientX;
             this.offsetY = e.clientY;
+        }  else {
+           // ウィンドウ内部でのクリックの場合、何もしない
+           return;
         }
     }
 
     onMouseMove(e) {
+        //e.preventDefault();
+        if (!e || !e.target) {
+            console.error('WindowManager.onMouseMove : イベントオブジェクトまたはターゲットが無効です');
+            return;
+        }              
         if (this.isDragging) {
             this.dragWindow(e);
         } else if (this.isResizing) {
             this.resizeWindow(e);
+        } else {            
+            //ウィンドウ内部でのクリックの場合、何もしない
+            return;
         }
     }
 
-    onMouseUp() {
+    onMouseUp(e) {        
         this.isDragging = false;
         this.isResizing = false;
         this.activeWindow = null;
@@ -210,8 +232,6 @@ class WindowManager {
         }
     }
 
-
-
     // New method to get window dimensions
     getWindowDimensions(windowId) {
         const window = this.windows.find(w => w.id === windowId);
@@ -224,6 +244,7 @@ class WindowManager {
         return null;
     }
 
+    //#region Align
 
     //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
     // New method to arrange windows horizontally
@@ -388,6 +409,39 @@ class WindowManager {
         });
     }
 
+    dockWindowsHorizontally(windowIds) {
+        for (let i = 0; i < windowIds.length - 1; i++) {
+          const leftWindow = this.windows.find(w => w.id === windowIds[i]);
+          const rightWindow = this.windows.find(w => w.id === windowIds[i + 1]);
+          
+          if (leftWindow && rightWindow) {
+            rightWindow.left = leftWindow.right;
+            rightWindow.top = leftWindow.top;
+            
+            leftWindow.rightDock = rightWindow;
+            rightWindow.leftDock = leftWindow;
+          }
+        }
+      }
+    
+    dockWindowsVertically(windowIds) {
+    for (let i = 0; i < windowIds.length - 1; i++) {
+        const topWindow = this.windows.find(w => w.id === windowIds[i]);
+        const bottomWindow = this.windows.find(w => w.id === windowIds[i + 1]);
+        
+        if (topWindow && bottomWindow) {
+        bottomWindow.top = topWindow.bottom;
+        bottomWindow.left = topWindow.left;
+        
+        topWindow.bottomDock = bottomWindow;
+        bottomWindow.topDock = topWindow;
+        }
+    }
+    }
+
+    //#endregion Align
+
+    //#region measure
 
     getMaxWidthWindowId(windowIds) {
         let maxWidth = -Infinity;
@@ -449,35 +503,7 @@ class WindowManager {
         return minHeightWindowId;
     }    
 
-    dockWindowsHorizontally(windowIds) {
-        for (let i = 0; i < windowIds.length - 1; i++) {
-          const leftWindow = this.windows.find(w => w.id === windowIds[i]);
-          const rightWindow = this.windows.find(w => w.id === windowIds[i + 1]);
-          
-          if (leftWindow && rightWindow) {
-            rightWindow.left = leftWindow.right;
-            rightWindow.top = leftWindow.top;
-            
-            leftWindow.rightDock = rightWindow;
-            rightWindow.leftDock = leftWindow;
-          }
-        }
-      }
-    
-      dockWindowsVertically(windowIds) {
-        for (let i = 0; i < windowIds.length - 1; i++) {
-          const topWindow = this.windows.find(w => w.id === windowIds[i]);
-          const bottomWindow = this.windows.find(w => w.id === windowIds[i + 1]);
-          
-          if (topWindow && bottomWindow) {
-            bottomWindow.top = topWindow.bottom;
-            bottomWindow.left = topWindow.left;
-            
-            topWindow.bottomDock = bottomWindow;
-            bottomWindow.topDock = topWindow;
-          }
-        }
-      }
+    //#endregion measure
 
 }
 
