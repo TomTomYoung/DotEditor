@@ -1,41 +1,183 @@
 
-//#region I/O
 
-function getTargetSize() {
-    const useExistingSize = document.getElementById('useExistingSize').checked;
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split('_');
-    
-    //既存のGridサイズ、あるいはパレットサイズ
-    if (useExistingSize) {
-        if (target === 'layer') {
-            return {
-                rows: grid.rowCount,
-                cols: grid.colCount
-            };
-        } else if (target === 'palette') {
-            const currentPalette = paletteManager.getCurrentPalette();
-            if (currentPalette) {
-                return {                         
-                    // rows: currentPalette.rowCount,
-                    // cols: currentPalette.colCount
-                    rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
-                    cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
-                };
-            }
-        }
-    }//if (useExistingSize)
-    
-    // If not using existing size or if there's no current palette, use input values
-    return {
-        rows: parseInt(document.getElementById('inputRows').value),
-        cols: parseInt(document.getElementById('inputCols').value)
-    };
+
+
+//#region extract
+
+
+// 抽出方法に基づいて色を抽出する関数
+function extractColors(imageData, method, params) {
+    const { width, height, data } = imageData;
+    let colors = [];
+
+    switch (method) {
+        case 'simple':
+            colors = extractColorsSimple(imageData);
+            break;
+        case 'average':
+            colors = extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+            break;            
+        case 'dithering':
+            colors = extractColorsWithDithering(imageData, params.palette);
+            break;
+
+        case 'frequency':
+            colors = extractColorsFrequency(imageData, params.limit);
+            break;
+        case 'skip':
+            colors = extractColorsSkip(imageData, params.limit);
+            break;
+        case 'kmeans':
+            colors = extractColorsKmeans(imageData, params.k);
+            break;
+        default:
+            console.error('Unknown extraction method');
+            return [];
+    }
+
+    return colors;
 }
 
-//#region 画像からパレット生成
 
-// 画像から最も頻繁に使用されている色を抽出する関数
+
+// そのまま抽出。ただし事前にリサイズ関数が挟まる（シンプルな方法）
+function extractColorsSimple(imageData) {
+
+    // console.log("ok");
+
+    const colors = [];
+    for (let i = 0; i < imageData.data.length; i += 4) {
+        colors.push(new Color(
+            imageData.data[i],
+            imageData.data[i + 1],
+            imageData.data[i + 2],
+            imageData.data[i + 3]
+        ));
+    }
+    return colors;
+}
+
+// 平均色を使用する方法
+function extractColorsAverage(imageData, blockWidth, blockHeight) {
+    const colors = [];
+    for (let y = 0; y < imageData.height; y += blockHeight) {
+        for (let x = 0; x < imageData.width; x += blockWidth) {
+            let r = 0, g = 0, b = 0, a = 0, count = 0;
+            for (let dy = 0; dy < blockHeight && y + dy < imageData.height; dy++) {
+                for (let dx = 0; dx < blockWidth && x + dx < imageData.width; dx++) {
+                    const i = ((y + dy) * imageData.width + (x + dx)) * 4;
+                    r += imageData.data[i];
+                    g += imageData.data[i + 1];
+                    b += imageData.data[i + 2];
+                    a += imageData.data[i + 3];
+                    count++;
+                }
+            }
+            colors.push(new Color(
+                Math.round(r / count),
+                Math.round(g / count),
+                Math.round(b / count),
+                Math.round(a / count)
+            ));
+        }
+    }
+    return colors;
+}
+
+// ディザリングを適用する方法
+function extractColorsWithDithering(imageData, palette) {
+    const colors = [];
+    const error = new Array(imageData.width * imageData.height * 3).fill(0);
+
+    for (let y = 0; y < imageData.height; y++) {
+        for (let x = 0; x < imageData.width; x++) {
+            const i = (y * imageData.width + x) * 4;
+            const r = imageData.data[i] + error[(y * imageData.width + x) * 3];
+            const g = imageData.data[i + 1] + error[(y * imageData.width + x) * 3 + 1];
+            const b = imageData.data[i + 2] + error[(y * imageData.width + x) * 3 + 2];
+
+            const closestColor = findClosestColor(r, g, b, palette);
+            colors.push(closestColor);
+
+            const er = r - closestColor.r;
+            const eg = g - closestColor.g;
+            const eb = b - closestColor.b;
+
+            if (x + 1 < imageData.width) {
+                error[(y * imageData.width + x + 1) * 3] += er * 7 / 16;
+                error[(y * imageData.width + x + 1) * 3 + 1] += eg * 7 / 16;
+                error[(y * imageData.width + x + 1) * 3 + 2] += eb * 7 / 16;
+            }
+            if (y + 1 < imageData.height) {
+                if (x > 0) {
+                    error[((y + 1) * imageData.width + x - 1) * 3] += er * 3 / 16;
+                    error[((y + 1) * imageData.width + x - 1) * 3 + 1] += eg * 3 / 16;
+                    error[((y + 1) * imageData.width + x - 1) * 3 + 2] += eb * 3 / 16;
+                }
+                error[((y + 1) * imageData.width + x) * 3] += er * 5 / 16;
+                error[((y + 1) * imageData.width + x) * 3 + 1] += eg * 5 / 16;
+                error[((y + 1) * imageData.width + x) * 3 + 2] += eb * 5 / 16;
+                if (x + 1 < imageData.width) {
+                    error[((y + 1) * imageData.width + x + 1) * 3] += er * 1 / 16;
+                    error[((y + 1) * imageData.width + x + 1) * 3 + 1] += eg * 1 / 16;
+                    error[((y + 1) * imageData.width + x + 1) * 3 + 2] += eb * 1 / 16;
+                }
+            }
+        }
+    }
+    return colors;
+}
+
+function findClosestColor(r, g, b, palette) {
+    let minDistance = Infinity;
+    let closestColor = null;
+    for (const color of palette) {
+        const distance = Math.sqrt(
+            Math.pow(r - color.r, 2) +
+            Math.pow(g - color.g, 2) +
+            Math.pow(b - color.b, 2)
+        );
+        if (distance < minDistance) {
+            minDistance = distance;
+            closestColor = color;
+        }
+    }
+    return closestColor;
+}
+
+// パレットの色を取得する関数
+function getDitheringPaletteColors(ditheringReference) {
+
+    if(ditheringReference==="currentPalette"){        
+        return paletteManager.getCurrentPalette().colors;
+    }
+    
+    const inputText = document.getElementById('stringInput').value;
+    //const textType = detectInputType(inputText)
+    
+    if(ditheringReference==="jsonInput"){
+        console.log("json");
+        return convertJsonTextToColors(inputText);
+    }
+    else if(ditheringReference==="hexInput"){
+        console.log("hex");
+        return convertHexTextToColors(inputText);
+    }
+
+    // デフォルトのパレット色を返す（例）
+    return [
+        new Color(0, 0, 0),
+        new Color(255, 255, 255),
+        new Color(255, 0, 0),
+        new Color(0, 255, 0),
+        new Color(0, 0, 255),
+        // ... 他の色 ...
+    ];
+}
+
+
+
+// 頻度：画像から最も頻繁に使用されている色を抽出する関数
 function extractColorsFrequency(imageData, limit) {
     const colorCounts = {};
     for (let i = 0; i < imageData.data.length; i += 4) {
@@ -71,6 +213,9 @@ function extractColorsKmeans(imageData, k) {
 
 //#endregion
 
+//#region I/O
+
+//即時貼り付けハンドラ
 function handleInstantPastedImage(e) {
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
@@ -80,6 +225,7 @@ function handleInstantPastedImage(e) {
             reader.onload = function(event) {
                 const img = new Image();
                 img.onload = function() {
+                    //thisはonload発行するimg
                     processInstant(this);
                 };
                 img.src = event.target.result;
@@ -89,105 +235,48 @@ function handleInstantPastedImage(e) {
     }
 }
 
-// function processInstant(img) {
-//     const targetOption = document.getElementById('inputTargetSelect').value;
-//     const [target, mode] = targetOption.split(' ');
-
-//     const canvas = document.createElement('canvas');
-//     const ctx = canvas.getContext('2d');
-
+function getTargetSize() {
+    const useExistingSize = document.getElementById('useExistingSize').checked;
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const [target, mode] = targetOption.split('_');
     
+    //既存のGridサイズ、あるいはパレットサイズ
+    if (useExistingSize) {
+        if (target === 'layer') {
+            return {
+                rows: grid.rowCount,
+                cols: grid.colCount
+            };
+        } else if (target === 'palette') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                return {                         
+                    // rows: currentPalette.rowCount,
+                    // cols: currentPalette.colCount
+                    rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
+                    cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
+                };
+            }
+        }
+    }//if (useExistingSize)
+    
+    // If not using existing size or if there's no current palette, use input values
+    return {
+        rows: parseInt(document.getElementById('inputRows').value),
+        cols: parseInt(document.getElementById('inputCols').value)
+    };
+}
 
-//     // let destWidth, destHeight;
-
-//     // if (target === 'layer') {
-//     //     destWidth = grid.colCount;
-//     //     destHeight = grid.rowCount;
-//     // } else if (target === 'palette') {
-//     //     const currentPalette = paletteManager.getCurrentPalette();
-//     //     destWidth = currentPalette ? currentPalette.colCount : 16; // デフォルト値
-//     //     destHeight = currentPalette ? currentPalette.rowCount : 16; // デフォルト値
-//     // }
-
-//     let { rows: destHeight, cols: destWidth } = getTargetSize();
-
-//     // // 入力値が無効な場合のフォールバック
-//     // if (destWidth <= 0 || isNaN(destWidth)) destWidth = 16;
-//     // if (destHeight <= 0 || isNaN(destHeight)) destHeight = 16;
-        
-
-//     const aspectRatio = img.width / img.height;
-//     const targetAspectRatio = destWidth / destHeight;
-
-//     let srcWidth, srcHeight;
-
-//     if (aspectRatio > targetAspectRatio) {
-//         srcWidth = img.width;
-//         srcHeight = (srcWidth / destWidth) * destHeight;
-//     } else {
-//         srcHeight = img.height;
-//         srcWidth = (srcHeight / destHeight) * destWidth;
-//     }
-
-//     canvas.width = destWidth;
-//     canvas.height = destHeight;
-
-//     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-//     const imageData = ctx.getImageData(0, 0, destWidth, destHeight);
-//     const colors = [];
-
-//     for (let y = 0; y < destHeight; y++) {
-//         for (let x = 0; x < destWidth; x++) {
-//             const i = (y * destWidth + x) * 4;
-//             const r = imageData.data[i];
-//             const g = imageData.data[i + 1];
-//             const b = imageData.data[i + 2];
-//             const color = new Color(r, g, b);
-//             colors.push(color);
-
-//             if (target === 'layer') {
-//                 if (mode === 'Current') {
-//                     grid.setColorAtIndex(y, x, color);
-//                 }
-//             }
-//         }
-//     }
-
-//     if (target === 'layer') {
-//         if (mode === 'new') {
-//             const newLayerIndex = grid.addLayer();
-//             const newLayer = grid.getLayer(newLayerIndex);
-//             colors.forEach((color, i) => {
-//                 const row = Math.floor(i / destWidth);
-//                 const col = i % destWidth;
-
-//                 if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
-//                     newLayer.cells[row][col] = color;
-//                 }                
-             
-//                 //newLayer.cells[row][col] = color;
-//             });
-//         }
-//         grid.draw();
-//     } else if (target === 'palette') {
-//         if (mode === 'Current') {
-//             const currentPalette = paletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 currentPalette.setColors(colors);
-//             }
-//         } else if (mode === 'new') {
-//             paletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
-//         }
-//         paletteManager.updatePaletteDisplay();
-//     }
-// }
-
+//即時貼り付け
 function processInstant(img) {
+
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
+
+    //#region グリッドのリサイズ
 
     //既存のサイズ
     //オブジェクトの分割代入
@@ -199,8 +288,8 @@ function processInstant(img) {
     const useExistingSize = document.getElementById('useExistingSize').checked;
     if (!useExistingSize) {
 
-        //getTargetSizeは!useExistingSizeならinputからとる
-        // 入力された行数と列数を使用
+        // getTargetSizeは!useExistingSizeならinputからとる
+        // つまり以下2行は不要
         // destHeight = parseInt(document.getElementById('inputRows').value);
         // destWidth = parseInt(document.getElementById('inputCols').value);
 
@@ -215,6 +304,9 @@ function processInstant(img) {
         }
     }
         
+    //#endregion グリッドのリサイズ
+        
+    //#region キャンバスのリサイズ
 
     //aspectRatioが大きい=横に長い
     const imageAspectRatio = img.width / img.height;
@@ -223,17 +315,43 @@ function processInstant(img) {
     //sourceから切り取るサイズ
     let srcWidth, srcHeight;
 
+    //この場合、比が違っても強引に圧縮される。
+    //横長を正方形グリッドに当てた場合、横が詰められる
+    // srcWidth = img.width;
+    // srcHeight = img.height;
+
+
+    //比が維持される。
+    //pixelキャンバスが正方の場合、
+    //destGridWidthとdestGridHeightは打ち消し合って
+    //結果srcHeight=srcWidthとなって正方になる。
+    //入力画像のほうが横に長い場合
     if (imageAspectRatio > targetGridAspectRatio) {
         srcWidth = img.width;
         srcHeight = (srcWidth / destGridWidth) * destGridHeight;
+        // 画像を切り取る範囲が画像を超えた場合
+        // この処理はブラウザがやる
+        // if (srcHeight > img.height) {
+        //     srcHeight = img.height;
+        //     srcWidth = (srcHeight / destGridHeight) * destGridWidth;
+        // }
+    //pixelキャンバスのほうが横に長い場合
     } else {
         srcHeight = img.height;
         srcWidth = (srcHeight / destGridHeight) * destGridWidth;
+        // if (srcWidth > img.width) {
+        //     srcWidth = img.width;
+        //     srcHeight = (srcWidth / destGridWidth) * destGridHeight;
+        // }
     }
 
+    //キャンバスサイズの確定。
+    //このキャンバスはpixel単位である。極めて小さい。
     canvas.width = destGridWidth;
     canvas.height = destGridHeight;
 
+    //確定したキャンバスに画像を書き込む。
+    //画像からpixel単位キャンバスへの拡大縮小（基本縮小）が発生する。
     // image: 描画する画像オブジェクト。
     // sx: 画像の切り取り開始位置の x 座標。
     // sy: 画像の切り取り開始位置の y 座標。
@@ -244,9 +362,16 @@ function processInstant(img) {
     // dWidth: キャンバス上での描画幅。
     // dHeight: キャンバス上での描画高さ。
     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destGridWidth, destGridHeight);
+    
+    //#endregion キャンバスのリサイズ
+    
+    //#region 色データの適用
+    
     const imageData = ctx.getImageData(0, 0, destGridWidth, destGridHeight);
     const colors = [];
 
+    //以下はグリッドやパレットで処理しても良い
+    //pixelキャンバスから色データ引っこ抜いてgridに描画してもらう。
     for (let y = 0; y < destGridHeight; y++) {
         for (let x = 0; x < destGridWidth; x++) {
             const i = (y * destGridWidth + x) * 4;
@@ -287,13 +412,12 @@ function processInstant(img) {
         }
         paletteManager.updatePaletteDisplay();
     }
+
+    //#endregion 色データの適用
+
 }
 
-
-//#endregion I/O
-
-
-// 画像入力を処理する関数
+// 画像保持型ハンドラ
 function handleImageInput(file) {
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -313,24 +437,17 @@ function displayThumbnail(img) {
     thumbnail.style.display = 'block';
 }
 
-
-//GridとPaletteに対する処理
-function processImageForGridAndPalette(img, method, params) {
+//入力画像をGridとPaletteに対して適用する処理
+function processInputImageForGridAndPalette(img, method, params) {
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
-
-    // console.log(method);
-    // console.log(params);
 
     let imageData, colors;
 
     if (target === 'layer') {
-        // imageData = resizeImage(img, grid.colCount, grid.rowCount);
         if (params.preResize) {
-            console.log("resize");
             imageData = resizeImage(img, grid.colCount, grid.rowCount);
         } else {
-            console.log("notResize");
             imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
         }        
         colors = extractColors(imageData, method, params);
@@ -344,9 +461,7 @@ function processImageForGridAndPalette(img, method, params) {
         grid.draw();
     } else if (target === 'palette') {
         const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
-        const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
-        
-        // imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
+        const paletteColsValue = parseInt(document.getElementById("paletteCols").value);        
         if (params.preResize) {
             imageData = resizeImage(img, grid.colCount, grid.rowCount);
         } else {
@@ -366,7 +481,7 @@ function processImageForGridAndPalette(img, method, params) {
         }
         paletteManager.updatePaletteDisplay();
     }
-}
+}//processInputImageForGridAndPalette
 
 function applyColorsToPalette(palette, colors, sourceWidth, sourceHeight) {
     const paletteWidth = palette.colCount;
@@ -463,3 +578,5 @@ function resizeImage(img, gridWidth, gridHeight) {
 }
 
 
+
+//#endregion I/O

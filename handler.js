@@ -514,7 +514,7 @@ function initHandler(){
         // }
     });
 
-    document.getElementById('processImageBtn').addEventListener('click', () => {
+    document.getElementById('processInputImageButton').addEventListener('click', () => {
         if (heldImage) {
             const method = document.getElementById('extractMethod').value;
             let params = {};
@@ -550,7 +550,7 @@ function initHandler(){
                     params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
                     break;
             }
-            processImageForGridAndPalette(heldImage, method, params);
+            processInputImageForGridAndPalette(heldImage, method, params);
         } else {
             alert('Please select or paste an image first.');
         }

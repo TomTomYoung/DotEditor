@@ -1,9 +1,8 @@
 
 
-    <div>
 
 
-
+    <div id="mainFrame">
 
         <div id="tetrisControls" style="display: none;">
             <button id="startClearTetrisBtn">Start Clear Tetris</button>
@@ -18,11 +17,8 @@
         </div>
 
         <div id="topControls">
-
             <button id="showTetrisBtn">Show Tetris Game</button>
-
             <input type="color" id="colorPicker" value="#000000">
-
             <button id="undoBtn" class="tool-btn">Undo</button>
             <button id="redoBtn" class="tool-btn">Redo</button>
             <button id="exportBtn" class="tool-btn">Export (1:1)</button>
@@ -30,12 +26,9 @@
         </div>
 
         <div id="mainContainer">
-
-            <div id="inputControls">
-            
+            <div id="inputControls">            
                 <div>
                     <h4 style="border: 1px solid black;">Apply To</h4>
-
                     <select id="inputTargetSelect">
                         <option value="layer_Current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
@@ -141,7 +134,7 @@
                             </div>
                         </div>
                     
-                        <button id="processImageBtn">Process Image</button>
+                        <button id="processInputImageButton">Process Image</button>
                     </div>                                    
 
 
@@ -704,6 +697,4 @@
 
         </div><!-- Main Container -->
 
-
-
-    </div><!-- Controls -->
+    </div><!-- mainFrame -->
