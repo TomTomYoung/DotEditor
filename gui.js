@@ -83,6 +83,10 @@ class WindowManager {
         this.offsetY = 0;
         this.dockingThreshold = 20;
 
+        // this.container.addEventListener('mousedown', (e)=>this.onMouseDown(e).bind(this));
+        // document.addEventListener('mousemove', (e)=>this.onMouseMove(e).bind(this));
+        // document.addEventListener('mouseup', (e)=>this.onMouseUp(e).bind(this));
+
         this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
         document.addEventListener('mousemove', this.onMouseMove.bind(this));
         document.addEventListener('mouseup', this.onMouseUp.bind(this));
@@ -566,9 +570,9 @@ class Window {
         innerWindow.className = 'inner-window';
         this.element.appendChild(innerWindow);
 
-        const content = document.createElement('div');
-        content.className = 'window-content';
-        innerWindow.appendChild(content);
+        const windowContent = document.createElement('div');
+        windowContent.className = 'window-content';
+        innerWindow.appendChild(windowContent);
 
         const rightResize = document.createElement('div');
         rightResize.className = 'resize-bar right-resize';
@@ -673,8 +677,8 @@ class Window {
     }
 
     setContent(element) {
-        const content = this.element.querySelector('.window-content');
-        content.appendChild(element);
+        const windowContent = this.element.querySelector('.window-content');
+        windowContent.appendChild(element);
     }
 
     // toggleFold() {
@@ -697,8 +701,8 @@ class Window {
     fold() {
         if (!this.isFolded) {
             this.isFolded = true;
-            const content = this.element.querySelector('.window-content');
-            content.style.display = 'none';
+            const windowContent = this.element.querySelector('.window-content');
+            windowContent.style.display = 'none';
             this.element.style.height = `${this.barHeight}px`;
             const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▲';
@@ -709,8 +713,8 @@ class Window {
     unfold() {
         if (this.isFolded) {
             this.isFolded = false;
-            const content = this.element.querySelector('.window-content');
-            content.style.display = 'block';
+            const windowContent = this.element.querySelector('.window-content');
+            windowContent.style.display = 'block';
             this.element.style.height = `${this._height}px`;
             const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▼';
