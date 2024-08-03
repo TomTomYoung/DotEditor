@@ -326,24 +326,15 @@ class WindowManager {
                     rightResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
                 }else{
                     rightResizeBar.style.display='none';
-                }
-                
-                // rightResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
-                // rightResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
-                // rightResizeBar.style.cursor = this.resizeBarVisibility ? 'e-resize' : 'default';
+                }                
             }
             if (bottomResizeBar) {
-
                 if(this.resizeEnabled){
                     bottomResizeBar.style.display='block';
                     bottomResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
                 }else{
                     bottomResizeBar.style.display='none';
-                }
-                
-                
-                // bottomResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
-                // bottomResizeBar.style.cursor = this.resizeBarVisibility ? 's-resize' : 'default';
+                }                            
             }            
         });
     }
@@ -672,6 +663,19 @@ class Window {
                 width: `${this._width}px`,
                 height: `${this._height}px`
             },
+
+            windowBar: {
+                // width: '100%',
+                backgroundColor: '#ddd',
+                cursor: 'move',
+                userSelect: 'none',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+            },
+
+
+            //スクロール担当
             innerWindow: {
                 // display: 'flex',
                 width:'100%',
@@ -688,25 +692,18 @@ class Window {
                 // height: '100px',                  
                 // position: 'absolute',
                 // backgroundColor: '#f0f0f0',
-                overflow: 'scroll',
+                // overflow: 'scroll',
                 // overflow: 'hidden',
-                
-            },
-            windowBar: {
-                // width: '100%',
-                backgroundColor: '#ddd',
-                cursor: 'move',
-                userSelect: 'none',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-            },
+                overflowX: 'scroll',
+                overflowY: 'scroll'
+            },            
+            //flex担当
             windowContent: {
                 display: 'flex',
                 flexDirection: 'column',
                 // minWidth: '100px',
                 // minHeight: '100px',          
-                // width: '100px',
+                // width: '200px',
                 // height: '100px',      
                 // width: '100%',
                 // height: '100%',

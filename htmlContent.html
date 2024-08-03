@@ -173,7 +173,8 @@
             </div>
 
             <div id="outputControls">
-                <h4 style="border: 1px solid black;">Output From</h4>                                
+
+                <h4 style="border: 1px solid black; margin: 0; padding: 0">Output From</h4>                                
                 <select id="outputTargetSelect">
                     <option value="grid">Main Grid</option>                                    
                     <option value="layer_current">Current Layer</option>                                    
@@ -184,29 +185,28 @@
                     <option value="palette_name">Palette By Name</option>                                    
                 </select>
 
-                <h4 style="border: 1px solid black;">String Output</h4>          
-                
-                
-                <div>
-                    <label for="syncOutputObjBox">Sync To Changes</label>
-                    <input type="checkbox" id="syncOutputObjBox" checked>
-                </div>                                
-                <div class="output-box">
-                    <h3>カラーオブジェクト出力</h3>
+                <h4 style="border: 1px solid black; margin: 0; padding: 0">String Output</h4>                          
+                              
+                <div class="output-textbox-container">
+                    <div>
+                        <label for="syncOutputObjBox">Sync To Changes</label>
+                        <input type="checkbox" id="syncOutputObjBox" checked>
+                    </div>                      
+                    <h3 style="margin: 0; padding: 0">Color Object Array Output</h3>            
                     <textarea id="jsonOutput" class="output-textarea" readonly></textarea>
-                    <button id="copyJsonBtn" class="tool-btn">クリップボードにコピー</button>
-                    <button id="exportJsonBtn" class="tool-btn">JSONとしてエクスポート</button>
+                    <button id="copyJsonBtn" class="tool-btn">Copy To Clipboard</button>
+                    <button id="exportJsonBtn" class="tool-btn">Export as JSON</button>
                 </div>
 
-                <div>
-                    <label for="syncOutputHexBox">Sync To Changes</label>
-                    <input type="checkbox" id="syncOutputHexBox" checked>
-                </div>                                
-                <div class="output-box">
-                    <h3>16進数配列出力</h3>
+                <div class="output-textbox-container">
+                    <div>
+                        <label for="syncOutputHexBox">Sync To Changes</label>
+                        <input type="checkbox" id="syncOutputHexBox" checked>
+                    </div>                          
+                    <h3 style="margin: 0; padding: 0">Hex Array Output</h3>
                     <textarea id="hexOutput" class="output-textarea" readonly></textarea>
-                    <button id="copyHexBtn" class="tool-btn">クリップボードにコピー</button>
-                    <button id="exportHexBtn" class="tool-btn">TXTとしてエクスポート</button>
+                    <button id="copyHexBtn" class="tool-btn">Copy To Clipboard</button>
+                    <button id="exportHexBtn" class="tool-btn">Export as TXT</button>
                 </div>
             </div>        
 
