@@ -29,6 +29,38 @@
 
 
             <div id="guiControls" class="controlsBasisStyle">
+
+                <div>
+                    <input type="text" id="barBackgroundColorInput" value="#ddd">
+                    <button id="setBarBackgroundColor">Set Bar Background Color</button>
+                </div>
+
+                <div>
+                    <input type="text" id="backgroundColorInput" value="#ffffff">
+                    <button id="setBackgroundColor">Set Background Color</button>
+                </div>
+                <div>
+                    <input type="text" id="borderWidthInput" value="1px">
+                    <button id="setBorderWidth">Set Border Width</button>
+                </div>
+                <!-- <div>
+                    <input type="text" id="borderStyleInput" value="solid">
+                    <button id="setBorderStyle">Set Border Style</button>
+                </div> -->
+                <div>
+                    <select id="borderStyleInput">
+                        <option value="none">None</option>
+                        <option value="solid" selected>Solid</option>
+                        <option value="dashed">Dashed</option>
+                        <option value="dotted">Dotted</option>
+                    </select>
+                    <button id="setBorderStyle">Set Border Style</button>
+                </div>                
+                <div>
+                    <input type="text" id="borderColorInput" value="#000000">
+                    <button id="setBorderColor">Set Border Color</button>
+                </div>                
+
                 <div>
                     <input type="checkbox" id="resizeBarVisibility" name="ResizeBarVisibility" checked>
                     <label for="resizeBarVisibility">ResizeBar Visibility</label>
@@ -41,7 +73,7 @@
 
             <div id="inputControls" class="controlsBasisStyle">            
                 <div>
-                    <h4 style="border: 1px solid black;">Apply To</h4>
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                     <select id="inputTargetSelect">
                         <option value="layer_Current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
@@ -66,7 +98,7 @@
                 </div>
 
                 <div id="imageInputContainer">
-                    <h4 style="border: 1px solid black;">Image Input</h4>
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">Image Input</h4>
 
                     <label>Apply immediately
                         <div id="instantImagePasteArea">instant paste</div>
@@ -165,7 +197,7 @@
                 </div>
 
                 <div id="stringInputContainer">
-                    <h4 style="border: 1px solid black;">String Input</h4>
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">String Input</h4>
                     <textarea id="stringInput" placeholder='Enter JSON string hex colors ["#FF5733", "#33FF57", "#3357FF"], JSON binary array [0, 1, 0, 1], or paste JSON color object array [{"r": 255, "g": 87, "b": 51}, {"r": 51, "g": 255, "b": 87, "a": 128}]'></textarea>
                     <button id="loadStringButton">Load Palette</button>
                 </div>
@@ -264,13 +296,13 @@
             </div>
         
             <div id="gridControls" class="controlsBasisStyle">
-                <h4 style="border: 1px solid black;">Apply To</h4>
+                <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                 <select id="gridTargetSelect">
                     <option value="grid">Main Grid</option>
                     <option value="palette">Current Palette</option>
                 </select>
 
-                <h4 style="border: 1px solid black;">Grid Size</h4>
+                <h4 style="border: 1px solid black; margin: 0; padding: 0">Grid Size</h4>
 
                 <div>
                     <label for="isSquareCell">Is SquareCell</label>

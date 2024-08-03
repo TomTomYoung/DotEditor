@@ -114,6 +114,84 @@ class WindowManager {
     }
 
 
+    //#region Style
+
+    updateWindowsStyle(property, value) {
+        this.windows.forEach(window => {
+            //window自体のプロパティをセット
+            window[property] = value;
+            //styleに即適用
+            window.element.style[property] = value;
+        });
+    }
+
+    updateWindowsBarStyle(property, value) {
+        this.windows.forEach(window => {
+
+            //window自体のプロパティをセット
+            window[property] = value;
+            //styleに即適用
+            //window.bar.style[property] = value;
+
+            // barのstyleに即適用
+            if (window.bar) {                
+                window.bar.style[property] = value;
+            } else {
+                console.warn(`Bar element not found for window ${window.id}`);
+            }            
+        });
+    }    
+
+    setBarBackgroundColor(value) {
+        if (/^#([0-9A-Fa-f]{3}){1,2}$/.test(value)) {
+        //if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+            this.updateWindowsBarStyle('backgroundColor', value);
+        } else {
+            alert('Please enter a valid hex color (#RGB or #RRGGBB)');
+            //alert('Please enter a valid hex color');
+        }
+    }        
+
+    setBackgroundColor(value) {
+        if (/^#([0-9A-Fa-f]{3}){1,2}$/.test(value)) {
+        //if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+            this.updateWindowsStyle('backgroundColor', value);
+        } else {
+            alert('Please enter a valid hex color (#RGB or #RRGGBB)');
+            //alert('Please enter a valid hex color');
+        }
+    }
+
+    setBorderWidth(value) {
+        if (/^\d+px$/.test(value)) {
+            this.updateWindowsStyle('borderWidth', value);
+        } else {
+            alert('Please enter a valid border width (e.g., 1px)');
+        }
+    }
+
+    setBorderStyle(value) {
+        const validStyles = ['none', 'solid', 'dashed', 'dotted'];
+        if (validStyles.includes(value)) {
+            this.updateWindowsStyle('borderStyle', value);
+        } else {
+            alert('Please enter a valid border style (none, solid, dashed, or dotted)');
+        }
+    }
+
+    setBorderColor(value) {
+        if (/^#([0-9A-Fa-f]{3}){1,2}$/.test(value)) {
+        //if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+            this.updateWindowsStyle('borderColor', value);
+        } else {
+            alert('Please enter a valid hex color (#RGB or #RRGGBB)');
+            //alert('Please enter a valid hex color');
+        }
+    }
+
+
+
+    //#endregion Style
 
     //#region ハンドラ
 
@@ -294,6 +372,11 @@ class WindowManager {
                     bottomResizeBar.style.display='none';
                 }                            
             }            
+
+            window.element.style.backgroundColor = window.backgroundColor;
+            window.element.style.borderWidth = window.borderWidth;
+            window.element.style.borderStyle = window.borderStyle;
+            window.element.style.borderColor = window.borderColor;
         });
     }
 
@@ -595,12 +678,30 @@ class Window {
         this.rightDock = null;
         this.bottomDock = null;
         this.leftDock = null;
+
+        //Window
+        this.backgroundColor = '#ffffff';
+        //this.border = '1px solid #999';
+        
+        this.borderWidth = '1px';
+        this.borderStyle = 'solid';
+        this.borderColor = '#999';        
+
+        //Bar
+        this.barBackgroundColor = '#ddd';
+
         this.createWindowElement();
         this.applyStyles();
+
 
         this.windowManager = WindowManager.getInstance();
     }
 
+    get bar(){
+        return this.element.querySelector('.window-bar');
+    }
+
+    //#region get/set
     get width(){
         return this._width;
     }
@@ -645,6 +746,9 @@ class Window {
     }
 
 
+    //#endregion get/set
+
+
     createWindowElement() {
         this.element = document.createElement('div');
         this.element.className = 'window';
@@ -671,15 +775,21 @@ class Window {
         this.element.appendChild(bottomResize);
     }
 
+    //Window CSS
     applyStyles() {
         const styles = {
             window: {
                 position: 'absolute',
                 // backgroundColor: '#f0f0f0',
-                backgroundColor: '#ffffff',
+                // backgroundColor: '#ffffff',
+
+                backgroundColor: `${this.backgroundColor}`,
+                borderWidth: `${this.borderWidth}`,
+                borderStyle: `${this.borderStyle}`,
+                borderColor: `${this.borderColor}`,
                 
-                border: '1px solid #999',
-                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
+                //border: '1px solid #999',
+                //boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
                 // overflow: 'scroll',
                 overflow: 'hidden',
                 left: `${this._x}px`,
@@ -694,8 +804,9 @@ class Window {
             windowBar: {
                 // width: '100%',
 
-                height: `${this.barHeight}px`,
-                backgroundColor: '#ddd',
+                height: `${this.barHeight}px`,               
+                //backgroundColor: '#ddd',
+                backgroundColor: `${this.barBackgroundColor}`,
                 cursor: 'move',
                 userSelect: 'none',
                 display: 'flex',
@@ -857,6 +968,8 @@ class Window {
 
     //#endregion fold
 
+    //#region dock
+
     updateDockedWindows() {
         if (this.rightDock) {
             this.rightDock.left = this.right;
@@ -868,6 +981,8 @@ class Window {
         }
     }
 
+    //#endregion dock
+
     remove() {
         if (this.topDock) this.topDock.bottomDock = null;
         if (this.rightDock) this.rightDock.leftDock = null;
@@ -875,8 +990,5 @@ class Window {
         if (this.leftDock) this.leftDock.rightDock = null;
         this.element.remove();
     }
-
-
-
 
 }

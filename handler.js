@@ -12,6 +12,33 @@ function initHandler(){
         windowManager.setResizeEnabled(e.target.checked);
     });
 
+    // スタイル制御のハンドラー
+    document.getElementById('setBarBackgroundColor').addEventListener('click', () => {
+        const value = document.getElementById('barBackgroundColorInput').value;
+        windowManager.setBarBackgroundColor(value);
+    });
+
+    
+    document.getElementById('setBackgroundColor').addEventListener('click', () => {
+        const value = document.getElementById('backgroundColorInput').value;
+        windowManager.setBackgroundColor(value);
+    });
+
+    document.getElementById('setBorderWidth').addEventListener('click', () => {
+        const value = document.getElementById('borderWidthInput').value;
+        windowManager.setBorderWidth(value);
+    });
+
+    document.getElementById('setBorderStyle').addEventListener('click', () => {
+        const value = document.getElementById('borderStyleInput').value;
+        windowManager.setBorderStyle(value);
+    });
+    document.getElementById('setBorderColor').addEventListener('click', () => {
+        const value = document.getElementById('borderColorInput').value;
+        windowManager.setBorderColor(value);
+    });
+
+
     //#endregion GUI
 
     //#region Top
