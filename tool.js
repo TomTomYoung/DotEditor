@@ -15,7 +15,11 @@ class BaseTool {
         return this.currentColor;
     }
 
-    init(){}
+    init(){
+        //例えばラインツールで始点を選択した後に別のツールに切り替えたとき
+        //ラインツールの始点を削除したりする時に使う。
+        //それをしない場合、別のツールから戻ってきた時に始点情報が残っている。
+    }
 
     handleMouseDown(e, grid, cell) {
         // 基本的な実装。サブクラスでオーバーライドする
@@ -952,6 +956,8 @@ class ToolManager {
         return ToolManager.instance;
     }
 
+
+    //#region get/set
     setCurrentTool(toolName) {
         if (this.tools[toolName]) {
             this.tools[toolName].init();
@@ -971,6 +977,17 @@ class ToolManager {
         return this.currentTool.getColor();
     }
 
+    //#endregion get/set
+
+    //ハンドラでやってもよいが、拡張考えるならマネージャー
+    updateToolButtonStates() {
+        const currentTool = this.getCurrentTool().name;
+        document.querySelectorAll('.tool-btn').forEach(button => {
+            const toolName = button.dataset.tool;
+            button.classList.toggle('active', toolName === currentTool);
+        });
+        this.updateCurrentToolDisplay();
+    }    
 
     updateCurrentToolDisplay() {
         const toolName = this.currentTool.name;
@@ -990,16 +1007,8 @@ class ToolManager {
             <strong>Color:</strong> ${colorDisplay}
             <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
         `;
-    }
-
-    updateToolButtonStates() {
-        const currentTool = this.getCurrentTool().name;
-        document.querySelectorAll('.tool-btn').forEach(button => {
-            const toolName = button.dataset.tool;
-            button.classList.toggle('active', toolName === currentTool);
-        });
-        this.updateCurrentToolDisplay();
     }    
+
 }
 
 

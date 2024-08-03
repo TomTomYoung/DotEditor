@@ -1018,25 +1018,6 @@ function initHandler(){
         }
     });
 
-    // document.querySelectorAll('.tool-btn').forEach(btn => {
-    //     btn.addEventListener('click', (event) => {
-    //         const toolName = event.target.dataset.tool;
-    //         toolManager.setCurrentTool(toolName);
-    //         toolManager.updateCurrentToolDisplay(toolName);
-
-    //         // 'selection' 以外のツールが選択された場合のみ、選択をクリアする
-    //         if (toolName !== 'selection') {
-    //             grid.selectionManager.clearSelection();
-    //             grid.draw(); // 選択がクリアされたので再描画
-    //         }
-
-    //         // 'line' ツール以外が選択された場合、lineStartCell をリセット
-    //         if (toolName !== 'line') {
-    //             grid.lineStartCell = null;
-    //         }
-    //     });
-    // });
-
     document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.addEventListener('click', (event) => {
             const clickedButton = event.currentTarget;

@@ -55,6 +55,9 @@ class GUIManager {
     }
 
     createWindowForElement(elementId, title) {
+
+        // const barHeight = 30;
+
         const element = document.getElementById(elementId);        
         if (element) {
             const rect = element.getBoundingClientRect();
@@ -91,21 +94,9 @@ class WindowManager {
         this.resizeBarVisibility = true;
         this.resizeEnabled = true;
 
-        // this.container.addEventListener('mousedown', (e)=>this.onMouseDown(e).bind(this));
-        // document.addEventListener('mousemove', (e)=>this.onMouseMove(e).bind(this));
-        // document.addEventListener('mouseup', (e)=>this.onMouseUp(e).bind(this));
-
         this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
         document.addEventListener('mousemove', this.onMouseMove.bind(this));
         document.addEventListener('mouseup', this.onMouseUp.bind(this));
-
-        // this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
-        // document.addEventListener('mousemove', this.onMouseMove.bind(this), { passive: false });
-        // document.addEventListener('mouseup', this.onMouseUp.bind(this));
-        // this.container.addEventListener('selectstart', this.onSelectStart.bind(this));
-        // this.container.addEventListener('selectionchange', this.onSelectionChange.bind(this));
-        // this.container.addEventListener('dragstart', this.onDragstart.bind(this));
-        // this.container.addEventListener('drag', this.onDrag.bind(this));
     }
 
     static getInstance() {
@@ -126,34 +117,7 @@ class WindowManager {
 
     //#region ハンドラ
 
-    // onSelectStart(e) {
-    //     //e.preventDefault();
-    //     // if (!e || !e.target) {
-    //     //     console.error('WindowManager.onSelectStart : イベントオブジェクトまたはターゲットが無効です');
-    //     //     return;
-    //     // }             
-
-    //     console.log("onSelectStart");
-    //     return false;
-    // }
-
-    // onSelectionChange(e){
-    //     console.log("onSelectionchange");
-    //     e.preventDefault();
-    // }
-
-    // onDragstart(e){
-    //     console.log("onDragstart");
-    //     //e.preventDefault();
-    // }
-
-    // onDrag(e){
-    //     console.log("onDrag");
-    //     //e.preventDefault();
-    // }
-
-    onMouseDown(e) {        
-        //e.preventDefault();
+    onMouseDown(e) {                
         if (!e || !e.target) {
             console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
             return;
@@ -183,8 +147,6 @@ class WindowManager {
     }
 
     onMouseMove(e) {
-        // console.log("onMouseMove");
-        // e.preventDefault();
         if (!e || !e.target) {
             console.error('WindowManager.onMouseMove : イベントオブジェクトまたはターゲットが無効です');
             return;
@@ -312,10 +274,6 @@ class WindowManager {
         this.windows.forEach(window => {
             const rightResizeBar = window.element.querySelector('.right-resize');
             const bottomResizeBar = window.element.querySelector('.bottom-resize');
-
-            // if (rightResizeBar) rightResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
-            // if (bottomResizeBar) bottomResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
-
 
             //Enable優先
             //!Enableならnoneであり、非表示かつResize不可
@@ -605,14 +563,34 @@ class WindowManager {
 
 class Window {
     constructor(id, x, y, width, height) {
+        
+        //現状windowにbarとinnerWindowを格納し、
+        //innerWindowがスクロールを担当する
+        //おそらくその兼ね合いでinnerWindowがbarのheight分押しやられる
+        //そうするとwidthのスクロールバーがちょうど見えなくなる。
+        //windowのheightはbarHeight+innerWindowのheightであるが
+        //windowのbottomを求めるならpaddingBottomをたさなければならない。
+        //逐一getBoundingClientRectすれば良い可能性もある。
+
+        //気をつけるべきは
+        //this.height(barHeight+this._height)
+        //this.bottom
+        //windowのstyle(padding)
+        //fold, unfold
+        //dock
+
+
+        this.barHeight = 30;
+        this.paddingBottom = 30;
+
         this.id = id;
         this._x = x;
-        this._y = y;
+        this._y = y - this.barHeight;
         this._width = width;
         this._height = height;
         this.element = null;
         this.isFolded = false;
-        this.barHeight = 30;
+        
         this.topDock = null;
         this.rightDock = null;
         this.bottomDock = null;
@@ -622,6 +600,54 @@ class Window {
 
         this.windowManager = WindowManager.getInstance();
     }
+
+    get width(){
+        return this._width;
+    }
+    set width(value) {
+        this._width = value;
+        //this.element.style.width = `${this._width}px`;
+        this.element.style.width = `${this.width}px`;
+        this.updateDockedWindows();
+    }    
+    get height(){
+        return (this.isFolded ? this.barHeight : this._height+this.barHeight);
+    }
+
+    set height(value) {
+        this._height = value-this.barHeight;
+        this.element.style.height = `${this.height}px`;
+        // if (!this.isFolded) {
+        //     this.element.style.height = `${this.height}px`;
+        // }
+        this.updateDockedWindows();
+    }    
+
+    get left() { return this._x; }
+    set left(value) {
+        this._x = value;
+        this.element.style.left = `${this._x}px`;
+        this.updateDockedWindows();
+    }
+
+    get top() { return this._y; }
+    set top(value) {
+        this._y = value;
+        this.element.style.top = `${this._y}px`;
+        this.updateDockedWindows();
+    }
+
+    get right() { return this._x + this.width; }
+    get bottom() { 
+        // console.log(this.id+":barHeight:"+this.barHeight);
+        // console.log(this.id+":_height:"+this._height);
+        // console.log(this.id+":Height:"+this.height);
+
+        return this._y + (this.isFolded ? this.barHeight : this.height + this.paddingBottom); 
+        // return this._y + this.height; 
+        //return this._y + (this.isFolded ? this.barHeight : this.height); 
+    }
+
 
     createWindowElement() {
         this.element = document.createElement('div');
@@ -653,22 +679,26 @@ class Window {
         const styles = {
             window: {
                 position: 'absolute',
-                backgroundColor: '#f0f0f0',
+                // backgroundColor: '#f0f0f0',
+                backgroundColor: '#ffffff',
+                
                 border: '1px solid #999',
                 boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
                 // overflow: 'scroll',
                 overflow: 'hidden',
                 left: `${this._x}px`,
                 top: `${this._y}px`,
-                width: `${this._width}px`,
-                height: `${this._height}px`,
+                width: `${this.width}px`,
+                height: `${this.height}px`,
 
                 //パディングがあればスクロールバーは出現する
-                paddingBottom: '20px'
+                paddingBottom: `${this.paddingBottom}px`,
             },
 
             windowBar: {
                 // width: '100%',
+
+                height: `${this.barHeight}px`,
                 backgroundColor: '#ddd',
                 cursor: 'move',
                 userSelect: 'none',
@@ -764,6 +794,8 @@ class Window {
         windowContent.appendChild(element);
     }
 
+    //#region fold
+
     // toggleFold() {
     //     this.isFolded = !this.isFolded;
     //     const content = this.element.querySelector('.window-content');
@@ -805,14 +837,14 @@ class Window {
             this.isFolded = false;
 
             //これないとスクロールバーがでない
-            this.element.style.paddingBottom = '20px';
+            this.element.style.paddingBottom = `${this.paddingBottom}px`;
 
             const innerWindow = this.element.querySelector('.inner-window');
             innerWindow.style.display = 'block';
             // const windowContent = this.element.querySelector('.window-content');
             // windowContent.style.display = 'block';
 
-            this.element.style.height = `${this._height}px`;
+            this.element.style.height = `${this.height}px`;
             const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▼';
             this.updateDockedWindows();
@@ -827,6 +859,7 @@ class Window {
         }
     }
 
+    //#endregion fold
 
     updateDockedWindows() {
         if (this.rightDock) {
@@ -847,36 +880,7 @@ class Window {
         this.element.remove();
     }
 
-    get left() { return this._x; }
-    set left(value) {
-        this._x = value;
-        this.element.style.left = `${this._x}px`;
-        this.updateDockedWindows();
-    }
 
-    get top() { return this._y; }
-    set top(value) {
-        this._y = value;
-        this.element.style.top = `${this._y}px`;
-        this.updateDockedWindows();
-    }
 
-    get right() { return this._x + this._width; }
-    get bottom() { return this._y + (this.isFolded ? this.barHeight : this._height); }
 
-    get width() { return this._width; }
-    set width(value) {
-        this._width = value;
-        this.element.style.width = `${this._width}px`;
-        this.updateDockedWindows();
-    }
-
-    get height() { return this._height; }
-    set height(value) {
-        this._height = value;
-        if (!this.isFolded) {
-            this.element.style.height = `${this._height}px`;
-        }
-        this.updateDockedWindows();
-    }
 }
