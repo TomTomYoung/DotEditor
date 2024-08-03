@@ -1039,18 +1039,18 @@ function initHandler(){
 
     document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.addEventListener('click', (event) => {
-            //const toolName = event.target.id.replace('Btn', '');
-            const toolName = event.target.dataset.tool;
+            const clickedButton = event.currentTarget;
+            const toolName = clickedButton.dataset.tool;
             toolManager.setCurrentTool(toolName);
-            //toolManager.updateCurrentToolDisplay(toolName);
 
+            //CSSのtoggle, CurrentToolのdisplay
             toolManager.updateToolButtonStates();
         });
     });
 
     document.getElementById('clearSelectionBtn').addEventListener('click', () => {
         grid.selectionManager.clearSelection();
-        grid.draw();
+        grid.draw();        
     });
 
     //#endregion Transform

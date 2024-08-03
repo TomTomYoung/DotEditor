@@ -15,6 +15,8 @@ class BaseTool {
         return this.currentColor;
     }
 
+    init(){}
+
     handleMouseDown(e, grid, cell) {
         // 基本的な実装。サブクラスでオーバーライドする
     }
@@ -95,6 +97,10 @@ class EraserTool extends BaseTool {
 class LineTool extends BaseTool {
     constructor() {
         super('line');
+        this.startCell = null;
+    }
+
+    init(){
         this.startCell = null;
     }
 
@@ -948,6 +954,7 @@ class ToolManager {
 
     setCurrentTool(toolName) {
         if (this.tools[toolName]) {
+            this.tools[toolName].init();
             this.currentTool = this.tools[toolName];
         }
     }
@@ -988,7 +995,7 @@ class ToolManager {
     updateToolButtonStates() {
         const currentTool = this.getCurrentTool().name;
         document.querySelectorAll('.tool-btn').forEach(button => {
-            const toolName = button.id.replace('Btn', '');
+            const toolName = button.dataset.tool;
             button.classList.toggle('active', toolName === currentTool);
         });
         this.updateCurrentToolDisplay();

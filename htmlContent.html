@@ -28,7 +28,7 @@
         <div id="mainContainer">
 
 
-            <div id="guiControls">
+            <div id="guiControls" class="controlsBasisStyle">
                 <div>
                     <input type="checkbox" id="resizeBarVisibility" name="ResizeBarVisibility" checked>
                     <label for="resizeBarVisibility">ResizeBar Visibility</label>
@@ -39,7 +39,7 @@
                 </div>                 
             </div>
 
-            <div id="inputControls">            
+            <div id="inputControls" class="controlsBasisStyle">            
                 <div>
                     <h4 style="border: 1px solid black;">Apply To</h4>
                     <select id="inputTargetSelect">
@@ -172,7 +172,7 @@
 
             </div>
 
-            <div id="outputControls">
+            <div id="outputControls" class="controlsBasisStyle">
 
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Output From</h4>                                
                 <select id="outputTargetSelect">
@@ -213,7 +213,7 @@
             <div id="gridContainer"></div>
             <div id="paletteContainer"></div>
 
-            <div id="viewControls">
+            <div id="viewControls" class="controlsBasisStyle">
                 <div id="viewportInfo">
                     <p>X: <span id="viewportX"></span></p>
                     <p>Y: <span id="viewportY"></span></p>
@@ -263,7 +263,7 @@
                 </div>
             </div>
         
-            <div id="gridControls">
+            <div id="gridControls" class="controlsBasisStyle">
                 <h4 style="border: 1px solid black;">Apply To</h4>
                 <select id="gridTargetSelect">
                     <option value="grid">Main Grid</option>
@@ -363,7 +363,7 @@
 
             </div>
 
-            <div id="layerControls">
+            <div id="layerControls" class="controlsBasisStyle">
                 <button onclick="handleClearGrid()">Clear Grid</button>
                 <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
                 <button onclick="grid.addLayer()">Add Layer</button>  
@@ -377,7 +377,7 @@
                 <ul id="layerList"></ul>
             </div>        
 
-            <div id="paletteControls">
+            <div id="paletteControls" class="controlsBasisStyle">
                 <div class="flexRow">
                     <input type="number" id="paletteRows" min="1" value="32" style="width: 50px;">
                     <label for="paletteRows">行</label>
@@ -450,7 +450,7 @@
 
             </div>
 
-            <div id="toolControls">
+            <div id="toolControls" class="controlsBasisStyle">
                 <div id="currentToolInfo"></div>
                 <!-- <div id="currentTool">Current Tool: <span id="currentToolName">Pen</span></div> -->
                 <button class="tool-btn" data-tool="point">Point</button>
@@ -465,12 +465,12 @@
                 <button class="tool-btn" data-tool="individualSelection">Individual Selection</button>
                 <button class="tool-btn" data-tool="fillSelection">Fill Selection</button>
                 <button class="tool-btn" data-tool="lassoSelection">Lasso Selection</button>
-                <button id="clearSelectionBtn">Clear Selection</button>
+                <button class="tool-btn" id="clearSelectionBtn">Clear Selection</button>
 
                 <button class="tool-btn" data-tool="stamp">Stamp</button>
             </div>
 
-            <div id="processingControls">
+            <div id="processingControls" class="controlsBasisStyle">
 
                 <h4 style="border: 1px solid black;">Apply To</h4>                            
                 <!-- <select id="processTargetSelect">
@@ -647,7 +647,7 @@
                 <textarea id="generatedArrayOutput" rows="5" cols="30" readonly></textarea>
             </div>
 
-            <div id="transformControls">
+            <div id="transformControls" class="controlsBasisStyle">
                 <div>
                     <label style="border: 1px solid black; width: 100%; display: block;">Translate</label>
 
