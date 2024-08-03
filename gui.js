@@ -639,10 +639,6 @@ class Window {
 
     get right() { return this._x + this.width; }
     get bottom() { 
-        // console.log(this.id+":barHeight:"+this.barHeight);
-        // console.log(this.id+":_height:"+this._height);
-        // console.log(this.id+":Height:"+this.height);
-
         return this._y + (this.isFolded ? this.barHeight : this.height + this.paddingBottom); 
         // return this._y + this.height; 
         //return this._y + (this.isFolded ? this.barHeight : this.height); 
