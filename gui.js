@@ -661,7 +661,10 @@ class Window {
                 left: `${this._x}px`,
                 top: `${this._y}px`,
                 width: `${this._width}px`,
-                height: `${this._height}px`
+                height: `${this._height}px`,
+
+                //パディングがあればスクロールバーは出現する
+                paddingBottom: '20px'
             },
 
             windowBar: {
@@ -678,6 +681,7 @@ class Window {
             //スクロール担当
             innerWindow: {
                 // display: 'flex',
+                
                 width:'100%',
                 height:'100%',
                 
@@ -695,16 +699,23 @@ class Window {
                 // overflow: 'scroll',
                 // overflow: 'hidden',
                 overflowX: 'scroll',
-                overflowY: 'scroll'
+                overflowY: 'scroll',
+
+                //marginBottom: '50px'
+                
             },            
             //flex担当
             windowContent: {
+                // flexShrink: '0',
                 display: 'flex',
                 flexDirection: 'column',
+
+
                 // minWidth: '100px',
                 // minHeight: '100px',          
                 // width: '200px',
                 // height: '100px',      
+
                 // width: '100%',
                 // height: '100%',
                 // overflow: 'scroll',
@@ -773,8 +784,15 @@ class Window {
     fold() {
         if (!this.isFolded) {
             this.isFolded = true;
-            const windowContent = this.element.querySelector('.window-content');
-            windowContent.style.display = 'none';
+
+            //これないとスクロールバーがでない
+            this.element.style.paddingBottom = '0px';
+
+            const innerWindow = this.element.querySelector('.inner-window');
+            innerWindow.style.display = 'none';            
+            // const windowContent = this.element.querySelector('.window-content');
+            // windowContent.style.display = 'none';
+
             this.element.style.height = `${this.barHeight}px`;
             const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▲';
@@ -785,8 +803,15 @@ class Window {
     unfold() {
         if (this.isFolded) {
             this.isFolded = false;
-            const windowContent = this.element.querySelector('.window-content');
-            windowContent.style.display = 'block';
+
+            //これないとスクロールバーがでない
+            this.element.style.paddingBottom = '20px';
+
+            const innerWindow = this.element.querySelector('.inner-window');
+            innerWindow.style.display = 'block';
+            // const windowContent = this.element.querySelector('.window-content');
+            // windowContent.style.display = 'block';
+
             this.element.style.height = `${this._height}px`;
             const foldButton = this.element.querySelector('.window-bar button');
             foldButton.textContent = '▼';
