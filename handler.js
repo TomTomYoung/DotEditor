@@ -3,6 +3,17 @@
 function initHandler(){
 
 
+    //#region GUI
+
+    document.getElementById('resizeBarVisibility').addEventListener('change', (e) => {
+        windowManager.setResizeBarVisibility(e.target.checked);
+    });
+    document.getElementById('resizeBarEnabled').addEventListener('change', (e) => {
+        windowManager.setResizeEnabled(e.target.checked);
+    });
+
+    //#endregion GUI
+
     //#region Top
     document.getElementById('colorPicker').addEventListener('input', (event) => {
         const newColor = hexToColor(event.target.value);

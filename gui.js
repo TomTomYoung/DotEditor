@@ -17,6 +17,11 @@ class GUIManager {
     }
 
     initializeGUI() {
+
+        //createWindowForElement(elementId, title)
+
+        this.createWindowForElement('guiControls', 'GUI Controls');
+
         this.createWindowForElement('inputControls', 'Input Controls');
         this.createWindowForElement('outputControls', 'Output Controls');
         this.createWindowForElement('gridContainer', 'Grid');
@@ -36,14 +41,14 @@ class GUIManager {
 
     defaultAlign(){
         this.windowManager.arrangeWindowsVerticallyFolded(
-            ['inputControls','outputControls','viewControls','layerControls','gridControls',
+            ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
              'paletteControls','toolControls','processingControls','transformControls'  ],
             0,0,250);
         this.windowManager.arrangeWindowsHorizontally(
-            ['inputControls', 'gridContainer', 'paletteContainer']);
+            ['guiControls', 'gridContainer', 'paletteContainer']);
 
         this.windowManager.dockWindowsVertically(
-            ['inputControls','outputControls','viewControls','layerControls','gridControls',
+            ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
                 'paletteControls','toolControls','processingControls','transformControls'  ])
         // this.windowManager.dockWindowsHorizontally(
         //     ['inputControls', 'gridContainer', 'paletteContainer']);
@@ -83,6 +88,9 @@ class WindowManager {
         this.offsetY = 0;
         this.dockingThreshold = 20;
 
+        this.resizeBarVisibility = true;
+        this.resizeEnabled = true;
+
         // this.container.addEventListener('mousedown', (e)=>this.onMouseDown(e).bind(this));
         // document.addEventListener('mousemove', (e)=>this.onMouseMove(e).bind(this));
         // document.addEventListener('mouseup', (e)=>this.onMouseUp(e).bind(this));
@@ -114,8 +122,10 @@ class WindowManager {
         return win;
     }
 
-    //なんかこれe.preventDefault();で封印しないとエラーでるが
-    //封印するとコピペできない
+
+
+    //#region ハンドラ
+
     // onSelectStart(e) {
     //     //e.preventDefault();
     //     // if (!e || !e.target) {
@@ -195,6 +205,10 @@ class WindowManager {
         this.activeWindow = null;
     }
 
+    //#endregion ハンドラ
+
+    //#region Dragger
+
     dragWindow(e) {
         const win = this.activeWindow;
         const newX = e.clientX - this.offsetX;
@@ -206,6 +220,21 @@ class WindowManager {
         this.checkDocking(win);
     }
 
+    //#endregion Dragger
+
+    //#region Resize
+
+    setResizeBarVisibility(visible) {
+        this.resizeBarVisibility = visible;
+        this.updateWindowState();
+    }
+
+    setResizeEnabled(enabled) {
+        this.resizeEnabled = enabled;
+        this.updateWindowState();        
+    }
+
+
     resizeWindow(e) {
         const win = this.activeWindow;
         if (this.resizeDirection === 'right') {
@@ -216,6 +245,9 @@ class WindowManager {
             win.height = Math.max(100, newHeight);
         }
     }
+
+    //#endregion Resize
+
 
     checkDocking(win) {
         if (win.leftDock) win.leftDock.rightDock = null;
@@ -273,6 +305,49 @@ class WindowManager {
         }
         return null;
     }
+
+
+
+    updateWindowState() {
+        this.windows.forEach(window => {
+            const rightResizeBar = window.element.querySelector('.right-resize');
+            const bottomResizeBar = window.element.querySelector('.bottom-resize');
+
+            // if (rightResizeBar) rightResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
+            // if (bottomResizeBar) bottomResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
+
+
+            //Enable優先
+            //!Enableならnoneであり、非表示かつResize不可
+            //Enableかつ!Visibleなら非表示かつResize可能
+            if (rightResizeBar) {
+                if(this.resizeEnabled){
+                    rightResizeBar.style.display='block';
+                    rightResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
+                }else{
+                    rightResizeBar.style.display='none';
+                }
+                
+                // rightResizeBar.style.display = this.resizeBarVisibility ? 'block' : 'none';
+                // rightResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
+                // rightResizeBar.style.cursor = this.resizeBarVisibility ? 'e-resize' : 'default';
+            }
+            if (bottomResizeBar) {
+
+                if(this.resizeEnabled){
+                    bottomResizeBar.style.display='block';
+                    bottomResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
+                }else{
+                    bottomResizeBar.style.display='none';
+                }
+                
+                
+                // bottomResizeBar.style.opacity = this.resizeBarVisibility ? '1' : '0';
+                // bottomResizeBar.style.cursor = this.resizeBarVisibility ? 's-resize' : 'default';
+            }            
+        });
+    }
+
 
     //#region Align
 
