@@ -1045,9 +1045,12 @@ function initHandler(){
         }
     });
 
+    //#endregion Transform
+
     document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.addEventListener('click', (event) => {
             const clickedButton = event.currentTarget;
+            //カスタムデータ属性
             const toolName = clickedButton.dataset.tool;
             toolManager.setCurrentTool(toolName);
 
@@ -1059,8 +1062,6 @@ function initHandler(){
     document.getElementById('clearSelectionBtn').addEventListener('click', () => {
         grid.selectionManager.clearSelection();
         grid.draw();        
-    });
-
-    //#endregion Transform
+    });    
 
 }//initHandler

@@ -26,6 +26,7 @@
         }
 
         #mainContainer {
+            /* margin:0; */
             position: relative;
             display: flex;
             /* flex-direction: row; */
@@ -84,6 +85,7 @@
         }
 
         .controlsBasisStyle{
+            /* margin:0; */
             min-width: 200px;
             min-height:200px;
             width: 100%;
