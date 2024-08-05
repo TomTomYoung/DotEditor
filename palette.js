@@ -1,3 +1,7 @@
+
+
+
+
 class StampPalette {
     constructor(rowCount, colCount, cellWidth, cellHeight) {
         this.rowCount = rowCount;
@@ -98,6 +102,7 @@ class Palette {
 
 
     //#region props
+
     get width() {
         return this.canvas.width;
     }
@@ -133,10 +138,9 @@ class Palette {
         return this.height / this.rowCount;
     }
 
-
     //#endregion
 
-    //#region row/col
+    //#region add remove row/col
 
     //末尾に追加
     addRow(addCount = 1) {
@@ -209,6 +213,7 @@ class Palette {
     }
     //#endregion
 
+    //#region resize
 
     //パレットの二次元構造を維持したresize
     //二次元構造を維持しない、とは。
@@ -275,6 +280,8 @@ class Palette {
         this.draw(); // パレットを再描画
     }
 
+    //#endregion resize
+
     setColors(colors) {
         this.colors = colors.slice(0, this.rowCount * this.colCount);
         this.draw();
@@ -310,6 +317,8 @@ class Palette {
         }
     }
 
+    //#region handle
+    
     handleClick(x, y) {
         const col = Math.floor(x / this.cellWidth);
         const row = Math.floor(y / this.cellHeight);
@@ -325,9 +334,12 @@ class Palette {
         }
     }
 
+    //#endregion handle
+
     appendTo(container) {
         container.appendChild(this.canvas);
     }
+
 }//Palette
 
 class PaletteManager {
@@ -426,6 +438,7 @@ class PaletteManager {
 
         const h4 = document.createElement('h4');
         h4.textContent = name;
+        h4.style.margin=0;
         domPalette.appendChild(h4);
 
         const canvas = document.createElement('canvas');
@@ -461,11 +474,6 @@ class PaletteManager {
             //CSSをパレットに合わせる場合
             domCanvas.style.width = `${palette.canvas.width}px`;
             domCanvas.style.height = `${palette.canvas.height}px`;
-
-            // console.log("width : " + palette.canvas.width);
-            // console.log("height : " + palette.canvas.height);
-            // console.log("domwidth : " + domCanvas.width);
-            // console.log("domheight : " + domCanvas.height);                        
 
             // チェックボックスを追加
             const checkbox = document.createElement('input');

@@ -139,6 +139,7 @@ function init(){
 
 
     //#region Grid Layer
+
     layerManager = new LayerManager();
 
     // Initialize grid and palette
@@ -156,7 +157,7 @@ function init(){
     layerManager.updateLayerList();
     //updateProcessTargetSelect();
 
-    // Initial grid output update
+    // テキスト出力
     grid.updateGridOutput();
 
     //#endregion Grid Layer
@@ -177,7 +178,6 @@ function init(){
 
 
 
-        // Usage example
     const stampPalette = new StampPalette(4, 4, 50, 50);
     stampPalette.appendTo(document.getElementById('paletteContainer'));
 

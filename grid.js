@@ -54,6 +54,7 @@ class Grid {
     }    
 
     //#region props
+
     get layers(){
         return this.layerManager.layers;
     }
@@ -94,6 +95,7 @@ class Grid {
     //#endregion
     
     //#region get/set
+
     getLayer(index){
         return this.layers[index];
     }
@@ -207,6 +209,7 @@ class Grid {
     //#endregion
 
     //#region draw
+
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
@@ -325,6 +328,7 @@ class Grid {
     //#region handle
 
     //#region Viewなし
+
     // handleMouseDown(event) {
     //     const rect = this.canvas.getBoundingClientRect();
     //     const x = event.clientX - rect.left;
@@ -575,6 +579,8 @@ class Grid {
 
     //#endregion
 
+    //#region resize
+    
     resize(newRowCount, newColCount, newWidth, newHeight) {
         const oldLayers = this.layerManager.layers;
         const oldRowCount = this.rowCount;
@@ -670,11 +676,13 @@ class Grid {
         this.updateGridOutput();
     }
 
-
+    //#endregion resize
 
     colorEquals(color1, color2) {
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
     }
+
+    //#region draw
 
     // drawSelectionOverlay() {
     //     this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
@@ -704,12 +712,16 @@ class Grid {
         this.draw();
     }    
 
+    //#endregion draw
+
     updateGridOutput() {
         const jsonOutput = this.exportAsJson();
         const hexOutput = this.exportAsHexArray();
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
     }
+
+    //#region export
 
     export(scale = 1) {
         const canvas = document.createElement('canvas');
@@ -813,6 +825,8 @@ class Grid {
 
         return JSON.stringify(hexArray);
     }
+
+    //#endregion export
 
     appendTo(container) {
         container.appendChild(this.canvas);
