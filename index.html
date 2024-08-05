@@ -136,21 +136,15 @@ document.addEventListener('DOMContentLoaded', () => {
 //#endregion load
 
 function init(){
-    paletteManager = new PaletteManager();
-    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
-    paletteManager.setCurrentPalette(initialPaletteId);
-    paletteManager.updatePaletteDisplay();
 
-    toolManager = new ToolManager();
-    // 初期ツールを設定
-    toolManager.updateCurrentToolDisplay('pen');
 
+    //#region Grid Layer
     layerManager = new LayerManager();
 
     // Initialize grid and palette
     const gridContainer = document.getElementById('gridContainer');
     grid = new Grid(16, 16, 500, 500);
-    //Layerも一枚つくる
+    //DOM Containerにgridインスタンスのキャンバスを格納する
     grid.appendTo(gridContainer);
     grid.draw();
 
@@ -164,6 +158,17 @@ function init(){
 
     // Initial grid output update
     grid.updateGridOutput();
+
+    //#endregion Grid Layer
+
+    paletteManager = new PaletteManager();
+    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
+    paletteManager.setCurrentPalette(initialPaletteId);
+    paletteManager.updatePaletteDisplay();
+
+    toolManager = new ToolManager();
+    // 初期ツールを設定
+    toolManager.updateCurrentToolDisplay('pen');
 
     initHandler();
 

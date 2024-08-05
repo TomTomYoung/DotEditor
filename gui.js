@@ -483,7 +483,7 @@ class WindowManager {
     // }
 
     //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
-    arrangeWindowsHorizontally(windowIds, originX = undefined, originY = undefined, width) {
+    arrangeWindowsHorizontally(windowIds, originX = undefined, originY = undefined, width, gap) {        
         let currentX = originX !== undefined ? originX : this.windows.find(w => w.id === windowIds[0])?.left || 0;
         const currentY = originY !== undefined ? originY : this.windows.find(w => w.id === windowIds[0])?.top || 0;
         
@@ -496,10 +496,15 @@ class WindowManager {
                 if (width !== undefined) {
                     window.width = width;
                 }
+           
 
                 currentX += window.width;
                 if (index < windowIds.length - 1) {
-                    currentX += 10;  // Add a 10px gap between windows
+                    if (gap !== undefined) {
+                        currentX += gap;
+                    } else {
+                        //currentX += 10;  // Add a 10px gap between windows
+                    }
                 }
             }
         });

@@ -136,18 +136,18 @@
 
         /* Main Grid */
         #gridContainer {
-            min-width: 600px;            
-            height: 600px;
-            border: 1px solid #000;
-            margin: 20px;
+            min-width: 400px;            
+            height: 400px;
+            /* border: 1px solid #000; */
+            /* margin: 20px; */
         }
         #paletteContainer {
+            min-width: 400px;
+            height: 400px;            
             display: flex;
             flex-wrap: wrap;
-            margin: 20px;
-            min-width: 420px;
-            height: 600px;
-            border: 1px solid #000;
+            /* margin: 20px; */
+            /* border: 1px solid #000; */
         }
         .palette-item {
             border: 1px solid #ccc;
