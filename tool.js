@@ -509,13 +509,15 @@ class BaseTool {
     handleWheel(e, grid, cell) {
 
         //ここまできてる
-        console.log("handleWheel");
+        //console.log("handleWheel");
 
         const modifier = this.getModifierKey(e);
 
         if (e.deltaY < 0) {
+            //console.log("WheelScrollUp");
             this.executeAction(`${modifier}WheelScrollUp`, e, grid, cell);
         } else {
+            //console.log("WheelScrollDown");
             this.executeAction(`${modifier}WheelScrollDown`, e, grid, cell);
         }
     }
@@ -2017,6 +2019,9 @@ class ToolFunctions {
     }
 
     static wheelRotate(e, grid, cell) {
+
+        console.log('wheelRotate');
+        
         e.preventDefault(); // デフォルトのスクロール動作を防止
         const viewManager = ViewManager.getInstance(grid);
         
