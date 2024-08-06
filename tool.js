@@ -1,37 +1,76 @@
 
 
+//#region Tool
+
 // 基底ツールクラス
 class BaseTool {
     constructor(name) {
         this.name = name;   
         this.describe = '';
-        this.functions = {
-            defaultLeft: this.defaultLeftDown.bind(this),
-            defaultRight: this.defaultRightDown.bind(this)
-        };
-        this.leftDownMethod = this.defaultLeftDown;
-        this.rightDownMethod = this.defaultRightDown;
+        this.functions = {};
+        this.actionTypes = null;
+        this.actionMethods = {
+            leftClick: null,
+            rightClick: null,
+            leftMove: null,
+            rightMove: null,
+            leftDrag: null,
+            rightDrag: null,
+            leftOver: null,
+            rightOver: null
+        };        
+        // this.functions = {
+        //     defaultLeft: this.defaultLeftDown.bind(this),
+        //     defaultRight: this.defaultRightDown.bind(this)
+        // };
+        // this.leftDownMethod = this.defaultLeftDown;
+        // this.rightDownMethod = this.defaultRightDown;
     }
     
-    addFunction(name, func) {
-        this.functions[name] = func.bind(this);
-    }
-        
-    defaultLeftDown(e, grid, cell) {
-        // デフォルトの左クリック処理
+    // addFunction(name, func) {
+    //     this.functions[name] = func.bind(this);
+    // }
+
+    addFunction(name, func, description = '') {
+        this.functions[name] = new ToolFunction(name, func, description);
     }
 
-    defaultRightDown(e, grid, cell) {
-        // デフォルトの右クリック処理
+    //操作（マウス操作など）と実行関数の接続
+    //Toolに存在するメソッドが優先
+    //なければToolManagerのメソッドを取りに行く
+    setActionMethod(action, functionName) {
+        if (this.functions[functionName]) {
+            this.actionMethods[action] = this.functions[functionName];
+        } else {
+            const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
+            if (globalFunction) {
+                this.actionMethods[action] = globalFunction;
+            }
+        }
+    }
+
+    executeAction(action, e, grid, cellCoordinate) {
+        const method = this.actionMethods[action];
+        if (method) {
+            method.execute(e, grid, cellCoordinate);
+        }
     }    
 
-    setLeftDownMethod(method) {
-        this.leftDownMethod = method;
-    }
+    // defaultLeftDown(e, grid, cell) {
+    //     // デフォルトの左クリック処理
+    // }
 
-    setRightDownMethod(method) {
-        this.rightDownMethod = method;
-    }    
+    // defaultRightDown(e, grid, cell) {
+    //     // デフォルトの右クリック処理
+    // }    
+
+    // setLeftDownMethod(method) {
+    //     this.leftDownMethod = method;
+    // }
+
+    // setRightDownMethod(method) {
+    //     this.rightDownMethod = method;
+    // }    
 
     init(){
         //例えばラインツールで始点を選択した後に別のツールに切り替えたとき
@@ -47,21 +86,54 @@ class BaseTool {
     //     // 基本的な実装。サブクラスでオーバーライドする
     // }
 
+    // handleMouseDown(e, grid, cell) {
+    //     if (e.button === 0) {
+    //         this.leftDownMethod(e, grid, cell);
+    //     } else if (e.button === 2) {
+    //         this.rightDownMethod(e, grid, cell);
+    //     }
+    // }    
+
+    // handleMouseMove(e, grid, cell) {
+    //     // 基本的な実装。サブクラスでオーバーライドする
+    // }
+
+    // handleMouseUp(e, grid, cell) {
+    //     // 基本的な実装。サブクラスでオーバーライドする
+    // }
+
     handleMouseDown(e, grid, cell) {
         if (e.button === 0) {
-            this.leftDownMethod(e, grid, cell);
+            this.executeAction('leftClick', e, grid, cell);
+            this.isDragging = true;
         } else if (e.button === 2) {
-            this.rightDownMethod(e, grid, cell);
+            this.executeAction('rightClick', e, grid, cell);
+            this.isDragging = true;
         }
-    }    
+    }
 
     handleMouseMove(e, grid, cell) {
-        // 基本的な実装。サブクラスでオーバーライドする
+        if (this.isDragging) {
+            if (e.buttons === 1) {  // 左ボタンドラッグ
+                this.executeAction('leftDrag', e, grid, cell);
+            } else if (e.buttons === 2) {  // 右ボタンドラッグ
+                this.executeAction('rightDrag', e, grid, cell);
+            }
+        } else {
+            if (e.buttons === 0) {  // ボタンが押されていない場合
+                this.executeAction('leftOver', e, grid, cell);
+            }
+        }
     }
 
     handleMouseUp(e, grid, cell) {
-        // 基本的な実装。サブクラスでオーバーライドする
-    }
+        this.isDragging = false;
+        if (e.button === 0) {
+            this.executeAction('leftMove', e, grid, cell);
+        } else if (e.button === 2) {
+            this.executeAction('rightMove', e, grid, cell);
+        }
+    }    
 }
 
 class BaseColorTool extends BaseTool{
@@ -86,22 +158,46 @@ class BaseColorTool extends BaseTool{
 // ポイントツール
 class PointTool extends BaseColorTool {
     constructor() {
-        super('point');
-        this.functions['setBlackLeftRight']=this.setBlack;
+        super('point');        
+        this.actionTypes = ['leftClick', 'rightClick'];
+        // this.functions['setBlackLeftRight']=this.setBlack;   
+        this.addFunction('setBlack', this.setBlack.bind(this), 'Set cell color to black');
+        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');            
     }
 
-    setBlack(e, grid, cellCoordinate){
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0,0,0));
+    init(){
+        // this.addFunction('setBlack', (e, grid, cellCoordinate) => {
+        //     grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
+        // }, 'Set cell color to black');
+        // this.setActionMethod('leftClick', 'setBlack');
+        // this.setActionMethod('rightClick', 'pickColor'); // グローバル関数を使用 
+
+        this.setActionMethod('leftClick', 'setBlack');
+        this.setActionMethod('rightClick', 'pickColor');
     }
 
-    defaultLeftDown(e, grid, cellCoordinate) {
-        // デフォルトの左クリック処理
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.getColor());
+    setBlack(e, grid, cellCoordinate) {
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
     }
 
-    defaultRightDown(e, grid, cellCoordinate) {
-        // デフォルトの右クリック処理
+    pickColor(e, grid, cellCoordinate) {
+        const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);
+        // 現在のツールの色を更新する処理
+        // 例: this.toolManager.setCurrentColor(color);
     }    
+
+    // setBlack(e, grid, cellCoordinate){
+    //     grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0,0,0));
+    // }
+
+    // defaultLeftDown(e, grid, cellCoordinate) {
+    //     // デフォルトの左クリック処理
+    //     grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.getColor());
+    // }
+
+    // defaultRightDown(e, grid, cellCoordinate) {
+    //     // デフォルトの右クリック処理
+    // }    
 
 
     // handleMouseDown(e, grid, cellCoordinate) {
@@ -1271,11 +1367,27 @@ class RotationTool extends BaseTool {
 
 // ToolManager クラス
 
+
+//#endregion Tool
+
+class ToolFunction {
+    constructor(name, func, description = '') {
+        this.name = name;
+        this.func = func;
+        this.description = description;
+    }
+
+    execute(e, grid, cellCoordinate) {
+        return this.func(e, grid, cellCoordinate);
+    }
+}
+
 class ToolManager {
     constructor() {
         if (ToolManager.instance) {
             return ToolManager.instance;
         }
+        
         this.tools = {
             point: new PointTool(),
 
@@ -1298,6 +1410,7 @@ class ToolManager {
             domPicker: new DOMPickerTool()
         };
         this.currentTool = this.tools.pen;
+        this.globalFunctions = {};
         ToolManager.instance = this;
     }
 
@@ -1308,7 +1421,22 @@ class ToolManager {
         return ToolManager.instance;
     }
 
+    registerGlobalFunction(name, func, description = '') {
+        this.globalFunctions[name] = new ToolFunction(name, func, description);
+    }
 
+    getGlobalFunction(name) {
+        return this.globalFunctions[name];
+    }
+
+    registerTool(tool) {
+        this.tools[tool.name] = tool;
+    }
+
+    getTool(name) {
+        return this.tools[name];
+    }
+    
     //#region get/set
     setCurrentTool(toolName) {
         if (this.tools[toolName]) {
@@ -1343,6 +1471,7 @@ class ToolManager {
     }    
 
     updateCurrentToolDisplay() {
+        const toolInfoElement = document.getElementById('currentToolInfo');
         const toolName = this.currentTool.name;
         const describe = this.currentTool.describe;
 
@@ -1357,8 +1486,6 @@ class ToolManager {
                 }
             }
         }
-
-        const toolInfoElement = document.getElementById('currentToolInfo');
         
         // toolInfoElement.innerHTML = `
         //     <strong>Current Tool:</strong> ${toolName}<br>
@@ -1386,23 +1513,47 @@ class ToolManager {
 
         // this.setupMethodSelectors();
 
-        const leftOptions = this.createOptionsList(this.currentTool.functions, 'left');
-        const rightOptions = this.createOptionsList(this.currentTool.functions, 'right');
+        // const leftOptions = this.createOptionsList(this.currentTool.functions, 'left');
+        // const rightOptions = this.createOptionsList(this.currentTool.functions, 'right');
 
-        toolInfoElement.innerHTML = `
+        // toolInfoElement.innerHTML = `
+        //     <strong>Current Tool:</strong> ${toolName}<br>
+        //     <strong>Describe:</strong> ${describe}<br>
+        //     <strong>Color:</strong> ${colorDisplay}
+        //     <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
+        //     <select id="leftClickMethod">
+        //         ${leftOptions}
+        //     </select>
+        //     <select id="rightClickMethod">
+        //         ${rightOptions}
+        //     </select>
+        // `;
+
+        // this.setupMethodSelectors();       
+        
+
+        let html = `
             <strong>Current Tool:</strong> ${toolName}<br>
-            <strong>Describe:</strong> ${describe}<br>
+            <strong>Description:</strong> ${describe}<br>
             <strong>Color:</strong> ${colorDisplay}
-            <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
-            <select id="leftClickMethod">
-                ${leftOptions}
-            </select>
-            <select id="rightClickMethod">
-                ${rightOptions}
-            </select>
+            <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>            
         `;
 
-        this.setupMethodSelectors();        
+        //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
+        const actionTypes = this.currentTool.actionTypes;
+        if(actionTypes){
+            actionTypes.forEach(actionType => {
+                html += `
+                    <div>
+                        <label for="${actionType}Method">${actionType}:</label>
+                        <select id="${actionType}Method"></select>
+                    </div>
+                `;
+            });
+        }
+
+        toolInfoElement.innerHTML = html;
+        this.setupMethodSelectors(this.currentTool);        
     }    
 
     // setupMethodSelectors() {
@@ -1420,25 +1571,79 @@ class ToolManager {
     //     });
     // }
 
-    createOptionsList(functions, clickType) {
-        return Object.keys(functions)
-            .filter(key => key.toLowerCase().includes(clickType))
-            .map(key => `<option value="${key}">${key}</option>`)
-            .join('');
+    // createOptionsList(functions, clickType) {
+    //     return Object.keys(functions)
+    //         .filter(key => key.toLowerCase().includes(clickType))
+    //         .map(key => `<option value="${key}">${key}</option>`)
+    //         .join('');
+    // }
+
+    // setupMethodSelectors() {
+    //     const leftSelector = document.getElementById('leftClickMethod');
+    //     const rightSelector = document.getElementById('rightClickMethod');
+
+    //     leftSelector.addEventListener('change', (e) => {
+    //         this.currentTool.setLeftDownMethod(e.target.value);
+    //     });
+
+    //     rightSelector.addEventListener('change', (e) => {
+    //         this.currentTool.setRightDownMethod(e.target.value);
+    //     });
+    // }    
+
+    createOptionsList(tool) {
+        const options = [];
+        
+        // デフォルトのオプションを追加
+        options.push(`<option value="">Select a method</option>`);
+
+        // ツール固有の関数を追加
+        for (const [name, func] of Object.entries(tool.functions)) {
+            options.push(`<option value="${name}">${name} - ${func.description}</option>`);
+        }
+        
+        // グローバル関数を追加
+        for (const [name, func] of Object.entries(this.globalFunctions)) {
+            options.push(`<option value="${name}">${name} - ${func.description} (Global)</option>`);
+        }
+        
+        return options.join('');
     }
 
-    setupMethodSelectors() {
-        const leftSelector = document.getElementById('leftClickMethod');
-        const rightSelector = document.getElementById('rightClickMethod');
+    setupMethodSelectors(tool) {
+        
+        //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
+        
+        const actionTypes = tool.actionTypes;
+        if(!actionTypes){return;}
 
-        leftSelector.addEventListener('change', (e) => {
-            this.currentTool.setLeftDownMethod(e.target.value);
-        });
+        // actionTypes.forEach(actionType => {
+        //     const selector = document.getElementById(`${actionType}Method`);
+        //     if (selector) {
+        //         selector.innerHTML = this.createOptionsList(tool);
+        //         selector.value = tool.actionMethods[actionType] ? tool.actionMethods[actionType].name : '';
+                
+        //         selector.addEventListener('change', (e) => {
+        //             tool.setActionMethod(actionType, e.target.value);
+        //         });
+        //     }
+        // });
 
-        rightSelector.addEventListener('change', (e) => {
-            this.currentTool.setRightDownMethod(e.target.value);
-        });
-    }    
+        actionTypes.forEach(actionType => {
+            const selector = document.getElementById(`${actionType}Method`);
+            if (selector) {
+                selector.innerHTML = this.createOptionsList(tool, actionType);
+                
+                selector.addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        tool.setActionMethod(actionType, e.target.value);
+                    } else {
+                        tool.setActionMethod(actionType, null); // メソッドをクリア
+                    }
+                });
+            }
+        });        
+    }
 
 }
 
