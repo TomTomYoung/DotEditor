@@ -38,11 +38,9 @@ class ViewManager {
     zoom(factor, centerX, centerY) {
         const oldScale = this.viewport.scale;
         this.viewport.scale *= factor;
-        
         // Adjust pan to keep the center point stationary
         this.viewport.x += (centerX / oldScale - centerX / this.viewport.scale);
-        this.viewport.y += (centerY / oldScale - centerY / this.viewport.scale);
-        
+        this.viewport.y += (centerY / oldScale - centerY / this.viewport.scale);        
         this.grid.draw();
     }
 

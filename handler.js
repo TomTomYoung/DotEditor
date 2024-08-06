@@ -197,8 +197,8 @@ function initHandler(){
         viewManager.updateViewportInfo();
     });
 
-    document.getElementById('magnifierTool').addEventListener('click', () => {
-        toolManager.setCurrentTool('magnifier');
+    document.getElementById('zoomTool').addEventListener('click', () => {
+        toolManager.setCurrentTool('zoom');
         
     });
 
