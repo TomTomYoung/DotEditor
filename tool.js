@@ -18,7 +18,9 @@ class BaseTool {
             rightDrag: null,
             leftOver: null,
             rightOver: null,
-            wheelScroll: null,  // ホイールスクロール用
+            //wheelScroll: null,  // ホイールスクロール用
+            wheelScrollUp: null,    // ホイール上スクロール用
+            wheelScrollDown: null,   // ホイール下スクロール用
             wheelClick: null    // ホイールクリック用
         };        
     }
@@ -133,8 +135,18 @@ class BaseTool {
     }
 
     handleWheel(e, grid, cell) {
-        this.executeAction('wheelScroll', e, grid, cell);
-    }    
+        if (e.deltaY < 0) {
+            // ホイールを上に回した（ズームイン）
+            this.executeAction('wheelScrollUp', e, grid, cell);
+        } else {
+            // ホイールを下に回した（ズームアウト）
+            this.executeAction('wheelScrollDown', e, grid, cell);
+        }
+    }
+
+    // handleWheel(e, grid, cell) {
+    //     this.executeAction('wheelScroll', e, grid, cell);
+    // }    
 }
 
 class BaseColorTool extends BaseTool{

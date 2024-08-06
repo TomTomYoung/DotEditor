@@ -52,6 +52,7 @@ class Grid {
         this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
         this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
         this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
+        this.canvas.addEventListener('wheel', this.handleWheel.bind(this)); 
     }    
 
     //#region props
@@ -331,6 +332,16 @@ class Grid {
     handleContextMenu(e) {
         e.preventDefault();  // コンテキストメニューの表示を防ぐ
         return false;
+    }
+
+    handleWheel(e) {
+        e.preventDefault(); // デフォルトのスクロール動作を防ぐ
+        const viewManager = ViewManager.getInstance(this);
+        const rect = this.canvas.getBoundingClientRect();
+        const [x, y] = this.getRotatedCoordinates(e, rect, viewManager);
+        const cellCoordinate = this.getGridIndex(x, y);
+
+        this.toolManager.getCurrentTool().handleWheel(e, this, cellCoordinate);
     }
 
     //#region Viewなし
