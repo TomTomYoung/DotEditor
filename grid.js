@@ -421,11 +421,11 @@ class Grid {
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
         const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
-        const cell = this.getGridIndex(x, y);
+        const cellCoordinate = this.getGridIndex(x, y);
 
         this.isDrawing = true;
-        this.lastCell = cell;
-        this.toolManager.getCurrentTool().handleMouseDown(event, this, cell);
+        this.lastCell = cellCoordinate;
+        this.toolManager.getCurrentTool().handleMouseDown(event, this, cellCoordinate);
         this.draw();
     }
 
@@ -435,11 +435,11 @@ class Grid {
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
         const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
-        const cell = this.getGridIndex(x, y);
+        const cellCoordinate = this.getGridIndex(x, y);
 
-        if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-            this.toolManager.getCurrentTool().handleMouseMove(event, this, cell);
-            this.lastCell = cell;
+        if (cellCoordinate.row !== this.lastCell.row || cellCoordinate.col !== this.lastCell.col) {
+            this.toolManager.getCurrentTool().handleMouseMove(event, this, cellCoordinate);
+            this.lastCell = cellCoordinate;
             this.draw();
         }
     }
@@ -450,10 +450,10 @@ class Grid {
         const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
         const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
-        const cell = this.getGridIndex(x, y);
+        const cellCoordinate = this.getGridIndex(x, y);
 
         this.isDrawing = false;
-        this.toolManager.getCurrentTool().handleMouseUp(event, this, cell);
+        this.toolManager.getCurrentTool().handleMouseUp(event, this, cellCoordinate);
         this.draw();
     }
 

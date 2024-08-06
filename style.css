@@ -272,12 +272,12 @@
             /* border: 1px solid #000; */
         }
 
-        #processingControls {
-            /* width: 400px;
+        #processingControls {            
             display: flex;
             flex-direction: column;
-            text-align: center;            
-            border: 1px solid #000; */
+            text-align: center;   
+            /* width: 400px;*/        
+            /* border: 1px solid #000; */
         }
         #processingControls select, #processingControls input {
             margin-right: 10px;
@@ -288,14 +288,14 @@
             flex-direction: column;
             text-align: center;
         }
-        .tool-btn {
+        .toolSelectButton {
             padding: 5px 10px;
             background-color: #f0f0f0;
             border: 1px solid #ccc;
             border-radius: 3px;
             cursor: pointer;
         }
-        .tool-btn.active {
+        .toolSelectButton.active {
             background-color: #007bff;
             color: white;
         }

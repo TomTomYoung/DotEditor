@@ -2,18 +2,36 @@
 
 // 基底ツールクラス
 class BaseTool {
-    constructor(name, color = new Color(0, 0, 0)) {
-        this.name = name;
-        this.currentColor = color;
+    constructor(name) {
+        this.name = name;   
+        this.describe = '';
+        this.functions = {
+            defaultLeft: this.defaultLeftDown.bind(this),
+            defaultRight: this.defaultRightDown.bind(this)
+        };
+        this.leftDownMethod = this.defaultLeftDown;
+        this.rightDownMethod = this.defaultRightDown;
+    }
+    
+    addFunction(name, func) {
+        this.functions[name] = func.bind(this);
+    }
+        
+    defaultLeftDown(e, grid, cell) {
+        // デフォルトの左クリック処理
     }
 
-    setColor(color) {
-        this.currentColor = color;
+    defaultRightDown(e, grid, cell) {
+        // デフォルトの右クリック処理
+    }    
+
+    setLeftDownMethod(method) {
+        this.leftDownMethod = method;
     }
 
-    getColor() {
-        return this.currentColor;
-    }
+    setRightDownMethod(method) {
+        this.rightDownMethod = method;
+    }    
 
     init(){
         //例えばラインツールで始点を選択した後に別のツールに切り替えたとき
@@ -25,9 +43,17 @@ class BaseTool {
         //終了時
     }
 
+    // handleMouseDown(e, grid, cell) {
+    //     // 基本的な実装。サブクラスでオーバーライドする
+    // }
+
     handleMouseDown(e, grid, cell) {
-        // 基本的な実装。サブクラスでオーバーライドする
-    }
+        if (e.button === 0) {
+            this.leftDownMethod(e, grid, cell);
+        } else if (e.button === 2) {
+            this.rightDownMethod(e, grid, cell);
+        }
+    }    
 
     handleMouseMove(e, grid, cell) {
         // 基本的な実装。サブクラスでオーバーライドする
@@ -38,6 +64,335 @@ class BaseTool {
     }
 }
 
+class BaseColorTool extends BaseTool{
+    constructor(name, color = new Color(0, 0, 0)) {
+        super(name);
+
+        this.currentColor = color;
+    }    
+
+    setColor(color) {
+        this.currentColor = color;
+    }
+
+    getColor() {
+        return this.currentColor;
+    }    
+}
+
+
+//#region Color
+
+// ポイントツール
+class PointTool extends BaseColorTool {
+    constructor() {
+        super('point');
+        this.functions['setBlackLeftRight']=this.setBlack;
+    }
+
+    setBlack(e, grid, cellCoordinate){
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0,0,0));
+    }
+
+    defaultLeftDown(e, grid, cellCoordinate) {
+        // デフォルトの左クリック処理
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.getColor());
+    }
+
+    defaultRightDown(e, grid, cellCoordinate) {
+        // デフォルトの右クリック処理
+    }    
+
+
+    // handleMouseDown(e, grid, cellCoordinate) {
+    //     grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.getColor());
+    // }
+
+    // マウスムーブとマウスアップは特に動作しない
+    handleMouseMove(e, grid, cellCoordinate) {}
+    handleMouseUp(e, grid, cellCoordinate) {}
+}
+
+// ペンツール
+class PenTool extends BaseColorTool {
+    constructor() {
+        super('pen');
+    }
+
+    handleMouseDown(e, grid, cell) {        
+        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
+    }
+
+    handleMouseMove(e, grid, cell) {
+        if (grid.isDrawing) {
+            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
+                grid.drawLine(grid.lastCell, cell);
+                grid.lastCell = cell;                
+            }
+        }
+    }
+
+    handleMouseUp(e, grid, cell) {
+        grid.isDrawing = false;
+    }
+}
+
+// 消しゴムツール
+class EraserTool extends BaseColorTool {
+    constructor() {
+        super('eraser', new Color(255, 255, 255, 0));
+    }
+
+    handleMouseDown(e, grid, cell) {        
+        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
+    }
+
+    handleMouseMove(e, grid, cell) {
+        if (grid.isDrawing) {
+            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
+                grid.drawLine(grid.lastCell, cell);
+                grid.lastCell = cell;                
+            }
+        }
+    }
+
+    handleMouseUp(e, grid, cell) {
+        grid.isDrawing = false;
+    }
+}
+
+// 線ツール
+class LineTool extends BaseColorTool {
+    constructor() {
+        super('line');
+        this.startCell = null;
+    }
+
+    init(){
+        this.startCell = null;
+    }
+
+    handleMouseDown(e, grid, cell) {
+        if (!this.startCell) {
+            this.startCell = cell;
+        } else {
+            grid.drawLine(this.startCell, cell);
+            this.startCell = null;            
+        }
+    }
+}
+
+// 塗りつぶしツール
+class FillTool extends BaseColorTool {
+    constructor() {
+        super('fill');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        this.fill(grid, cell.row, cell.col);                
+    }
+
+    fill(grid, row, col) {
+        const targetColor = grid.getColorAtIndex(row, col);
+        const newColor = grid.toolManager.getCurrentColor();
+        const stack = [[row, col]];
+
+        while (stack.length > 0) {
+            const [r, c] = stack.pop();
+            if (r < 0 || r >= grid.rowCount || c < 0 || c >= grid.colCount) continue;
+            if (!grid.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
+
+            grid.setColorAtIndex(r, c, newColor);
+
+            stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+        }
+
+        //grid.draw();
+    }    
+}
+
+//#endregion Color
+
+//#region スポイト
+class EyedropperTool extends BaseTool {
+    constructor() {
+        super('eyedropper');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        const pickedColor = grid.getColorAtIndex(cell.row, cell.col);
+        if (pickedColor) {
+            this.setColor(pickedColor);
+            // ToolManagerの現在の色を更新
+            // スポイト自体がツールなので、この色はスポイトにセットされる。
+            grid.toolManager.setCurrentColor(pickedColor);
+            // カラーピッカーの表示を更新（もしあれば）
+            this.updateColorPicker(pickedColor);
+        }
+    }
+
+    // マウスムーブとマウスアップは特に動作しない
+    handleMouseMove(e, grid, cell) {}
+    handleMouseUp(e, grid, cell) {}
+
+    // カラーピッカーの表示を更新するメソッド
+    updateColorPicker(color) {
+        const colorPicker = document.getElementById('colorPicker');
+        if (colorPicker) {
+            colorPicker.value = colorToHex(color);
+        }
+    }
+}
+
+// // スポイトツールの実装
+// class Eyedropper extends Tool {
+//     constructor() {
+//         super('eyedropper');
+//     }
+
+//     use(grid, x, y) {
+//         const color = grid.getColorAtIndex(y, x);
+//         if (color) {
+//             ToolManager.getInstance().setCurrentColor(color);
+//             ToolManager.getInstance().updateCurrentToolDisplay();
+//         }
+//     }
+// }
+
+//#endregion スポイト
+
+//#region 選択ツール
+
+// 選択ツール
+// class SelectionTool extends BaseTool {
+//     constructor() {
+//         super('selection');
+//     }
+
+//     handleMouseDown(grid, cell) {
+//         grid.selectionManager.startSelection(cell.row, cell.col);
+//         grid.draw();
+//     }
+
+//     handleMouseMove(grid, cell) {
+//         if (grid.selectionManager.isSelecting) {
+//             grid.selectionManager.updateSelection(cell.row, cell.col);
+//             grid.draw();
+//         }
+//     }
+
+//     handleMouseUp(grid, cell) {
+//         grid.selectionManager.endSelection();
+//         grid.draw();
+//     }
+// }
+
+
+// 矩形選択ツール
+class RectangleSelectionTool extends BaseTool {
+    constructor() {
+        super('rectangleSelection');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        grid.selectionManager.startSelection(cell.row, cell.col);
+    }
+
+    handleMouseMove(e, grid, cell) {
+        grid.selectionManager.updateSelection(cell.row, cell.col);
+    }
+
+    handleMouseUp(e, grid, cell) {
+        grid.selectionManager.endSelection();
+    }
+}
+
+// 個別セル選択ツール
+class IndividualSelectionTool extends BaseTool {
+    constructor() {
+        super('individualSelection');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        grid.selectionManager.startSelection(cell.row, cell.col);
+    }
+
+    handleMouseMove(e, grid, cell) {
+        grid.selectionManager.updateSelection(cell.row, cell.col);
+    }
+
+    handleMouseUp(e, grid, cell) {
+        grid.selectionManager.endSelection();
+    }
+}
+
+// 塗りつぶし選択ツール
+class FillSelectionTool extends BaseColorTool {
+    constructor() {
+        super('fillSelection');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        grid.selectionManager.startSelection(cell.row, cell.col);
+        grid.selectionManager.endSelection();
+    }
+}
+
+// 投げ縄選択ツール
+class LassoSelectionTool extends BaseTool {
+    constructor() {
+        super('lassoSelection');
+    }
+
+    handleMouseDown(e, grid, cell) {
+        grid.selectionManager.startSelection(cell.row, cell.col);
+    }
+
+    handleMouseMove(e, grid, cell) {
+        grid.selectionManager.updateSelection(cell.row, cell.col);
+    }
+
+    handleMouseUp(e, grid, cell) {
+        grid.selectionManager.endSelection();
+    }
+}
+
+//#endregion 選択ツール
+
+//#region スタンプ
+class StampTool extends BaseTool {
+    constructor() {
+        super('stamp');
+        this.stampData = null;
+    }
+
+    setStampData(data) {
+        this.stampData = data;
+    }
+
+    handleMouseDown(e, grid, cell) {
+        if (!this.stampData) return;
+
+        const stampRows = this.stampData.length;
+        const stampCols = this.stampData[0].length;
+        const startRow = cell.row - Math.floor(stampRows / 2);
+        const startCol = cell.col - Math.floor(stampCols / 2);
+
+        for (let i = 0; i < stampRows; i++) {
+            for (let j = 0; j < stampCols; j++) {
+                const gridRow = startRow + i;
+                const gridCol = startCol + j;
+                if (grid.isValidIndex(gridRow, gridCol)) {
+                    grid.setColorAtIndex(gridRow, gridCol, this.stampData[i][j]);
+                }
+            }
+        }
+    }
+}
+
+//#endregion スタンプ
+
+//#region DOM
 
 // DOMPickerTool クラスを定義
 class GridCanvasDOMPickerTool extends BaseTool {
@@ -319,295 +674,8 @@ class DOMPickerTool extends BaseTool {
     }
 }
 
-// ポイントツール
-class PointTool extends BaseTool {
-    constructor() {
-        super('point');
-    }
+//#endregion DOM
 
-    handleMouseDown(e, grid, cell) {
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());
-    }
-
-    // マウスムーブとマウスアップは特に動作しない
-    handleMouseMove(e, grid, cell) {}
-    handleMouseUp(e, grid, cell) {}
-}
-
-// ペンツール
-class PenTool extends BaseTool {
-    constructor() {
-        super('pen');
-    }
-
-    handleMouseDown(e, grid, cell) {        
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
-    }
-
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
-            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
-                grid.drawLine(grid.lastCell, cell);
-                grid.lastCell = cell;                
-            }
-        }
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.isDrawing = false;
-    }
-}
-
-// 消しゴムツール
-class EraserTool extends BaseTool {
-    constructor() {
-        super('eraser', new Color(255, 255, 255, 0));
-    }
-
-    handleMouseDown(e, grid, cell) {        
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
-    }
-
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
-            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
-                grid.drawLine(grid.lastCell, cell);
-                grid.lastCell = cell;                
-            }
-        }
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.isDrawing = false;
-    }
-}
-
-// 線ツール
-class LineTool extends BaseTool {
-    constructor() {
-        super('line');
-        this.startCell = null;
-    }
-
-    init(){
-        this.startCell = null;
-    }
-
-    handleMouseDown(e, grid, cell) {
-        if (!this.startCell) {
-            this.startCell = cell;
-        } else {
-            grid.drawLine(this.startCell, cell);
-            this.startCell = null;            
-        }
-    }
-}
-
-// 塗りつぶしツール
-class FillTool extends BaseTool {
-    constructor() {
-        super('fill');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        this.fill(grid, cell.row, cell.col);                
-    }
-
-    fill(grid, row, col) {
-        const targetColor = grid.getColorAtIndex(row, col);
-        const newColor = grid.toolManager.getCurrentColor();
-        const stack = [[row, col]];
-
-        while (stack.length > 0) {
-            const [r, c] = stack.pop();
-            if (r < 0 || r >= grid.rowCount || c < 0 || c >= grid.colCount) continue;
-            if (!grid.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
-
-            grid.setColorAtIndex(r, c, newColor);
-
-            stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
-        }
-
-        //grid.draw();
-    }    
-}
-
-// スポイトツール
-class EyedropperTool extends BaseTool {
-    constructor() {
-        super('eyedropper');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        const pickedColor = grid.getColorAtIndex(cell.row, cell.col);
-        if (pickedColor) {
-            this.setColor(pickedColor);
-            // ToolManagerの現在の色を更新
-            // スポイト自体がツールなので、この色はスポイトにセットされる。
-            grid.toolManager.setCurrentColor(pickedColor);
-            // カラーピッカーの表示を更新（もしあれば）
-            this.updateColorPicker(pickedColor);
-        }
-    }
-
-    // マウスムーブとマウスアップは特に動作しない
-    handleMouseMove(e, grid, cell) {}
-    handleMouseUp(e, grid, cell) {}
-
-    // カラーピッカーの表示を更新するメソッド
-    updateColorPicker(color) {
-        const colorPicker = document.getElementById('colorPicker');
-        if (colorPicker) {
-            colorPicker.value = colorToHex(color);
-        }
-    }
-}
-
-
-// // スポイトツールの実装
-// class Eyedropper extends Tool {
-//     constructor() {
-//         super('eyedropper');
-//     }
-
-//     use(grid, x, y) {
-//         const color = grid.getColorAtIndex(y, x);
-//         if (color) {
-//             ToolManager.getInstance().setCurrentColor(color);
-//             ToolManager.getInstance().updateCurrentToolDisplay();
-//         }
-//     }
-// }
-
-
-//#region 選択ツール
-
-// 選択ツール
-// class SelectionTool extends BaseTool {
-//     constructor() {
-//         super('selection');
-//     }
-
-//     handleMouseDown(grid, cell) {
-//         grid.selectionManager.startSelection(cell.row, cell.col);
-//         grid.draw();
-//     }
-
-//     handleMouseMove(grid, cell) {
-//         if (grid.selectionManager.isSelecting) {
-//             grid.selectionManager.updateSelection(cell.row, cell.col);
-//             grid.draw();
-//         }
-//     }
-
-//     handleMouseUp(grid, cell) {
-//         grid.selectionManager.endSelection();
-//         grid.draw();
-//     }
-// }
-
-
-// 矩形選択ツール
-class RectangleSelectionTool extends BaseTool {
-    constructor() {
-        super('rectangleSelection');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-    }
-
-    handleMouseMove(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.selectionManager.endSelection();
-    }
-}
-
-// 個別セル選択ツール
-class IndividualSelectionTool extends BaseTool {
-    constructor() {
-        super('individualSelection');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-    }
-
-    handleMouseMove(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.selectionManager.endSelection();
-    }
-}
-
-// 塗りつぶし選択ツール
-class FillSelectionTool extends BaseTool {
-    constructor() {
-        super('fillSelection');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-        grid.selectionManager.endSelection();
-    }
-}
-
-// 投げ縄選択ツール
-class LassoSelectionTool extends BaseTool {
-    constructor() {
-        super('lassoSelection');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-    }
-
-    handleMouseMove(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.selectionManager.endSelection();
-    }
-}
-
-//#endregion 選択ツール
-
-// StampTool class
-class StampTool extends BaseTool {
-    constructor() {
-        super('stamp');
-        this.stampData = null;
-    }
-
-    setStampData(data) {
-        this.stampData = data;
-    }
-
-    handleMouseDown(e, grid, cell) {
-        if (!this.stampData) return;
-
-        const stampRows = this.stampData.length;
-        const stampCols = this.stampData[0].length;
-        const startRow = cell.row - Math.floor(stampRows / 2);
-        const startCol = cell.col - Math.floor(stampCols / 2);
-
-        for (let i = 0; i < stampRows; i++) {
-            for (let j = 0; j < stampCols; j++) {
-                const gridRow = startRow + i;
-                const gridCol = startCol + j;
-                if (grid.isValidIndex(gridRow, gridCol)) {
-                    grid.setColorAtIndex(gridRow, gridCol, this.stampData[i][j]);
-                }
-            }
-        }
-    }
-}
 
 // RectPen tool
 class RectPen extends BaseTool {
@@ -943,8 +1011,6 @@ class FilterPen extends BaseTool {
     }
 }
 
-
-
 //#region View
 
 // 虫眼鏡ツール
@@ -1213,7 +1279,6 @@ class ToolManager {
         this.tools = {
             point: new PointTool(),
 
-
             pen: new PenTool(),
             eraser: new EraserTool(),
             line: new LineTool(),
@@ -1270,7 +1335,7 @@ class ToolManager {
     //ハンドラでやってもよいが、拡張考えるならマネージャー
     updateToolButtonStates() {
         const currentTool = this.getCurrentTool().name;
-        document.querySelectorAll('.tool-btn').forEach(button => {
+        document.querySelectorAll('.toolSelectButton').forEach(button => {
             const toolName = button.dataset.tool;
             button.classList.toggle('active', toolName === currentTool);
         });
@@ -1279,22 +1344,100 @@ class ToolManager {
 
     updateCurrentToolDisplay() {
         const toolName = this.currentTool.name;
-        const color = this.currentTool.getColor();
-        const toolInfoElement = document.getElementById('currentToolInfo');
-        
+        const describe = this.currentTool.describe;
+
+        let color = null;
         let colorDisplay = '';
-        if (color) {
-            colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
-            if (color.a !== undefined) {
-                colorDisplay += `, A: ${color.a}`;
+        if(this.currentTool instanceof BaseColorTool){
+            color = this.currentTool.getColor();
+            if (color) {
+                colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
+                if (color.a !== undefined) {
+                    colorDisplay += `, A: ${color.a}`;
+                }
             }
         }
 
+        const toolInfoElement = document.getElementById('currentToolInfo');
+        
+        // toolInfoElement.innerHTML = `
+        //     <strong>Current Tool:</strong> ${toolName}<br>
+        //     <strong>Describe:</strong> ${describe}<br>
+        //     <strong>Color:</strong> ${colorDisplay}
+        //     <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
+        // `;
+
+        // toolInfoElement.innerHTML = `
+        //     <strong>Current Tool:</strong> ${toolName}<br>
+        //     <strong>Describe:</strong> ${describe}<br>
+        //     <strong>Color:</strong> ${colorDisplay}
+        //     <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
+        //     <select id="leftClickMethod">
+        //         <option value="default">Default Left Click</option>
+        //         <option value="custom1">Custom Left Click 1</option>
+        //         <option value="custom2">Custom Left Click 2</option>
+        //     </select>
+        //     <select id="rightClickMethod">
+        //         <option value="default">Default Right Click</option>
+        //         <option value="custom1">Custom Right Click 1</option>
+        //         <option value="custom2">Custom Right Click 2</option>
+        //     </select>
+        // `;        
+
+        // this.setupMethodSelectors();
+
+        const leftOptions = this.createOptionsList(this.currentTool.functions, 'left');
+        const rightOptions = this.createOptionsList(this.currentTool.functions, 'right');
+
         toolInfoElement.innerHTML = `
             <strong>Current Tool:</strong> ${toolName}<br>
+            <strong>Describe:</strong> ${describe}<br>
             <strong>Color:</strong> ${colorDisplay}
             <div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>
+            <select id="leftClickMethod">
+                ${leftOptions}
+            </select>
+            <select id="rightClickMethod">
+                ${rightOptions}
+            </select>
         `;
+
+        this.setupMethodSelectors();        
+    }    
+
+    // setupMethodSelectors() {
+    //     const leftSelector = document.getElementById('leftClickMethod');
+    //     const rightSelector = document.getElementById('rightClickMethod');
+    
+    //     leftSelector.addEventListener('change', (e) => {
+    //         const method = this.getMethodFromSelection(e.target.value, 'left');
+    //         this.currentTool.setLeftDownMethod(method);
+    //     });
+    
+    //     rightSelector.addEventListener('change', (e) => {
+    //         const method = this.getMethodFromSelection(e.target.value, 'right');
+    //         this.currentTool.setRightDownMethod(method);
+    //     });
+    // }
+
+    createOptionsList(functions, clickType) {
+        return Object.keys(functions)
+            .filter(key => key.toLowerCase().includes(clickType))
+            .map(key => `<option value="${key}">${key}</option>`)
+            .join('');
+    }
+
+    setupMethodSelectors() {
+        const leftSelector = document.getElementById('leftClickMethod');
+        const rightSelector = document.getElementById('rightClickMethod');
+
+        leftSelector.addEventListener('change', (e) => {
+            this.currentTool.setLeftDownMethod(e.target.value);
+        });
+
+        rightSelector.addEventListener('change', (e) => {
+            this.currentTool.setRightDownMethod(e.target.value);
+        });
     }    
 
 }

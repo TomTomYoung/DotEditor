@@ -1047,7 +1047,7 @@ function initHandler(){
 
     //#endregion Transform
 
-    document.querySelectorAll('.tool-btn').forEach(btn => {
+    document.querySelectorAll('.toolSelectButton').forEach(btn => {
         btn.addEventListener('click', (event) => {
             const clickedButton = event.currentTarget;
             //カスタムデータ属性
