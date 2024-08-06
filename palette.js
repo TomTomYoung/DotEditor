@@ -83,6 +83,8 @@ class Palette {
 
         this.toolManager = ToolManager.getInstance();
 
+        //このキャンバス自体はイベントを発火できないので注意
+        //DOMキャンバスからイベントを転送すること
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
         this.canvas.height = height;
@@ -97,7 +99,11 @@ class Palette {
 
         this.isSquareCell = true;
 
+        //実Canvasにだけ登録しても意味ない
+        //DOM Canvas側に登録すること
+        //現状DOM Canvas側からイベントを転送してきてるので動く
         this.canvas.addEventListener('click', this.handleClick.bind(this));
+        this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
     }
 
 
@@ -319,6 +325,13 @@ class Palette {
 
     //#region handle
     
+    //DOMパレットにイベントリスナを登録し、そこから転送しないと機能しない
+    handleContextMenu(e) {
+        e.preventDefault();  // コンテキストメニューの表示を防ぐ
+        return false;
+    }
+
+    //DOMパレットにイベントリスナを登録し、そこから転送しないと機能しない
     handleClick(x, y) {
         const col = Math.floor(x / this.cellWidth);
         const row = Math.floor(y / this.cellHeight);
@@ -496,6 +509,8 @@ class PaletteManager {
                 // クリックイベントをPaletteオブジェクトに渡す
                 palette.handleClick(x, y);
             });
+
+            domCanvas.addEventListener('contextmenu', (e) => palette.handleContextMenu(e));
         });
     }
 

@@ -51,6 +51,7 @@ class Grid {
         this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
         this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
         this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
+        this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
     }    
 
     //#region props
@@ -326,6 +327,11 @@ class Grid {
     //#endregion
 
     //#region handle
+
+    handleContextMenu(e) {
+        e.preventDefault();  // コンテキストメニューの表示を防ぐ
+        return false;
+    }
 
     //#region Viewなし
 
