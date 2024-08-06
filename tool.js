@@ -9,23 +9,53 @@ class BaseTool {
         this.describe = '';
         this.functions = {};
         this.actionTypes = null;
-        this.actionMethods = {
-            leftClick: null,
-            rightClick: null,
-            leftMove: null,
-            rightMove: null,
-            leftDrag: null,
-            rightDrag: null,
-            leftOver: null,
-            rightOver: null,
-            //wheelScroll: null,  // ホイールスクロール用
-            wheelScrollUp: null,    // ホイール上スクロール用
-            wheelScrollDown: null,   // ホイール下スクロール用
-            wheelClick: null,    // ホイールクリック用
-            wheelDragStart: null,  // ホイールドラッグ開始
-            wheelDrag: null,       // ホイールドラッグ中
-            wheelDragEnd: null     // ホイールドラッグ終了            
-        };        
+        // this.actionMethods = {
+        //     leftClick: null,
+        //     rightClick: null,
+        //     leftMove: null,
+        //     rightMove: null,
+        //     leftDrag: null,
+        //     rightDrag: null,
+        //     leftOver: null,
+        //     rightOver: null,
+        //     //wheelScroll: null,  // ホイールスクロール用
+        //     wheelScrollUp: null,    // ホイール上スクロール用
+        //     wheelScrollDown: null,   // ホイール下スクロール用
+        //     wheelClick: null,    // ホイールクリック用
+        //     wheelDragStart: null,  // ホイールドラッグ開始
+        //     wheelDrag: null,       // ホイールドラッグ中
+        //     wheelDragEnd: null     // ホイールドラッグ終了            
+        // };        
+
+        this.actionMethods = {};
+
+        const buttons = ['Left', 'Right', 'Wheel'];
+        const actions = ['Down', 'Up', 'Click', 'DoubleClick', 'Drag', 'DragStart', 'DragEnd', 'Move', 'Over', 'ScrollUp', 'ScrollDown'];
+        const modifiers = ['', 'Ctrl', 'Shift', 'Alt', 'CtrlShift', 'CtrlAlt', 'ShiftAlt', 'CtrlShiftAlt'];
+    
+        buttons.forEach(button => {
+            actions.forEach(action => {
+                modifiers.forEach(modifier => {
+                    const methodName = `${modifier}${button}${action}`;
+                    this.actionMethods[methodName] = null;
+                });
+            });
+        });
+    
+        // 特別なケース：Move と Over はボタンに依存しない
+        ['Move', 'Over'].forEach(action => {
+            modifiers.forEach(modifier => {
+                const methodName = `${modifier}${action}`;
+                this.actionMethods[methodName] = null;
+            });
+        });        
+
+        this.isDragging = false;
+        this.isWheelDragging = false;
+        this.lastClickTime = 0;
+        this.doubleClickDelay = 300; // ミリ秒      
+        this.mouseDownTime = 0;
+        this.mouseDownPosition = null;  
     }
 
     addFunction(name, func, description = '') {
@@ -66,6 +96,7 @@ class BaseTool {
 
     //#region handle
 
+    //#region botu
     // handleMouseDown(e, grid, cell) {
     //     //e.preventDefault();
     //     if (e.button === 0) {
@@ -154,56 +185,351 @@ class BaseTool {
     //     this.executeAction('wheelScroll', e, grid, cell);
     // }    
 
+    // handleMouseDown(e, grid, cell) {
+    //     if (e.button === 0) {
+    //         this.executeAction('leftClick', e, grid, cell);
+    //         this.isDragging = true;
+    //     } else if (e.button === 1) {  // ホイールクリック
+    //         this.executeAction('wheelClick', e, grid, cell);
+    //         this.isWheelDragging = true;
+    //         this.executeAction('wheelDragStart', e, grid, cell);
+    //     } else if (e.button === 2) {
+    //         this.executeAction('rightClick', e, grid, cell);
+    //         this.isDragging = true;
+    //     }
+    // }
+
+    // handleMouseMove(e, grid, cell) {
+    //     if (this.isDragging) {
+    //         if (e.buttons === 1) {  // 左ボタンドラッグ
+    //             this.executeAction('leftDrag', e, grid, cell);
+    //         } else if (e.buttons === 2) {  // 右ボタンドラッグ
+    //             this.executeAction('rightDrag', e, grid, cell);
+    //         }
+    //     } else if (this.isWheelDragging) {
+    //         this.executeAction('wheelDrag', e, grid, cell);
+    //     } else {
+    //         if (e.buttons === 0) {  // ボタンが押されていない場合
+    //             this.executeAction('leftOver', e, grid, cell);
+    //         }
+    //     }
+    // }
+
+    // handleMouseUp(e, grid, cell) {
+    //     if (e.button === 0) {
+    //         this.executeAction('leftMove', e, grid, cell);
+    //         this.isDragging = false;
+    //     } else if (e.button === 1) {  // ホイールボタン
+    //         this.executeAction('wheelDragEnd', e, grid, cell);
+    //         this.isWheelDragging = false;
+    //     } else if (e.button === 2) {
+    //         this.executeAction('rightMove', e, grid, cell);
+    //         this.isDragging = false;
+    //     }
+    // }
+
+    // handleWheel(e, grid, cell) {
+    //     if (e.deltaY < 0) {
+    //         this.executeAction('wheelScrollUp', e, grid, cell);
+    //     } else {
+    //         this.executeAction('wheelScrollDown', e, grid, cell);
+    //     }
+    // }
+    //#endregion botu
+
+    // handleMouseDown(e, grid, cell) {
+    //     const currentTime = new Date().getTime();
+    //     const isDoubleClick = (currentTime - this.lastClickTime) < this.doubleClickDelay;
+    //     this.lastClickTime = currentTime;
+
+    //     const modifier = this.getModifierKey(e);
+
+    //     if (e.button === 0) {
+    //         if (isDoubleClick) {
+    //             this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
+    //         } else {
+    //             this.executeAction(`${modifier}LeftDown`, e, grid, cell);
+    //         }
+    //         this.isDragging = true;
+    //     } else if (e.button === 1) {
+    //         if (isDoubleClick) {
+    //             this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
+    //         } else {
+    //             this.executeAction(`${modifier}WheelDown`, e, grid, cell);
+    //         }
+    //         this.isWheelDragging = true;
+    //         this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
+    //     } else if (e.button === 2) {
+    //         if (isDoubleClick) {
+    //             this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
+    //         } else {
+    //             this.executeAction(`${modifier}RightDown`, e, grid, cell);
+    //         }
+    //         this.isDragging = true;
+    //     }
+    // }
+
+    //#region 仕様
+    // 現在の仕様を言語化すると以下のようになります：
+
+    // 1. マウス操作の基本イベント:
+    //    - MouseDown: ボタンが押された瞬間
+    //    - MouseMove: マウスが動いている間
+    //    - MouseUp: ボタンが離された瞬間
+    //    - Wheel: マウスホイールが回転した時
+    
+    // 2. マウスボタンの種類:
+    //    - 左ボタン (button === 0)
+    //    - 中ボタン/ホイール (button === 1)
+    //    - 右ボタン (button === 2)
+    
+    // 3. 特殊なイベント:
+    //    - Click: MouseDownとMouseUpが短時間・短距離で行われた場合
+    //    - DoubleClick: 二回連続のClickが短時間で行われた場合
+    //    - Drag: MouseDownの後、一定以上の距離を移動してMouseUpした場合
+    //    - DragStart: ドラッグ開始時（ホイールのみ）
+    //    - DragEnd: ドラッグ終了時（ホイールのみ）
+    
+    // 4. モディファイアキーの対応:
+    //    - Ctrl, Shift, Alt, およびそれらの組み合わせに対応
+    
+    // 5. イベントの発火順序:
+    //    - MouseDown時: [Modifier]ButtonDown
+    //    - MouseMove時: 
+    //      - ドラッグ中: [Modifier]ButtonDrag
+    //      - 非ドラッグ時: [Modifier]Move
+    //    - MouseUp時: 
+    //      - [Modifier]ButtonUp
+    //      - クリックと判定された場合: [Modifier]ButtonClick または [Modifier]ButtonDoubleClick
+    //      - ホイールの場合: [Modifier]WheelDragEnd（ドラッグ終了時）
+    
+    // 6. クリックとドラッグの判定:
+    //    - 時間閾値（200ミリ秒）と距離閾値（5ピクセル）を用いて判定
+    //    - これらの閾値以内のMouseUp操作をクリックと判定
+    
+    // 7. ダブルクリックの判定:
+    //    - 前回のクリックからの経過時間がdoubleClickDelay以内の場合、ダブルクリックと判定
+    
+    // 8. ホイールスクロール:
+    //    - 上方向と下方向のスクロールを区別
+    
+    // この仕様により、マウス操作の細かな違いを区別し、様々な操作に対して個別の処理を行うことが可能になっています。
+    //#endregion 仕様
+
     handleMouseDown(e, grid, cell) {
+        const currentTime = new Date().getTime();
+        this.mouseDownTime = currentTime;
+        this.mouseDownPosition = { x: e.clientX, y: e.clientY };
+
+        const modifier = this.getModifierKey(e);
+
         if (e.button === 0) {
-            this.executeAction('leftClick', e, grid, cell);
+            this.executeAction(`${modifier}LeftDown`, e, grid, cell);
             this.isDragging = true;
-        } else if (e.button === 1) {  // ホイールクリック
-            this.executeAction('wheelClick', e, grid, cell);
+        } else if (e.button === 1) {
+            this.executeAction(`${modifier}WheelDown`, e, grid, cell);
             this.isWheelDragging = true;
-            this.executeAction('wheelDragStart', e, grid, cell);
+            this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
         } else if (e.button === 2) {
-            this.executeAction('rightClick', e, grid, cell);
+            this.executeAction(`${modifier}RightDown`, e, grid, cell);
             this.isDragging = true;
         }
-    }
+    }    
 
     handleMouseMove(e, grid, cell) {
+        const modifier = this.getModifierKey(e);
+
         if (this.isDragging) {
-            if (e.buttons === 1) {  // 左ボタンドラッグ
-                this.executeAction('leftDrag', e, grid, cell);
-            } else if (e.buttons === 2) {  // 右ボタンドラッグ
-                this.executeAction('rightDrag', e, grid, cell);
+            if (e.buttons === 1) {
+                this.executeAction(`${modifier}LeftDrag`, e, grid, cell);
+            } else if (e.buttons === 2) {
+                this.executeAction(`${modifier}RightDrag`, e, grid, cell);
             }
         } else if (this.isWheelDragging) {
-            this.executeAction('wheelDrag', e, grid, cell);
+            this.executeAction(`${modifier}WheelDrag`, e, grid, cell);
         } else {
-            if (e.buttons === 0) {  // ボタンが押されていない場合
-                this.executeAction('leftOver', e, grid, cell);
+            if (e.buttons === 0) {
+                this.executeAction(`${modifier}Move`, e, grid, cell);
             }
         }
     }
 
+    // handleMouseUp(e, grid, cell) {
+    //     const modifier = this.getModifierKey(e);
+
+    //     if (e.button === 0) {
+    //         this.executeAction(`${modifier}LeftUp`, e, grid, cell);
+    //         this.isDragging = false;
+    //     } else if (e.button === 1) {
+    //         this.executeAction(`${modifier}WheelUp`, e, grid, cell);
+    //         this.isWheelDragging = false;
+    //         this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
+    //     } else if (e.button === 2) {
+    //         this.executeAction(`${modifier}RightUp`, e, grid, cell);
+    //         this.isDragging = false;
+    //     }
+    // }
+
+    // handleMouseUp(e, grid, cell) {
+    //     const currentTime = new Date().getTime();
+    //     const timeDiff = currentTime - this.mouseDownTime;
+    //     const modifier = this.getModifierKey(e);
+
+    //     // クリックとドラッグを区別するための閾値（例：200ミリ秒）
+    //     const clickThreshold = 200;
+
+    //     // マウスの移動距離を計算
+    //     const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
+    //     const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
+    //     const distanceThreshold = 5; // ピクセル単位の閾値
+
+    //     const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
+
+    //     if (e.button === 0) {
+    //         this.executeAction(`${modifier}LeftUp`, e, grid, cell);
+
+    //         console.log("up");
+    //         console.log("isClick:"+isClick);
+    //         console.log("timeDiff:"+timeDiff);
+    //         console.log("this.doubleClickDelay:"+this.doubleClickDelay);
+
+    //         if (isClick) {
+
+    //             console.log("isClick:"+isClick);
+    //             console.log("timeDiff < this.doubleClickDelay:"+(timeDiff < this.doubleClickDelay));
+
+    //             if (timeDiff < this.doubleClickDelay) {
+
+    //                 console.log("doubleclick");
+            
+    //                 this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
+    //             } else {
+            
+    //                 console.log("click");
+            
+    //                 this.executeAction(`${modifier}LeftClick`, e, grid, cell);
+    //             }
+    //         }
+    //         this.isDragging = false;
+    //     } else if (e.button === 1) {
+    //         this.executeAction(`${modifier}WheelUp`, e, grid, cell);
+    //         if (isClick) {
+    //             if (timeDiff < this.doubleClickDelay) {
+    //                 this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
+    //             } else {
+    //                 this.executeAction(`${modifier}WheelClick`, e, grid, cell);
+    //             }
+    //         }
+    //         this.isWheelDragging = false;
+    //         this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
+    //     } else if (e.button === 2) {
+    //         this.executeAction(`${modifier}RightUp`, e, grid, cell);
+    //         if (isClick) {
+    //             if (timeDiff < this.doubleClickDelay) {
+    //                 this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
+    //             } else {
+    //                 this.executeAction(`${modifier}RightClick`, e, grid, cell);
+    //             }
+    //         }
+    //         this.isDragging = false;
+    //     }
+
+    //     this.mouseDownTime = 0;
+    //     this.mouseDownPosition = null;
+    // }
+
     handleMouseUp(e, grid, cell) {
+        const currentTime = new Date().getTime();
+        const timeDiff = currentTime - this.mouseDownTime;
+        const modifier = this.getModifierKey(e);
+
+        const clickThreshold = 200;
+        const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
+        const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
+        const distanceThreshold = 5;
+
+        const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
+
         if (e.button === 0) {
-            this.executeAction('leftMove', e, grid, cell);
+            this.executeAction(`${modifier}LeftUp`, e, grid, cell);
+
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    //console.log("doubleclick");
+                    this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
+                    this.lastClickTime = 0; // ダブルクリック後はリセット
+                } else {
+                    //console.log("click");
+                    this.executeAction(`${modifier}LeftClick`, e, grid, cell);
+                    this.lastClickTime = currentTime;
+                }
+            }
             this.isDragging = false;
-        } else if (e.button === 1) {  // ホイールボタン
-            this.executeAction('wheelDragEnd', e, grid, cell);
+        } else if (e.button === 1) {
+            this.executeAction(`${modifier}WheelUp`, e, grid, cell);
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    //console.log("wheel doubleclick");
+                    this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
+                    this.lastClickTime = 0;
+                } else {
+                    //console.log("wheel click");
+                    this.executeAction(`${modifier}WheelClick`, e, grid, cell);
+                    this.lastClickTime = currentTime;
+                }
+            }
             this.isWheelDragging = false;
+            this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
         } else if (e.button === 2) {
-            this.executeAction('rightMove', e, grid, cell);
+            this.executeAction(`${modifier}RightUp`, e, grid, cell);
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    //console.log("right doubleclick");
+                    this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
+                    this.lastClickTime = 0;
+                } else {
+                    //console.log("right click");
+                    this.executeAction(`${modifier}RightClick`, e, grid, cell);
+                    this.lastClickTime = currentTime;
+                }
+            }
             this.isDragging = false;
+        }
+
+        this.mouseDownTime = 0;
+        this.mouseDownPosition = null;
+    }    
+
+    handleWheel(e, grid, cell) {
+
+        //ここまできてる
+        console.log("handleWheel");
+
+        const modifier = this.getModifierKey(e);
+
+        if (e.deltaY < 0) {
+            this.executeAction(`${modifier}WheelScrollUp`, e, grid, cell);
+        } else {
+            this.executeAction(`${modifier}WheelScrollDown`, e, grid, cell);
         }
     }
 
-    handleWheel(e, grid, cell) {
-        if (e.deltaY < 0) {
-            this.executeAction('wheelScrollUp', e, grid, cell);
-        } else {
-            this.executeAction('wheelScrollDown', e, grid, cell);
-        }
-    }
+    getModifierKey(e) {
+        if (e.ctrlKey && e.shiftKey && e.altKey) return 'CtrlShiftAlt';
+        if (e.ctrlKey && e.shiftKey) return 'CtrlShift';
+        if (e.ctrlKey && e.altKey) return 'CtrlAlt';
+        if (e.shiftKey && e.altKey) return 'ShiftAlt';
+        if (e.ctrlKey) return 'Ctrl';
+        if (e.shiftKey) return 'Shift';
+        if (e.altKey) return 'Alt';
+        return '';
+    }    
 
     //#endregion handle
 }
@@ -1205,115 +1531,155 @@ class ZoomTool extends BaseTool {
     constructor() {
         super('zoom');
         this.zoomFactor = 1.1;
-        this.addFunction('zoomIn', this.zoomIn.bind(this), 'Zoom in');
-        this.addFunction('zoomOut', this.zoomOut.bind(this), 'Zoom out');
+        this.actionTypes = ['LeftClick','RightClick','WheelScrollUp','WheelScrollDown'];
+        // this.addFunction('zoomIn', ToolFunctions.zoomIn.bind(this), 'Zoom in');
+        // this.addFunction('zoomOut', ToolFunctions.zoomOut.bind(this), 'Zoom out');
     }
 
     init() {
-        this.setActionMethod('leftClick', 'zoomIn');
-        this.setActionMethod('rightClick', 'zoomOut');
-        this.setActionMethod('wheelScrollUp', 'zoomIn');
-        this.setActionMethod('wheelScrollDown', 'zoomOut');
+        this.initFunctions();
     }
 
-    zoomIn(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
-        const rect = grid.canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-        viewManager.zoom(this.zoomFactor, mouseX, mouseY);
-        viewManager.updateViewportInfo();
+    initFunctions(){
+        this.setActionMethod('LeftClick', 'zoomIn');
+        this.setActionMethod('RightClick', 'zoomOut');
+        this.setActionMethod('WheelScrollUp', 'zoomIn');
+        this.setActionMethod('WheelScrollDown', 'zoomOut');        
     }
 
-    zoomOut(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
-        const rect = grid.canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-        viewManager.zoom(1 / this.zoomFactor, mouseX, mouseY);
-        viewManager.updateViewportInfo();
-    }
+    // zoomIn(e, grid, cell) {
+    //     const viewManager = ViewManager.getInstance(grid);
+    //     const rect = grid.canvas.getBoundingClientRect();
+    //     const mouseX = e.clientX - rect.left;
+    //     const mouseY = e.clientY - rect.top;
+    //     viewManager.zoom(this.zoomFactor, mouseX, mouseY);
+    //     viewManager.updateViewportInfo();
+    // }
+
+    // zoomOut(e, grid, cell) {
+    //     const viewManager = ViewManager.getInstance(grid);
+    //     const rect = grid.canvas.getBoundingClientRect();
+    //     const mouseX = e.clientX - rect.left;
+    //     const mouseY = e.clientY - rect.top;
+    //     viewManager.zoom(1 / this.zoomFactor, mouseX, mouseY);
+    //     viewManager.updateViewportInfo();
+    // }
 
     setZoomFactor(factor) {
         if (factor > 1) {
-            this.zoomFactor = factor;
+            ToolFunctions.zoomFactor = factor;
         }
     }    
+
+    initZoomFactor(){
+        ToolFunctions.zoomFactor = 1.1;
+    }
 }
 
 class PanTool extends BaseTool {
     constructor() {
         super('pan');
-        this.isPanning = false;
-        this.lastClientX = null;
-        this.lastClientY = null;
+        this.actionTypes = ['LeftDown','LeftDrag','LeftUp','WheelDragStart', 'WheelDrag', 'WheelDragEnd'];
     }
 
-    handleMouseDown(e, grid, cell) {
-        this.isPanning = true;
-        this.lastClientX = e.clientX;
-        this.lastClientY = e.clientY;
-    }
-
-    handleMouseMove(e, grid, cell) {
-        if (!this.isPanning) return;
-
-        const viewManager = ViewManager.getInstance(grid);
-        const dx = e.clientX - this.lastClientX;
-        const dy = e.clientY - this.lastClientY;
-
-        // ViewManager のスケールを考慮してパン量を調整
-        const scaledDx = dx / viewManager.viewport.scale;
-        const scaledDy = dy / viewManager.viewport.scale;
-
-        viewManager.pan(-scaledDx, -scaledDy);
-        viewManager.updateViewportInfo();
-
-        this.lastClientX = e.clientX;
-        this.lastClientY = e.clientY;
-
-        // grid.draw(); // グリッドを再描画
-    }
-
-    handleMouseUp(e, grid, cell) {
-        this.isPanning = false;
-        this.lastClientX = null;
-        this.lastClientY = null;
+    init() {
+        this.setActionMethod('LeftDown', 'startPan');
+        this.setActionMethod('LeftDrag', 'pan');
+        this.setActionMethod('LeftUp', 'endPan');
+        this.setActionMethod('WheelDragStart', 'startPan');
+        this.setActionMethod('WheelDrag', 'pan');
+        this.setActionMethod('WheelDragEnd', 'endPan');
     }
 }
 
 class RotationTool extends BaseTool {
     constructor() {
         super('rotation');
-        this.startAngle = 0;
+        this.actionTypes = ['WheelScrollUp', 'LeftDragStart', 'LeftDrag', 'LeftDragEnd'];
     }
 
-    handleMouseDown(e, grid, cell) {
-        const rect = grid.canvas.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        this.startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    }
-
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
-            const rect = grid.canvas.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-            const rotationAngle = currentAngle - this.startAngle;
-            
-            viewManager.rotate(rotationAngle);
-            viewManager.updateViewportInfo();
-            
-            this.startAngle = currentAngle;
-        }
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.isDrawing = false;
+    init() {
+        this.setActionMethod('LeftDragStart', 'startRotate');
+        this.setActionMethod('LeftDrag', 'rotate');
+        this.setActionMethod('LeftDragEnd', 'endRotate');
+        this.setActionMethod('WheelScrollUp', 'wheelRotate')
     }
 }
+
+
+// class PanTool extends BaseTool {
+//     constructor() {
+//         super('pan');
+//         this.isPanning = false;
+//         this.lastClientX = null;
+//         this.lastClientY = null;
+//     }
+
+//     handleMouseDown(e, grid, cell) {
+//         this.isPanning = true;
+//         this.lastClientX = e.clientX;
+//         this.lastClientY = e.clientY;
+//     }
+
+//     handleMouseMove(e, grid, cell) {
+//         if (!this.isPanning) return;
+
+//         const viewManager = ViewManager.getInstance(grid);
+//         const dx = e.clientX - this.lastClientX;
+//         const dy = e.clientY - this.lastClientY;
+
+//         // ViewManager のスケールを考慮してパン量を調整
+//         const scaledDx = dx / viewManager.viewport.scale;
+//         const scaledDy = dy / viewManager.viewport.scale;
+
+//         viewManager.pan(-scaledDx, -scaledDy);
+//         viewManager.updateViewportInfo();
+
+//         this.lastClientX = e.clientX;
+//         this.lastClientY = e.clientY;
+
+//         // grid.draw(); // グリッドを再描画
+//     }
+
+//     handleMouseUp(e, grid, cell) {
+//         this.isPanning = false;
+//         this.lastClientX = null;
+//         this.lastClientY = null;
+//     }
+// }
+
+// class RotationTool extends BaseTool {
+//     constructor() {
+//         super('rotation');
+//         this.startAngle = 0;
+//     }
+
+//     handleMouseDown(e, grid, cell) {
+//         const rect = grid.canvas.getBoundingClientRect();
+//         const centerX = rect.left + rect.width / 2;
+//         const centerY = rect.top + rect.height / 2;
+//         this.startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+//     }
+
+//     handleMouseMove(e, grid, cell) {
+//         if (grid.isDrawing) {
+//             const rect = grid.canvas.getBoundingClientRect();
+//             const centerX = rect.left + rect.width / 2;
+//             const centerY = rect.top + rect.height / 2;
+//             const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+//             const rotationAngle = currentAngle - this.startAngle;
+            
+//             viewManager.rotate(rotationAngle);
+//             viewManager.updateViewportInfo();
+            
+//             this.startAngle = currentAngle;
+//         }
+//     }
+
+//     handleMouseUp(e, grid, cell) {
+//         grid.isDrawing = false;
+//     }
+// }
 
 //#endregion View
 
@@ -1492,32 +1858,75 @@ class ToolManager {
         this.setupMethodSelectors(this.currentTool);        
     }    
 
-    createOptionsList(tool) {
+    // createOptionsList(tool) {
+    //     const options = [];
+        
+    //     // デフォルトのオプションを追加
+    //     options.push(`<option value="">Select a method</option>`);
+
+    //     // ツール固有の関数を追加
+    //     for (const [name, func] of Object.entries(tool.functions)) {
+    //         options.push(`<option value="${name}">${name} - ${func.description}</option>`);
+    //     }
+        
+    //     // グローバル関数を追加
+    //     for (const [name, func] of Object.entries(this.globalFunctions)) {
+    //         options.push(`<option value="${name}">${name} - ${func.description} (Global)</option>`);
+    //     }
+        
+    //     return options.join('');
+    // }//createOptionsList
+
+    createOptionsList(tool, actionType) {
         const options = [];
         
         // デフォルトのオプションを追加
         options.push(`<option value="">Select a method</option>`);
-
+    
+        const currentMethod = tool.actionMethods[actionType];
+    
         // ツール固有の関数を追加
         for (const [name, func] of Object.entries(tool.functions)) {
-            options.push(`<option value="${name}">${name} - ${func.description}</option>`);
+            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
+            options.push(`<option value="${name}" ${selected}>${name} - ${func.description}</option>`);
         }
         
         // グローバル関数を追加
         for (const [name, func] of Object.entries(this.globalFunctions)) {
-            options.push(`<option value="${name}">${name} - ${func.description} (Global)</option>`);
+            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
+            options.push(`<option value="${name}" ${selected}>${name} - ${func.description} (Global)</option>`);
         }
         
         return options.join('');
-    }//createOptionsList
+    }    
+
+    // setupMethodSelectors(tool) {
+        
+    //     //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
+        
+    //     const actionTypes = tool.actionTypes;
+    //     if(!actionTypes){return;}
+
+    //     actionTypes.forEach(actionType => {
+    //         const selector = document.getElementById(`${actionType}Method`);
+    //         if (selector) {
+    //             selector.innerHTML = this.createOptionsList(tool, actionType);
+                
+    //             selector.addEventListener('change', (e) => {
+    //                 if (e.target.value) {
+    //                     tool.setActionMethod(actionType, e.target.value);
+    //                 } else {
+    //                     tool.setActionMethod(actionType, null); // メソッドをクリア
+    //                 }
+    //             });
+    //         }
+    //     });        
+    // }//setupMethodSelectors
 
     setupMethodSelectors(tool) {
-        
-        //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
-        
         const actionTypes = tool.actionTypes;
-        if(!actionTypes){return;}
-
+        if(!actionTypes) return;
+    
         actionTypes.forEach(actionType => {
             const selector = document.getElementById(`${actionType}Method`);
             if (selector) {
@@ -1537,6 +1946,14 @@ class ToolManager {
 }
 
 class ToolFunctions {
+
+    static rotationSensitivity = 0.01;
+    static rotationSnapAngle = Math.PI / 12;
+    static lastX = 0;
+    static lastY = 0;
+    static startAngle = 0;
+    static zoomFactor = 1.1;
+
     static startPan(e, grid, cell) {
         ToolFunctions.lastX = e.clientX;
         ToolFunctions.lastY = e.clientY;
@@ -1561,7 +1978,7 @@ class ToolFunctions {
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        viewManager.zoom(1.1, mouseX, mouseY);
+        viewManager.zoom(ToolFunctions.zoomFactor, mouseX, mouseY);
         viewManager.updateViewportInfo();
     }
 
@@ -1570,7 +1987,7 @@ class ToolFunctions {
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        viewManager.zoom(1 / 1.1, mouseX, mouseY);
+        viewManager.zoom(1 / ToolFunctions.zoomFactor, mouseX, mouseY);
         viewManager.updateViewportInfo();
     }
 
@@ -1598,10 +2015,27 @@ class ToolFunctions {
     static endRotate(e, grid, cell) {
         // 回転操作終了時の処理（必要であれば）
     }
-}
 
-ToolFunctions.lastX = 0;
-ToolFunctions.lastY = 0;
-ToolFunctions.startAngle = 0;
+    static wheelRotate(e, grid, cell) {
+        e.preventDefault(); // デフォルトのスクロール動作を防止
+        const viewManager = ViewManager.getInstance(grid);
+        
+        let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;
+        
+        // Shiftキーが押されている場合、スナップを適用
+        if (e.shiftKey) {
+            rotationAngle = Math.round(rotationAngle / ToolFunctions.rotationSnapAngle) * ToolFunctions.rotationSnapAngle;
+        }
+        
+        viewManager.rotate(rotationAngle);
+        viewManager.updateViewportInfo();
+    }    
+}//ToolFunctions
+
+
+// ToolFunctions.lastX = 0;
+// ToolFunctions.lastY = 0;
+// ToolFunctions.startAngle = 0;
+// ToolFunctions.zoomFactor = 1.1;
 
 
