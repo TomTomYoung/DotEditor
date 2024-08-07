@@ -552,7 +552,6 @@ class BaseColorTool extends BaseTool{
     }    
 }
 
-
 //#region Color
 
 // ポイントツール
@@ -760,6 +759,7 @@ class EyedropperTool extends BaseTool {
 
 
 // 矩形選択ツール
+
 class RectangleSelectionTool extends BaseTool {
     constructor() {
         super('rectangleSelection');
@@ -1543,6 +1543,10 @@ class ZoomTool extends BaseTool {
     }
 
     initFunctions(){
+
+        //1.ToolManagerにGlobalFunctionとして関数を登録する
+        //2.actionTypes ツールに可能なアクション・操作を設定する
+        //3.アクションと関数を接続する
         this.setActionMethod('LeftClick', 'zoomIn');
         this.setActionMethod('RightClick', 'zoomOut');
         this.setActionMethod('WheelScrollUp', 'zoomIn');
@@ -1604,7 +1608,8 @@ class RotationTool extends BaseTool {
         this.setActionMethod('LeftDragStart', 'startRotate');
         this.setActionMethod('LeftDrag', 'rotate');
         this.setActionMethod('LeftDragEnd', 'endRotate');
-        this.setActionMethod('WheelScrollUp', 'wheelRotate')
+        this.setActionMethod('WheelScrollUp', 'wheelUpRotate')
+        this.setActionMethod('WheelScrollDown', 'wheelDownRotate')
     }
 }
 
@@ -1709,252 +1714,19 @@ class ToolFunction {
     }
 }
 
-class ToolManager {
-    constructor() {
-        if (ToolManager.instance) {
-            return ToolManager.instance;
-        }
-        
-        this.tools = {
-            point: new PointTool(),
 
-            pen: new PenTool(),
-            eraser: new EraserTool(),
-            line: new LineTool(),
-            fill: new FillTool(),            
-            eyedropper: new EyedropperTool(),
-
-            rectangleSelection: new RectangleSelectionTool(),
-            individualSelection: new IndividualSelectionTool(),
-            fillSelection: new FillSelectionTool(),
-            lassoSelection: new LassoSelectionTool(),        
-            stamp: new StampTool(),
-            
-            zoom: new ZoomTool(),
-            pan: new PanTool(),
-            rotate: new RotationTool(),
-
-            domPicker: new DOMPickerTool()
-        };
-        this.currentTool = this.tools.pen;
-        this.globalFunctions = {};
-        this.initGlobalFunctions();
-        ToolManager.instance = this;
-    }
-
-    static getInstance() {
-        if (!ToolManager.instance) {
-            ToolManager.instance = new ToolManager();
-        }
-        return ToolManager.instance;
-    }
-
-    initGlobalFunctions(){        
-        // 既存のパン関連の関数登録
-        this.registerGlobalFunction('startPan', ToolFunctions.startPan, 'Start panning');
-        this.registerGlobalFunction('pan', ToolFunctions.pan, 'Pan the view');
-        this.registerGlobalFunction('endPan', ToolFunctions.endPan, 'End panning');
-
-        // ズーム関連の関数登録
-        this.registerGlobalFunction('zoomIn', ToolFunctions.zoomIn, 'Zoom in');
-        this.registerGlobalFunction('zoomOut', ToolFunctions.zoomOut, 'Zoom out');
-
-        // 回転関連の関数登録
-        this.registerGlobalFunction('startRotate', ToolFunctions.startRotate, 'Start rotating');
-        this.registerGlobalFunction('rotate', ToolFunctions.rotate, 'Rotate the view');
-        this.registerGlobalFunction('endRotate', ToolFunctions.endRotate, 'End rotating');            
-    }
-
-    registerGlobalFunction(name, func, description = '') {
-        this.globalFunctions[name] = new ToolFunction(name, func, description);
-    }
-
-    getGlobalFunction(name) {
-        return this.globalFunctions[name];
-    }    
-
-    registerTool(tool) {
-        this.tools[tool.name] = tool;
-    }
-
-    getTool(name) {
-        return this.tools[name];
-    }
-    
-    //#region get/set
-    setCurrentTool(toolName) {
-        if (this.tools[toolName]) {
-            this.currentTool.finalize();
-            this.tools[toolName].init();
-            this.currentTool = this.tools[toolName];
-        }
-    }
-
-    getCurrentTool() {
-        return this.currentTool;
-    }
-
-    setCurrentColor(color) {
-        this.currentTool.setColor(color);
-    }
-
-    getCurrentColor() {
-        return this.currentTool.getColor();
-    }
-
-    //#endregion get/set
-
-    //ハンドラでやってもよいが、拡張考えるならマネージャー
-    updateToolButtonStates() {
-        const currentTool = this.getCurrentTool().name;
-        document.querySelectorAll('.toolSelectButton').forEach(button => {
-            const toolName = button.dataset.tool;
-            button.classList.toggle('active', toolName === currentTool);
-        });
-        this.updateCurrentToolDisplay();
-    }    
-
-    updateCurrentToolDisplay() {
-        const toolInfoElement = document.getElementById('currentToolInfo');
-        const toolName = this.currentTool.name;
-        const describe = this.currentTool.describe;
-
-        let color = null;
-        let colorDisplay = '';
-        if(this.currentTool instanceof BaseColorTool){
-            color = this.currentTool.getColor();
-            if (color) {
-                colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
-                if (color.a !== undefined) {
-                    colorDisplay += `, A: ${color.a}`;
-                }
-            }
-        }                
-
-        let html = `
-            <strong>Current Tool:</strong> ${toolName}<br>
-            <strong>Description:</strong> ${describe}<br>
-            `;
-        
-        if(colorDisplay){
-            html += `<strong>Color:</strong> ${colorDisplay}`;
-        }
-        if(color){
-            html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
-        }
-
-        //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
-        const actionTypes = this.currentTool.actionTypes;
-        if(actionTypes){
-            actionTypes.forEach(actionType => {
-                html += `
-                    <div>
-                        <label for="${actionType}Method">${actionType}:</label>
-                        <select id="${actionType}Method"></select>
-                    </div>
-                `;
-            });
-        }
-
-        toolInfoElement.innerHTML = html;
-        this.setupMethodSelectors(this.currentTool);        
-    }    
-
-    // createOptionsList(tool) {
-    //     const options = [];
-        
-    //     // デフォルトのオプションを追加
-    //     options.push(`<option value="">Select a method</option>`);
-
-    //     // ツール固有の関数を追加
-    //     for (const [name, func] of Object.entries(tool.functions)) {
-    //         options.push(`<option value="${name}">${name} - ${func.description}</option>`);
-    //     }
-        
-    //     // グローバル関数を追加
-    //     for (const [name, func] of Object.entries(this.globalFunctions)) {
-    //         options.push(`<option value="${name}">${name} - ${func.description} (Global)</option>`);
-    //     }
-        
-    //     return options.join('');
-    // }//createOptionsList
-
-    createOptionsList(tool, actionType) {
-        const options = [];
-        
-        // デフォルトのオプションを追加
-        options.push(`<option value="">Select a method</option>`);
-    
-        const currentMethod = tool.actionMethods[actionType];
-    
-        // ツール固有の関数を追加
-        for (const [name, func] of Object.entries(tool.functions)) {
-            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
-            options.push(`<option value="${name}" ${selected}>${name} - ${func.description}</option>`);
-        }
-        
-        // グローバル関数を追加
-        for (const [name, func] of Object.entries(this.globalFunctions)) {
-            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
-            options.push(`<option value="${name}" ${selected}>${name} - ${func.description} (Global)</option>`);
-        }
-        
-        return options.join('');
-    }    
-
-    // setupMethodSelectors(tool) {
-        
-    //     //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
-        
-    //     const actionTypes = tool.actionTypes;
-    //     if(!actionTypes){return;}
-
-    //     actionTypes.forEach(actionType => {
-    //         const selector = document.getElementById(`${actionType}Method`);
-    //         if (selector) {
-    //             selector.innerHTML = this.createOptionsList(tool, actionType);
-                
-    //             selector.addEventListener('change', (e) => {
-    //                 if (e.target.value) {
-    //                     tool.setActionMethod(actionType, e.target.value);
-    //                 } else {
-    //                     tool.setActionMethod(actionType, null); // メソッドをクリア
-    //                 }
-    //             });
-    //         }
-    //     });        
-    // }//setupMethodSelectors
-
-    setupMethodSelectors(tool) {
-        const actionTypes = tool.actionTypes;
-        if(!actionTypes) return;
-    
-        actionTypes.forEach(actionType => {
-            const selector = document.getElementById(`${actionType}Method`);
-            if (selector) {
-                selector.innerHTML = this.createOptionsList(tool, actionType);
-                
-                selector.addEventListener('change', (e) => {
-                    if (e.target.value) {
-                        tool.setActionMethod(actionType, e.target.value);
-                    } else {
-                        tool.setActionMethod(actionType, null); // メソッドをクリア
-                    }
-                });
-            }
-        });        
-    }//setupMethodSelectors
-
-}
 
 class ToolFunctions {
 
-    static rotationSensitivity = 0.01;
-    static rotationSnapAngle = Math.PI / 12;
+
     static lastX = 0;
     static lastY = 0;
+    static zoomFactor = 1.2;
+    static panDistance = 20;
     static startAngle = 0;
-    static zoomFactor = 1.1;
+    static rotationSensitivity = 0.01;//コロコロ基準
+    static rotationSnapAngle = Math.PI / 12;//15度固定
+    
 
     static startPan(e, grid, cell) {
         ToolFunctions.lastX = e.clientX;
@@ -2018,23 +1790,30 @@ class ToolFunctions {
         // 回転操作終了時の処理（必要であれば）
     }
 
-    static wheelRotate(e, grid, cell) {
-
-        console.log('wheelRotate');
-        
+    static wheelUpRotate(e, grid, cell) {
         e.preventDefault(); // デフォルトのスクロール動作を防止
-        const viewManager = ViewManager.getInstance(grid);
-        
-        let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;
-        
+        const viewManager = ViewManager.getInstance(grid);        
+        let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;        
         // Shiftキーが押されている場合、スナップを適用
         if (e.shiftKey) {
             rotationAngle = Math.round(rotationAngle / ToolFunctions.rotationSnapAngle) * ToolFunctions.rotationSnapAngle;
-        }
-        
+        }        
         viewManager.rotate(rotationAngle);
         viewManager.updateViewportInfo();
-    }    
+    }  
+    static wheelDownRotate(e, grid, cell) {        
+        e.preventDefault(); // デフォルトのスクロール動作を防止
+        const viewManager = ViewManager.getInstance(grid);        
+        let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;        
+        // Shiftキーが押されている場合、スナップを適用
+        if (e.shiftKey) {
+            rotationAngle = Math.round(rotationAngle / ToolFunctions.rotationSnapAngle) * ToolFunctions.rotationSnapAngle;
+        }        
+        viewManager.rotate(-rotationAngle);
+        viewManager.updateViewportInfo();
+    }     
+    
+    
 }//ToolFunctions
 
 

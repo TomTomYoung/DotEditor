@@ -130,17 +130,15 @@ function initHandler(){
         viewManager.updateViewportInfo();
     });
 
-    // document.getElementById('zoomIn').addEventListener('click', () => {
-    //     viewManager.zoom(1.2, grid.width / 2, grid.height / 2);
-    //     viewManager.updateViewportInfo();
-    // });
-    // document.getElementById('zoomOut').addEventListener('click', () => {
-    //     viewManager.zoom(1 / 1.2, grid.width / 2, grid.height / 2);
-    //     viewManager.updateViewportInfo();
-    // });
 
+
+    //#region zoom
+    document.getElementById('zoomFactor').addEventListener('change', (e)=>{
+        const zoomFactor = parseFloat(e.target.value); 
+        ToolFunctions.zoomFactor = zoomFactor;
+    });
     document.getElementById('zoomIn').addEventListener('click', () => {
-        const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
+        const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);        
         viewManager.zoom(zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });
@@ -149,48 +147,36 @@ function initHandler(){
         viewManager.zoom(1 / zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });    
+    //#endregion zoom
 
+    //#region pan
+    document.getElementById('panDistance').addEventListener('change', (e)=>{
+        const panDistance = parseInt(e.target.value); 
+        ToolFunctions.panDistance = panDistance;
+    });
 
-
-    // document.getElementById('panLeft').addEventListener('click', () => {
-    //     viewManager.pan(-20, 0);
-    //     viewManager.updateViewportInfo();
-    // });
-    // document.getElementById('panRight').addEventListener('click', () => {
-    //     viewManager.pan(20, 0);
-    //     viewManager.updateViewportInfo();
-    // });
-    // document.getElementById('panUp').addEventListener('click', () => {
-    //     viewManager.pan(0, -20);
-    //     viewManager.updateViewportInfo();
-    // });
-    // document.getElementById('panDown').addEventListener('click', () => {
-    //     viewManager.pan(0, 20);
-    //     viewManager.updateViewportInfo();
-    // });
-
-    const panDistance = () => parseInt(document.getElementById('panDistance').value);
+    //const panDistance = () => parseInt(document.getElementById('panDistance').value);
 
     document.getElementById('panLeft').addEventListener('click', () => {
-        viewManager.pan(-panDistance(), 0);
+        viewManager.pan(-ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panRight').addEventListener('click', () => {
-        viewManager.pan(panDistance(), 0);
+        viewManager.pan(ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panUp').addEventListener('click', () => {
-        viewManager.pan(0, -panDistance());
+        viewManager.pan(0, -ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panDown').addEventListener('click', () => {
-        viewManager.pan(0, panDistance());
+        viewManager.pan(0, ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
-
+    //#endregion pan
 
     document.getElementById('resetView').addEventListener('click', () => {
         viewManager.reset();
