@@ -39,6 +39,9 @@ class ToolManager {
     }
 
     initGlobalFunctions(){        
+
+        this.registerGlobalFunction('pickColor', ToolFunctions.pickColor, 'Pick color from grid');
+
         // 既存のパン関連の関数登録
         this.registerGlobalFunction('startPan', ToolFunctions.startPan, 'Start panning');
         this.registerGlobalFunction('pan', ToolFunctions.pan, 'Pan the view');

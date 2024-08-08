@@ -340,6 +340,7 @@ class Palette {
             const selectedColor = this.colors[index];
             this.toolManager.setCurrentColor(selectedColor);
             document.getElementById('colorPicker').value = colorToHex(selectedColor);
+            toolManager.updateCurrentToolDisplay();
 
             // 色が選択されたことを通知するカスタムイベントを発火
             const event = new CustomEvent('colorSelected', { detail: selectedColor });
