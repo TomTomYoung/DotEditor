@@ -17,6 +17,7 @@
 
 let heldImage = null;
 let paletteManager = null;
+let inputManager = null;
 let toolManager = null;
 let layerManager = null;
 let grid = null;
@@ -120,6 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadScript('handler.js'),
 
         loadScript('gui.js'),
+        loadScript('inputManager.js'),
+        
 
         loadScript('tetris.js')
     ];
@@ -142,6 +145,7 @@ function init(){
 
     //#region Grid Layer
 
+    inputManager = InputManager.getInstance();
     layerManager = new LayerManager();
 
     // Initialize grid and palette
@@ -149,10 +153,13 @@ function init(){
     grid = new Grid(16, 16, 500, 500);
     //DOM Containerにgridインスタンスのキャンバスを格納する
     grid.appendTo(gridContainer);
-    grid.draw();
+    
 
     viewManager = ViewManager.getInstance(grid);
     transformManager = new TransformManager(grid);
+    
+
+    grid.draw();
 
     //レイヤーについてるボタンがgrid.drawするため、
     //先にgridが生成されている必要がある。
@@ -175,6 +182,7 @@ function init(){
 
     initHandler();
 
+   
     toolManager.updateToolButtonStates();
     viewManager.updateViewportInfo();
 
@@ -194,6 +202,12 @@ function init(){
 
     windowManager = WindowManager.getInstance();
     guiManager = GUIManager.getInstance();
+
+
+    
+    // InputManagerにグリッドとパレットを登録
+    inputManager.addTargetElement('grid', grid.canvas, 'grid');
+    inputManager.addTargetElement('palette', palette.canvas, 'palette');
 }
 
 </script>

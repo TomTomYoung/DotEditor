@@ -94,7 +94,11 @@
             /* border: 1px solid #000; */            
         }
 
-        #guiControls{}
+        #guiControls{
+            display: flex;
+            flex-direction: column;
+            text-align: center;            
+        }
         #inputControls{}
 
         #stringInput{

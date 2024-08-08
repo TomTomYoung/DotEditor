@@ -43,7 +43,11 @@ class Grid {
         this.history = [];
         this.historyIndex = -1;
 
-        this.setupEventListeners();
+        //this.setupEventListeners();
+
+        // InputManagerの初期化
+        this.inputManager = InputManager.getInstance();
+        this.inputManager.addTargetElement('grid', this.canvas, 'grid');
     }
 
     setupEventListeners() {
@@ -53,6 +57,14 @@ class Grid {
         this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
         this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
         this.canvas.addEventListener('wheel', this.handleWheel.bind(this)); 
+    }    
+
+    handleInput(action, e, cellCoordinate) {
+        const currentTool = this.toolManager.getCurrentTool();
+        if (currentTool && currentTool.actionMethods[action]) {
+            currentTool.actionMethods[action].execute(e, this, cellCoordinate);
+        }
+        this.draw();
     }    
 
     //#region props

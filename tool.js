@@ -28,35 +28,45 @@ class BaseTool {
         // };        
 
         this.actionMethods = {};
+        this.setupActionMethods();
 
-        const buttons = ['Left', 'Right', 'Wheel'];
-        const actions = ['Down', 'Up', 'Click', 'DoubleClick', 'Drag', 'DragStart', 'DragEnd', 'Move', 'Over', 'ScrollUp', 'ScrollDown'];
-        const modifiers = ['', 'Ctrl', 'Shift', 'Alt', 'CtrlShift', 'CtrlAlt', 'ShiftAlt', 'CtrlShiftAlt'];
+        // const buttons = ['Left', 'Right', 'Wheel'];
+        // const actions = ['Down', 'Up', 'Click', 'DoubleClick', 'Drag', 'DragStart', 'DragEnd', 'Move', 'Over', 'ScrollUp', 'ScrollDown'];
+        // const modifiers = ['', 'Ctrl', 'Shift', 'Alt', 'CtrlShift', 'CtrlAlt', 'ShiftAlt', 'CtrlShiftAlt'];
     
-        buttons.forEach(button => {
-            actions.forEach(action => {
-                modifiers.forEach(modifier => {
-                    const methodName = `${modifier}${button}${action}`;
-                    this.actionMethods[methodName] = null;
-                });
-            });
-        });
+        // buttons.forEach(button => {
+        //     actions.forEach(action => {
+        //         modifiers.forEach(modifier => {
+        //             const methodName = `${modifier}${button}${action}`;
+        //             this.actionMethods[methodName] = null;
+        //         });
+        //     });
+        // });
     
-        // 特別なケース：Move と Over はボタンに依存しない
-        ['Move', 'Over'].forEach(action => {
-            modifiers.forEach(modifier => {
-                const methodName = `${modifier}${action}`;
-                this.actionMethods[methodName] = null;
-            });
-        });        
+        // // 特別なケース：Move と Over はボタンに依存しない
+        // ['Move', 'Over'].forEach(action => {
+        //     modifiers.forEach(modifier => {
+        //         const methodName = `${modifier}${action}`;
+        //         this.actionMethods[methodName] = null;
+        //     });
+        // });        
 
-        this.isDragging = false;
-        this.isWheelDragging = false;
-        this.lastClickTime = 0;
-        this.doubleClickDelay = 300; // ミリ秒      
-        this.mouseDownTime = 0;
-        this.mouseDownPosition = null;  
+        // this.isDragging = false;
+        // this.isWheelDragging = false;
+        // this.lastClickTime = 0;
+        // this.doubleClickDelay = 300; // ミリ秒      
+        // this.mouseDownTime = 0;
+        // this.mouseDownPosition = null;  
     }
+
+    setupActionMethods() {
+        // 既存のハンドラメソッドをactionMethodsにマッピング
+        this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', this.handleMouseDown.bind(this));
+        this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
+        this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', this.handleMouseUp.bind(this));
+        this.actionMethods['LeftDrag'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
+        // 他の必要なアクションメソッドも同様にマッピング
+    }    
 
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
