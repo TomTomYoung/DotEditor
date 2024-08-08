@@ -1,6 +1,100 @@
 
 
 
+class IOManager {
+    constructor(grid) {
+        this.grid = grid;
+    }
+
+    // 画像出力
+    exportAsImage(scale = 1) {
+        const canvas = document.createElement('canvas');
+        canvas.width = this.grid.colCount * scale;
+        canvas.height = this.grid.rowCount * scale;
+        const ctx = canvas.getContext('2d');
+
+        this.grid.layerManager.layers.forEach(layer => {
+            if (layer.visible) {
+                for (let row = 0; row < this.grid.rowCount; row++) {
+                    for (let col = 0; col < this.grid.colCount; col++) {
+                        const color = layer.cells[row][col];
+                        ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+                        ctx.fillRect(col * scale, row * scale, scale, scale);
+                    }
+                }
+            }
+        });
+
+        return canvas.toDataURL();
+    }
+
+    // 画像入力
+    importImage(imageData, method = 'simple') {
+        // 画像データを解析してグリッドに適用するロジック
+        // methodに応じて異なる処理を行う（例：simple, average, dithering等）
+    }
+
+    // JSON形式でエクスポート
+    exportAsJson() {
+        const data = this.grid.layerManager.layers.map(layer => ({
+            name: layer.name,
+            visible: layer.visible,
+            cells: layer.cells.map(row => row.map(color => ({
+                r: color.r,
+                g: color.g,
+                b: color.b,
+                a: color.a
+            })))
+        }));
+        return JSON.stringify(data);
+    }
+
+    // JSON形式でインポート
+    importFromJson(jsonString) {
+        const data = JSON.parse(jsonString);
+        this.grid.layerManager.layers = data.map(layerData => {
+            const layer = new Layer(layerData.cells.length, layerData.cells[0].length, layerData.name);
+            layer.visible = layerData.visible;
+            layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
+                colorData.r,
+                colorData.g,
+                colorData.b,
+                colorData.a
+            )));
+            return layer;
+        });
+        this.grid.layerManager.currentLayerIndex = 0;
+        this.grid.draw();
+    }
+
+    // 16進数形式でエクスポート
+    exportAsHexArray() {
+        return JSON.stringify(this.grid.layerManager.getCurrentLayer().cells.flat().map(color => 
+            `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
+        ));
+    }
+
+    // 16進数形式でインポート
+    importFromHexArray(hexArray) {
+        const colors = JSON.parse(hexArray).map(hex => {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return new Color(r, g, b, 255);
+        });
+
+        const layer = this.grid.layerManager.getCurrentLayer();
+        for (let i = 0; i < colors.length && i < layer.cells.length * layer.cells[0].length; i++) {
+            const row = Math.floor(i / layer.cells[0].length);
+            const col = i % layer.cells[0].length;
+            layer.cells[row][col] = colors[i];
+        }
+        this.grid.draw();
+    }
+}
+
+
+
 
 //#region extract
 
