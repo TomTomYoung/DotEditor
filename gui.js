@@ -55,19 +55,7 @@ class GUIManager {
     }
 
     createWindowForElement(elementId, title) {
-
-        // const barHeight = 30;
-
-
-
         const element = document.getElementById(elementId);        
-
-
-        if(elementId==="initialGridContainer"){
-            console.log("ok");
-            console.log(element);
-        }
-
         if (element) {
             const rect = element.getBoundingClientRect();
             const window = this.windowManager.createWindow(

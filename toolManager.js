@@ -26,6 +26,7 @@ class ToolManager {
             domPicker: new DOMPickerTool()
         };
         this.currentTool = this.tools.pen;
+        this.currentTool.init();
         this.globalFunctions = {};
         this.initGlobalFunctions();
         ToolManager.instance = this;
@@ -40,7 +41,7 @@ class ToolManager {
 
     initGlobalFunctions(){        
 
-        this.registerGlobalFunction('pickColor', ToolFunctions.pickColor, 'Pick color from grid');
+        //this.registerGlobalFunction('pickColor', ToolFunctions.pickColor, 'Pick color from grid');
 
         // 既存のパン関連の関数登録
         this.registerGlobalFunction('startPan', ToolFunctions.startPan, 'Start panning');
@@ -90,7 +91,7 @@ class ToolManager {
     }
 
     setCurrentColor(color) {
-        this.currentTool.setColor(color);
+        this.currentTool.setCurrentColor(color);
     }
 
     getCurrentColor() {

@@ -25,23 +25,23 @@ class ToolFunctions {
     static rotationSnapAngle = Math.PI / 12;//15度固定
     
 
-    static pickColor(e, grid, cellCoordinate) {
+    // static pickColor(e, grid, cellCoordinate) {
 
-        const toolManager = new ToolManager();
-        const tool = toolManager.currentTool;
-        const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
+    //     const toolManager = new ToolManager();
+    //     const tool = toolManager.currentTool;
+    //     const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
 
-        // console.log("pickColor");
-        // //console.log("tool:"+tool);
-        // console.log(tool);
-        // console.log(tool.currentColor);
-        // console.log(color);
+    //     // console.log("pickColor");
+    //     // //console.log("tool:"+tool);
+    //     // console.log(tool);
+    //     // console.log(tool.currentColor);
+    //     // console.log(color);
         
-        if(tool){
-            tool.currentColor = color;
-            toolManager.updateCurrentToolDisplay();
-        }
-    }   
+    //     if(tool){
+    //         tool.currentColor = color;
+    //         toolManager.updateCurrentToolDisplay();
+    //     }
+    // }   
 
     static startPan(e, grid, cell) {
         ToolFunctions.lastX = e.clientX;

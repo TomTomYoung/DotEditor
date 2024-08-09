@@ -55,7 +55,7 @@ class BaseTool {
     }
 
     //#region handle
-    
+
     //#region 仕様
     // 現在の仕様を言語化すると以下のようになります：
 
@@ -254,15 +254,45 @@ class BaseColorTool extends BaseTool{
     constructor(name, color = new Color(0, 0, 0)) {
         super(name);
         this.currentColor = color;
+
+        //functions[]への登録
+        this.addFunction('putCurrentColor', this.putCurrentColor.bind(this), 'Set cell color to Curren Color');
+        this.addFunction('putBlack', this.putBlack.bind(this), 'Set cell color to black');
+        this.addFunction('putWhite', this.putWhite.bind(this), 'Set cell color to white');
+        this.addFunction('putTransparent', this.putTransparent.bind(this), 'Set cell color to transparent');
+        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');         
     }    
 
-    setColor(color) {
+    setCurrentColor(color) {
         this.currentColor = color;
     }
 
     getColor() {
         return this.currentColor;
     }    
+
+    putCurrentColor(e, grid, cellCoordinate){
+        //console.log("PointTool.putCurrentColor");
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
+    }
+
+    putBlack(e, grid, cellCoordinate) {
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
+    }
+
+    putWhite(e, grid, cellCoordinate) {
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
+    }
+
+    putTransparent(e, grid, cellCoordinate) {
+        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
+    }
+
+    pickColor(e, grid, cellCoordinate) {
+        const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
+        this.currentColor = color;
+        new ToolManager().updateCurrentToolDisplay();
+    }        
 }
 
 //#region Color
@@ -271,101 +301,74 @@ class BaseColorTool extends BaseTool{
 class PointTool extends BaseColorTool {
     constructor() {
         super('point');        
-        this.actionTypes = ['LeftClick', 'RightClick'];        
-
-        //functions[]への登録
-        this.addFunction('setCurrentColor', this.setCurrentColor.bind(this), 'Set cell color to Curren Color');
-        this.addFunction('setBlack', this.setBlack.bind(this), 'Set cell color to black');
-        this.addFunction('setWhite', this.setWhite.bind(this), 'Set cell color to white');
-        this.addFunction('setTransparent', this.setTransparent.bind(this), 'Set cell color to transparent');
-        //this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');           
+        this.actionTypes = ['LeftClick', 'RightClick'];                  
     }
 
     //Tool交換時setCurrentTool時に動く
     init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftClick', 'setCurrentColor');
+        this.setActionMethod('LeftClick', 'putCurrentColor');
         this.setActionMethod('RightClick', 'pickColor');
     }
-
-    setCurrentColor(e, grid, cellCoordinate){
-        
-        console.log("PointTool.setCurrentColor");
-        
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
-    }
-
-    setBlack(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
-    }
-
-    setWhite(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
-    }
-
-    setTransparent(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
-    }
-
-    // pickColor(e, grid, cellCoordinate) {
-    //     const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
-    //     this.currentColor = color;
-    // }    
-
-
-    // // マウスムーブとマウスアップは特に動作しない
-    // handleMouseMove(e, grid, cellCoordinate) {}
-    // handleMouseUp(e, grid, cellCoordinate) {}
 }
 
 // ペンツール
 class PenTool extends BaseColorTool {
-    constructor() {
-        super('pen');
+    constructor(name = 'pen', color = new Color(0, 0, 0)) {
+        super(name, color);
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
+
+        this.isDrawing = false;
+        this.lastCell = null;
+
+        //functions[]への登録
+        this.addFunction('startLine', this.startLine.bind(this), 'Line start');
+        this.addFunction('drawLine', this.drawLine.bind(this), 'Draw line');
+        this.addFunction('endLine', this.endLine.bind(this), 'Line end');
     }
 
-    handleMouseDown(e, grid, cell) {        
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
+     //Tool交換時setCurrentTool時に動く
+     init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'startLine');
+        this.setActionMethod('LeftDrag', 'drawLine');
+        this.setActionMethod('LeftUp', 'endLine');
+        this.setActionMethod('RightClick', 'pickColor');
+    }   
+
+    startLine(e, grid, cell) {     
+        grid.setColorAtIndex(cell.row, cell.col, this.getColor());       
+        this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
+        this.lastCell = cell; 
     }
 
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
-            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
-                grid.drawLine(grid.lastCell, cell);
-                grid.lastCell = cell;                
+    drawLine(e, grid, cell) {
+        if (this.isDrawing && this.lastCell) {
+            if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+                grid.drawLine(this.lastCell, cell);
+                this.lastCell = cell;                
             }
         }
     }
 
-    handleMouseUp(e, grid, cell) {
+    endLine(e, grid, cell) {
         grid.isDrawing = false;
+        this.lastCell = null;
     }
 }
 
 // 消しゴムツール
-class EraserTool extends BaseColorTool {
+class EraserTool extends PenTool {
     constructor() {
         super('eraser', new Color(255, 255, 255, 0));
-    }
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];    
 
-    handleMouseDown(e, grid, cell) {        
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());        
+        this.isDrawing = false;
+        this.lastCell = null;     
     }
-
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
-            if (cell.row !== grid.lastCell.row || cell.col !== grid.lastCell.col) {
-                grid.drawLine(grid.lastCell, cell);
-                grid.lastCell = cell;                
-            }
-        }
-    }
-
-    handleMouseUp(e, grid, cell) {
-        grid.isDrawing = false;
-    }
-}
+}//EraserTool
 
 // 線ツール
 class LineTool extends BaseColorTool {
@@ -428,7 +431,7 @@ class EyedropperTool extends BaseTool {
     handleMouseDown(e, grid, cell) {
         const pickedColor = grid.getColorAtIndex(cell.row, cell.col);
         if (pickedColor) {
-            this.setColor(pickedColor);
+            this.setCurrentColor(pickedColor);
             // ToolManagerの現在の色を更新
             // スポイト自体がツールなので、この色はスポイトにセットされる。
             grid.toolManager.setCurrentColor(pickedColor);
@@ -459,7 +462,7 @@ class EyedropperTool extends BaseTool {
 //     use(grid, x, y) {
 //         const color = grid.getColorAtIndex(y, x);
 //         if (color) {
-//             ToolManager.getInstance().setCurrentColor(color);
+//             ToolManager.getInstance().putCurrentColor(color);
 //             ToolManager.getInstance().updateCurrentToolDisplay();
 //         }
 //     }
