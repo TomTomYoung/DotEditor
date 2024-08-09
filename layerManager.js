@@ -833,10 +833,11 @@
 
 
 class LayerManager {
-    constructor() {
+    constructor(grid) {
         if (LayerManager.instance) {
             return LayerManager.instance;
         }
+        this.grid = grid;
         this.layers = [];
         this.currentLayer = null;
         this.currentLayerId = -1;
@@ -844,12 +845,12 @@ class LayerManager {
         LayerManager.instance = this;
     }
 
-    static getInstance() {
-        if (!LayerManager.instance) {
-            LayerManager.instance = new LayerManager();
-        }
-        return LayerManager.instance;
-    }
+    // static getInstance(grid) {
+    //     if (!LayerManager.instance) {
+    //         LayerManager.instance = new LayerManager();
+    //     }
+    //     return LayerManager.instance;
+    // }
 
     getCurrentLayer() {
         return this.currentLayer;

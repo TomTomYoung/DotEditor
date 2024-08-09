@@ -1055,6 +1055,12 @@ class Grid {
     }
 
     draw() {
+
+        // console.log("ok");
+        // console.log(this.ctx);
+        // console.log(this.viewManager);
+        // console.log(this.layerManager);
+        
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this.ctx);
 
@@ -1108,18 +1114,18 @@ class Grid {
 
     handleWheel(e) {
         e.preventDefault();
-        const viewManager = ViewManager.getInstance(this);
+        //const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const [x, y] = this.getRotatedCoordinates(e, rect, viewManager);
+        const [x, y] = this.getRotatedCoordinates(e, rect, this.viewManager);
         const cellCoordinate = this.getGridIndex(x, y);
 
         this.toolManager.getCurrentTool().handleWheel(e, this, cellCoordinate);
     }
 
     handleMouseDown(event) {
-        const viewManager = ViewManager.getInstance(this);
+        //const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
+        const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
         const cellCoordinate = this.getGridIndex(x, y);
 
         this.toolManager.getCurrentTool().handleMouseDown(event, this, cellCoordinate);
@@ -1127,9 +1133,9 @@ class Grid {
     }
 
     handleMouseMove(event) {
-        const viewManager = ViewManager.getInstance(this);
+        //const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
+        const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
         const cellCoordinate = this.getGridIndex(x, y);
 
         this.toolManager.getCurrentTool().handleMouseMove(event, this, cellCoordinate);
@@ -1137,9 +1143,9 @@ class Grid {
     }
 
     handleMouseUp(event) {
-        const viewManager = ViewManager.getInstance(this);
+        //const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
-        const [x, y] = this.getRotatedCoordinates(event, rect, viewManager);
+        const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
         const cellCoordinate = this.getGridIndex(x, y);
 
         this.toolManager.getCurrentTool().handleMouseUp(event, this, cellCoordinate);

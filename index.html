@@ -23,9 +23,9 @@ let gridManager = null;
 
 let paletteManager = null;
 let layerManager = null;
-let grid = null;
-let transformManager = null;
-let viewManager = null;
+// let grid = null;
+// let transformManager = null;
+// let viewManager = null;
 let windowManager = null;
 let guiManager = null;
 
@@ -111,6 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadScript('layer.js'),
         loadScript('layerManager.js'),
         loadScript('palette.js'),
+        loadScript('paletteManager.js'),
+
         loadScript('process.js'),
         loadScript('convolution.js'),        
         loadScript('shift.js'),
@@ -159,7 +161,7 @@ function createAndInitializeGrid(id, rowCount, colCount, width, height) {
     grid.layerManager.createLayer(rowCount, colCount, "Background");
 
     // InputManagerへの登録
-    inputManager.addTargetElement(grid.canvas.id, grid.canvas, 'grid');
+    inputManager.addTargetElement(grid.canvas.id, grid.canvas, 'grid', grid.viewManager);
 
     return grid;
 }
@@ -167,9 +169,12 @@ function createAndInitializeGrid(id, rowCount, colCount, width, height) {
 // 4. パレットの初期化
 function initializePalette() {
     const paletteManager = PaletteManager.getInstance();
-    const mainPalette = new Palette(5, 5, 200, 200);
-    paletteManager.addPalette('mainPalette', mainPalette);
-    return mainPalette;
+    // const mainPalette = new Palette(5, 5, 200, 200);
+    // paletteManager.addPalette('mainPalette', mainPalette);
+    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
+    paletteManager.setCurrentPalette(initialPaletteId);
+    paletteManager.updatePaletteDisplay();    
+    return paletteManager.getCurrentPalette();
 }
 
 function init(){
@@ -180,8 +185,12 @@ function init(){
 
 
     const mainGrid = createAndInitializeGrid('mainGrid', 20, 20, 400, 400);
-    const mainPalette = initializePalette();
+    const initialPalette = initializePalette();
 
+    //console.log(mainGrid);
+    const gridContainer = document.getElementById('gridContainer');
+    mainGrid.appendTo(gridContainer);
+    mainGrid.draw();
 
     //#region Grid Layer
 
@@ -224,7 +233,7 @@ function init(){
 
    
     toolManager.updateToolButtonStates();
-    viewManager.updateViewportInfo();
+    //viewManager.updateViewportInfo();
 
 
 
@@ -244,10 +253,12 @@ function init(){
     guiManager = GUIManager.getInstance();
 
 
+    //console.log(initialPalette);
     
     // InputManagerにグリッドとパレットを登録
-    inputManager.addTargetElement('grid', grid.canvas, 'grid');
-    inputManager.addTargetElement('palette', palette.canvas, 'palette');
+    inputManager.addTargetElement('grid', mainGrid.canvas, 'grid', mainGrid.viewManager);
+    inputManager.addTargetElement('palette', initialPalette.canvas, 'palette');
+    //mainGrid.draw();
 }
 
 </script>
