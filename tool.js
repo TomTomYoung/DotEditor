@@ -28,7 +28,8 @@ class BaseTool {
         // };        
 
         this.actionMethods = {};
-        this.setupActionMethods();
+        
+        //this.setupActionMethods();
 
         // const buttons = ['Left', 'Right', 'Wheel'];
         // const actions = ['Down', 'Up', 'Click', 'DoubleClick', 'Drag', 'DragStart', 'DragEnd', 'Move', 'Over', 'ScrollUp', 'ScrollDown'];
@@ -59,14 +60,43 @@ class BaseTool {
         // this.mouseDownPosition = null;  
     }
 
-    setupActionMethods() {
-        // 既存のハンドラメソッドをactionMethodsにマッピング
-        this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', this.handleMouseDown.bind(this));
-        this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
-        this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', this.handleMouseUp.bind(this));
-        this.actionMethods['LeftDrag'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
-        // 他の必要なアクションメソッドも同様にマッピング
-    }    
+    // setupActionMethods() {
+    //     // 既存のハンドラメソッドをactionMethodsにマッピング
+    //     this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', this.handleMouseDown.bind(this));
+    //     this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
+    //     this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', this.handleMouseUp.bind(this));
+    //     this.actionMethods['LeftDrag'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
+    //     // 他の必要なアクションメソッドも同様にマッピング        
+    // }    
+
+    // setupActionMethods() {
+    //     this.actionMethods['LeftDown'] = new ToolFunction('handleLeftDown', (e, grid, cellCoordinate) => {
+    //         this.handleLeftDown(e, grid, cellCoordinate);
+    //     });
+    //     this.actionMethods['LeftMove'] = new ToolFunction('handleLeftMove', (e, grid, cellCoordinate) => {
+    //         this.handleLeftMove(e, grid, cellCoordinate);
+    //     });
+    //     this.actionMethods['LeftUp'] = new ToolFunction('handleLeftUp', (e, grid, cellCoordinate) => {
+    //         this.handleLeftUp(e, grid, cellCoordinate);
+    //     });
+    //     this.actionMethods['LeftDrag'] = new ToolFunction('handleLeftDrag', (e, grid, cellCoordinate) => {
+    //         this.handleLeftDrag(e, grid, cellCoordinate);
+    //     });
+    //     // 他のアクションも同様に設定
+    // }    
+
+    // setupActionMethods() {
+    //     this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', (e, grid, cellCoordinate) => {
+    //         this.handleMouseDown(e, grid, cellCoordinate);
+    //     });
+    //     this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', (e, grid, cellCoordinate) => {
+    //         this.handleMouseMove(e, grid, cellCoordinate);
+    //     });
+    //     this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', (e, grid, cellCoordinate) => {
+    //         this.handleMouseUp(e, grid, cellCoordinate);
+    //     });
+    //     // 必要に応じて他のアクションも設定
+    // }    
 
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
@@ -89,6 +119,11 @@ class BaseTool {
     executeAction(action, e, grid, cellCoordinate) {
         const method = this.actionMethods[action];
         if (method) {
+            console.log("method");
+            console.log(method);
+            console.log("action");
+            console.log(action);            
+            
             method.execute(e, grid, cellCoordinate);
         }
     }    
@@ -461,6 +496,7 @@ class BaseTool {
         const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
 
         console.log("mouseUp");
+
         if (e.button === 0) {
             this.executeAction(`${modifier}LeftUp`, e, grid, cell);
 
@@ -591,6 +627,9 @@ class PointTool extends BaseColorTool {
     }
 
     setCurrentColor(e, grid, cellCoordinate){
+
+        console.log("PointTool.setCurrentColor");
+
         grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
     }
 

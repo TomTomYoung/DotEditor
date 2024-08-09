@@ -931,6 +931,8 @@ class Grid {
         this.canvas.addEventListener('wheel', this.handleWheel.bind(this)); 
     }
 
+    //#region get/set
+
     get width() { return this.canvas.width; }
     get height() { return this.canvas.height; }
 
@@ -951,38 +953,15 @@ class Grid {
     get gridWidth() { return this.cellWidth * this.colCount; }
     get gridHeight() { return this.cellHeight * this.rowCount; }
 
+    //#endregion get/set
+
     getGridIndex(x, y) {
         const col = Math.floor(x / this.cellWidth);
         const row = Math.floor(y / this.cellHeight);
         return { row, col };
     }
 
-    setColorAtIndex(row, col, color) {       
-        if (!this.isValidIndex(row, col)) return false;        
-        if (this.selectionManager.selection.size > 0 && !this.selectionManager.isSelected(row, col)) return false;
-        
-        const action = {
-            type: 'setColor',            
-            layerId: this.layerManager.currentLayerId,
-            row, col,
-            oldColor: this.layerManager.getCurrentLayer().cells[row][col],
-            newColor: color
-        };
-        this.addToHistory(action);
-        this.applyAction(action);
-        this.updateGridOutput();
-        return true;
-    }
 
-    getColorAtIndex(row, col) {
-        if (!this.isValidIndex(row, col)) return null;
-        return this.layerManager.getCurrentLayer().cells[row][col];
-    }
-
-    clearCells() {
-        this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
-        this.ctx.fillRect(0, 0, this.width, this.height);
-    }
 
     deleteSelection() {
         if (!this.selectionManager.selection) return;
@@ -996,6 +975,8 @@ class Grid {
     isValidIndex(row, col) {
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
     }
+
+    //#region History
 
     applyAction(action) {
         switch (action.type) {
@@ -1039,6 +1020,38 @@ class Grid {
         }
     }
 
+    //#endregion History
+
+    //#region draw
+    setColorAtIndex(row, col, color) {       
+        if (!this.isValidIndex(row, col)) return false;        
+        if (this.selectionManager.selection.size > 0 && !this.selectionManager.isSelected(row, col)) return false;
+        
+        console.log("grid.setColorAtIndex");
+
+        const action = {
+            type: 'setColor',            
+            layerId: this.layerManager.currentLayerId,
+            row, col,
+            oldColor: this.layerManager.getCurrentLayer().cells[row][col],
+            newColor: color
+        };
+        this.addToHistory(action);
+        this.applyAction(action);
+        this.updateGridOutput();
+        return true;
+    }
+
+    getColorAtIndex(row, col) {
+        if (!this.isValidIndex(row, col)) return null;
+        return this.layerManager.getCurrentLayer().cells[row][col];
+    }
+
+    clearCells() {
+        this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
+        this.ctx.fillRect(0, 0, this.width, this.height);
+    }    
+
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
@@ -1066,12 +1079,6 @@ class Grid {
     }
 
     draw() {
-
-        // console.log("ok");
-        // console.log(this.ctx);
-        // console.log(this.viewManager);
-        // console.log(this.layerManager);
-        
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this.ctx);
 
@@ -1117,6 +1124,9 @@ class Grid {
             }
         }
     }
+
+    //#endregion draw
+
 
     handleContextMenu(e) {
         e.preventDefault();

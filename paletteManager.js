@@ -1,9 +1,6 @@
 class PaletteManager {
 
     constructor() {
-
-        // console.log("ok");
-
         if (PaletteManager.instance) {
             return PaletteManager.instance;
         }
@@ -42,7 +39,7 @@ class PaletteManager {
         // const id = `palette_${this.nextId++}`;
         const newPalette = new Palette(rowCount, colCount, w, h);
         const id = newPalette.id;
-        
+
         //drawもやる
         newPalette.setColors(colors);
 
