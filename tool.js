@@ -78,7 +78,6 @@ class BaseColorTool extends BaseTool{
     }    
 
     putCurrentColor(e, grid, cellCoordinate){
-        //console.log("PointTool.putCurrentColor");
         grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
     }
 
@@ -112,6 +111,33 @@ class BaseColorTool extends BaseTool{
     
 }
 
+
+class BaseSelectionTool extends BaseTool{
+    constructor(name){
+        super(name);
+        //functions[]への登録
+        this.addFunction('addCell', this.addCell.bind(this), 'add cell to selection area');
+        this.addFunction('subCell', this.subCell.bind(this), 'sub cell from selection area');
+        this.addFunction('toggleCell', this.toggleCell.bind(this), 'toggle cell against selection area');        
+    }
+
+    addCell(e, grid, cellCoordinate){    
+        grid.selectionManager.addCell(cellCoordinate.row, cellCoordinate.col);
+        grid.drawSelectionOverlay();        
+    }
+
+    subCell(e, grid, cellCoordinate){     
+        grid.selectionManager.subCell(cellCoordinate.row, cellCoordinate.col);
+        grid.drawSelectionOverlay();
+    }
+
+    toggleCell(e, grid, cellCoordinate){     
+        grid.selectionManager.toggleCell(cellCoordinate.row, cellCoordinate.col);
+        grid.drawSelectionOverlay();
+    }
+
+}
+
 //#region Color
 
 // ポイントツール
@@ -127,6 +153,21 @@ class PointTool extends BaseColorTool {
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftClick', 'putCurrentColor');
         this.setActionMethod('RightClick', 'pickColor');
+    }
+}
+
+class PointSelectionTool extends BaseSelectionTool {
+    constructor() {
+        super('pointSelection');        
+        this.actionTypes = ['LeftClick', 'RightClick'];                  
+    }
+
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftClick', 'addCell');
+        this.setActionMethod('RightClick', 'subCell');
     }
 }
 
@@ -211,6 +252,8 @@ class EraserTool extends PenTool {
     }
 }//EraserTool
 
+
+// 2点クリック
 // 線ツール
 class LineTool extends BaseColorTool {
     constructor() {
@@ -302,6 +345,7 @@ class LineTool extends BaseColorTool {
     }
 }
 
+
 // 塗りつぶしツール
 class FillTool extends BaseColorTool {
     constructor() {
@@ -317,10 +361,6 @@ class FillTool extends BaseColorTool {
         this.setActionMethod('LeftDown', 'fill');        
         this.setActionMethod('RightClick', 'pickColor');
     }         
-
-    // handleMouseDown(e, grid, cell) {
-    //     this.fill(grid, cell.row, cell.col);                
-    // }
 
     fill(e, grid, cell) {
         const row = cell.row;
@@ -370,8 +410,6 @@ class EyedropperTool extends BaseColorTool {
 
 //#region 選択ツール
 
-
-
 // 矩形選択ツール
 
 class RectangleSelectionTool extends BaseTool {
@@ -404,19 +442,6 @@ class RectangleSelectionTool extends BaseTool {
     endSelection(e, grid, cell) {
         grid.selectionManager.endSelection();
     }
-
-    // handleMouseDown(e, grid, cell) {
-    //     grid.selectionManager.startSelection(cell.row, cell.col);
-    // }
-
-    // handleMouseMove(e, grid, cell) {
-    //     grid.selectionManager.updateSelection(cell.row, cell.col);
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     grid.selectionManager.endSelection();
-    // }
-
 }
 
 // 個別セル選択ツール
@@ -439,21 +464,7 @@ class IndividualSelectionTool extends BaseTool {
         grid.selectionManager.setSelectionMode('individual');
         grid.selectionManager.startSelection(cell.row, cell.col);
     }
-
-    // handleMouseDown(e, grid, cell) {
-    //     grid.selectionManager.startSelection(cell.row, cell.col);
-    // }
-
-    // handleMouseMove(e, grid, cell) {
-    //     grid.selectionManager.updateSelection(cell.row, cell.col);
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     grid.selectionManager.endSelection();
-    // }
 }
-
-
 
 // 投げ縄選択ツール
 class LassoSelectionTool extends BaseTool {
@@ -805,15 +816,56 @@ class DOMPickerTool extends BaseTool {
 
 //#endregion DOM
 
+class DragGeoTool extends BaseColorTool {
+    constructor(name) {
+        super(name);
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
+        this.isDragging = false;
+        this.startCell = null;        
+
+        //functions[]への登録
+        this.addFunction('startDrag', this.startDrag.bind(this), 'drag start');        
+        //this.addFunction('endDrag', this.endDrag.bind(this), 'drag end');            
+    }    
+     //Tool交換時setCurrentTool時に動く
+     init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'startDrag');        
+        //this.setActionMethod('LeftUp', 'endDrag');
+        this.setActionMethod('RightClick', 'pickColor');
+    }       
+
+    startDrag(e, grid, cell) {
+        this.isDragging = true;
+        this.startCell = cell;        
+    }
+
+    // updateDrag(e, grid, cell) {
+    // }
+
+    // endDrag(e, grid, cell) {
+    //     this.isDragging = false;
+    //     this.startCell = null;   
+    // }
+
+}
+
 
 // RectPen tool
-class RectPen extends BaseTool {
+class RectPen extends BaseColorTool {
     constructor() {
         super('rectPen');
         this.width = 3;
         this.height = 3;
         this.origin = { x: 0, y: 0 };
-        this.mode = 'fill'; // 'fill' or 'outline'
+        //this.mode = 'fill'; // 'fill' or 'outline'
+
+
+        //functions[]への登録
+        this.addFunction('penStart', this.penStart.bind(this), 'pen start');
+        this.addFunction('penDraw', this.penDraw.bind(this), 'pen draw');
+        this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');        
     }
 
     handleMouseDown(e, grid, cell) {
@@ -830,7 +882,7 @@ class RectPen extends BaseTool {
                 if (this.mode === 'fill' || 
                     y === startY || y === startY + this.height - 1 || 
                     x === startX || x === startX + this.width - 1) {
-                    grid.setColorAtIndex(y, x, this.getColor());
+                    grid.setColorAtIndex(y, x, this.getCurrentColor());
                 }
             }
         }
@@ -859,12 +911,12 @@ class CirclePen extends BaseTool {
         while (x >= y) {
             if (this.mode === 'fill') {
                 for (let i = -x; i <= x; i++) {
-                    grid.setColorAtIndex(this.origin.y + y, this.origin.x + i, this.getColor());
-                    grid.setColorAtIndex(this.origin.y - y, this.origin.x + i, this.getColor());
+                    grid.setColorAtIndex(this.origin.y + y, this.origin.x + i, this.getCurrentColor());
+                    grid.setColorAtIndex(this.origin.y - y, this.origin.x + i, this.getCurrentColor());
                 }
                 for (let i = -y; i <= y; i++) {
-                    grid.setColorAtIndex(this.origin.y + i, this.origin.x + x, this.getColor());
-                    grid.setColorAtIndex(this.origin.y + i, this.origin.x - x, this.getColor());
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x + x, this.getCurrentColor());
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x - x, this.getCurrentColor());
                 }
             } else {
                 this.setPixel(grid, this.origin.x + x, this.origin.y + y);
@@ -887,7 +939,7 @@ class CirclePen extends BaseTool {
     }
 
     setPixel(grid, x, y) {
-        grid.setColorAtIndex(y, x, this.getColor());
+        grid.setColorAtIndex(y, x, this.getCurrentColor());
     }
 }
 
@@ -944,7 +996,7 @@ class DRectPen extends BaseTool {
                 if (this.mode === 'fill' || 
                     row === minRow || row === maxRow || 
                     col === minCol || col === maxCol) {
-                    grid.setColorAtIndex(row, col, this.getColor());
+                    grid.setColorAtIndex(row, col, this.getCurrentColor());
                 }
             }
         }
@@ -1010,12 +1062,12 @@ class DCirclePen extends BaseTool {
         while (x >= y) {
             if (this.mode === 'fill') {
                 for (let i = -x; i <= x; i++) {
-                    grid.setColorAtIndex(this.centerCell.row + y, this.centerCell.col + i, this.getColor());
-                    grid.setColorAtIndex(this.centerCell.row - y, this.centerCell.col + i, this.getColor());
+                    grid.setColorAtIndex(this.centerCell.row + y, this.centerCell.col + i, this.getCurrentColor());
+                    grid.setColorAtIndex(this.centerCell.row - y, this.centerCell.col + i, this.getCurrentColor());
                 }
                 for (let i = -y; i <= y; i++) {
-                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col + x, this.getColor());
-                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col - x, this.getColor());
+                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col + x, this.getCurrentColor());
+                    grid.setColorAtIndex(this.centerCell.row + i, this.centerCell.col - x, this.getCurrentColor());
                 }
             } else {
                 this.setPixel(grid, this.centerCell.col + x, this.centerCell.row + y);
@@ -1038,7 +1090,7 @@ class DCirclePen extends BaseTool {
     }
 
     setPixel(grid, x, y) {
-        grid.setColorAtIndex(y, x, this.getColor());
+        grid.setColorAtIndex(y, x, this.getCurrentColor());
     }
 }
 

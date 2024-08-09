@@ -13,6 +13,8 @@ class ToolManager {
             fill: new FillTool(),            
             eyedropper: new EyedropperTool(),
 
+            pointSelection: new PointSelectionTool(),
+
             rectangleSelection: new RectangleSelectionTool(),
             individualSelection: new IndividualSelectionTool(),
             fillSelection: new FillSelectionTool(),
@@ -95,7 +97,7 @@ class ToolManager {
     }
 
     getCurrentColor() {
-        return this.currentTool.getColor();
+        return this.currentTool.getCurrentColor();
     }
 
     //#endregion get/set
@@ -118,7 +120,7 @@ class ToolManager {
         let color = null;
         let colorDisplay = '';
         if(this.currentTool instanceof BaseColorTool){
-            color = this.currentTool.getColor();
+            color = this.currentTool.getCurrentColor();
             if (color) {
                 colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
                 if (color.a !== undefined) {
