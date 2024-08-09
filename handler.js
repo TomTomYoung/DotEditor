@@ -45,6 +45,7 @@ function initHandler(){
     document.getElementById('colorPicker').addEventListener('input', (event) => {
         const newColor = hexToColor(event.target.value);
         toolManager.setCurrentColor(newColor);
+        toolManager.updateCurrentToolDisplay();
     });
 
     document.getElementById('undoBtn').addEventListener('click', () => grid.undo());

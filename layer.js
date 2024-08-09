@@ -10,6 +10,13 @@ class Layer {
         this.visible = true;
         this.opacity = 1;
         this.locked = false;
+
+        this.rowCount = rowCount;
+        this.colCount = colCount;
+    }
+
+    clear(){
+        this.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
     }
 }
 

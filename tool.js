@@ -54,200 +54,6 @@ class BaseTool {
         //終了時
     }
 
-    //#region handle
-
-    //#region 仕様
-    // 現在の仕様を言語化すると以下のようになります：
-
-    // 1. マウス操作の基本イベント:
-    //    - MouseDown: ボタンが押された瞬間
-    //    - MouseMove: マウスが動いている間
-    //    - MouseUp: ボタンが離された瞬間
-    //    - Wheel: マウスホイールが回転した時
-    
-    // 2. マウスボタンの種類:
-    //    - 左ボタン (button === 0)
-    //    - 中ボタン/ホイール (button === 1)
-    //    - 右ボタン (button === 2)
-    
-    // 3. 特殊なイベント:
-    //    - Click: MouseDownとMouseUpが短時間・短距離で行われた場合
-    //    - DoubleClick: 二回連続のClickが短時間で行われた場合
-    //    - Drag: MouseDownの後、一定以上の距離を移動してMouseUpした場合
-    //    - DragStart: ドラッグ開始時（ホイールのみ）
-    //    - DragEnd: ドラッグ終了時（ホイールのみ）
-    
-    // 4. モディファイアキーの対応:
-    //    - Ctrl, Shift, Alt, およびそれらの組み合わせに対応
-    
-    // 5. イベントの発火順序:
-    //    - MouseDown時: [Modifier]ButtonDown
-    //    - MouseMove時: 
-    //      - ドラッグ中: [Modifier]ButtonDrag
-    //      - 非ドラッグ時: [Modifier]Move
-    //    - MouseUp時: 
-    //      - [Modifier]ButtonUp
-    //      - クリックと判定された場合: [Modifier]ButtonClick または [Modifier]ButtonDoubleClick
-    //      - ホイールの場合: [Modifier]WheelDragEnd（ドラッグ終了時）
-    
-    // 6. クリックとドラッグの判定:
-    //    - 時間閾値（200ミリ秒）と距離閾値（5ピクセル）を用いて判定
-    //    - これらの閾値以内のMouseUp操作をクリックと判定
-    
-    // 7. ダブルクリックの判定:
-    //    - 前回のクリックからの経過時間がdoubleClickDelay以内の場合、ダブルクリックと判定
-    
-    // 8. ホイールスクロール:
-    //    - 上方向と下方向のスクロールを区別
-    
-    // この仕様により、マウス操作の細かな違いを区別し、様々な操作に対して個別の処理を行うことが可能になっています。
-    //#endregion 仕様
-
-    // handleMouseDown(e, grid, cell) {
-
-    //     console.log("BaseTool.handleMouseDown");
-
-    //     const currentTime = new Date().getTime();
-    //     this.mouseDownTime = currentTime;
-    //     this.mouseDownPosition = { x: e.clientX, y: e.clientY };
-
-    //     const modifier = this.getModifierKey(e);
-
-    //     if (e.button === 0) {
-    //         this.executeAction(`${modifier}LeftDown`, e, grid, cell);
-    //         this.isDragging = true;
-    //     } else if (e.button === 1) {
-    //         this.executeAction(`${modifier}WheelDown`, e, grid, cell);
-    //         this.isWheelDragging = true;
-    //         this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction(`${modifier}RightDown`, e, grid, cell);
-    //         this.isDragging = true;
-    //     }
-    // }    
-
-    // handleMouseMove(e, grid, cell) {
-    //     const modifier = this.getModifierKey(e);
-
-    //     if (this.isDragging) {
-    //         if (e.buttons === 1) {
-    //             this.executeAction(`${modifier}LeftDrag`, e, grid, cell);
-    //         } else if (e.buttons === 2) {
-    //             this.executeAction(`${modifier}RightDrag`, e, grid, cell);
-    //         }
-    //     } else if (this.isWheelDragging) {
-    //         this.executeAction(`${modifier}WheelDrag`, e, grid, cell);
-    //     } else {
-    //         if (e.buttons === 0) {
-    //             this.executeAction(`${modifier}Move`, e, grid, cell);
-    //         }
-    //     }
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     const currentTime = new Date().getTime();
-    //     const timeDiff = currentTime - this.mouseDownTime;
-    //     const modifier = this.getModifierKey(e);
-
-    //     const clickThreshold = 200;
-    //     const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
-    //     const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
-    //     const distanceThreshold = 5;
-
-    //     const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
-
-    //     console.log("mouseUp");
-
-    //     if (e.button === 0) {
-    //         this.executeAction(`${modifier}LeftUp`, e, grid, cell);
-
-    //         if (isClick) {
-    //             const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-    //             if (timeSinceLastClick < this.doubleClickDelay) {
-                    
-    //                 console.log("doubleclick");
-
-    //                 this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
-    //                 this.lastClickTime = 0; // ダブルクリック後はリセット
-    //             } else {
-
-    //                 console.log("click");
-
-    //                 this.executeAction(`${modifier}LeftClick`, e, grid, cell);
-    //                 this.lastClickTime = currentTime;
-    //             }
-    //         }
-    //         this.isDragging = false;
-    //     } else if (e.button === 1) {
-    //         this.executeAction(`${modifier}WheelUp`, e, grid, cell);
-    //         if (isClick) {
-    //             const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-    //             if (timeSinceLastClick < this.doubleClickDelay) {
-    //                 //console.log("wheel doubleclick");
-    //                 this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
-    //                 this.lastClickTime = 0;
-    //             } else {
-    //                 //console.log("wheel click");
-    //                 this.executeAction(`${modifier}WheelClick`, e, grid, cell);
-    //                 this.lastClickTime = currentTime;
-    //             }
-    //         }
-    //         this.isWheelDragging = false;
-    //         this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction(`${modifier}RightUp`, e, grid, cell);
-    //         if (isClick) {
-    //             const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-    //             if (timeSinceLastClick < this.doubleClickDelay) {
-    //                 //console.log("right doubleclick");
-    //                 this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
-    //                 this.lastClickTime = 0;
-    //             } else {
-    //                 //console.log("right click");
-    //                 this.executeAction(`${modifier}RightClick`, e, grid, cell);
-    //                 this.lastClickTime = currentTime;
-    //             }
-    //         }
-    //         this.isDragging = false;
-    //     }
-
-    //     this.mouseDownTime = 0;
-    //     this.mouseDownPosition = null;
-    // }    
-
-    // handleWheel(e, grid, cell) {
-
-    //     //ここまできてる
-    //     //console.log("handleWheel");
-
-    //     const modifier = this.getModifierKey(e);
-
-    //     if (e.deltaY < 0) {
-    //         //console.log("WheelScrollUp");
-    //         this.executeAction(`${modifier}WheelScrollUp`, e, grid, cell);
-    //     } else {
-    //         //console.log("WheelScrollDown");
-    //         this.executeAction(`${modifier}WheelScrollDown`, e, grid, cell);
-    //     }
-    // }
-
-    // getModifierKey(e) {
-    //     if (e.ctrlKey && e.shiftKey && e.altKey) return 'CtrlShiftAlt';
-    //     if (e.ctrlKey && e.shiftKey) return 'CtrlShift';
-    //     if (e.ctrlKey && e.altKey) return 'CtrlAlt';
-    //     if (e.shiftKey && e.altKey) return 'ShiftAlt';
-    //     if (e.ctrlKey) return 'Ctrl';
-    //     if (e.shiftKey) return 'Shift';
-    //     if (e.altKey) return 'Alt';
-    //     return '';
-    // }    
-
-    //#endregion handle
-
-
 }
 
 class BaseColorTool extends BaseTool{
@@ -291,8 +97,19 @@ class BaseColorTool extends BaseTool{
     pickColor(e, grid, cellCoordinate) {
         const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
         this.currentColor = color;
+        this.updateColorPicker(color);
         new ToolManager().updateCurrentToolDisplay();
     }        
+
+    // カラーピッカーの表示を更新するメソッド
+    updateColorPicker(color) {
+        const colorPicker = document.getElementById('colorPicker');
+        if (colorPicker) {
+            colorPicker.value = colorToHex(color);
+        }
+    }
+    
+    
 }
 
 //#region Color
@@ -323,37 +140,61 @@ class PenTool extends BaseColorTool {
         this.lastCell = null;
 
         //functions[]への登録
-        this.addFunction('startLine', this.startLine.bind(this), 'Line start');
-        this.addFunction('drawLine', this.drawLine.bind(this), 'Draw line');
-        this.addFunction('endLine', this.endLine.bind(this), 'Line end');
+        this.addFunction('penStart', this.penStart.bind(this), 'pen start');
+        this.addFunction('penDraw', this.penDraw.bind(this), 'pen draw');
+        this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');
     }
 
      //Tool交換時setCurrentTool時に動く
      init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftDown', 'startLine');
-        this.setActionMethod('LeftDrag', 'drawLine');
-        this.setActionMethod('LeftUp', 'endLine');
+        this.setActionMethod('LeftDown', 'penStart');
+        this.setActionMethod('LeftDrag', 'penDraw');
+        this.setActionMethod('LeftUp', 'penEnd');
         this.setActionMethod('RightClick', 'pickColor');
     }   
 
-    startLine(e, grid, cell) {     
+    penStart(e, grid, cell) {     
         grid.setColorAtIndex(cell.row, cell.col, this.getColor());       
         this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
         this.lastCell = cell; 
     }
 
-    drawLine(e, grid, cell) {
+    penDraw(e, grid, cell) {
         if (this.isDrawing && this.lastCell) {
             if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-                grid.drawLine(this.lastCell, cell);
+                this.drawLine(grid, this.lastCell, cell);
                 this.lastCell = cell;                
             }
         }
     }
 
-    endLine(e, grid, cell) {
+    drawLine(grid, startCell, endCell) {
+        const dx = Math.abs(endCell.col - startCell.col);
+        const dy = Math.abs(endCell.row - startCell.row);
+        const sx = startCell.col < endCell.col ? 1 : -1;
+        const sy = startCell.row < endCell.row ? 1 : -1;
+        let err = dx - dy;
+
+        let currentCell = {...startCell};
+
+        while (true) {
+            grid.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
+            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                currentCell.col += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                currentCell.row += sy;
+            }
+        }
+    }
+
+    penEnd(e, grid, cell) {
         grid.isDrawing = false;
         this.lastCell = null;
     }
@@ -375,18 +216,88 @@ class LineTool extends BaseColorTool {
     constructor() {
         super('line');
         this.startCell = null;
+        this.subColor = new Color(125,125,125);
+        this.actionTypes = ['LeftDown', 'Move', 'RightClick'];   
+
+        this.addFunction('lineStart', this.lineStart.bind(this), 'Line start');
+        this.addFunction('lineMove', this.lineMove.bind(this), 'process line');
     }
 
-    init(){
+     //Tool交換時setCurrentTool時に動く
+     init(){
         this.startCell = null;
-    }
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'lineStart');
+        this.setActionMethod('Move', 'lineMove');
+        this.setActionMethod('RightClick', 'pickColor');
+    }       
 
-    handleMouseDown(e, grid, cell) {
+    lineStart(e, grid, cell) {
         if (!this.startCell) {
             this.startCell = cell;
+            grid.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
+            grid.draw();//Surface系はdrawしないからすれ
         } else {
-            grid.drawLine(this.startCell, cell);
-            this.startCell = null;            
+            grid.clearSurface();
+            this.drawLine(grid, this.startCell, cell);
+            this.startCell = null;                        
+        }
+    }
+
+    drawLine(grid, startCell, endCell) {
+        const dx = Math.abs(endCell.col - startCell.col);
+        const dy = Math.abs(endCell.row - startCell.row);
+        const sx = startCell.col < endCell.col ? 1 : -1;
+        const sy = startCell.row < endCell.row ? 1 : -1;
+        let err = dx - dy;
+
+        let currentCell = {...startCell};
+
+        while (true) {
+            grid.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
+            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                currentCell.col += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                currentCell.row += sy;
+            }
+        }
+    }
+
+    drawSurfaceLine(grid, startCell, endCell, color) {
+        const dx = Math.abs(endCell.col - startCell.col);
+        const dy = Math.abs(endCell.row - startCell.row);
+        const sx = startCell.col < endCell.col ? 1 : -1;
+        const sy = startCell.row < endCell.row ? 1 : -1;
+        let err = dx - dy;
+
+        let currentCell = {...startCell};
+
+        while (true) {
+            grid.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                currentCell.col += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                currentCell.row += sy;
+            }
+        }
+    }       
+
+    lineMove(e, grid, cell) {
+        if (this.startCell) {
+            grid.clearSurface();
+            this.drawSurfaceLine(grid, this.startCell, cell, this.subColor);
+            grid.draw();//Surface系はdrawしないからすれ
         }
     }
 }
@@ -395,13 +306,25 @@ class LineTool extends BaseColorTool {
 class FillTool extends BaseColorTool {
     constructor() {
         super('fill');
+        this.actionTypes = ['LeftDown', 'RightClick'];   
+        this.addFunction('fill', this.fill.bind(this), 'fill');    
     }
 
-    handleMouseDown(e, grid, cell) {
-        this.fill(grid, cell.row, cell.col);                
-    }
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'fill');        
+        this.setActionMethod('RightClick', 'pickColor');
+    }         
 
-    fill(grid, row, col) {
+    // handleMouseDown(e, grid, cell) {
+    //     this.fill(grid, cell.row, cell.col);                
+    // }
+
+    fill(e, grid, cell) {
+        const row = cell.row;
+        const col = cell.col;
         const targetColor = grid.getColorAtIndex(row, col);
         const newColor = grid.toolManager.getCurrentColor();
         const stack = [[row, col]];
@@ -409,7 +332,7 @@ class FillTool extends BaseColorTool {
         while (stack.length > 0) {
             const [r, c] = stack.pop();
             if (r < 0 || r >= grid.rowCount || c < 0 || c >= grid.colCount) continue;
-            if (!grid.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
+            if (!this.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
 
             grid.setColorAtIndex(r, c, newColor);
 
@@ -418,83 +341,35 @@ class FillTool extends BaseColorTool {
 
         //grid.draw();
     }    
+
+    colorEquals(color1, color2) {
+        return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
+    }    
 }
 
 //#endregion Color
 
 //#region スポイト
-class EyedropperTool extends BaseTool {
+
+//今の所、特に何をするでもない。
+class EyedropperTool extends BaseColorTool {
     constructor() {
         super('eyedropper');
+        this.actionTypes = ['LeftDown'];
     }
 
-    handleMouseDown(e, grid, cell) {
-        const pickedColor = grid.getColorAtIndex(cell.row, cell.col);
-        if (pickedColor) {
-            this.setCurrentColor(pickedColor);
-            // ToolManagerの現在の色を更新
-            // スポイト自体がツールなので、この色はスポイトにセットされる。
-            grid.toolManager.setCurrentColor(pickedColor);
-            // カラーピッカーの表示を更新（もしあれば）
-            this.updateColorPicker(pickedColor);
-        }
-    }
-
-    // マウスムーブとマウスアップは特に動作しない
-    handleMouseMove(e, grid, cell) {}
-    handleMouseUp(e, grid, cell) {}
-
-    // カラーピッカーの表示を更新するメソッド
-    updateColorPicker(color) {
-        const colorPicker = document.getElementById('colorPicker');
-        if (colorPicker) {
-            colorPicker.value = colorToHex(color);
-        }
-    }
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする           
+        this.setActionMethod('LeftDown', 'pickColor');
+    }      
 }
-
-// // スポイトツールの実装
-// class Eyedropper extends Tool {
-//     constructor() {
-//         super('eyedropper');
-//     }
-
-//     use(grid, x, y) {
-//         const color = grid.getColorAtIndex(y, x);
-//         if (color) {
-//             ToolManager.getInstance().putCurrentColor(color);
-//             ToolManager.getInstance().updateCurrentToolDisplay();
-//         }
-//     }
-// }
 
 //#endregion スポイト
 
 //#region 選択ツール
 
-// 選択ツール
-// class SelectionTool extends BaseTool {
-//     constructor() {
-//         super('selection');
-//     }
-
-//     handleMouseDown(grid, cell) {
-//         grid.selectionManager.startSelection(cell.row, cell.col);
-//         grid.draw();
-//     }
-
-//     handleMouseMove(grid, cell) {
-//         if (grid.selectionManager.isSelecting) {
-//             grid.selectionManager.updateSelection(cell.row, cell.col);
-//             grid.draw();
-//         }
-//     }
-
-//     handleMouseUp(grid, cell) {
-//         grid.selectionManager.endSelection();
-//         grid.draw();
-//     }
-// }
 
 
 // 矩形選択ツール
@@ -502,25 +377,102 @@ class EyedropperTool extends BaseTool {
 class RectangleSelectionTool extends BaseTool {
     constructor() {
         super('rectangleSelection');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+
+        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');
+        this.addFunction('updateSelection', this.updateSelection.bind(this), 'update selection');
+        this.addFunction('endSelection', this.endSelection.bind(this), 'end selection');        
     }
 
-    handleMouseDown(e, grid, cell) {
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする           
+        this.setActionMethod('LeftDown', 'startSelection');
+        this.setActionMethod('LeftDrag', 'updateSelection');
+        this.setActionMethod('LeftUp', 'endSelection');
+    }   
+
+    startSelection(e, grid, cell) {
         grid.selectionManager.startSelection(cell.row, cell.col);
     }
 
-    handleMouseMove(e, grid, cell) {
+    updateSelection(e, grid, cell) {
         grid.selectionManager.updateSelection(cell.row, cell.col);
     }
 
-    handleMouseUp(e, grid, cell) {
+    endSelection(e, grid, cell) {
         grid.selectionManager.endSelection();
     }
+
+    // handleMouseDown(e, grid, cell) {
+    //     grid.selectionManager.startSelection(cell.row, cell.col);
+    // }
+
+    // handleMouseMove(e, grid, cell) {
+    //     grid.selectionManager.updateSelection(cell.row, cell.col);
+    // }
+
+    // handleMouseUp(e, grid, cell) {
+    //     grid.selectionManager.endSelection();
+    // }
+
 }
 
 // 個別セル選択ツール
 class IndividualSelectionTool extends BaseTool {
     constructor() {
         super('individualSelection');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+
+        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');
+        this.addFunction('updateSelection', this.updateSelection.bind(this), 'update selection');
+        this.addFunction('endSelection', this.endSelection.bind(this), 'end selection');        
+    }
+
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする           
+        this.setActionMethod('LeftDown', 'startSelection');
+        this.setActionMethod('LeftDrag', 'updateSelection');
+        this.setActionMethod('LeftUp', 'endSelection');
+    }   
+
+    startSelection(e, grid, cell) {
+        grid.selectionManager.setSelectionMode('individual');
+        grid.selectionManager.startSelection(cell.row, cell.col);
+    }
+
+    updateSelection(e, grid, cell) {
+        grid.selectionManager.setSelectionMode('individual');
+        grid.selectionManager.updateSelection(cell.row, cell.col);
+    }
+
+    endSelection(e, grid, cell) {
+        grid.selectionManager.setSelectionMode('individual');
+        grid.selectionManager.endSelection();
+    }
+
+    // handleMouseDown(e, grid, cell) {
+    //     grid.selectionManager.startSelection(cell.row, cell.col);
+    // }
+
+    // handleMouseMove(e, grid, cell) {
+    //     grid.selectionManager.updateSelection(cell.row, cell.col);
+    // }
+
+    // handleMouseUp(e, grid, cell) {
+    //     grid.selectionManager.endSelection();
+    // }
+}
+
+
+
+// 投げ縄選択ツール
+class LassoSelectionTool extends BaseTool {
+    constructor() {
+        super('lassoSelection');
     }
 
     handleMouseDown(e, grid, cell) {
@@ -544,25 +496,6 @@ class FillSelectionTool extends BaseColorTool {
 
     handleMouseDown(e, grid, cell) {
         grid.selectionManager.startSelection(cell.row, cell.col);
-        grid.selectionManager.endSelection();
-    }
-}
-
-// 投げ縄選択ツール
-class LassoSelectionTool extends BaseTool {
-    constructor() {
-        super('lassoSelection');
-    }
-
-    handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-    }
-
-    handleMouseMove(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
-    }
-
-    handleMouseUp(e, grid, cell) {
         grid.selectionManager.endSelection();
     }
 }

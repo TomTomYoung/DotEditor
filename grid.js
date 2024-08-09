@@ -222,32 +222,83 @@ class Grid {
         this.viewManager.restoreTransform(this.ctx);
     }
 
-    drawLine(startCell, endCell) {
-        const dx = Math.abs(endCell.col - startCell.col);
-        const dy = Math.abs(endCell.row - startCell.row);
-        const sx = startCell.col < endCell.col ? 1 : -1;
-        const sy = startCell.row < endCell.row ? 1 : -1;
-        let err = dx - dy;
+    //LineToolに移行, PenToolも使う
+    // drawLine(startCell, endCell) {
+    //     const dx = Math.abs(endCell.col - startCell.col);
+    //     const dy = Math.abs(endCell.row - startCell.row);
+    //     const sx = startCell.col < endCell.col ? 1 : -1;
+    //     const sy = startCell.row < endCell.row ? 1 : -1;
+    //     let err = dx - dy;
 
-        let currentCell = {...startCell};
+    //     let currentCell = {...startCell};
 
-        while (true) {
-            this.setColorAtIndex(currentCell.row, currentCell.col, this.toolManager.getCurrentColor());
-            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
-            const e2 = 2 * err;
-            if (e2 > -dy) {
-                err -= dy;
-                currentCell.col += sx;
-            }
-            if (e2 < dx) {
-                err += dx;
-                currentCell.row += sy;
-            }
-        }
-    }
+    //     while (true) {
+    //         this.setColorAtIndex(currentCell.row, currentCell.col, this.toolManager.getCurrentColor());
+    //         if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+    //         const e2 = 2 * err;
+    //         if (e2 > -dy) {
+    //             err -= dy;
+    //             currentCell.col += sx;
+    //         }
+    //         if (e2 < dx) {
+    //             err += dx;
+    //             currentCell.row += sy;
+    //         }
+    //     }
+    // }
 
     //#endregion draw
 
+    
+    //Surface系はdrawしない
+    setSurfaceAtIndex(row, col, color){
+        if (!this.isValidIndex(row, col)) return false; 
+        this.surfaceLayer.cells[row][col] = color;
+        //this.draw();
+    }
+
+    drawSelectionOverlay() {
+        this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
+
+        this.selectionManager.selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+        });
+
+        this.draw();
+    }       
+
+    //LineToolに移行
+    //Surface系はdrawしない
+    // drawSurfaceLine(startCell, endCell, color) {
+    //     const dx = Math.abs(endCell.col - startCell.col);
+    //     const dy = Math.abs(endCell.row - startCell.row);
+    //     const sx = startCell.col < endCell.col ? 1 : -1;
+    //     const sy = startCell.row < endCell.row ? 1 : -1;
+    //     let err = dx - dy;
+
+    //     let currentCell = {...startCell};
+
+    //     while (true) {
+    //         this.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+    //         if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+    //         const e2 = 2 * err;
+    //         if (e2 > -dy) {
+    //             err -= dy;
+    //             currentCell.col += sx;
+    //         }
+    //         if (e2 < dx) {
+    //             err += dx;
+    //             currentCell.row += sy;
+    //         }
+    //     }
+    // }    
+
+    //Surface系はdrawしない
+    clearSurface(){
+        this.surfaceLayer.clear();
+        //this.draw();
+    }
 
     handleContextMenu(e) {
         e.preventDefault();
@@ -297,27 +348,27 @@ class Grid {
     //     this.draw();
     // }
 
-    getRotatedCoordinates(event, rect, viewManager) {
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
+    // getRotatedCoordinates(event, rect, viewManager) {
+    //     const centerX = rect.width / 2;
+    //     const centerY = rect.height / 2;
     
-        let mouseX = event.clientX - rect.left - centerX;
-        let mouseY = event.clientY - rect.top - centerY;
+    //     let mouseX = event.clientX - rect.left - centerX;
+    //     let mouseY = event.clientY - rect.top - centerY;
     
-        mouseX /= viewManager.viewport.scale;
-        mouseY /= viewManager.viewport.scale;
+    //     mouseX /= viewManager.viewport.scale;
+    //     mouseY /= viewManager.viewport.scale;
     
-        const rotation = -viewManager.viewport.rotation;
-        const cos = Math.cos(rotation);
-        const sin = Math.sin(rotation);
-        const rotatedX = mouseX * cos - mouseY * sin;
-        const rotatedY = mouseX * sin + mouseY * cos;
+    //     const rotation = -viewManager.viewport.rotation;
+    //     const cos = Math.cos(rotation);
+    //     const sin = Math.sin(rotation);
+    //     const rotatedX = mouseX * cos - mouseY * sin;
+    //     const rotatedY = mouseX * sin + mouseY * cos;
     
-        const x = rotatedX + centerX / viewManager.viewport.scale + viewManager.viewport.x;
-        const y = rotatedY + centerY / viewManager.viewport.scale + viewManager.viewport.y;
+    //     const x = rotatedX + centerX / viewManager.viewport.scale + viewManager.viewport.x;
+    //     const y = rotatedY + centerY / viewManager.viewport.scale + viewManager.viewport.y;
     
-        return [x, y];
-    }
+    //     return [x, y];
+    // }
 
     resize(newRowCount, newColCount, newWidth, newHeight) {
         const oldLayers = this.layerManager.layers;

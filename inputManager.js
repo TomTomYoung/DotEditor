@@ -178,6 +178,10 @@ class InputManager {
 
     handleMouseUp(e, targetId) {
 
+        //color pickerがGridに被ってる時など、
+        //そのpickerを消去するためにクリックするとupイベントだけ発火する
+        if(!this.mouseDownPosition){return;}
+
         console.log("inputManager.handleMouseUp");
 
         const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
