@@ -819,9 +819,10 @@ class DOMPickerTool extends BaseTool {
 class DragGeoTool extends BaseColorTool {
     constructor(name) {
         super(name);
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
+        this.actionTypes = ['LeftDown', 'LeftUp', 'RightClick'];    
         this.isDragging = false;
-        this.startCell = null;        
+        this.startCell = null;     
+        this.endCell = null;   
 
         //functions[]への登録
         this.addFunction('startDrag', this.startDrag.bind(this), 'drag start');        
@@ -851,120 +852,29 @@ class DragGeoTool extends BaseColorTool {
 
 }
 
-
-// RectPen tool
-class RectPen extends BaseColorTool {
-    constructor() {
-        super('rectPen');
-        this.width = 3;
-        this.height = 3;
-        this.origin = { x: 0, y: 0 };
-        //this.mode = 'fill'; // 'fill' or 'outline'
-
-
-        //functions[]への登録
-        this.addFunction('penStart', this.penStart.bind(this), 'pen start');
-        this.addFunction('penDraw', this.penDraw.bind(this), 'pen draw');
-        this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');        
-    }
-
-    handleMouseDown(e, grid, cell) {
-        this.origin = { x: cell.col, y: cell.row };
-        this.drawRect(grid);
-    }
-
-    drawRect(grid) {
-        const startX = this.origin.x - Math.floor(this.width / 2);
-        const startY = this.origin.y - Math.floor(this.height / 2);
-
-        for (let y = startY; y < startY + this.height; y++) {
-            for (let x = startX; x < startX + this.width; x++) {
-                if (this.mode === 'fill' || 
-                    y === startY || y === startY + this.height - 1 || 
-                    x === startX || x === startX + this.width - 1) {
-                    grid.setColorAtIndex(y, x, this.getCurrentColor());
-                }
-            }
-        }
-    }
-}
-
-// CirclePen tool
-class CirclePen extends BaseTool {
-    constructor() {
-        super('circlePen');
-        this.radius = 2;
-        this.origin = { x: 0, y: 0 };
-        this.mode = 'fill'; // 'fill' or 'outline'
-    }
-
-    handleMouseDown(e, grid, cell) {
-        this.origin = { x: cell.col, y: cell.row };
-        this.drawCircle(grid);
-    }
-
-    drawCircle(grid) {
-        let x = this.radius;
-        let y = 0;
-        let err = 0;
-
-        while (x >= y) {
-            if (this.mode === 'fill') {
-                for (let i = -x; i <= x; i++) {
-                    grid.setColorAtIndex(this.origin.y + y, this.origin.x + i, this.getCurrentColor());
-                    grid.setColorAtIndex(this.origin.y - y, this.origin.x + i, this.getCurrentColor());
-                }
-                for (let i = -y; i <= y; i++) {
-                    grid.setColorAtIndex(this.origin.y + i, this.origin.x + x, this.getCurrentColor());
-                    grid.setColorAtIndex(this.origin.y + i, this.origin.x - x, this.getCurrentColor());
-                }
-            } else {
-                this.setPixel(grid, this.origin.x + x, this.origin.y + y);
-                this.setPixel(grid, this.origin.x + y, this.origin.y + x);
-                this.setPixel(grid, this.origin.x - y, this.origin.y + x);
-                this.setPixel(grid, this.origin.x - x, this.origin.y + y);
-                this.setPixel(grid, this.origin.x - x, this.origin.y - y);
-                this.setPixel(grid, this.origin.x - y, this.origin.y - x);
-                this.setPixel(grid, this.origin.x + y, this.origin.y - x);
-                this.setPixel(grid, this.origin.x + x, this.origin.y - y);
-            }
-
-            y += 1;
-            err += 1 + 2 * y;
-            if (2 * (err - x) + 1 > 0) {
-                x -= 1;
-                err += 1 - 2 * x;
-            }
-        }
-    }
-
-    setPixel(grid, x, y) {
-        grid.setColorAtIndex(y, x, this.getCurrentColor());
-    }
-}
-
 // DRectPen tool
 class DRectPen extends BaseTool {
     constructor() {
         super('dRectPen');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
         this.startCell = null;
         this.endCell = null;
         this.mode = 'fill'; // 'fill' or 'outline'
     }
 
-    handleMouseDown(e, grid, cell) {
-        this.startCell = cell;
-    }
+    // handleMouseDown(e, grid, cell) {
+    //     this.startCell = cell;
+    // }
 
-    handleMouseMove(e, grid, cell) {
-        if (grid.isDrawing) {
+    updateRect(e, grid, cell) {
+        if (this.isDragging) {
             this.endCell = cell;
             grid.draw(); // Redraw the grid to show the preview
             this.drawPreview(grid);
         }
     }
 
-    handleMouseUp(e, grid, cell) {
+    endRect(e, grid, cell) {
         this.endCell = cell;
         this.drawRect(grid);
         this.startCell = null;
@@ -973,7 +883,7 @@ class DRectPen extends BaseTool {
 
     drawPreview(grid) {
         if (this.startCell && this.endCell) {
-            const ctx = grid.ctx;
+            const ctx = grid.surfaceLayer.ctx;
             const startX = Math.min(this.startCell.col, this.endCell.col) * grid.cellWidth;
             const startY = Math.min(this.startCell.row, this.endCell.row) * grid.cellHeight;
             const width = Math.abs(this.endCell.col - this.startCell.col + 1) * grid.cellWidth;
@@ -1093,6 +1003,101 @@ class DCirclePen extends BaseTool {
         grid.setColorAtIndex(y, x, this.getCurrentColor());
     }
 }
+
+
+
+
+// RectPen tool
+class RectPen extends BaseTool {
+    constructor() {
+        super('rectPen');
+        this.width = 3;
+        this.height = 3;
+        this.origin = { x: 0, y: 0 };
+        //this.mode = 'fill'; // 'fill' or 'outline'
+
+
+        //functions[]への登録
+        // this.addFunction('penDraw', this.penDraw.bind(this), 'pen draw');
+        // this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');        
+    }
+
+    handleMouseDown(e, grid, cell) {
+        this.origin = { x: cell.col, y: cell.row };
+        this.drawRect(grid);
+    }
+
+    drawRect(grid) {
+        const startX = this.origin.x - Math.floor(this.width / 2);
+        const startY = this.origin.y - Math.floor(this.height / 2);
+
+        for (let y = startY; y < startY + this.height; y++) {
+            for (let x = startX; x < startX + this.width; x++) {
+                if (this.mode === 'fill' || 
+                    y === startY || y === startY + this.height - 1 || 
+                    x === startX || x === startX + this.width - 1) {
+                    grid.setColorAtIndex(y, x, this.getCurrentColor());
+                }
+            }
+        }
+    }
+}
+
+// CirclePen tool
+class CirclePen extends BaseTool {
+    constructor() {
+        super('circlePen');
+        this.radius = 2;
+        this.origin = { x: 0, y: 0 };
+        this.mode = 'fill'; // 'fill' or 'outline'
+    }
+
+    handleMouseDown(e, grid, cell) {
+        this.origin = { x: cell.col, y: cell.row };
+        this.drawCircle(grid);
+    }
+
+    drawCircle(grid) {
+        let x = this.radius;
+        let y = 0;
+        let err = 0;
+
+        while (x >= y) {
+            if (this.mode === 'fill') {
+                for (let i = -x; i <= x; i++) {
+                    grid.setColorAtIndex(this.origin.y + y, this.origin.x + i, this.getCurrentColor());
+                    grid.setColorAtIndex(this.origin.y - y, this.origin.x + i, this.getCurrentColor());
+                }
+                for (let i = -y; i <= y; i++) {
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x + x, this.getCurrentColor());
+                    grid.setColorAtIndex(this.origin.y + i, this.origin.x - x, this.getCurrentColor());
+                }
+            } else {
+                this.setPixel(grid, this.origin.x + x, this.origin.y + y);
+                this.setPixel(grid, this.origin.x + y, this.origin.y + x);
+                this.setPixel(grid, this.origin.x - y, this.origin.y + x);
+                this.setPixel(grid, this.origin.x - x, this.origin.y + y);
+                this.setPixel(grid, this.origin.x - x, this.origin.y - y);
+                this.setPixel(grid, this.origin.x - y, this.origin.y - x);
+                this.setPixel(grid, this.origin.x + y, this.origin.y - x);
+                this.setPixel(grid, this.origin.x + x, this.origin.y - y);
+            }
+
+            y += 1;
+            err += 1 + 2 * y;
+            if (2 * (err - x) + 1 > 0) {
+                x -= 1;
+                err += 1 - 2 * x;
+            }
+        }
+    }
+
+    setPixel(grid, x, y) {
+        grid.setColorAtIndex(y, x, this.getCurrentColor());
+    }
+}
+
+
 
 // FilterPen tool
 class FilterPen extends BaseTool {
