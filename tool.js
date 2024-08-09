@@ -850,17 +850,28 @@ class DragGeoTool extends BaseColorTool {
     //     this.startCell = null;   
     // }
 
+
 }
 
 // DRectPen tool
-class DRectPen extends BaseTool {
+class DragRectPen extends DragGeoTool {
     constructor() {
-        super('dRectPen');
+        super('dragRectPen');
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
         this.startCell = null;
         this.endCell = null;
         this.mode = 'fill'; // 'fill' or 'outline'
+
+        this.addFunction('updateRect', this.updateRect.bind(this), 'rect preview');  
+        this.addFunction('endRect', this.endRect.bind(this), 'rect rendering');  
     }
+
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDrag', 'updateRect');                
+        this.setActionMethod('LeftUp', 'endRect');
+    }           
 
     // handleMouseDown(e, grid, cell) {
     //     this.startCell = cell;
@@ -869,8 +880,9 @@ class DRectPen extends BaseTool {
     updateRect(e, grid, cell) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.draw(); // Redraw the grid to show the preview
-            this.drawPreview(grid);
+            //grid.draw(); // Redraw the grid to show the preview
+            this.grid.clearSurface();
+            this.drawSurfaceRectOutline(grid, this.startCell, this.endCell, new Color(125,125,125));
         }
     }
 
@@ -881,19 +893,19 @@ class DRectPen extends BaseTool {
         this.endCell = null;
     }
 
-    drawPreview(grid) {
-        if (this.startCell && this.endCell) {
-            const ctx = grid.surfaceLayer.ctx;
-            const startX = Math.min(this.startCell.col, this.endCell.col) * grid.cellWidth;
-            const startY = Math.min(this.startCell.row, this.endCell.row) * grid.cellHeight;
-            const width = Math.abs(this.endCell.col - this.startCell.col + 1) * grid.cellWidth;
-            const height = Math.abs(this.endCell.row - this.startCell.row + 1) * grid.cellHeight;
+    // drawPreview(grid) {
+    //     if (this.startCell && this.endCell) {
+    //         const ctx = grid.surfaceLayer.ctx;
+    //         const startX = Math.min(this.startCell.col, this.endCell.col) * grid.cellWidth;
+    //         const startY = Math.min(this.startCell.row, this.endCell.row) * grid.cellHeight;
+    //         const width = Math.abs(this.endCell.col - this.startCell.col + 1) * grid.cellWidth;
+    //         const height = Math.abs(this.endCell.row - this.startCell.row + 1) * grid.cellHeight;
 
-            ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(startX, startY, width, height);
-        }
-    }
+    //         ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+    //         ctx.lineWidth = 2;
+    //         ctx.strokeRect(startX, startY, width, height);
+    //     }
+    // }
 
     drawRect(grid) {
         const minCol = Math.min(this.startCell.col, this.endCell.col);
@@ -911,6 +923,39 @@ class DRectPen extends BaseTool {
             }
         }
     }
+
+    drawSurfaceRect(grid, startCell, endCell, color) {
+        const minRow = Math.min(startCell.row, endCell.row);
+        const maxRow = Math.max(startCell.row, endCell.row);
+        const minCol = Math.min(startCell.col, endCell.col);
+        const maxCol = Math.max(startCell.col, endCell.col);
+    
+        for (let row = minRow; row <= maxRow; row++) {
+            for (let col = minCol; col <= maxCol; col++) {
+                grid.setSurfaceAtIndex(row, col, color);
+            }
+        }
+    }
+    
+    drawSurfaceRectOutline(grid, startCell, endCell, color) {
+        const minRow = Math.min(startCell.row, endCell.row);
+        const maxRow = Math.max(startCell.row, endCell.row);
+        const minCol = Math.min(startCell.col, endCell.col);
+        const maxCol = Math.max(startCell.col, endCell.col);
+    
+        // 上辺と下辺
+        for (let col = minCol; col <= maxCol; col++) {
+            grid.setSurfaceAtIndex(minRow, col, color); // 上辺
+            grid.setSurfaceAtIndex(maxRow, col, color); // 下辺
+        }
+    
+        // 左辺と右辺
+        for (let row = minRow; row <= maxRow; row++) {
+            grid.setSurfaceAtIndex(row, minCol, color); // 左辺
+            grid.setSurfaceAtIndex(row, maxCol, color); // 右辺
+        }
+    }
+    
 }
 
 // DCirclePen tool
@@ -1002,6 +1047,75 @@ class DCirclePen extends BaseTool {
     setPixel(grid, x, y) {
         grid.setColorAtIndex(y, x, this.getCurrentColor());
     }
+
+    drawSurfaceEllipse(grid, centerCell, radiusX, radiusY, color) {
+        const x0 = centerCell.col;
+        const y0 = centerCell.row;
+    
+        let x = radiusX;
+        let y = 0;
+        let dx = 1 - 2 * radiusX;
+        let dy = 1;
+        let err = dx + dy;
+    
+        while (x >= y) {
+            this._plotEllipsePoints(grid, x0, y0, x, y, color);
+            y++;
+            err += dy;
+            dy += 2;
+            if (2 * err + dx > 0) {
+                x--;
+                dx += 2;
+                err += dx;
+            }
+        }
+    }
+    
+    _plotEllipsePoints(grid, x0, y0, x, y, color) {
+        grid.setSurfaceAtIndex(y0 + y, x0 + x, color);
+        grid.setSurfaceAtIndex(y0 + y, x0 - x, color);
+        grid.setSurfaceAtIndex(y0 - y, x0 + x, color);
+        grid.setSurfaceAtIndex(y0 - y, x0 - x, color);
+        grid.setSurfaceAtIndex(y0 + x, x0 + y, color);
+        grid.setSurfaceAtIndex(y0 + x, x0 - y, color);
+        grid.setSurfaceAtIndex(y0 - x, x0 + y, color);
+        grid.setSurfaceAtIndex(y0 - x, x0 - y, color);
+    }
+    
+    drawSurfaceEllipseOutline(grid, centerCell, radiusX, radiusY, color) {
+        const x0 = centerCell.col;
+        const y0 = centerCell.row;
+    
+        let x = radiusX;
+        let y = 0;
+        let dx = 1 - 2 * radiusX;
+        let dy = 1;
+        let err = dx + dy;
+    
+        while (x >= y) {
+            this._plotEllipsePoints(grid, x0, y0, x, y, color);
+            y++;
+            err += dy;
+            dy += 2;
+            if (2 * err + dx > 0) {
+                x--;
+                dx += 2;
+                err += dx;
+            }
+        }
+    }
+    
+    _plotEllipsePoints(grid, x0, y0, x, y, color) {
+        grid.setSurfaceAtIndex(y0 + y, x0 + x, color);
+        grid.setSurfaceAtIndex(y0 + y, x0 - x, color);
+        grid.setSurfaceAtIndex(y0 - y, x0 + x, color);
+        grid.setSurfaceAtIndex(y0 - y, x0 - x, color);
+        grid.setSurfaceAtIndex(y0 + x, x0 + y, color);
+        grid.setSurfaceAtIndex(y0 + x, x0 - y, color);
+        grid.setSurfaceAtIndex(y0 - x, x0 + y, color);
+        grid.setSurfaceAtIndex(y0 - x, x0 - y, color);
+    }
+    
 }
 
 

@@ -11,6 +11,10 @@ class ToolManager {
             eraser: new EraserTool(),
             line: new LineTool(),
             fill: new FillTool(),            
+
+
+            dragRectPen: new DragRectPen(),
+
             eyedropper: new EyedropperTool(),
 
             pointSelection: new PointSelectionTool(),
