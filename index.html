@@ -148,8 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
 //#endregion load
 
 // 3. グリッドの作成と初期化
-function createAndInitializeGrid(id, rowCount, colCount, width, height) {
-    const grid = gridManager.createGrid(id, rowCount, colCount, width, height);
+function createAndInitializeGrid(rowCount, colCount, width, height) {
+    const grid = gridManager.createGrid(rowCount, colCount, width, height);
     
     // 各グリッド固有のマネージャーの初期化
     grid.viewManager = new ViewManager(grid);
@@ -179,18 +179,19 @@ function initializePalette() {
 
 function init(){
 
+    //Grobal Manager
     inputManager = InputManager.getInstance();
     toolManager = ToolManager.getInstance();
     gridManager = GridManager.getInstance();
 
-
-    const mainGrid = createAndInitializeGrid('mainGrid', 20, 20, 400, 400);
+    const initialGrid = createAndInitializeGrid(20, 20, 400, 400);
     const initialPalette = initializePalette();
 
     //console.log(mainGrid);
-    const gridContainer = document.getElementById('gridContainer');
-    mainGrid.appendTo(gridContainer);
-    mainGrid.draw();
+    // const gridContainer = document.getElementById('gridContainer');
+    // mainGrid.appendTo(gridContainer);
+    initialGrid.canvasContainer.id = 'initialGridContainer';
+    initialGrid.draw();
 
     //#region Grid Layer
 
@@ -256,7 +257,7 @@ function init(){
     //console.log(initialPalette);
     
     // InputManagerにグリッドとパレットを登録
-    inputManager.addTargetElement('grid', mainGrid.canvas, 'grid', mainGrid.viewManager);
+    inputManager.addTargetElement('grid', initialGrid.canvas, 'grid', initialGrid.viewManager);
     inputManager.addTargetElement('palette', initialPalette.canvas, 'palette');
     //mainGrid.draw();
 }

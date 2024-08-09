@@ -24,7 +24,7 @@ class GUIManager {
 
         this.createWindowForElement('inputControls', 'Input Controls');
         this.createWindowForElement('outputControls', 'Output Controls');
-        this.createWindowForElement('gridContainer', 'Grid');
+        this.createWindowForElement('initialGridContainer', 'Grid');
         this.createWindowForElement('paletteContainer', 'Palette');
         
         this.createWindowForElement('viewControls', 'View Controls');
@@ -45,7 +45,7 @@ class GUIManager {
              'paletteControls','toolControls','processingControls','transformControls'  ],
             0,0,250);
         this.windowManager.arrangeWindowsHorizontally(
-            ['guiControls', 'gridContainer', 'paletteContainer']);
+            ['guiControls', 'initialGridContainer', 'paletteContainer']);
 
         this.windowManager.dockWindowsVertically(
             ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
@@ -58,7 +58,16 @@ class GUIManager {
 
         // const barHeight = 30;
 
+
+
         const element = document.getElementById(elementId);        
+
+
+        if(elementId==="initialGridContainer"){
+            console.log("ok");
+            console.log(element);
+        }
+
         if (element) {
             const rect = element.getBoundingClientRect();
             const window = this.windowManager.createWindow(

@@ -15,14 +15,11 @@ class GridManager {
         return GridManager.instance;
     }
 
-    createGrid(id, rowCount, colCount, width, height) {
-        if (this.grids.has(id)) {
-            console.warn(`Grid with id ${id} already exists. Overwriting.`);
-        }
+    createGrid(rowCount, colCount, width, height) {        
         const grid = new Grid(rowCount, colCount, width, height);
-        this.grids.set(id, grid);
+        this.grids.set(grid.id, grid);
         if (!this.currentGridId) {
-            this.currentGridId = id;
+            this.currentGridId = grid.id;
         }
         return grid;
     }

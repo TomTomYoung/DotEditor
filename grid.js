@@ -872,15 +872,26 @@
 
 class Grid {
     constructor(rowCount, colCount, width, height) {
+        this.id = `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
         this.toolManager = ToolManager.getInstance();
 
         this.selectionManager = new SelectionManager(this);
         this.copiedSelection = null;
 
+
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
         this.canvas.height = height;
         this.ctx = this.canvas.getContext("2d");
+
+        this.canvasContainer = document.createElement('div');
+        this.canvasContainer.style.width = '400px'; // 幅を指定
+        this.canvasContainer.style.height = '400px'; // 高さを指定
+
+        const mainContainer = document.getElementById('mainContainer')
+        mainContainer.appendChild(this.canvasContainer);
+        this.appendTo(this.canvasContainer);
 
         this.rowCount = rowCount;
         this.colCount = colCount;

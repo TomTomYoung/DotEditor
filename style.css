@@ -139,12 +139,12 @@
 
 
         /* Main Grid */
-        #gridContainer {
+        /* #gridContainer {
             min-width: 400px;            
             height: 400px;
             /* border: 1px solid #000; */
             /* margin: 20px; */
-        }
+        
         #paletteContainer {
             min-width: 400px;
             height: 400px;            
