@@ -7,102 +7,23 @@ class BaseTool {
     constructor(name) {
         this.name = name;   
         this.describe = '';
+
+        //関数名文字とToolFunctionの辞書
         this.functions = {};
-        this.actionTypes = null;
-        // this.actionMethods = {
-        //     leftClick: null,
-        //     rightClick: null,
-        //     leftMove: null,
-        //     rightMove: null,
-        //     leftDrag: null,
-        //     rightDrag: null,
-        //     leftOver: null,
-        //     rightOver: null,
-        //     //wheelScroll: null,  // ホイールスクロール用
-        //     wheelScrollUp: null,    // ホイール上スクロール用
-        //     wheelScrollDown: null,   // ホイール下スクロール用
-        //     wheelClick: null,    // ホイールクリック用
-        //     wheelDragStart: null,  // ホイールドラッグ開始
-        //     wheelDrag: null,       // ホイールドラッグ中
-        //     wheelDragEnd: null     // ホイールドラッグ終了            
-        // };        
-
+        //操作種文字列とToolFunctionの辞書
         this.actionMethods = {};
-        
-        //this.setupActionMethods();
 
-        // const buttons = ['Left', 'Right', 'Wheel'];
-        // const actions = ['Down', 'Up', 'Click', 'DoubleClick', 'Drag', 'DragStart', 'DragEnd', 'Move', 'Over', 'ScrollUp', 'ScrollDown'];
-        // const modifiers = ['', 'Ctrl', 'Shift', 'Alt', 'CtrlShift', 'CtrlAlt', 'ShiftAlt', 'CtrlShiftAlt'];
-    
-        // buttons.forEach(button => {
-        //     actions.forEach(action => {
-        //         modifiers.forEach(modifier => {
-        //             const methodName = `${modifier}${button}${action}`;
-        //             this.actionMethods[methodName] = null;
-        //         });
-        //     });
-        // });
-    
-        // // 特別なケース：Move と Over はボタンに依存しない
-        // ['Move', 'Over'].forEach(action => {
-        //     modifiers.forEach(modifier => {
-        //         const methodName = `${modifier}${action}`;
-        //         this.actionMethods[methodName] = null;
-        //     });
-        // });        
-
-        // this.isDragging = false;
-        // this.isWheelDragging = false;
-        // this.lastClickTime = 0;
-        // this.doubleClickDelay = 300; // ミリ秒      
-        // this.mouseDownTime = 0;
-        // this.mouseDownPosition = null;  
+        //操作種文字列配列
+        //toolControlsで使用される。GUI用
+        this.actionTypes = null;        
     }
 
-    // setupActionMethods() {
-    //     // 既存のハンドラメソッドをactionMethodsにマッピング
-    //     this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', this.handleMouseDown.bind(this));
-    //     this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
-    //     this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', this.handleMouseUp.bind(this));
-    //     this.actionMethods['LeftDrag'] = new ToolFunction('handleMouseMove', this.handleMouseMove.bind(this));
-    //     // 他の必要なアクションメソッドも同様にマッピング        
-    // }    
-
-    // setupActionMethods() {
-    //     this.actionMethods['LeftDown'] = new ToolFunction('handleLeftDown', (e, grid, cellCoordinate) => {
-    //         this.handleLeftDown(e, grid, cellCoordinate);
-    //     });
-    //     this.actionMethods['LeftMove'] = new ToolFunction('handleLeftMove', (e, grid, cellCoordinate) => {
-    //         this.handleLeftMove(e, grid, cellCoordinate);
-    //     });
-    //     this.actionMethods['LeftUp'] = new ToolFunction('handleLeftUp', (e, grid, cellCoordinate) => {
-    //         this.handleLeftUp(e, grid, cellCoordinate);
-    //     });
-    //     this.actionMethods['LeftDrag'] = new ToolFunction('handleLeftDrag', (e, grid, cellCoordinate) => {
-    //         this.handleLeftDrag(e, grid, cellCoordinate);
-    //     });
-    //     // 他のアクションも同様に設定
-    // }    
-
-    // setupActionMethods() {
-    //     this.actionMethods['LeftDown'] = new ToolFunction('handleMouseDown', (e, grid, cellCoordinate) => {
-    //         this.handleMouseDown(e, grid, cellCoordinate);
-    //     });
-    //     this.actionMethods['LeftMove'] = new ToolFunction('handleMouseMove', (e, grid, cellCoordinate) => {
-    //         this.handleMouseMove(e, grid, cellCoordinate);
-    //     });
-    //     this.actionMethods['LeftUp'] = new ToolFunction('handleMouseUp', (e, grid, cellCoordinate) => {
-    //         this.handleMouseUp(e, grid, cellCoordinate);
-    //     });
-    //     // 必要に応じて他のアクションも設定
-    // }    
-
+    //関数名文字列とToolFunctionの接続
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
     }
 
-    //操作（マウス操作など）と実行関数の接続
+    //操作（マウス操作など）とToolFunctionの接続
     //Toolに存在するメソッドが優先
     //なければToolManagerのメソッドを取りに行く
     setActionMethod(action, functionName) {
@@ -118,12 +39,7 @@ class BaseTool {
 
     executeAction(action, e, grid, cellCoordinate) {
         const method = this.actionMethods[action];
-        if (method) {
-            console.log("method");
-            console.log(method);
-            console.log("action");
-            console.log(action);            
-            
+        if (method) {       
             method.execute(e, grid, cellCoordinate);
         }
     }    
@@ -138,182 +54,8 @@ class BaseTool {
         //終了時
     }
 
-
     //#region handle
-
-    //#region botu
-    // handleMouseDown(e, grid, cell) {
-    //     //e.preventDefault();
-    //     if (e.button === 0) {
-    //         this.executeAction('leftClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     }
-    // }
-
-    // handleMouseMove(e, grid, cell) {
-    //     //e.preventDefault();
-    //     if (this.isDragging) {
-    //         if (e.buttons === 1) {  // 左ボタンドラッグ
-    //             this.executeAction('leftDrag', e, grid, cell);
-    //         } else if (e.buttons === 2) {  // 右ボタンドラッグ
-    //             this.executeAction('rightDrag', e, grid, cell);
-    //         }
-    //     } else {
-    //         if (e.buttons === 0) {  // ボタンが押されていない場合
-    //             this.executeAction('leftOver', e, grid, cell);
-    //         }
-    //     }
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     //e.preventDefault();
-    //     this.isDragging = false;
-    //     if (e.button === 0) {
-    //         this.executeAction('leftMove', e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightMove', e, grid, cell);
-    //     }
-    // }    
-
-    // handleMouseDown(e, grid, cell) {
-    //     //e.preventDefault();
-    //     if (e.button === 0) {
-    //         this.executeAction('leftClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     } else if (e.button === 1) {  // ホイールクリック
-    //         this.executeAction('wheelClick', e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     }
-    // }
-
-    // handleMouseMove(e, grid, cell) {
-    //     //e.preventDefault();
-    //     if (this.isDragging) {
-    //         if (e.buttons === 1) {  // 左ボタンドラッグ
-    //             this.executeAction('leftDrag', e, grid, cell);
-    //         } else if (e.buttons === 2) {  // 右ボタンドラッグ
-    //             this.executeAction('rightDrag', e, grid, cell);
-    //         }
-    //     } else {
-    //         if (e.buttons === 0) {  // ボタンが押されていない場合
-    //             this.executeAction('leftOver', e, grid, cell);
-    //         }
-    //     }
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     //e.preventDefault();
-    //     this.isDragging = false;
-    //     if (e.button === 0) {
-    //         this.executeAction('leftMove', e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightMove', e, grid, cell);
-    //     }
-    // }
-
-    // handleWheel(e, grid, cell) {
-    //     if (e.deltaY < 0) {
-    //         // ホイールを上に回した（ズームイン）
-    //         this.executeAction('wheelScrollUp', e, grid, cell);
-    //     } else {
-    //         // ホイールを下に回した（ズームアウト）
-    //         this.executeAction('wheelScrollDown', e, grid, cell);
-    //     }
-    // }
-
-    // handleWheel(e, grid, cell) {
-    //     this.executeAction('wheelScroll', e, grid, cell);
-    // }    
-
-    // handleMouseDown(e, grid, cell) {
-    //     if (e.button === 0) {
-    //         this.executeAction('leftClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     } else if (e.button === 1) {  // ホイールクリック
-    //         this.executeAction('wheelClick', e, grid, cell);
-    //         this.isWheelDragging = true;
-    //         this.executeAction('wheelDragStart', e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightClick', e, grid, cell);
-    //         this.isDragging = true;
-    //     }
-    // }
-
-    // handleMouseMove(e, grid, cell) {
-    //     if (this.isDragging) {
-    //         if (e.buttons === 1) {  // 左ボタンドラッグ
-    //             this.executeAction('leftDrag', e, grid, cell);
-    //         } else if (e.buttons === 2) {  // 右ボタンドラッグ
-    //             this.executeAction('rightDrag', e, grid, cell);
-    //         }
-    //     } else if (this.isWheelDragging) {
-    //         this.executeAction('wheelDrag', e, grid, cell);
-    //     } else {
-    //         if (e.buttons === 0) {  // ボタンが押されていない場合
-    //             this.executeAction('leftOver', e, grid, cell);
-    //         }
-    //     }
-    // }
-
-    // handleMouseUp(e, grid, cell) {
-    //     if (e.button === 0) {
-    //         this.executeAction('leftMove', e, grid, cell);
-    //         this.isDragging = false;
-    //     } else if (e.button === 1) {  // ホイールボタン
-    //         this.executeAction('wheelDragEnd', e, grid, cell);
-    //         this.isWheelDragging = false;
-    //     } else if (e.button === 2) {
-    //         this.executeAction('rightMove', e, grid, cell);
-    //         this.isDragging = false;
-    //     }
-    // }
-
-    // handleWheel(e, grid, cell) {
-    //     if (e.deltaY < 0) {
-    //         this.executeAction('wheelScrollUp', e, grid, cell);
-    //     } else {
-    //         this.executeAction('wheelScrollDown', e, grid, cell);
-    //     }
-    // }
-    //#endregion botu
-
-    // handleMouseDown(e, grid, cell) {
-    //     const currentTime = new Date().getTime();
-    //     const isDoubleClick = (currentTime - this.lastClickTime) < this.doubleClickDelay;
-    //     this.lastClickTime = currentTime;
-
-    //     const modifier = this.getModifierKey(e);
-
-    //     if (e.button === 0) {
-    //         if (isDoubleClick) {
-    //             this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
-    //         } else {
-    //             this.executeAction(`${modifier}LeftDown`, e, grid, cell);
-    //         }
-    //         this.isDragging = true;
-    //     } else if (e.button === 1) {
-    //         if (isDoubleClick) {
-    //             this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
-    //         } else {
-    //             this.executeAction(`${modifier}WheelDown`, e, grid, cell);
-    //         }
-    //         this.isWheelDragging = true;
-    //         this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
-    //     } else if (e.button === 2) {
-    //         if (isDoubleClick) {
-    //             this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
-    //         } else {
-    //             this.executeAction(`${modifier}RightDown`, e, grid, cell);
-    //         }
-    //         this.isDragging = true;
-    //     }
-    // }
-
+    
     //#region 仕様
     // 現在の仕様を言語化すると以下のようになります：
 
@@ -361,57 +103,44 @@ class BaseTool {
     // この仕様により、マウス操作の細かな違いを区別し、様々な操作に対して個別の処理を行うことが可能になっています。
     //#endregion 仕様
 
-    handleMouseDown(e, grid, cell) {
-        const currentTime = new Date().getTime();
-        this.mouseDownTime = currentTime;
-        this.mouseDownPosition = { x: e.clientX, y: e.clientY };
+    // handleMouseDown(e, grid, cell) {
 
-        const modifier = this.getModifierKey(e);
+    //     console.log("BaseTool.handleMouseDown");
 
-        if (e.button === 0) {
-            this.executeAction(`${modifier}LeftDown`, e, grid, cell);
-            this.isDragging = true;
-        } else if (e.button === 1) {
-            this.executeAction(`${modifier}WheelDown`, e, grid, cell);
-            this.isWheelDragging = true;
-            this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
-        } else if (e.button === 2) {
-            this.executeAction(`${modifier}RightDown`, e, grid, cell);
-            this.isDragging = true;
-        }
-    }    
+    //     const currentTime = new Date().getTime();
+    //     this.mouseDownTime = currentTime;
+    //     this.mouseDownPosition = { x: e.clientX, y: e.clientY };
 
-    handleMouseMove(e, grid, cell) {
-        const modifier = this.getModifierKey(e);
-
-        if (this.isDragging) {
-            if (e.buttons === 1) {
-                this.executeAction(`${modifier}LeftDrag`, e, grid, cell);
-            } else if (e.buttons === 2) {
-                this.executeAction(`${modifier}RightDrag`, e, grid, cell);
-            }
-        } else if (this.isWheelDragging) {
-            this.executeAction(`${modifier}WheelDrag`, e, grid, cell);
-        } else {
-            if (e.buttons === 0) {
-                this.executeAction(`${modifier}Move`, e, grid, cell);
-            }
-        }
-    }
-
-    // handleMouseUp(e, grid, cell) {
     //     const modifier = this.getModifierKey(e);
 
     //     if (e.button === 0) {
-    //         this.executeAction(`${modifier}LeftUp`, e, grid, cell);
-    //         this.isDragging = false;
+    //         this.executeAction(`${modifier}LeftDown`, e, grid, cell);
+    //         this.isDragging = true;
     //     } else if (e.button === 1) {
-    //         this.executeAction(`${modifier}WheelUp`, e, grid, cell);
-    //         this.isWheelDragging = false;
-    //         this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
+    //         this.executeAction(`${modifier}WheelDown`, e, grid, cell);
+    //         this.isWheelDragging = true;
+    //         this.executeAction(`${modifier}WheelDragStart`, e, grid, cell);
     //     } else if (e.button === 2) {
-    //         this.executeAction(`${modifier}RightUp`, e, grid, cell);
-    //         this.isDragging = false;
+    //         this.executeAction(`${modifier}RightDown`, e, grid, cell);
+    //         this.isDragging = true;
+    //     }
+    // }    
+
+    // handleMouseMove(e, grid, cell) {
+    //     const modifier = this.getModifierKey(e);
+
+    //     if (this.isDragging) {
+    //         if (e.buttons === 1) {
+    //             this.executeAction(`${modifier}LeftDrag`, e, grid, cell);
+    //         } else if (e.buttons === 2) {
+    //             this.executeAction(`${modifier}RightDrag`, e, grid, cell);
+    //         }
+    //     } else if (this.isWheelDragging) {
+    //         this.executeAction(`${modifier}WheelDrag`, e, grid, cell);
+    //     } else {
+    //         if (e.buttons === 0) {
+    //             this.executeAction(`${modifier}Move`, e, grid, cell);
+    //         }
     //     }
     // }
 
@@ -420,49 +149,49 @@ class BaseTool {
     //     const timeDiff = currentTime - this.mouseDownTime;
     //     const modifier = this.getModifierKey(e);
 
-    //     // クリックとドラッグを区別するための閾値（例：200ミリ秒）
     //     const clickThreshold = 200;
-
-    //     // マウスの移動距離を計算
     //     const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
     //     const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
-    //     const distanceThreshold = 5; // ピクセル単位の閾値
+    //     const distanceThreshold = 5;
 
     //     const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
+
+    //     console.log("mouseUp");
 
     //     if (e.button === 0) {
     //         this.executeAction(`${modifier}LeftUp`, e, grid, cell);
 
-    //         console.log("up");
-    //         console.log("isClick:"+isClick);
-    //         console.log("timeDiff:"+timeDiff);
-    //         console.log("this.doubleClickDelay:"+this.doubleClickDelay);
-
     //         if (isClick) {
-
-    //             console.log("isClick:"+isClick);
-    //             console.log("timeDiff < this.doubleClickDelay:"+(timeDiff < this.doubleClickDelay));
-
-    //             if (timeDiff < this.doubleClickDelay) {
-
+    //             const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+    //             if (timeSinceLastClick < this.doubleClickDelay) {
+                    
     //                 console.log("doubleclick");
-            
+
     //                 this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
+    //                 this.lastClickTime = 0; // ダブルクリック後はリセット
     //             } else {
-            
+
     //                 console.log("click");
-            
+
     //                 this.executeAction(`${modifier}LeftClick`, e, grid, cell);
+    //                 this.lastClickTime = currentTime;
     //             }
     //         }
     //         this.isDragging = false;
     //     } else if (e.button === 1) {
     //         this.executeAction(`${modifier}WheelUp`, e, grid, cell);
     //         if (isClick) {
-    //             if (timeDiff < this.doubleClickDelay) {
+    //             const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+    //             if (timeSinceLastClick < this.doubleClickDelay) {
+    //                 //console.log("wheel doubleclick");
     //                 this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
+    //                 this.lastClickTime = 0;
     //             } else {
+    //                 //console.log("wheel click");
     //                 this.executeAction(`${modifier}WheelClick`, e, grid, cell);
+    //                 this.lastClickTime = currentTime;
     //             }
     //         }
     //         this.isWheelDragging = false;
@@ -470,10 +199,16 @@ class BaseTool {
     //     } else if (e.button === 2) {
     //         this.executeAction(`${modifier}RightUp`, e, grid, cell);
     //         if (isClick) {
-    //             if (timeDiff < this.doubleClickDelay) {
+    //             const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+    //             if (timeSinceLastClick < this.doubleClickDelay) {
+    //                 //console.log("right doubleclick");
     //                 this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
+    //                 this.lastClickTime = 0;
     //             } else {
+    //                 //console.log("right click");
     //                 this.executeAction(`${modifier}RightClick`, e, grid, cell);
+    //                 this.lastClickTime = currentTime;
     //             }
     //         }
     //         this.isDragging = false;
@@ -481,110 +216,38 @@ class BaseTool {
 
     //     this.mouseDownTime = 0;
     //     this.mouseDownPosition = null;
+    // }    
+
+    // handleWheel(e, grid, cell) {
+
+    //     //ここまできてる
+    //     //console.log("handleWheel");
+
+    //     const modifier = this.getModifierKey(e);
+
+    //     if (e.deltaY < 0) {
+    //         //console.log("WheelScrollUp");
+    //         this.executeAction(`${modifier}WheelScrollUp`, e, grid, cell);
+    //     } else {
+    //         //console.log("WheelScrollDown");
+    //         this.executeAction(`${modifier}WheelScrollDown`, e, grid, cell);
+    //     }
     // }
 
-    handleMouseUp(e, grid, cell) {
-        const currentTime = new Date().getTime();
-        const timeDiff = currentTime - this.mouseDownTime;
-        const modifier = this.getModifierKey(e);
-
-        const clickThreshold = 200;
-        const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
-        const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
-        const distanceThreshold = 5;
-
-        const isClick = timeDiff < clickThreshold && distanceX < distanceThreshold && distanceY < distanceThreshold;
-
-        console.log("mouseUp");
-
-        if (e.button === 0) {
-            this.executeAction(`${modifier}LeftUp`, e, grid, cell);
-
-            if (isClick) {
-                const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-                if (timeSinceLastClick < this.doubleClickDelay) {
-                    
-                    console.log("doubleclick");
-
-                    this.executeAction(`${modifier}LeftDoubleClick`, e, grid, cell);
-                    this.lastClickTime = 0; // ダブルクリック後はリセット
-                } else {
-
-                    console.log("click");
-
-                    this.executeAction(`${modifier}LeftClick`, e, grid, cell);
-                    this.lastClickTime = currentTime;
-                }
-            }
-            this.isDragging = false;
-        } else if (e.button === 1) {
-            this.executeAction(`${modifier}WheelUp`, e, grid, cell);
-            if (isClick) {
-                const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-                if (timeSinceLastClick < this.doubleClickDelay) {
-                    //console.log("wheel doubleclick");
-                    this.executeAction(`${modifier}WheelDoubleClick`, e, grid, cell);
-                    this.lastClickTime = 0;
-                } else {
-                    //console.log("wheel click");
-                    this.executeAction(`${modifier}WheelClick`, e, grid, cell);
-                    this.lastClickTime = currentTime;
-                }
-            }
-            this.isWheelDragging = false;
-            this.executeAction(`${modifier}WheelDragEnd`, e, grid, cell);
-        } else if (e.button === 2) {
-            this.executeAction(`${modifier}RightUp`, e, grid, cell);
-            if (isClick) {
-                const timeSinceLastClick = currentTime - this.lastClickTime;
-                
-                if (timeSinceLastClick < this.doubleClickDelay) {
-                    //console.log("right doubleclick");
-                    this.executeAction(`${modifier}RightDoubleClick`, e, grid, cell);
-                    this.lastClickTime = 0;
-                } else {
-                    //console.log("right click");
-                    this.executeAction(`${modifier}RightClick`, e, grid, cell);
-                    this.lastClickTime = currentTime;
-                }
-            }
-            this.isDragging = false;
-        }
-
-        this.mouseDownTime = 0;
-        this.mouseDownPosition = null;
-    }    
-
-    handleWheel(e, grid, cell) {
-
-        //ここまできてる
-        //console.log("handleWheel");
-
-        const modifier = this.getModifierKey(e);
-
-        if (e.deltaY < 0) {
-            //console.log("WheelScrollUp");
-            this.executeAction(`${modifier}WheelScrollUp`, e, grid, cell);
-        } else {
-            //console.log("WheelScrollDown");
-            this.executeAction(`${modifier}WheelScrollDown`, e, grid, cell);
-        }
-    }
-
-    getModifierKey(e) {
-        if (e.ctrlKey && e.shiftKey && e.altKey) return 'CtrlShiftAlt';
-        if (e.ctrlKey && e.shiftKey) return 'CtrlShift';
-        if (e.ctrlKey && e.altKey) return 'CtrlAlt';
-        if (e.shiftKey && e.altKey) return 'ShiftAlt';
-        if (e.ctrlKey) return 'Ctrl';
-        if (e.shiftKey) return 'Shift';
-        if (e.altKey) return 'Alt';
-        return '';
-    }    
+    // getModifierKey(e) {
+    //     if (e.ctrlKey && e.shiftKey && e.altKey) return 'CtrlShiftAlt';
+    //     if (e.ctrlKey && e.shiftKey) return 'CtrlShift';
+    //     if (e.ctrlKey && e.altKey) return 'CtrlAlt';
+    //     if (e.shiftKey && e.altKey) return 'ShiftAlt';
+    //     if (e.ctrlKey) return 'Ctrl';
+    //     if (e.shiftKey) return 'Shift';
+    //     if (e.altKey) return 'Alt';
+    //     return '';
+    // }    
 
     //#endregion handle
+
+
 }
 
 class BaseColorTool extends BaseTool{
@@ -627,9 +290,9 @@ class PointTool extends BaseColorTool {
     }
 
     setCurrentColor(e, grid, cellCoordinate){
-
+        
         console.log("PointTool.setCurrentColor");
-
+        
         grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
     }
 

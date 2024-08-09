@@ -919,17 +919,17 @@ class Grid {
         this.transformManager = new TransformManager(this);
         this.ioManager = new IOManager(this);
 
-        this.setupEventListeners();
+        //this.setupEventListeners();
     }
 
-    setupEventListeners() {
-        this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
-        this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
-        this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
-        this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
-        this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
-        this.canvas.addEventListener('wheel', this.handleWheel.bind(this)); 
-    }
+    // setupEventListeners() {
+    //     this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
+    //     this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
+    //     this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
+    //     this.canvas.addEventListener('mouseleave', this.handleMouseUp.bind(this));
+    //     this.canvas.addEventListener('contextmenu', this.handleContextMenu.bind(this));
+    //     this.canvas.addEventListener('wheel', this.handleWheel.bind(this)); 
+    // }
 
     //#region get/set
 
@@ -1039,6 +1039,8 @@ class Grid {
         this.addToHistory(action);
         this.applyAction(action);
         this.updateGridOutput();
+        this.draw();
+        
         return true;
     }
 
@@ -1144,6 +1146,9 @@ class Grid {
     }
 
     handleMouseDown(event) {
+
+        console.log("grid.handleMouseDown");
+
         //const viewManager = ViewManager.getInstance(this);
         const rect = this.canvas.getBoundingClientRect();
         const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);

@@ -509,6 +509,17 @@
 
 
 class InputManager {
+    // constructor() {
+    //     if (InputManager.instance) {
+    //         return InputManager.instance;
+    //     }
+    //     InputManager.instance = this;
+
+    //     this.toolManager = ToolManager.getInstance();
+    //     this.targetElements = new Map(); // すべてのターゲット要素を管理
+    //     this.setupGlobalEventListeners();
+    // }
+
     constructor() {
         if (InputManager.instance) {
             return InputManager.instance;
@@ -516,9 +527,18 @@ class InputManager {
         InputManager.instance = this;
 
         this.toolManager = ToolManager.getInstance();
-        this.targetElements = new Map(); // すべてのターゲット要素を管理
+        this.targetElements = new Map();
+        this.mouseDownTime = 0;
+        this.mouseDownPosition = null;
+        this.lastClickTime = 0;
+        this.isDragging = false;
+        this.isWheelDragging = false;
+        this.doubleClickDelay = 300; // ミリ秒
+        this.clickThreshold = 200; // ミリ秒
+        this.distanceThreshold = 5; // ピクセル
+
         this.setupGlobalEventListeners();
-    }
+    }    
 
     static getInstance() {
         if (!InputManager.instance) {
@@ -526,6 +546,8 @@ class InputManager {
         }
         return InputManager.instance;
     }
+
+    //#region add/remove
 
     addTargetElement(id, element, type, viewManager) {
         if (this.targetElements.has(id)) {
@@ -549,11 +571,15 @@ class InputManager {
             console.warn(`Element with id ${id} does not exist in InputManager.`);
             return;
         }
-
-        const { element } = this.targetElements.get(id);
-        this.removeElementEventListeners(element);
+    
+        const { element, eventListeners } = this.targetElements.get(id);
+        this.removeElementEventListeners(element, eventListeners);
         this.targetElements.delete(id);
     }
+
+    //#endregion add/remove
+
+    //#region EventListeners
 
     setupGlobalEventListeners() {
         document.addEventListener('keydown', (e) => this.handleGlobalKeyDown(e));
@@ -561,28 +587,59 @@ class InputManager {
     }
 
     setupElementEventListeners(id, element) {
-        element.addEventListener('mousedown', (e) => this.handleMouseDown(e, id));
-        element.addEventListener('mousemove', (e) => this.handleMouseMove(e, id));
-        element.addEventListener('mouseup', (e) => this.handleMouseUp(e, id));
-        element.addEventListener('wheel', (e) => this.handleWheel(e, id));
-    }
+        const handleMouseDown = (e) => this.handleMouseDown(e, id);
+        const handleMouseMove = (e) => this.handleMouseMove(e, id);
+        const handleMouseUp = (e) => this.handleMouseUp(e, id);
+        const handleWheel = (e) => this.handleWheel(e, id);
+    
+        element.addEventListener('mousedown', handleMouseDown);
+        element.addEventListener('mousemove', handleMouseMove);
+        element.addEventListener('mouseup', handleMouseUp);
+        element.addEventListener('wheel', handleWheel);
+    
+        this.targetElements.get(id).eventListeners = {
+            handleMouseDown,
+            handleMouseMove,
+            handleMouseUp,
+            handleWheel
+        };
+    }    
 
-    removeElementEventListeners(element) {
-        // ここでは、アロー関数を使用してバインドされた関数への参照が必要ですが、
-        // 簡略化のため、この部分では省略してあります。
-        element.removeEventListener('mousedown', this.handleMouseDown);
-        element.removeEventListener('mousemove', this.handleMouseMove);
-        element.removeEventListener('mouseup', this.handleMouseUp);
-        element.removeEventListener('wheel', this.handleWheel);
+    removeElementEventListeners(element, eventListeners) {
+        element.removeEventListener('mousedown', eventListeners.handleMouseDown);
+        element.removeEventListener('mousemove', eventListeners.handleMouseMove);
+        element.removeEventListener('mouseup', eventListeners.handleMouseUp);
+        element.removeEventListener('wheel', eventListeners.handleWheel);
     }
+    //#endregion EventListeners
+
 
     handleMouseDown(e, targetId) {
+        console.log("inputManager.handleMouseDown");
+
         const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+        const currentTime = new Date().getTime();
+        this.mouseDownTime = currentTime;
+        this.mouseDownPosition = { x: e.clientX, y: e.clientY };
+
         inputState.mouseDown = true;
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
         this.updateModifiers(e, inputState);
         const coordinate = this.getCoordinate(e, type, viewManager, element);
-        this.dispatchToolAction('Down', e, coordinate, targetId);
+
+        const modifier = this.getModifierPrefix(targetId);
+
+        if (e.button === 0) {
+            this.dispatchToolAction(`${modifier}LeftDown`, e, coordinate, targetId);
+            this.isDragging = true;
+        } else if (e.button === 1) {
+            this.dispatchToolAction(`${modifier}WheelDown`, e, coordinate, targetId);
+            this.isWheelDragging = true;
+            this.dispatchToolAction(`${modifier}WheelDragStart`, e, coordinate, targetId);
+        } else if (e.button === 2) {
+            this.dispatchToolAction(`${modifier}RightDown`, e, coordinate, targetId);
+            this.isDragging = true;
+        }
     }
 
     handleMouseMove(e, targetId) {
@@ -590,27 +647,147 @@ class InputManager {
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
         this.updateModifiers(e, inputState);
         const coordinate = this.getCoordinate(e, type, viewManager, element);
-        if (inputState.mouseDown) {
-            this.dispatchToolAction('Drag', e, coordinate, targetId);
+
+        const modifier = this.getModifierPrefix(targetId);
+
+        if (this.isDragging) {
+            if (e.buttons === 1) {
+                this.dispatchToolAction(`${modifier}LeftDrag`, e, coordinate, targetId);
+            } else if (e.buttons === 2) {
+                this.dispatchToolAction(`${modifier}RightDrag`, e, coordinate, targetId);
+            }
+        } else if (this.isWheelDragging) {
+            this.dispatchToolAction(`${modifier}WheelDrag`, e, coordinate, targetId);
         } else {
-            this.dispatchToolAction('Move', e, coordinate, targetId);
+            if (e.buttons === 0) {
+                this.dispatchToolAction(`${modifier}Move`, e, coordinate, targetId);
+            }
         }
     }
 
     handleMouseUp(e, targetId) {
         const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+        const currentTime = new Date().getTime();
+        const timeDiff = currentTime - this.mouseDownTime;
+        const coordinate = this.getCoordinate(e, type, viewManager, element);
+
         inputState.mouseDown = false;
         this.updateModifiers(e, inputState);
-        const coordinate = this.getCoordinate(e, type, viewManager, element);
-        this.dispatchToolAction('Up', e, coordinate, targetId);
+
+        const modifier = this.getModifierPrefix(targetId);
+
+        const distanceX = Math.abs(e.clientX - this.mouseDownPosition.x);
+        const distanceY = Math.abs(e.clientY - this.mouseDownPosition.y);
+
+        const isClick = timeDiff < this.clickThreshold && distanceX < this.distanceThreshold && distanceY < this.distanceThreshold;
+
+        console.log("inputManager.mouseUp");
+
+        if (e.button === 0) {
+            this.dispatchToolAction(`${modifier}LeftUp`, e, coordinate, targetId);
+
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    console.log("inputManager.doubleclick");
+                    this.dispatchToolAction(`${modifier}LeftDoubleClick`, e, coordinate, targetId);
+                    this.lastClickTime = 0; // ダブルクリック後はリセット
+                } else {
+                    console.log("inputManager.click");
+                    this.dispatchToolAction(`${modifier}LeftClick`, e, coordinate, targetId);
+                    this.lastClickTime = currentTime;
+                }
+            }
+            this.isDragging = false;
+        } else if (e.button === 1) {
+            this.dispatchToolAction(`${modifier}WheelUp`, e, coordinate, targetId);
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    this.dispatchToolAction(`${modifier}WheelDoubleClick`, e, coordinate, targetId);
+                    this.lastClickTime = 0;
+                } else {
+                    this.dispatchToolAction(`${modifier}WheelClick`, e, coordinate, targetId);
+                    this.lastClickTime = currentTime;
+                }
+            }
+            this.isWheelDragging = false;
+            this.dispatchToolAction(`${modifier}WheelDragEnd`, e, coordinate, targetId);
+        } else if (e.button === 2) {
+            this.dispatchToolAction(`${modifier}RightUp`, e, coordinate, targetId);
+            if (isClick) {
+                const timeSinceLastClick = currentTime - this.lastClickTime;
+                
+                if (timeSinceLastClick < this.doubleClickDelay) {
+                    this.dispatchToolAction(`${modifier}RightDoubleClick`, e, coordinate, targetId);
+                    this.lastClickTime = 0;
+                } else {
+                    this.dispatchToolAction(`${modifier}RightClick`, e, coordinate, targetId);
+                    this.lastClickTime = currentTime;
+                }
+            }
+            this.isDragging = false;
+        }
+
+        this.mouseDownTime = 0;
+        this.mouseDownPosition = null;
     }
 
     handleWheel(e, targetId) {
         const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
         this.updateModifiers(e, inputState);
         const coordinate = this.getCoordinate(e, type, viewManager, element);
-        this.dispatchToolAction(e.deltaY < 0 ? 'WheelUp' : 'WheelDown', e, coordinate, targetId);
+
+        const modifier = this.getModifierPrefix(targetId);
+
+        if (e.deltaY < 0) {
+            this.dispatchToolAction(`${modifier}WheelScrollUp`, e, coordinate, targetId);
+        } else {
+            this.dispatchToolAction(`${modifier}WheelScrollDown`, e, coordinate, targetId);
+        }
     }
+
+
+    // handleMouseDown(e, targetId) {
+
+    //     console.log("inputManager.handleMouseDown");
+
+    //     const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+    //     inputState.mouseDown = true;
+    //     inputState.mousePosition = { x: e.clientX, y: e.clientY };
+    //     this.updateModifiers(e, inputState);
+    //     const coordinate = this.getCoordinate(e, type, viewManager, element);
+    //     this.dispatchToolAction('Down', e, coordinate, targetId);
+    // }
+
+    // handleMouseMove(e, targetId) {
+    //     const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+    //     inputState.mousePosition = { x: e.clientX, y: e.clientY };
+    //     this.updateModifiers(e, inputState);
+    //     const coordinate = this.getCoordinate(e, type, viewManager, element);
+    //     if (inputState.mouseDown) {
+    //         this.dispatchToolAction('Drag', e, coordinate, targetId);
+    //     } else {
+    //         this.dispatchToolAction('Move', e, coordinate, targetId);
+    //     }
+    // }
+
+    // handleMouseUp(e, targetId) {
+    //     const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+    //     inputState.mouseDown = false;
+    //     this.updateModifiers(e, inputState);
+    //     const coordinate = this.getCoordinate(e, type, viewManager, element);
+    //     this.dispatchToolAction('Up', e, coordinate, targetId);
+    // }
+
+    // handleWheel(e, targetId) {
+    //     const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
+    //     this.updateModifiers(e, inputState);
+    //     const coordinate = this.getCoordinate(e, type, viewManager, element);
+    //     this.dispatchToolAction(e.deltaY < 0 ? 'WheelUp' : 'WheelDown', e, coordinate, targetId);
+    // }
 
     handleGlobalKeyDown(e) {
         this.targetElements.forEach(({ inputState }, targetId) => {
@@ -652,11 +829,20 @@ class InputManager {
     }
 
     dispatchToolAction(action, e, coordinate, targetId) {
-        const button = e.button === 0 ? 'Left' : e.button === 2 ? 'Right' : 'Middle';
+        //const button = e.button === 0 ? 'Left' : e.button === 2 ? 'Right' : 'Middle';
+        // const modifier = this.getModifierPrefix(targetId);
+        // const fullAction = `${modifier}${button}${action}`;
+        
         const modifier = this.getModifierPrefix(targetId);
-        const fullAction = `${modifier}${button}${action}`;
-
+        const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
+
+        // console.log("dispatchToolAction");
+        // console.log(currentTool);
+        // console.log(fullAction);
+        // console.log(currentTool.actionMethods[fullAction]);
+
+
         if (currentTool && currentTool.actionMethods[fullAction]) {
             currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetId), coordinate);
         }
