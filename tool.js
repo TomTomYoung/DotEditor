@@ -423,11 +423,9 @@ class RectangleSelectionTool extends BaseTool {
 class IndividualSelectionTool extends BaseTool {
     constructor() {
         super('individualSelection');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        this.actionTypes = ['LeftDown'];
 
-        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');
-        this.addFunction('updateSelection', this.updateSelection.bind(this), 'update selection');
-        this.addFunction('endSelection', this.endSelection.bind(this), 'end selection');        
+        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');      
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -435,23 +433,11 @@ class IndividualSelectionTool extends BaseTool {
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'startSelection');
-        this.setActionMethod('LeftDrag', 'updateSelection');
-        this.setActionMethod('LeftUp', 'endSelection');
     }   
 
     startSelection(e, grid, cell) {
         grid.selectionManager.setSelectionMode('individual');
         grid.selectionManager.startSelection(cell.row, cell.col);
-    }
-
-    updateSelection(e, grid, cell) {
-        grid.selectionManager.setSelectionMode('individual');
-        grid.selectionManager.updateSelection(cell.row, cell.col);
-    }
-
-    endSelection(e, grid, cell) {
-        grid.selectionManager.setSelectionMode('individual');
-        grid.selectionManager.endSelection();
     }
 
     // handleMouseDown(e, grid, cell) {
