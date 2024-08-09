@@ -73,7 +73,7 @@ class BaseColorTool extends BaseTool{
         this.currentColor = color;
     }
 
-    getColor() {
+    getCurrentColor() {
         return this.currentColor;
     }    
 
@@ -156,7 +156,7 @@ class PenTool extends BaseColorTool {
     }   
 
     penStart(e, grid, cell) {     
-        grid.setColorAtIndex(cell.row, cell.col, this.getColor());       
+        grid.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
         this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
         this.lastCell = cell; 
     }
