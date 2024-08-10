@@ -14,6 +14,7 @@ class ToolManager {
 
 
             dragRectPen: new DragRectPen(),
+            dragEllipsePen: new DragEllipsePen(),
 
             eyedropper: new EyedropperTool(),
 

@@ -251,11 +251,20 @@ class Grid {
 
     
     //Surface系はdrawしない
-    setSurfaceAtIndex(row, col, color){
+    // setSurfaceAtIndex(row, col, color){
+    //     if (!this.isValidIndex(row, col)) return false; 
+    //     this.surfaceLayer.cells[row][col] = color;
+    //     //this.draw();
+    // }
+
+    setSurfaceAtIndex(row, col, color) {
+        row = Math.floor(row);
+        col = Math.floor(col);
+    
         if (!this.isValidIndex(row, col)) return false; 
         this.surfaceLayer.cells[row][col] = color;
-        //this.draw();
-    }
+        return true;
+    }    
 
     drawSelectionOverlay() {
         this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
@@ -304,71 +313,6 @@ class Grid {
         e.preventDefault();
         return false;
     }
-
-    // handleWheel(e) {
-    //     e.preventDefault();
-    //     //const viewManager = ViewManager.getInstance(this);
-    //     const rect = this.canvas.getBoundingClientRect();
-    //     const [x, y] = this.getRotatedCoordinates(e, rect, this.viewManager);
-    //     const cellCoordinate = this.getGridIndex(x, y);
-
-    //     this.toolManager.getCurrentTool().handleWheel(e, this, cellCoordinate);
-    // }
-
-    // handleMouseDown(event) {
-
-    //     console.log("grid.handleMouseDown");
-
-    //     //const viewManager = ViewManager.getInstance(this);
-    //     const rect = this.canvas.getBoundingClientRect();
-    //     const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
-    //     const cellCoordinate = this.getGridIndex(x, y);
-
-    //     this.toolManager.getCurrentTool().handleMouseDown(event, this, cellCoordinate);
-    //     this.draw();
-    // }
-
-    // handleMouseMove(event) {
-    //     //const viewManager = ViewManager.getInstance(this);
-    //     const rect = this.canvas.getBoundingClientRect();
-    //     const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
-    //     const cellCoordinate = this.getGridIndex(x, y);
-
-    //     this.toolManager.getCurrentTool().handleMouseMove(event, this, cellCoordinate);
-    //     this.draw();
-    // }
-
-    // handleMouseUp(event) {
-    //     //const viewManager = ViewManager.getInstance(this);
-    //     const rect = this.canvas.getBoundingClientRect();
-    //     const [x, y] = this.getRotatedCoordinates(event, rect, this.viewManager);
-    //     const cellCoordinate = this.getGridIndex(x, y);
-
-    //     this.toolManager.getCurrentTool().handleMouseUp(event, this, cellCoordinate);
-    //     this.draw();
-    // }
-
-    // getRotatedCoordinates(event, rect, viewManager) {
-    //     const centerX = rect.width / 2;
-    //     const centerY = rect.height / 2;
-    
-    //     let mouseX = event.clientX - rect.left - centerX;
-    //     let mouseY = event.clientY - rect.top - centerY;
-    
-    //     mouseX /= viewManager.viewport.scale;
-    //     mouseY /= viewManager.viewport.scale;
-    
-    //     const rotation = -viewManager.viewport.rotation;
-    //     const cos = Math.cos(rotation);
-    //     const sin = Math.sin(rotation);
-    //     const rotatedX = mouseX * cos - mouseY * sin;
-    //     const rotatedY = mouseX * sin + mouseY * cos;
-    
-    //     const x = rotatedX + centerX / viewManager.viewport.scale + viewManager.viewport.x;
-    //     const y = rotatedY + centerY / viewManager.viewport.scale + viewManager.viewport.y;
-    
-    //     return [x, y];
-    // }
 
     resize(newRowCount, newColCount, newWidth, newHeight) {
         const oldLayers = this.layerManager.layers;

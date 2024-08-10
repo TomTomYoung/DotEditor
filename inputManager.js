@@ -152,7 +152,7 @@ class InputManager {
 
     handleMouseMove(e, targetId) {
 
-        console.log("inputManager.handleMouseMove");
+        //console.log("inputManager.handleMouseMove");
         
         const { element, type, inputState, viewManager } = this.targetElements.get(targetId);
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
