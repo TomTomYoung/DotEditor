@@ -20,21 +20,21 @@ class GUIManager {
 
         //createWindowForElement(elementId, title)
 
-        this.createWindowForElement('guiControls', 'GUI Controls');
+        this.createWindowForElementById('guiControls', 'GUI Controls');
 
-        this.createWindowForElement('inputControls', 'Input Controls');
-        this.createWindowForElement('outputControls', 'Output Controls');
-        this.createWindowForElement('initialGridContainer', 'Grid');
-        this.createWindowForElement('paletteContainer', 'Palette');
+        this.createWindowForElementById('inputControls', 'Input Controls');
+        this.createWindowForElementById('outputControls', 'Output Controls');
+        this.createWindowForElementById('initialGridContainer', 'Grid');
+        this.createWindowForElementById('paletteContainer', 'Palette');
         
-        this.createWindowForElement('viewControls', 'View Controls');
-        this.createWindowForElement('layerControls', 'Layer Controls');        
-        this.createWindowForElement('gridControls', 'Grid Controls');
+        this.createWindowForElementById('viewControls', 'View Controls');
+        this.createWindowForElementById('layerControls', 'Layer Controls');        
+        this.createWindowForElementById('gridControls', 'Grid Controls');
 
-        this.createWindowForElement('paletteControls', 'Palette Controls');
-        this.createWindowForElement('toolControls', 'Tool Controls');
-        this.createWindowForElement('processingControls', 'Processing Controls');
-        this.createWindowForElement('transformControls', 'Transform Controls');
+        this.createWindowForElementById('paletteControls', 'Palette Controls');
+        this.createWindowForElementById('toolControls', 'Tool Controls');
+        this.createWindowForElementById('processingControls', 'Processing Controls');
+        this.createWindowForElementById('transformControls', 'Transform Controls');
 
         this.defaultAlign();
     }
@@ -54,7 +54,7 @@ class GUIManager {
         //     ['inputControls', 'gridContainer', 'paletteContainer']);
     }
 
-    createWindowForElement(elementId, title) {
+    createWindowForElementById(elementId, title) {
         const element = document.getElementById(elementId);        
         if (element) {
             const rect = element.getBoundingClientRect();
@@ -67,8 +67,31 @@ class GUIManager {
             );
             window.setTitle(title);
             window.setContent(element);
+            return window;
         }
+        return null;
     }
+
+    //window-contentにelementを格納する。
+    createWindowForElement(element, title, width = 400, height = 400) {
+        
+        //レンダリングされてないと0をだす可能性がある。
+        //const rect = element.getBoundingClientRect();
+
+        //window.elementがdivであり、これはwindowManagerのcontainer(mainContainer)に格納される。
+        //createWindowForElementByIdすると
+        //window.elementの子であるwindow-contentにid指定されたDOMが格納される。
+        const window = this.windowManager.createWindow(
+            null,
+            0,  // left
+            0,  // top
+            width,
+            height
+        );
+        window.setTitle(title);
+        window.setContent(element);
+        return window;
+    }    
 }
 
 // WindowManager: ウィンドウの管理を担当するシングルトン
@@ -139,6 +162,7 @@ class WindowManager {
         });
     }    
 
+
     setBarBackgroundColor(value) {
         if (/^#([0-9A-Fa-f]{3}){1,2}$/.test(value)) {
         //if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
@@ -185,6 +209,7 @@ class WindowManager {
             //alert('Please enter a valid hex color');
         }
     }
+
 
 
 
@@ -668,7 +693,8 @@ class Window {
         this.barHeight = 30;
         this.paddingBottom = 30;
 
-        this.id = id;
+        //this.id = id;
+        this.id = id || `window_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this._x = x;
         this._y = y - this.barHeight;
         this._width = width;

@@ -49,7 +49,8 @@ class ToolFunctions {
     }
 
     static pan(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
+        //const viewManager = ViewManager.getInstance(grid);
+        const viewManager = grid.viewManager;
         const dx = e.clientX - ToolFunctions.lastX;
         const dy = e.clientY - ToolFunctions.lastY;
         viewManager.pan(-dx / viewManager.viewport.scale, -dy / viewManager.viewport.scale);
@@ -63,7 +64,8 @@ class ToolFunctions {
     }
 
     static zoomIn(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
+        //const viewManager = ViewManager.getInstance(grid);
+        const viewManager = grid.viewManager;
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
@@ -72,7 +74,8 @@ class ToolFunctions {
     }
 
     static zoomOut(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
+        //const viewManager = ViewManager.getInstance(grid);
+        const viewManager = grid.viewManager;
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
@@ -88,7 +91,8 @@ class ToolFunctions {
     }
 
     static rotate(e, grid, cell) {
-        const viewManager = ViewManager.getInstance(grid);
+        //const viewManager = ViewManager.getInstance(grid);
+        const viewManager = grid.viewManager;
         const rect = grid.canvas.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
@@ -107,7 +111,8 @@ class ToolFunctions {
 
     static wheelUpRotate(e, grid, cell) {
         e.preventDefault(); // デフォルトのスクロール動作を防止
-        const viewManager = ViewManager.getInstance(grid);        
+        //const viewManager = ViewManager.getInstance(grid);        
+        const viewManager = grid.viewManager;
         let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;        
         // Shiftキーが押されている場合、スナップを適用
         if (e.shiftKey) {
@@ -118,7 +123,8 @@ class ToolFunctions {
     }  
     static wheelDownRotate(e, grid, cell) {        
         e.preventDefault(); // デフォルトのスクロール動作を防止
-        const viewManager = ViewManager.getInstance(grid);        
+        //const viewManager = ViewManager.getInstance(grid);        
+        const viewManager = grid.viewManager;
         let rotationAngle = e.deltaY * ToolFunctions.rotationSensitivity;        
         // Shiftキーが押されている場合、スナップを適用
         if (e.shiftKey) {

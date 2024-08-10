@@ -1,36 +1,46 @@
 
 class Grid {
-    constructor(rowCount, colCount, width, height) {
+    constructor(rowCount, colCount, canvasWidth, canvasHeight) {
         this.id = `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        //#region Manager
 
         this.toolManager = ToolManager.getInstance();
 
+        this.layerManager = new LayerManager(this);
+        this.layerManager.createLayer(rowCount, colCount, "Background");
+        this.layerManager.updateLayerList();
+        this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
+
+        this.viewManager = new ViewManager(this);        
+        this.viewManager.updateViewportInfo();
+        this.transformManager = new TransformManager(this);        
         this.selectionManager = new SelectionManager(this);
         this.copiedSelection = null;
+        this.ioManager = new IOManager(this);   
 
+        //#endregion Manager
+        
+        //#region DOM
 
         this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
+        this.canvas.width = canvasWidth;
+        this.canvas.height = canvasHeight;
         this.ctx = this.canvas.getContext("2d");
 
         this.canvasContainer = document.createElement('div');
         this.canvasContainer.style.width = '400px'; // 幅を指定
         this.canvasContainer.style.height = '400px'; // 高さを指定
+        this.canvasContainer.appendChild(this.canvas);
 
-        const mainContainer = document.getElementById('mainContainer')
-        mainContainer.appendChild(this.canvasContainer);
-        this.appendTo(this.canvasContainer);
+        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
+
+        //#endregion DOM
 
         this.rowCount = rowCount;
         this.colCount = colCount;
-        this._cellWidth = width / this.colCount;
-        this._cellHeight = height / this.rowCount;
-
-        this.layerManager = new LayerManager(this);
-        this.layerManager.createLayer(rowCount, colCount, "Background");
-
-        this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
+        this._cellWidth = canvasWidth / this.colCount;
+        this._cellHeight = canvasHeight / this.rowCount;
         
         this.cellInitColor = new Color(255, 255, 255, 0);
 
@@ -43,12 +53,6 @@ class Grid {
 
         this.history = [];
         this.historyIndex = -1;
-
-        this.viewManager = new ViewManager(this);
-        this.transformManager = new TransformManager(this);
-        this.ioManager = new IOManager(this);
-
-        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
     }
 
@@ -91,9 +95,7 @@ class Grid {
         this.draw();
     }
 
-    isValidIndex(row, col) {
-        return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
-    }
+
 
     //#region History
 
@@ -142,12 +144,14 @@ class Grid {
     //#endregion History
 
     //#region draw
+
+    isValidIndex(row, col) {
+        return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
+    }
+
     setColorAtIndex(row, col, color) {       
         if (!this.isValidIndex(row, col)) return false;        
         if (this.selectionManager.selection.size > 0 && !this.selectionManager.isSelected(row, col)) return false;
-        
-        //console.log("grid.setColorAtIndex");
-
         const action = {
             type: 'setColor',            
             layerId: this.layerManager.currentLayerId,
@@ -202,13 +206,10 @@ class Grid {
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this.ctx);
-
         this.layerManager.drawLayers(this.ctx);
-
         if (this.onGridLine) {
             this.drawGridLines();
         }
-
         // Surface layer drawing
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
@@ -218,44 +219,10 @@ class Grid {
                 }
             }
         }
-
         this.viewManager.restoreTransform(this.ctx);
     }
 
-    //LineToolに移行, PenToolも使う
-    // drawLine(startCell, endCell) {
-    //     const dx = Math.abs(endCell.col - startCell.col);
-    //     const dy = Math.abs(endCell.row - startCell.row);
-    //     const sx = startCell.col < endCell.col ? 1 : -1;
-    //     const sy = startCell.row < endCell.row ? 1 : -1;
-    //     let err = dx - dy;
-
-    //     let currentCell = {...startCell};
-
-    //     while (true) {
-    //         this.setColorAtIndex(currentCell.row, currentCell.col, this.toolManager.getCurrentColor());
-    //         if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
-    //         const e2 = 2 * err;
-    //         if (e2 > -dy) {
-    //             err -= dy;
-    //             currentCell.col += sx;
-    //         }
-    //         if (e2 < dx) {
-    //             err += dx;
-    //             currentCell.row += sy;
-    //         }
-    //     }
-    // }
-
     //#endregion draw
-
-    
-    //Surface系はdrawしない
-    // setSurfaceAtIndex(row, col, color){
-    //     if (!this.isValidIndex(row, col)) return false; 
-    //     this.surfaceLayer.cells[row][col] = color;
-    //     //this.draw();
-    // }
 
     setSurfaceAtIndex(row, col, color) {
         row = Math.floor(row);
@@ -276,32 +243,6 @@ class Grid {
 
         this.draw();
     }       
-
-    //LineToolに移行
-    //Surface系はdrawしない
-    // drawSurfaceLine(startCell, endCell, color) {
-    //     const dx = Math.abs(endCell.col - startCell.col);
-    //     const dy = Math.abs(endCell.row - startCell.row);
-    //     const sx = startCell.col < endCell.col ? 1 : -1;
-    //     const sy = startCell.row < endCell.row ? 1 : -1;
-    //     let err = dx - dy;
-
-    //     let currentCell = {...startCell};
-
-    //     while (true) {
-    //         this.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
-    //         if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
-    //         const e2 = 2 * err;
-    //         if (e2 > -dy) {
-    //             err -= dy;
-    //             currentCell.col += sx;
-    //         }
-    //         if (e2 < dx) {
-    //             err += dx;
-    //             currentCell.row += sy;
-    //         }
-    //     }
-    // }    
 
     //Surface系はdrawしない
     clearSurface(){

@@ -834,15 +834,15 @@
 
 class LayerManager {
     constructor(grid) {
-        if (LayerManager.instance) {
-            return LayerManager.instance;
-        }
+        // if (LayerManager.instance) {
+        //     return LayerManager.instance;
+        // }
         this.grid = grid;
         this.layers = [];
         this.currentLayer = null;
         this.currentLayerId = -1;
         this.layerCount = 0;
-        LayerManager.instance = this;
+        //LayerManager.instance = this;
     }
 
     // static getInstance(grid) {

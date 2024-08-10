@@ -303,4 +303,22 @@ class ViewManager {
         const { x, y } = this.gridToScreenCoordinate(col, row);
         return x >= 0 && x < this.grid.width && y >= 0 && y < this.grid.height;
     }
+
+
+    getViewportParams() {
+        return {
+            x: this.viewport.x.toFixed(2),
+            y: this.viewport.y.toFixed(2),
+            scale: this.viewport.scale.toFixed(2),
+            rotation: (this.viewport.rotation * 180 / Math.PI).toFixed(2) // Convert to degrees
+        };
+    }        
+    
+    updateViewportInfo() {
+        const params = this.getViewportParams();
+        document.getElementById('viewportX').textContent = params.x;
+        document.getElementById('viewportY').textContent = params.y;
+        document.getElementById('viewportScale').textContent = params.scale;
+        document.getElementById('viewportRotation').textContent = params.rotation;
+    }        
 }

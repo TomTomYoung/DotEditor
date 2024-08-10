@@ -13,8 +13,15 @@ class ToolManager {
             fill: new FillTool(),            
 
 
+
             dragRectPen: new DragRectPen(),
+            dragRectOutlinePen: new DragRectOutlinePen(),
+            dragLackCirclePen: new DragLackCirclePen(),
+            dragCirclePen: new DragCirclePen(),
+            dragCircleOutlinePen: new DragCircleOutlinePen(),
+            dragEllipseOutlinePen: new DragEllipseOutlinePen(),
             dragEllipsePen: new DragEllipsePen(),
+
 
             eyedropper: new EyedropperTool(),
 
