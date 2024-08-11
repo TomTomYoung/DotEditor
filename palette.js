@@ -79,15 +79,15 @@ class StampPalette {
 
 
 class Palette {
-    constructor(rowCount, colCount, width, height) {
+    constructor(rowCount, colCount, canvasWidth, canvasHeight) {
         this.id = `palette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.toolManager = ToolManager.getInstance();
 
         //このキャンバス自体はイベントを発火できないので注意
         //DOMキャンバスからイベントを転送すること
         this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
+        this.canvas.width = canvasWidth;
+        this.canvas.height = canvasHeight;
         this.ctx = this.canvas.getContext("2d");
 
         this.rowCount = rowCount;

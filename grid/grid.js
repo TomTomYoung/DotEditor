@@ -1,8 +1,17 @@
 
 class Grid {
+
+    static indexCount = 0;
+    
     constructor(rowCount, colCount, canvasWidth, canvasHeight) {
+        
+        this.indexId = `grid${Grid.indexCount}`;  
+        Grid.indexCount++;
+
         this.id = `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+
+        
         //#region Manager
 
         this.toolManager = ToolManager.getInstance();

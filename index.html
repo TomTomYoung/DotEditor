@@ -17,17 +17,16 @@
 
 let heldImage = null;
 
+let guiManager = null;
+let windowManager = null;
+
 let inputManager = null;
 let toolManager = null;
 let gridManager = null;
-
 let paletteManager = null;
-let layerManager = null;
-// let grid = null;
-// let transformManager = null;
-// let viewManager = null;
-let windowManager = null;
-let guiManager = null;
+//let layerManager = null;
+
+
 
 //#region load
 
@@ -97,124 +96,151 @@ function loadScript(url) {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const loadTasks = [
-        // loadHTML('header', 'header.html'),
-        // loadHTML('footer', 'footer.html'),
-        loadCSS('style.css'),
-        loadHTML('masterContent', 'htmlContent.html'),
-        loadScript('kmean.js'),
-        loadScript('color.js'),
-        loadScript('\\tool\\tool.js'),
-        loadScript('\\tool\\toolDragGeometory.js'),        
-        loadScript('\\tool\\toolFunctions.js'),        
-        loadScript('\\tool\\toolManager.js'),
-        loadScript('layer.js'),
-        loadScript('layerManager.js'),
-        loadScript('palette.js'),
-        loadScript('paletteManager.js'),
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        await loadCSS('style.css');
+        await loadHTML('masterContent', 'htmlContent.html');
+        await loadScript('kmean.js');
+        await loadScript('color.js');
 
-        loadScript('process.js'),
-        loadScript('convolution.js'),        
-        loadScript('shift.js'),
+        await loadScript('\\tool\\tool.js');
+        await loadScript('\\tool\\toolDragGeometory.js');
+        await loadScript('\\tool\\toolFunctions.js');    
+        await loadScript('\\tool\\toolManager.js');
 
-        loadScript('\\grid\\grid.js'),
-        loadScript('\\grid\\gridManager.js'),
+        await loadScript('layer.js');
+        await loadScript('layerManager.js');
+        await loadScript('palette.js');
+        await loadScript('paletteManager.js');
 
-        loadScript('\\grid\\transform.js'),
-        loadScript('\\grid\\view.js'),        
-        loadScript('\\grid\\io.js'),
-        loadScript('\\grid\\selection.js'),      
+        await loadScript('process.js');
+        await loadScript('convolution.js');
+        await loadScript('shift.js');
 
-        loadScript('blendMode.js'),
-        loadScript('handler.js'),
+        await loadScript('\\grid\\grid.js');
+        await loadScript('\\grid\\gridManager.js');
 
-        loadScript('gui.js'),
-        loadScript('inputManager.js'),
+        await loadScript('\\grid\\transform.js');
+        await loadScript('\\grid\\view.js');   
+        await loadScript('\\grid\\io.js');
+        await loadScript('\\grid\\selection.js');
+
+        await loadScript('blendMode.js');
+        await loadScript('handler.js');
+
+        await loadScript('\\gui\\gui.js');
+        await loadScript('\\gui\\window.js');
+        await loadScript('\\gui\\windowManager.js');
+        await loadScript('inputManager.js');
         
 
-        loadScript('tetris.js')
-    ];
+        await loadScript('tetris.js');
+        
+        console.log('すべてのリソースが正常にロードされました');
 
-    Promise.all(loadTasks)
-        .then(results => {
-            console.log('すべてのHTML、CSS、およびJavaScriptの読み込みが成功しました');
-            init();
-        })
-        .catch(error => {
-            console.error('読み込み中にエラーが発生しました:', error);
-        });
+        // リソースのロードが完了したら init() 関数を実行
+        init();
+    } catch (error) {
+        console.error('リソースのロード中にエラーが発生しました:', error);
+    }
+});        
 
-});
+//この実装は各スクリプトを並列に読みに行く
+// document.addEventListener('DOMContentLoaded', () => {
+//     const loadTasks = [
+//         // loadHTML('header', 'header.html'),
+//         // loadHTML('footer', 'footer.html'),
+//         loadCSS('style.css'),
+//         loadHTML('masterContent', 'htmlContent.html'),
+//         loadScript('kmean.js'),
+//         loadScript('color.js'),
+
+//         loadScript('\\tool\\tool.js'),
+//         loadScript('\\tool\\toolDragGeometory.js'),        
+//         loadScript('\\tool\\toolFunctions.js'),        
+//         loadScript('\\tool\\toolManager.js'),
+
+//         loadScript('layer.js'),
+//         loadScript('layerManager.js'),
+//         loadScript('palette.js'),
+//         loadScript('paletteManager.js'),
+
+//         loadScript('process.js'),
+//         loadScript('convolution.js'),        
+//         loadScript('shift.js'),
+
+//         loadScript('\\grid\\grid.js'),
+//         loadScript('\\grid\\gridManager.js'),
+
+//         loadScript('\\grid\\transform.js'),
+//         loadScript('\\grid\\view.js'),        
+//         loadScript('\\grid\\io.js'),
+//         loadScript('\\grid\\selection.js'),      
+
+//         loadScript('blendMode.js'),
+//         loadScript('handler.js'),
+
+//         loadScript('\\gui\\gui.js'),
+//         loadScript('\\gui\\window.js'),
+//         loadScript('\\gui\\windowManager.js'),
+//         loadScript('inputManager.js'),
+        
+
+//         loadScript('tetris.js')
+//     ];
+
+//     Promise.all(loadTasks)
+//         .then(results => {
+//             console.log('すべてのHTML、CSS、およびJavaScriptの読み込みが成功しました');
+//             init();
+//         })
+//         .catch(error => {
+//             console.error('読み込み中にエラーが発生しました:', error);
+//         });
+// });
 
 //#endregion load
 
-// 3. グリッドの作成と初期化
-// function createAndInitializeGrid(rowCount, colCount, width, height) {
-//     const grid = gridManager.createGrid(rowCount, colCount, width, height);
-    
-//     // 各グリッド固有のマネージャーの初期化
-//     // grid.viewManager = new ViewManager(grid);
-//     // grid.transformManager = new TransformManager(grid);
-//     // grid.layerManager = new LayerManager(grid);
-//     // grid.ioManager = new IOManager(grid);
-
-//     // 初期レイヤーの作成
-//     //grid.layerManager.createLayer(rowCount, colCount, "Background");
-
-//     // InputManagerへの登録
-//     inputManager.addTargetElement(grid.canvas.id, grid.canvas, 'grid', grid.viewManager);
-
-//     return grid;
-// }
-
 // 4. パレットの初期化
-function initializePalette() {
-    const paletteManager = PaletteManager.getInstance();
-    // const mainPalette = new Palette(5, 5, 200, 200);
-    // paletteManager.addPalette('mainPalette', mainPalette);
-    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
-    paletteManager.setCurrentPalette(initialPaletteId);
-    paletteManager.updatePaletteDisplay();    
-    return paletteManager.getCurrentPalette();
-}
+// function initializePalette() {
+//     //paletteManager = PaletteManager.getInstance();
+//     // const mainPalette = new Palette(5, 5, 200, 200);
+//     // paletteManager.addPalette('mainPalette', mainPalette);
+//     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
+//     paletteManager.setCurrentPalette(initialPaletteId);
+//     paletteManager.updatePaletteDisplay();    
+//     return paletteManager.getCurrentPalette();
+// }
 
 function init(){
 
     //Grobal Manager
-    windowManager = WindowManager.getInstance();
     guiManager = GUIManager.getInstance();
+    windowManager = WindowManager.getInstance();    
     inputManager = InputManager.getInstance();
     toolManager = ToolManager.getInstance();
     gridManager = GridManager.getInstance();
+    paletteManager = PaletteManager.getInstance();
 
     //const initialGrid = gridManager.createGrid(20, 20, 400, 400);
-    const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(20, 20, 400, 400);
+
+    const x = 200;
+    const y = 20;
+    const canvasWidth = 400;
+    const canvasHeight = 400;
+    const rouCount = 20;
+    const colCount = 20;
+    const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount);
     inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid', initialGrid.viewManager);
-
-
-
-
     initialGrid.draw();
 
-    const initialPalette = initializePalette();
+    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
+    paletteManager.setCurrentPalette(initialPaletteId);
+    paletteManager.updatePaletteDisplay();  
+    const initialPalette = paletteManager.getCurrentPalette();
 
 
-    //#region Grid Layer
 
-    // inputManager = InputManager.getInstance();
-    // layerManager = new LayerManager();
-
-    // // Initialize grid and palette
-    // const gridContainer = document.getElementById('gridContainer');
-    // grid = new Grid(16, 16, 500, 500);
-    // //DOM Containerにgridインスタンスのキャンバスを格納する
-    // grid.appendTo(gridContainer);
-    
-
-    // viewManager = ViewManager.getInstance(grid);
-    // transformManager = new TransformManager(grid);
-    
 
     // grid.draw();
 

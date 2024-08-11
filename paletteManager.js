@@ -35,9 +35,9 @@ class PaletteManager {
         return this.getPalette(this.currentPaletteId);
     }
 
-    addPalette(rowCount, colCount, w, h, name, colors) {
+    addPalette(rowCount, colCount, canvasWidth, canvasHeight, name, colors) {
         // const id = `palette_${this.nextId++}`;
-        const newPalette = new Palette(rowCount, colCount, w, h);
+        const newPalette = new Palette(rowCount, colCount, canvasWidth, canvasHeight);
         const id = newPalette.id;
 
         //drawもやる
