@@ -239,36 +239,17 @@ function init(){
     paletteManager.updatePaletteDisplay();  
     const initialPalette = paletteManager.getCurrentPalette();
 
-
-
-
-    // grid.draw();
-
-    // //レイヤーについてるボタンがgrid.drawするため、
-    // //先にgridが生成されている必要がある。
-    // layerManager.updateLayerList();
-    // //updateProcessTargetSelect();
-
-    // // テキスト出力
-    // grid.updateGridOutput();
-
-    //#endregion Grid Layer
-
-    // paletteManager = new PaletteManager();
-    // const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
-    // paletteManager.setCurrentPalette(initialPaletteId);
-    // paletteManager.updatePaletteDisplay();
-
-    // toolManager = new ToolManager();
-    // // 初期ツールを設定
-    // toolManager.updateCurrentToolDisplay('pen');
-
     initHandler();
-
-   
     toolManager.updateToolButtonStates();
-    //viewManager.updateViewportInfo();
 
+
+    //ToolInfo
+    //ViewInfo
+    //LayerList
+    //Output
+    //InputManagerにDOMを登録
+    //Grid.draw()
+    //Palete.updatePaletteDisplay
 
 
     const stampPalette = new StampPalette(4, 4, 50, 50);
@@ -282,16 +263,6 @@ function init(){
     ];
     stampPalette.setStamp(0, exampleStamp);
 
-
-
-
-
-    //console.log(initialPalette);
-    
-    // InputManagerにグリッドとパレットを登録
-    //inputManager.addTargetElement('grid', initialGrid.canvas, 'grid', initialGrid.viewManager);
-    //inputManager.addTargetElement('palette', initialPalette.canvas, 'palette');
-    //mainGrid.draw();
 }
 
 </script>

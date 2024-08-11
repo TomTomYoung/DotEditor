@@ -26,6 +26,7 @@ class GridManager {
 
     createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount) {        
         const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight);
+        grid.updateGridOutput();
         const guiManager = new GUIManager();
         const window = guiManager.createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
         return {grid, window};
