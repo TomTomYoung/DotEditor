@@ -327,8 +327,7 @@
 
 
 class ViewManager {
-    constructor(grid) {
-        this.grid = grid;
+    constructor() {
         this.viewport = {
             x: 0,
             y: 0,
@@ -340,7 +339,7 @@ class ViewManager {
         this.animationDuration = 300; // ミリ秒
     }
 
-    zoom(factor, centerX, centerY) {
+    zoom(grid, factor, centerX, centerY) {
         const oldScale = this.viewport.scale;
         this.viewport.scale = Math.max(this.minScale, Math.min(this.maxScale, this.viewport.scale * factor));
         
@@ -349,10 +348,10 @@ class ViewManager {
         this.viewport.y += (centerY / oldScale - centerY / this.viewport.scale);
         
         this.limitPan();
-        this.grid.draw();
+        grid.draw();
     }
 
-    zoomTo(scale, centerX, centerY, animate = false) {
+    zoomTo(grid, scale, centerX, centerY, animate = false) {
         const startScale = this.viewport.scale;
         const endScale = Math.max(this.minScale, Math.min(this.maxScale, scale));
         
@@ -360,23 +359,23 @@ class ViewManager {
             this.animate(
                 progress => {
                     const currentScale = startScale + (endScale - startScale) * progress;
-                    this.zoom(currentScale / this.viewport.scale, centerX, centerY);
+                    this.zoom(grid, currentScale / this.viewport.scale, centerX, centerY);
                 },
                 this.animationDuration
             );
         } else {
-            this.zoom(endScale / this.viewport.scale, centerX, centerY);
+            this.zoom(grid, endScale / this.viewport.scale, centerX, centerY);
         }
     }
 
-    pan(dx, dy) {
+    pan(grid, dx, dy) {
         this.viewport.x += dx / this.viewport.scale;
         this.viewport.y += dy / this.viewport.scale;
         this.limitPan();
-        this.grid.draw();
+        grid.draw();
     }
 
-    panTo(x, y, animate = false) {
+    panTo(grid, x, y, animate = false) {
         const startX = this.viewport.x;
         const startY = this.viewport.y;
         
@@ -386,7 +385,7 @@ class ViewManager {
                     this.viewport.x = startX + (x - startX) * progress;
                     this.viewport.y = startY + (y - startY) * progress;
                     this.limitPan();
-                    this.grid.draw();
+                    grid.draw();
                 },
                 this.animationDuration
             );
@@ -394,16 +393,16 @@ class ViewManager {
             this.viewport.x = x;
             this.viewport.y = y;
             this.limitPan();
-            this.grid.draw();
+            grid.draw();
         }
     }
 
-    rotate(angle) {
+    rotate(grid, angle) {
         this.viewport.rotation = (this.viewport.rotation + angle) % (2 * Math.PI);
-        this.grid.draw();
+        grid.draw();
     }
 
-    rotateTo(angle, animate = false) {
+    rotateTo(grid, angle, animate = false) {
         const startAngle = this.viewport.rotation;
         const endAngle = angle % (2 * Math.PI);
         
@@ -411,17 +410,17 @@ class ViewManager {
             this.animate(
                 progress => {
                     this.viewport.rotation = startAngle + (endAngle - startAngle) * progress;
-                    this.grid.draw();
+                    grid.draw();
                 },
                 this.animationDuration
             );
         } else {
             this.viewport.rotation = endAngle;
-            this.grid.draw();
+            grid.draw();
         }
     }
 
-    reset(animate = false) {
+    reset(grid, animate = false) {
         if (animate) {
             const startX = this.viewport.x;
             const startY = this.viewport.y;
@@ -434,19 +433,19 @@ class ViewManager {
                     this.viewport.y = startY * (1 - progress);
                     this.viewport.scale = startScale + (1 - startScale) * progress;
                     this.viewport.rotation = startRotation * (1 - progress);
-                    this.grid.draw();
+                    grid.draw();
                 },
                 this.animationDuration
             );
         } else {
             this.viewport = { x: 0, y: 0, scale: 1, rotation: 0 };
-            this.grid.draw();
+            grid.draw();
         }
     }
 
-    limitPan() {
-        const maxPanX = (this.grid.width / this.viewport.scale - this.grid.width) / 2;
-        const maxPanY = (this.grid.height / this.viewport.scale - this.grid.height) / 2;
+    limitPan(grid) {
+        const maxPanX = (grid.width / this.viewport.scale - grid.width) / 2;
+        const maxPanY = (grid.height / this.viewport.scale - grid.height) / 2;
         this.viewport.x = Math.max(-maxPanX, Math.min(maxPanX, this.viewport.x));
         this.viewport.y = Math.max(-maxPanY, Math.min(maxPanY, this.viewport.y));
     }
@@ -463,21 +462,21 @@ class ViewManager {
         requestAnimationFrame(animate);
     }
 
-    applyTransform(ctx) {
+    applyTransform(grid, ctx) {
         ctx.save();
-        ctx.translate(this.grid.width / 2, this.grid.height / 2);
+        ctx.translate(grid.width / 2, grid.height / 2);
         ctx.scale(this.viewport.scale, this.viewport.scale);
         ctx.rotate(this.viewport.rotation);
-        ctx.translate(-this.grid.width / 2 - this.viewport.x, -this.grid.height / 2 - this.viewport.y);
+        ctx.translate(-grid.width / 2 - this.viewport.x, - grid.height / 2 - this.viewport.y);
     }
 
     restoreTransform(ctx) {
         ctx.restore();
     }
 
-    screenToGridCoordinate(screenX, screenY) {
-        const centerX = this.grid.width / 2;
-        const centerY = this.grid.height / 2;
+    screenToGridCoordinate(grid, screenX, screenY) {
+        const centerX = grid.width / 2;
+        const centerY = grid.height / 2;
         
         // スクリーン座標を原点中心に移動
         let x = screenX - centerX;
@@ -495,18 +494,18 @@ class ViewManager {
         
         // グリッドのセル座標に変換
         return {
-            col: Math.floor(x / this.grid.cellWidth),
-            row: Math.floor(y / this.grid.cellHeight)
+            col: Math.floor(x / grid.cellWidth),
+            row: Math.floor(y / grid.cellHeight)
         };
     }
 
-    gridToScreenCoordinate(col, row) {
-        const centerX = this.grid.width / 2;
-        const centerY = this.grid.height / 2;
+    gridToScreenCoordinate(grid, col, row) {
+        const centerX = grid.width / 2;
+        const centerY = grid.height / 2;
         
         // グリッド座標をピクセル座標に変換
-        let x = col * this.grid.cellWidth - this.viewport.x - centerX;
-        let y = row * this.grid.cellHeight - this.viewport.y - centerY;
+        let x = col * grid.cellWidth - this.viewport.x - centerX;
+        let y = row * grid.cellHeight - this.viewport.y - centerY;
         
         // スケールを適用
         x *= this.viewport.scale;
@@ -525,9 +524,9 @@ class ViewManager {
         };
     }
 
-    isVisible(col, row) {
+    isVisible(grid, col, row) {
         const { x, y } = this.gridToScreenCoordinate(col, row);
-        return x >= 0 && x < this.grid.width && y >= 0 && y < this.grid.height;
+        return x >= 0 && x < grid.width && y >= 0 && y < grid.height;
     }
 
 

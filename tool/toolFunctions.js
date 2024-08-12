@@ -69,7 +69,7 @@ class ToolFunctions {
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        viewManager.zoom(ToolFunctions.zoomFactor, mouseX, mouseY);
+        viewManager.zoom(grid, ToolFunctions.zoomFactor, mouseX, mouseY);
         viewManager.updateViewportInfo();
     }
 
@@ -79,7 +79,7 @@ class ToolFunctions {
         const rect = grid.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        viewManager.zoom(1 / ToolFunctions.zoomFactor, mouseX, mouseY);
+        viewManager.zoom(grid, 1 / ToolFunctions.zoomFactor, mouseX, mouseY);
         viewManager.updateViewportInfo();
     }
 

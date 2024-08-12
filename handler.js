@@ -140,12 +140,12 @@ function initHandler(){
     });
     document.getElementById('zoomIn').addEventListener('click', () => {
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);        
-        viewManager.zoom(zoomFactor, grid.width / 2, grid.height / 2);
+        viewManager.zoom(grid, zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });
     document.getElementById('zoomOut').addEventListener('click', () => {
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
-        viewManager.zoom(1 / zoomFactor, grid.width / 2, grid.height / 2);
+        viewManager.zoom(grid, 1 / zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });    
     //#endregion zoom
