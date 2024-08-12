@@ -15,8 +15,10 @@ class GridManager {
         return GridManager.instance;
     }
 
-    createGrid(rowCount, colCount, canvasWidth, canvasHeight) {                
-        const grid = new Grid(rowCount, colCount, canvasWidth, canvasHeight);
+    createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
+        const grid = new Grid(rowCount, colCount, canvasWidth, canvasHeight, id);
+        grid.canvasContainer.id = id;
+
         this.grids.set(grid.id, grid);
         if (!this.currentGridId) {
             this.currentGridId = grid.id;
@@ -24,11 +26,11 @@ class GridManager {
         return grid;
     }
 
-    createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount) {        
-        const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight);
+    createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
+        const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
         grid.updateGridOutput();
         const guiManager = new GUIManager();
-        const window = guiManager.createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
+        const window = guiManager.createWindowForElementById(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
         return {grid, window};
     }     
 

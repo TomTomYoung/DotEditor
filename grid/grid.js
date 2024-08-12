@@ -3,12 +3,12 @@ class Grid {
 
     static indexCount = 0;
     
-    constructor(rowCount, colCount, canvasWidth, canvasHeight) {
+    constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
         
         this.indexId = `grid${Grid.indexCount}`;  
         Grid.indexCount++;
 
-        this.id = `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
 
         

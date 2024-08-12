@@ -103,34 +103,36 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('kmean.js');
         await loadScript('color.js');
 
-        await loadScript('\\tool\\tool.js');
-        await loadScript('\\tool\\toolDragGeometory.js');
-        await loadScript('\\tool\\toolFunctions.js');    
-        await loadScript('\\tool\\toolManager.js');
+        await loadScript('tool/tool.js');
+        await loadScript('tool/toolDragGeometory.js');
+        await loadScript('tool/toolFunctions.js');    
+        await loadScript('tool/toolManager.js');
 
-        await loadScript('layer.js');
-        await loadScript('layerManager.js');
-        await loadScript('palette.js');
-        await loadScript('paletteManager.js');
+        await loadScript('grid/layer.js');
+        await loadScript('grid/layerManager.js');
+
+        await loadScript('palette/palette.js');
+        await loadScript('palette/paletteManager.js');
+        await loadScript('palette/paletteGenerator.js');
 
         await loadScript('process.js');
         await loadScript('convolution.js');
         await loadScript('shift.js');
 
-        await loadScript('\\grid\\grid.js');
-        await loadScript('\\grid\\gridManager.js');
+        await loadScript('grid/grid.js');
+        await loadScript('grid/gridManager.js');
 
-        await loadScript('\\grid\\transform.js');
-        await loadScript('\\grid\\view.js');   
-        await loadScript('\\grid\\io.js');
-        await loadScript('\\grid\\selection.js');
+        await loadScript('grid/transform.js');
+        await loadScript('grid/view.js');   
+        await loadScript('grid/io.js');
+        await loadScript('grid/selection.js');
 
         await loadScript('blendMode.js');
         await loadScript('handler.js');
 
-        await loadScript('\\gui\\gui.js');
-        await loadScript('\\gui\\window.js');
-        await loadScript('\\gui\\windowManager.js');
+        await loadScript('gui/gui.js');
+        await loadScript('gui/window.js');
+        await loadScript('gui/windowManager.js');
         await loadScript('inputManager.js');
         
 
@@ -201,16 +203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 //#endregion load
 
-// 4. パレットの初期化
-// function initializePalette() {
-//     //paletteManager = PaletteManager.getInstance();
-//     // const mainPalette = new Palette(5, 5, 200, 200);
-//     // paletteManager.addPalette('mainPalette', mainPalette);
-//     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
-//     paletteManager.setCurrentPalette(initialPaletteId);
-//     paletteManager.updatePaletteDisplay();    
-//     return paletteManager.getCurrentPalette();
-// }
+
 
 function init(){
 
@@ -230,7 +223,7 @@ function init(){
     const canvasHeight = 400;
     const rouCount = 20;
     const colCount = 20;
-    const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount);
+    const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
     inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid', initialGrid.viewManager);
     initialGrid.draw();
 

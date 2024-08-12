@@ -19,12 +19,9 @@ class GUIManager {
     initializeGUI() {
 
         //createWindowForElement(elementId, title)
-
         this.createWindowForElementById('guiControls', 'GUI Controls');
-
         this.createWindowForElementById('inputControls', 'Input Controls');
         this.createWindowForElementById('outputControls', 'Output Controls');
-
 
         //this.createWindowForElementById('initialGridContainer', 'Grid');
         this.createWindowForElementById('paletteContainer', 'Palette');
@@ -57,6 +54,10 @@ class GUIManager {
     }
 
     createWindowForElementById(elementId, title, x = 0, y = 0, width = 400, height = 400) {
+
+        //elementは基本的にはcontainerのdiv要素
+        //(DOM)container.id===(Class)window.idとなる。
+        //window.idはalignなどで用いる。
         const element = document.getElementById(elementId);        
         if (element) {
             // const rect = element.getBoundingClientRect();
@@ -89,7 +90,7 @@ class GUIManager {
             y,  // top
             width,
             height,
-            null
+            element.id
         );
         window.setTitle(title);
         window.setContent(element);
