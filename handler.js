@@ -120,14 +120,16 @@ function initHandler(){
     //#region View Controls
 
     document.getElementById('rotateClockwise').addEventListener('click', () => {
+        const grid = gridManager.getCurrentGrid();
         const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
-        viewManager.rotate(angle);
+        viewManager.rotate(grid, angle);
         viewManager.updateViewportInfo();
     });
     
     document.getElementById('rotateCounterClockwise').addEventListener('click', () => {
+        const grid = gridManager.getCurrentGrid();
         const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
-        viewManager.rotate(-angle);
+        viewManager.rotate(grid, -angle);
         viewManager.updateViewportInfo();
     });
 
@@ -139,11 +141,13 @@ function initHandler(){
         ToolFunctions.zoomFactor = zoomFactor;
     });
     document.getElementById('zoomIn').addEventListener('click', () => {
+        const grid = gridManager.getCurrentGrid();
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);        
         viewManager.zoom(grid, zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });
     document.getElementById('zoomOut').addEventListener('click', () => {
+        const grid = gridManager.getCurrentGrid();
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
         viewManager.zoom(grid, 1 / zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
@@ -159,28 +163,33 @@ function initHandler(){
     //const panDistance = () => parseInt(document.getElementById('panDistance').value);
 
     document.getElementById('panLeft').addEventListener('click', () => {
-        viewManager.pan(-ToolFunctions.panDistance, 0);
+        const grid = gridManager.getCurrentGrid();
+        viewManager.pan(grid, -ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panRight').addEventListener('click', () => {
-        viewManager.pan(ToolFunctions.panDistance, 0);
+        const grid = gridManager.getCurrentGrid();
+        viewManager.pan(grid, ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panUp').addEventListener('click', () => {
-        viewManager.pan(0, -ToolFunctions.panDistance);
+        const grid = gridManager.getCurrentGrid();
+        viewManager.pan(grid, 0, -ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panDown').addEventListener('click', () => {
-        viewManager.pan(0, ToolFunctions.panDistance);
+        const grid = gridManager.getCurrentGrid();
+        viewManager.pan(grid, 0, ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
     //#endregion pan
 
     document.getElementById('resetView').addEventListener('click', () => {
-        viewManager.reset();
+        const grid = gridManager.getCurrentGrid();
+        viewManager.reset(grid);
         viewManager.updateViewportInfo();
     });
 
@@ -994,12 +1003,13 @@ function initHandler(){
     });
 
     document.getElementById('rotateBtn').addEventListener('click', () => {
+        const grid = gridManager.getCurrentGrid();
         const originX = parseInt(document.getElementById('rotateOriginX').value);
         const originY = parseInt(document.getElementById('rotateOriginY').value);
         const angle = parseFloat(document.getElementById('rotateAngle').value) * Math.PI / 180;
         const target = getProcessSelectedTarget();
         if (target) {
-            transformManager.rotate(target, originY, originX, angle);
+            transformManager.rotate(grid, target, originY, originX, angle);
             grid.draw();
         }
     });

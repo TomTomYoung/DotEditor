@@ -53,7 +53,7 @@ class ToolFunctions {
         const viewManager = grid.viewManager;
         const dx = e.clientX - ToolFunctions.lastX;
         const dy = e.clientY - ToolFunctions.lastY;
-        viewManager.pan(-dx / viewManager.viewport.scale, -dy / viewManager.viewport.scale);
+        viewManager.pan(grid, -dx / viewManager.viewport.scale, -dy / viewManager.viewport.scale);
         viewManager.updateViewportInfo();
         ToolFunctions.lastX = e.clientX;
         ToolFunctions.lastY = e.clientY;
@@ -99,7 +99,7 @@ class ToolFunctions {
         const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
         const rotationAngle = currentAngle - ToolFunctions.startAngle;
         
-        viewManager.rotate(rotationAngle);
+        viewManager.rotate(grid, rotationAngle);
         viewManager.updateViewportInfo();
         
         ToolFunctions.startAngle = currentAngle;
@@ -118,7 +118,7 @@ class ToolFunctions {
         if (e.shiftKey) {
             rotationAngle = Math.round(rotationAngle / ToolFunctions.rotationSnapAngle) * ToolFunctions.rotationSnapAngle;
         }        
-        viewManager.rotate(rotationAngle);
+        viewManager.rotate(grid, rotationAngle);
         viewManager.updateViewportInfo();
     }  
     static wheelDownRotate(e, grid, cell) {        
@@ -130,7 +130,7 @@ class ToolFunctions {
         if (e.shiftKey) {
             rotationAngle = Math.round(rotationAngle / ToolFunctions.rotationSnapAngle) * ToolFunctions.rotationSnapAngle;
         }        
-        viewManager.rotate(-rotationAngle);
+        viewManager.rotate(grid, -rotationAngle);
         viewManager.updateViewportInfo();
     }     
     

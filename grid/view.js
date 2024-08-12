@@ -347,7 +347,7 @@ class ViewManager {
         this.viewport.x += (centerX / oldScale - centerX / this.viewport.scale);
         this.viewport.y += (centerY / oldScale - centerY / this.viewport.scale);
         
-        this.limitPan();
+        this.limitPan(grid);
         grid.draw();
     }
 
@@ -371,7 +371,7 @@ class ViewManager {
     pan(grid, dx, dy) {
         this.viewport.x += dx / this.viewport.scale;
         this.viewport.y += dy / this.viewport.scale;
-        this.limitPan();
+        this.limitPan(grid);
         grid.draw();
     }
 
@@ -384,7 +384,7 @@ class ViewManager {
                 progress => {
                     this.viewport.x = startX + (x - startX) * progress;
                     this.viewport.y = startY + (y - startY) * progress;
-                    this.limitPan();
+                    this.limitPan(grid);
                     grid.draw();
                 },
                 this.animationDuration
@@ -392,7 +392,7 @@ class ViewManager {
         } else {
             this.viewport.x = x;
             this.viewport.y = y;
-            this.limitPan();
+            this.limitPan(grid);
             grid.draw();
         }
     }
@@ -466,7 +466,7 @@ class ViewManager {
         ctx.save();
         ctx.translate(grid.width / 2, grid.height / 2);
         ctx.scale(this.viewport.scale, this.viewport.scale);
-        ctx.rotate(this.viewport.rotation);
+        ctx.rotate(grid, this.viewport.rotation);
         ctx.translate(-grid.width / 2 - this.viewport.x, - grid.height / 2 - this.viewport.y);
     }
 
@@ -525,7 +525,7 @@ class ViewManager {
     }
 
     isVisible(grid, col, row) {
-        const { x, y } = this.gridToScreenCoordinate(col, row);
+        const { x, y } = this.gridToScreenCoordinate(grid, col, row);
         return x >= 0 && x < grid.width && y >= 0 && y < grid.height;
     }
 

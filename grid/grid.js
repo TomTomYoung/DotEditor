@@ -214,7 +214,7 @@ class Grid {
 
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
-        this.viewManager.applyTransform(this.ctx);
+        this.viewManager.applyTransform(this, this.ctx);
         this.layerManager.drawLayers(this.ctx);
         if (this.onGridLine) {
             this.drawGridLines();

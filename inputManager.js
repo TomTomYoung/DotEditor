@@ -34,7 +34,8 @@ class InputManager {
 
         switch (type) {
             case 'grid':
-                return viewManager.screenToGridCoordinate(x, y);
+                const grid = GridManager.getInstance().getCurrentGrid();
+                return viewManager.screenToGridCoordinate(grid, x, y);
             case 'palette':
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             default:

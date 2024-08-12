@@ -312,17 +312,17 @@ class TransformManager {
         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
     }
 
-    previewTransform(transform, target = 'current') {
+    previewTransform(grid, transform, target = 'current') {
         // プレビュー用の一時的なキャンバスを作成
         const previewCanvas = document.createElement('canvas');
-        previewCanvas.width = this.grid.width;
-        previewCanvas.height = this.grid.height;
+        previewCanvas.width = grid.width;
+        previewCanvas.height = grid.height;
         const ctx = previewCanvas.getContext('2d');
 
         // 変換を適用
         ctx.save();
         ctx.translate(transform.translate.x, transform.translate.y);
-        ctx.rotate(transform.rotate);
+        ctx.rotate(grid, transform.rotate);
         ctx.scale(transform.scale.x, transform.scale.y);
         if (transform.flip.horizontal) ctx.scale(-1, 1);
         if (transform.flip.vertical) ctx.scale(1, -1);
