@@ -30,7 +30,7 @@ class GridManager {
         const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
         grid.updateGridOutput();
         const guiManager = new GUIManager();
-        const window = guiManager.createWindowForElementById(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
+        const window = guiManager.createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
         return {grid, window};
     }     
 

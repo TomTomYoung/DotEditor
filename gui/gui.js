@@ -6,7 +6,7 @@ class GUIManager {
         }
         GUIManager.instance = this;
         this.windowManager = WindowManager.getInstance();
-        this.initializeGUI();
+        //this.initializeGUI();
     }
 
     static getInstance() {
@@ -72,6 +72,8 @@ class GUIManager {
             window.setTitle(title);
             window.setContent(element);
             return window;
+        }else{
+            console.error(`Element with id "${elementId}" not found.`);
         }
         return null;
     }
