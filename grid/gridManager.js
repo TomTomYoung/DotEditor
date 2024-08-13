@@ -168,4 +168,43 @@ class GridManager {
     drawAllGrids() {
         this.grids.forEach(grid => grid.draw());
     }
+
+
+
+
+    // clearGridControlsUI() {
+    //     document.getElementById('gridWidth').value = '';
+    //     document.getElementById('gridHeight').value = '';
+    //     document.getElementById('rowInput').value = '';
+    //     document.getElementById('colInput').value = '';
+    //     document.getElementById('cellWidth').value = '';
+    //     document.getElementById('cellHeight').value = '';
+    //     document.getElementById('showGridLines').checked = false;
+    //     document.getElementById('gridLineOpacity').value = '1';
+    //     document.getElementById('isSquareCell').checked = true;
+    // }    
+
+    // updateGridControlsUI(grid) {
+    //     if (!grid) return;
+    //     document.getElementById('gridWidth').value = grid.width;
+    //     document.getElementById('gridHeight').value = grid.height;
+    //     document.getElementById('rowInput').value = grid.rowCount;
+    //     document.getElementById('colInput').value = grid.colCount;
+    //     document.getElementById('cellWidth').value = grid.cellWidth.toFixed(2);
+    //     document.getElementById('cellHeight').value = grid.cellHeight.toFixed(2);
+    //     document.getElementById('showGridLines').checked = grid.onGridLine;
+    //     document.getElementById('gridLineOpacity').value = parseFloat(grid.gridLineColor.split(',')[3]);
+    //     document.getElementById('isSquareCell').checked = grid.isSquareCell;
+    // }
+    
+    updateGridSizeInputs(grid) {
+        document.getElementById('rowInput').value = grid.rowCount;
+        document.getElementById('colInput').value = grid.colCount;
+        document.getElementById('gridWidth').value = grid.width.toFixed(0);
+        document.getElementById('gridHeight').value = grid.height.toFixed(0);
+        document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
+        document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
+    }    
+
+
 }

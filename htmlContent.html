@@ -303,9 +303,14 @@
             <div id="gridControls" class="controlsBasisStyle">
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                 <select id="gridTargetSelect">
-                    <option value="grid">Main Grid</option>
-                    <option value="palette">Current Palette</option>
+                    <option value="grid">Current Grid</option>
+                    <!-- <option value="palette">Current Palette</option> -->
                 </select>
+
+                <h4 style="border: 1px solid black; margin: 0; padding: 0">New Grid</h4>
+
+                <button id="newGridBtn">New Grid</button>
+                <button id="deleteGridBtn">Delete Grid</button>
 
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Grid Size</h4>
 
@@ -433,7 +438,6 @@
                     <button id="addGBPaletteBtn">Add</button>
                     <button id="setGBPaletteBtn">Set</button>
                 </label>
-
                 <label>BR Palette
                     <button id="addBRPaletteBtn">Add</button>
                     <button id="setBRPaletteBtn">Set</button>
@@ -443,10 +447,7 @@
                 <button id="addRGBSplitPaletteButton">Split</button>
                 <button id="addRGBSetPaletteButton">3Set</button>
                 
-            
-
                 <button id="addHSBPaletteBtn">Add HSB Palette</button>
-
                 <button id="addRandomPaletteBtn">Add Random Palette</button>
                 <button id="add1DGaussianNoisePaletteBtn">Add 1D Gaussian Noise Palette</button>
                 <button id="add2DGaussianNoisePaletteBtn">Add 2D Gaussian Noise Palette</button>
@@ -484,6 +485,45 @@
                 <!-- <button id="addRGPlaneGaussianHistBPaletteBtn">Add RG Plane with Gaussian Hist B Palette</button> -->
                 <button id="addRGPlaneGaussianHistB2DPaletteBtn">Add RG Plane with Gaussian Hist B 2D Palette</button>
 
+
+                <!-- パレットサイズ制御 -->
+                <div>
+                    <h4>Palette Size Control</h4>
+                    <div>
+                        <label for="paletteRowInput">Rows:</label>
+                        <input type="number" id="paletteRowInput" min="1" value="10">
+                        <label for="paletteColInput">Columns:</label>
+                        <input type="number" id="paletteColInput" min="1" value="10">
+                        <button id="updatePaletteCountSizeBtn">Update Count Size</button>
+                    </div>
+                    <div>
+                        <label for="paletteWidth">Width:</label>
+                        <input type="number" id="paletteWidth" min="1" value="200">
+                        <label for="paletteHeight">Height:</label>
+                        <input type="number" id="paletteHeight" min="1" value="200">
+                        <button id="updatePaletteSizeBtn">Update Size</button>
+                    </div>
+                    <div>
+                        <label for="paletteCellWidth">Cell Width:</label>
+                        <input type="number" id="paletteCellWidth" min="1" step="0.1" value="20">
+                        <label for="paletteCellHeight">Cell Height:</label>
+                        <input type="number" id="paletteCellHeight" min="1" step="0.1" value="20">
+                        <button id="updatePaletteCellSizeBtn">Update Cell Size</button>
+                    </div>
+                </div>
+                
+                <!-- パレットグリッドライン制御 -->
+                <div>
+                    <h4>Palette Grid Lines</h4>
+                    <div>
+                        <input type="checkbox" id="showPaletteGridLines" checked>
+                        <label for="showPaletteGridLines">Show Grid Lines</label>
+                    </div>
+                    <div>
+                        <label for="paletteGridLineOpacity">Grid Line Opacity:</label>
+                        <input type="range" id="paletteGridLineOpacity" min="0" max="1" step="0.1" value="1">
+                    </div>
+                </div>
 
             </div>
 

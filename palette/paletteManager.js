@@ -155,5 +155,33 @@ class PaletteManager {
         });
     }
 
+    // clearPaletteControlsUI() {
+    //     document.getElementById('paletteWidth').value = '';
+    //     document.getElementById('paletteHeight').value = '';
+    //     document.getElementById('paletteRows').value = '';
+    //     document.getElementById('paletteCols').value = '';
+    // }
+
+    // updatePaletteControlsUI(palette) {
+    //     if (!palette) return;
+    //     document.getElementById('paletteWidth').value = palette.width;
+    //     document.getElementById('paletteHeight').value = palette.height;
+    //     document.getElementById('paletteRows').value = palette.rowCount;
+    //     document.getElementById('paletteCols').value = palette.colCount;
+    // }
+
+
+
+
+    updatePaletteSizeInputs(palette) {
+        document.getElementById('paletteRowInput').value = palette.rowCount;
+        document.getElementById('paletteColInput').value = palette.colCount;
+        document.getElementById('paletteWidth').value = palette.width;
+        document.getElementById('paletteHeight').value = palette.height;
+        document.getElementById('paletteCellWidth').value = (palette.width / palette.colCount).toFixed(2);
+        document.getElementById('paletteCellHeight').value = (palette.height / palette.rowCount).toFixed(2);
+    }
+
+
 
 }

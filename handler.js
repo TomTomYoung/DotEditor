@@ -551,6 +551,17 @@ function initHandler(){
 
     //#endregion Palette
 
+    //#region Palette Size
+
+    document.getElementById('updatePaletteCountSizeBtn').addEventListener('click', handleUpdatePaletteCountSize);
+    document.getElementById('updatePaletteSizeBtn').addEventListener('click', handleUpdatePaletteSize);
+    document.getElementById('updatePaletteCellSizeBtn').addEventListener('click', handleUpdatePaletteCellSize);
+    document.getElementById('showPaletteGridLines').addEventListener('change', togglePaletteGridLines);
+    document.getElementById('paletteGridLineOpacity').addEventListener('input', updatePaletteGridLineOpacity);
+
+    //#endregion Palette Size
+
+
     //#region I/O
 
     document.getElementById('extractMethod').addEventListener('change', function() {
@@ -743,6 +754,15 @@ function initHandler(){
     //#endregion I/O
 
     //#region Grid Controls
+
+
+    document.getElementById('gridTargetSelect').addEventListener('change', handleTargetChange);
+
+    document.getElementById('newGridBtn').addEventListener('click', handleNewGrid);
+    document.getElementById('deleteGridBtn').addEventListener('click', handleDeleteGrid);
+
+
+
 
     document.getElementById('isSquareCell').addEventListener('change', function() {
         grid.isSquareCell = this.checked;

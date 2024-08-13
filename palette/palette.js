@@ -359,6 +359,73 @@ class Palette {
 
 
 
+function handleUpdatePaletteCountSize() {
+    const newRows = parseInt(document.getElementById('paletteRowInput').value);
+    const newCols = parseInt(document.getElementById('paletteColInput').value);
+
+    if (newRows > 0 && newCols > 0) {
+        const currentPalette = paletteManager.getCurrentPalette();
+        if (currentPalette) {
+            currentPalette.resizeGridCount(newRows, newCols);                
+            paletteManager.updatePaletteDisplay();
+        }
+    } else {
+        alert("Invalid palette size. Please enter positive numbers.");
+    }
+}
+
+function handleUpdatePaletteSize() {
+    const currentPalette = paletteManager.getCurrentPalette();
+    if (!currentPalette) return;
+
+    let newWidth = parseInt(document.getElementById('paletteWidth').value);
+    let newHeight = parseInt(document.getElementById('paletteHeight').value);
+
+    if (newWidth > 0 && newHeight > 0) {
+        currentPalette.resizePalette(currentPalette.rowCount, currentPalette.colCount, newWidth, newHeight);
+        paletteManager.updatePaletteDisplay();
+        paletteManager.updatePaletteSizeInputs(currentPalette);
+    } else {
+        alert("Invalid palette size. Please enter positive numbers.");
+    }
+}
+
+function handleUpdatePaletteCellSize() {
+    const currentPalette = paletteManager.getCurrentPalette();
+    if (!currentPalette) return;
+
+    let cellWidth = parseFloat(document.getElementById('paletteCellWidth').value);
+    let cellHeight = parseFloat(document.getElementById('paletteCellHeight').value);
+
+    if (cellWidth > 0 && cellHeight > 0) {
+        const width = cellWidth * currentPalette.colCount;
+        const height = cellHeight * currentPalette.rowCount;
+        currentPalette.resizePalette(currentPalette.rowCount, currentPalette.colCount, width, height);
+        paletteManager.updatePaletteDisplay();
+        paletteManager.updatePaletteSizeInputs(currentPalette);
+    } else {
+        alert("Invalid cell size. Please enter positive numbers.");
+    }
+}
+
+function togglePaletteGridLines() {
+    const currentPalette = paletteManager.getCurrentPalette();
+    if (currentPalette) {
+        currentPalette.onGridLine = document.getElementById('showPaletteGridLines').checked;
+        currentPalette.draw();
+    }
+}
+
+function updatePaletteGridLineOpacity() {
+    const currentPalette = paletteManager.getCurrentPalette();
+    if (currentPalette) {
+        const opacity = parseFloat(document.getElementById('paletteGridLineOpacity').value);
+        currentPalette.lineColor = `rgba(0, 0, 0, ${opacity})`;
+        currentPalette.draw();
+    }
+}
+
+
 
 
 
