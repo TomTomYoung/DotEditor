@@ -3,7 +3,11 @@
 
 class Layer {
     constructor(rowCount, colCount, name = "") {
+
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.identifier = 'layer';
+
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         this.name = name;
         this.blendMode = 'normal';
@@ -23,6 +27,7 @@ class Layer {
 class LayerGroup {
     constructor(name = "New Group") {
         this.id = `group_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        
         this.name = name;
         this.layers = [];
         this.visible = true;

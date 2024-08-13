@@ -235,7 +235,7 @@ class PenTool extends BaseColorTool {
     }
 
     penEnd(e, grid, cell) {
-        grid.isDrawing = false;
+        this.isDrawing = false;
         this.lastCell = null;
     }
 }

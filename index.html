@@ -26,6 +26,8 @@ let gridManager = null;
 let paletteManager = null;
 //let layerManager = null;
 
+let veiwManager = null;
+
 
 
 //#region load
@@ -100,6 +102,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         await loadCSS('style.css');
         await loadHTML('masterContent', 'htmlContent.html');
+
+        
+        await loadScript('manager/inputManager.js');
+        await loadScript('manager/viewManager.js');  
+
         await loadScript('kmean.js');
         await loadScript('color.js');
 
@@ -119,21 +126,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('convolution.js');
         await loadScript('shift.js');
 
+
+
         await loadScript('grid/grid.js');
         await loadScript('grid/gridManager.js');
 
         await loadScript('grid/transform.js');
-        await loadScript('grid/view.js');   
+         
         await loadScript('grid/io.js');
         await loadScript('grid/selection.js');
 
+
+        
         await loadScript('blendMode.js');
         await loadScript('handler.js');
 
         await loadScript('gui/gui.js');
         await loadScript('gui/window.js');
         await loadScript('gui/windowManager.js');
-        await loadScript('inputManager.js');
+
+
+
         
 
         await loadScript('tetris.js');
@@ -215,6 +228,8 @@ function init(){
     gridManager = GridManager.getInstance();
     paletteManager = PaletteManager.getInstance();
 
+    viewManager = ViewManager.getInstance();
+
     //const initialGrid = gridManager.createGrid(20, 20, 400, 400);
 
     const x = 200;
@@ -226,12 +241,10 @@ function init(){
 
     //GridManager->GridManager.createGrid->guiManager.createWindowForElementById
     const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
-    inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid', initialGrid.viewManager);
+    inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid');
     initialGrid.draw();
 
-    console.log(initialGrid);    
-    console.log(initialGrid.canvasContainer);
-    console.log(initialGrid.canvasContainer.id);
+
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);

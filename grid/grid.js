@@ -10,8 +10,9 @@ class Grid {
 
         this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+        //transformとかで使う
+        this.identifier = 'grid';
 
-        
         //#region Manager
 
         this.toolManager = ToolManager.getInstance();
@@ -21,8 +22,9 @@ class Grid {
         this.layerManager.updateLayerList();
         this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
 
-        this.viewManager = new ViewManager(this);        
-        this.viewManager.updateViewportInfo();
+        this.viewManager = new ViewManager();        
+        this.viewManager.updateViewportInfo(this);
+        //this.viewManager.updateViewportInfoById();
         this.transformManager = new TransformManager(this);        
         this.selectionManager = new SelectionManager(this);
         this.copiedSelection = null;
