@@ -1,7 +1,7 @@
 // Shift grid based on input array
 function shiftGrid(grid, shiftArray, direction) {
     const layerManager = LayerManager.getInstance();
-    const currentLayer = layerManager.getCurrentLayer();
+    const currentLayer = layerManager.getCurrentLayer(grid);
     
     if (direction === 'row') {
         for (let row = 0; row < currentLayer.cells.length; row++) {
@@ -22,7 +22,7 @@ function shiftGrid(grid, shiftArray, direction) {
 // Adjust color based on input array
 function adjustColor(grid, adjustArray, channel) {
     const layerManager = LayerManager.getInstance();
-    const currentLayer = layerManager.getCurrentLayer();
+    const currentLayer = layerManager.getCurrentLayer(grid);
     
     for (let row = 0; row < currentLayer.cells.length; row++) {
         for (let col = 0; col < currentLayer.cells[0].length; col++) {
