@@ -18,8 +18,8 @@ class GridManager {
 
     createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
         const grid = new Grid(rowCount, colCount, canvasWidth, canvasHeight, id);
-        grid.canvasContainer.id = 'canvasContainer_'+grid.id;
-        grid.canvas.id = 'canvas_'+grid.id;
+        // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
+        // grid.canvas.id = 'canvas_'+grid.id;
 
         this.grids.set(grid.id, grid);
         if (!this.currentGridId) {

@@ -27,10 +27,10 @@ class Grid {
         this.viewManager = new ViewManager();        
         this.viewManager.updateViewportInfo(this);
         //this.viewManager.updateViewportInfoById();
-        this.transformManager = new TransformManager(this);        
-        //this.selectionManager = new SelectionManager(this);
+        this.transformManager = new TransformManager();        
+        this.selectionManager = new SelectionManager();
         //this.copiedSelection = null;
-        //this.ioManager = new IOManager(this);   
+        this.ioManager = new IOManager();   
 
         //#endregion Manager
         
@@ -39,12 +39,14 @@ class Grid {
         this.canvas = document.createElement('canvas');
         this.canvas.width = canvasWidth;
         this.canvas.height = canvasHeight;
+        this.canvas.id = 'canvas_'+this.id;
         this.ctx = this.canvas.getContext("2d");
 
         this.canvasContainer = document.createElement('div');
         this.canvasContainer.style.width = '400px'; // 幅を指定
         this.canvasContainer.style.height = '400px'; // 高さを指定
         this.canvasContainer.appendChild(this.canvas);
+        this.canvasContainer.id = 'canvasContainer_'+this.id;
 
         this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
@@ -140,7 +142,7 @@ class Grid {
 
     deleteSelection() {
 
-        const selection = SelectionManager.getInstance.getSelection(this);
+        const selection = this.selectionManager.getSelection(this);
         if (!selection) return;
         selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
@@ -205,8 +207,7 @@ class Grid {
 
     setColorAtIndex(row, col, color) {       
         if (!this.isValidIndex(row, col)) return false;        
-        const selectionManager = SelectionManager.getInstance();
-        if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
+        if (this.selectionManager.getSelection(this).size > 0 && !this.selectionManager.isSelected(this, row, col)) return false;
         
         const action = {
             type: 'setColor',            
@@ -292,7 +293,7 @@ class Grid {
     drawSelectionOverlay() {
         this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
 
-        SelectionManager.getInstance().getSelection(this).selection.forEach(cellKey => {
+        this.selectionManager.getSelection(this).selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
             this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
         });
@@ -362,8 +363,8 @@ class Grid {
     }
 
     updateGridOutput() {
-        const jsonOutput = IOManager.getInstance().exportAsJson(this);
-        const hexOutput = IOManager.getInstance().exportAsHexArray(this);
+        const jsonOutput = this.ioManager.exportAsJson(this);
+        const hexOutput = this.ioManager.exportAsHexArray(this);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
     }
