@@ -17,9 +17,11 @@ class Grid {
 
         this.toolManager = ToolManager.getInstance();
 
-        this.layerManager = new LayerManager(this);
-        this.layerManager.createLayer(rowCount, colCount, "Background");
-        this.layerManager.updateLayerList();
+        this.layerManager = LayerManager.getInstance();
+
+        //this.layerManager = new LayerManager(this);
+        this.layerManager.createLayer(this, rowCount, colCount, "Background");
+        this.layerManager.updateLayerList(this);
         this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
 
         this.viewManager = new ViewManager();        
@@ -27,8 +29,8 @@ class Grid {
         //this.viewManager.updateViewportInfoById();
         this.transformManager = new TransformManager(this);        
         //this.selectionManager = new SelectionManager(this);
-        this.copiedSelection = null;
-        this.ioManager = new IOManager(this);   
+        //this.copiedSelection = null;
+        //this.ioManager = new IOManager(this);   
 
         //#endregion Manager
         
@@ -81,10 +83,10 @@ class Grid {
         }
 
         // マネージャーのクリーンアップ
-        if (this.layerManager) {
-            // LayerManagerのクリーンアップ処理があれば呼び出す
-            this.layerManager.cleanup();
-        }
+        // if (this.layerManager) {
+        //     // LayerManagerのクリーンアップ処理があれば呼び出す
+        //     this.layerManager.cleanup();
+        // }
 
         // if (this.selectionManager) {
         //     // SelectionManagerのクリーンアップ処理があれば呼び出す
@@ -98,10 +100,10 @@ class Grid {
         this.ctx = null;
         this.canvas = null;
         this.canvasContainer = null;
-        this.layerManager = null;
+        //this.layerManager = null;
         //this.selectionManager = null;
         this.surfaceLayer = null;
-        this.ioManager = null;
+        //this.ioManager = null;
 
         console.log(`Grid ${this.id} has been destroyed.`);
     }    
@@ -154,7 +156,7 @@ class Grid {
     applyAction(action) {
         switch (action.type) {
             case 'setColor':
-                this.layerManager.findLayer(action.layerId).cells[action.row][action.col] = action.newColor;
+                this.layerManager.findLayer(this, action.layerId).cells[action.row][action.col] = action.newColor;
                 this.dirtyRegion.add(`${action.row},${action.col}`);
                 break;
         }
@@ -187,7 +189,7 @@ class Grid {
     revertAction(action) {
         switch (action.type) {
             case 'setColor':
-                this.layerManager.findLayer(action.layerId).cells[action.row][action.col] = action.oldColor;
+                this.layerManager.findLayer(this, action.layerId).cells[action.row][action.col] = action.oldColor;
                 this.dirtyRegion.add(`${action.row},${action.col}`);
                 break;
         }
@@ -205,11 +207,12 @@ class Grid {
         if (!this.isValidIndex(row, col)) return false;        
         const selectionManager = SelectionManager.getInstance();
         if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
+        
         const action = {
             type: 'setColor',            
-            layerId: this.layerManager.currentLayerId,
+            layerId: this.layerManager.getCurrentLayerId(this),
             row, col,
-            oldColor: this.layerManager.getCurrentLayer().cells[row][col],
+            oldColor: this.layerManager.getCurrentLayer(this).cells[row][col],
             newColor: color
         };
         this.addToHistory(action);
@@ -222,7 +225,7 @@ class Grid {
 
     getColorAtIndex(row, col) {
         if (!this.isValidIndex(row, col)) return null;
-        return this.layerManager.getCurrentLayer().cells[row][col];
+        return this.layerManager.getCurrentLayer(this).cells[row][col];
     }
 
     clearCells() {
@@ -259,7 +262,7 @@ class Grid {
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this, this.ctx);
-        this.layerManager.drawLayers(this.ctx);
+        this.layerManager.drawLayers(this, this.ctx);
         if (this.onGridLine) {
             this.drawGridLines();
         }
@@ -308,7 +311,7 @@ class Grid {
         return false;
     }
 
-    resize(newRowCount, newColCount, newWidth, newHeight) {
+    resize(newRowCount, newColCount, newWidth, newHeight) {        
         const oldLayers = this.layerManager.layers;
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;
@@ -329,13 +332,13 @@ class Grid {
         }
         this.surfaceLayer = newSurfaceLayer;
 
-        this.layerManager.reset();
+        this.layerManager.reset(this);
 
         const minRowCount = Math.min(oldRowCount, newRowCount);
         const minColCount = Math.min(oldColCount, newColCount);
 
         oldLayers.forEach(oldLayer => {
-            const {newLayer, newLayerId} = this.layerManager.createLayer(newRowCount, newColCount, oldLayer.name);
+            const {newLayer, newLayerId} = this.layerManager.createLayer(this, newRowCount, newColCount, oldLayer.name);
             newLayer.blendMode = oldLayer.blendMode;
             newLayer.visible = oldLayer.visible;
 
@@ -354,13 +357,13 @@ class Grid {
         }
 
         this.draw();
-        this.layerManager.updateLayerList();
+        this.layerManager.updateLayerList(this);
         this.updateGridOutput();
     }
 
     updateGridOutput() {
-        const jsonOutput = this.ioManager.exportAsJson();
-        const hexOutput = this.ioManager.exportAsHexArray();
+        const jsonOutput = IOManager.getInstance().exportAsJson(this);
+        const hexOutput = IOManager.getInstance().exportAsHexArray(this);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
     }
@@ -557,7 +560,8 @@ function handleAddRowCol() {
     }
 
     currentGrid.draw();
-    currentGrid.layerManager.updateLayerList();
+    this.layerManager.updateLayerList(currentGrid);
+    //currentGrid.layerManager.updateLayerList();
     currentGrid.updateGridOutput();
     updateGridSizeInputs(currentGrid);
 }

@@ -191,7 +191,7 @@ class GridManager {
     exportAllGrids() {
         const exportData = {};
         this.grids.forEach((grid, id) => {
-            exportData[id] = grid.ioManager.exportAsJson();
+            exportData[id] = IOManager.getInstance().exportAsJson(grid);
         });
         return JSON.stringify(exportData);
     }
@@ -201,7 +201,7 @@ class GridManager {
         Object.entries(importData).forEach(([id, gridData]) => {
             const gridObject = JSON.parse(gridData);
             const grid = this.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
-            grid.ioManager.importFromJson(gridData);
+            IOManager.getInstance().importFromJson(grid, gridData);
         });
     }
 

@@ -1,22 +1,126 @@
 
 
 
+// class IOManager {
+//     constructor(grid) {
+//         this.grid = grid;
+//     }
+
+//     // 画像出力
+//     exportAsImage(scale = 1) {
+//         const canvas = document.createElement('canvas');
+//         canvas.width = this.grid.colCount * scale;
+//         canvas.height = this.grid.rowCount * scale;
+//         const ctx = canvas.getContext('2d');
+
+//         this.grid.layerManager.layers.forEach(layer => {
+//             if (layer.visible) {
+//                 for (let row = 0; row < this.grid.rowCount; row++) {
+//                     for (let col = 0; col < this.grid.colCount; col++) {
+//                         const color = layer.cells[row][col];
+//                         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+//                         ctx.fillRect(col * scale, row * scale, scale, scale);
+//                     }
+//                 }
+//             }
+//         });
+
+//         return canvas.toDataURL();
+//     }
+
+//     // 画像入力
+//     importImage(imageData, method = 'simple') {
+//         // 画像データを解析してグリッドに適用するロジック
+//         // methodに応じて異なる処理を行う（例：simple, average, dithering等）
+//     }
+
+//     // JSON形式でエクスポート
+//     exportAsJson() {
+//         const data = this.grid.layerManager.layers.map(layer => ({
+//             name: layer.name,
+//             visible: layer.visible,
+//             cells: layer.cells.map(row => row.map(color => ({
+//                 r: color.r,
+//                 g: color.g,
+//                 b: color.b,
+//                 a: color.a
+//             })))
+//         }));
+//         return JSON.stringify(data);
+//     }
+
+//     // JSON形式でインポート
+//     importFromJson(jsonString) {
+//         const data = JSON.parse(jsonString);
+//         this.grid.layerManager.layers = data.map(layerData => {
+//             const layer = new Layer(layerData.cells.length, layerData.cells[0].length, layerData.name);
+//             layer.visible = layerData.visible;
+//             layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
+//                 colorData.r,
+//                 colorData.g,
+//                 colorData.b,
+//                 colorData.a
+//             )));
+//             return layer;
+//         });
+//         this.grid.layerManager.currentLayerIndex = 0;
+//         this.grid.draw();
+//     }
+
+//     // 16進数形式でエクスポート
+//     exportAsHexArray() {
+//         return JSON.stringify(this.grid.layerManager.getCurrentLayer().cells.flat().map(color => 
+//             `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
+//         ));
+//     }
+
+//     // 16進数形式でインポート
+//     importFromHexArray(hexArray) {
+//         const colors = JSON.parse(hexArray).map(hex => {
+//             const r = parseInt(hex.slice(1, 3), 16);
+//             const g = parseInt(hex.slice(3, 5), 16);
+//             const b = parseInt(hex.slice(5, 7), 16);
+//             return new Color(r, g, b, 255);
+//         });
+
+//         const layer = this.grid.layerManager.getCurrentLayer();
+//         for (let i = 0; i < colors.length && i < layer.cells.length * layer.cells[0].length; i++) {
+//             const row = Math.floor(i / layer.cells[0].length);
+//             const col = i % layer.cells[0].length;
+//             layer.cells[row][col] = colors[i];
+//         }
+//         this.grid.draw();
+//     }
+// }
+
+
+
 class IOManager {
-    constructor(grid) {
-        this.grid = grid;
+    constructor() {
+        if (IOManager.instance) {
+            return IOManager.instance;
+        }
+        IOManager.instance = this;
     }
 
-    // 画像出力
-    exportAsImage(scale = 1) {
+    static getInstance() {
+        if (!IOManager.instance) {
+            IOManager.instance = new IOManager();
+        }
+        return IOManager.instance;
+    }
+
+    exportAsImage(grid, scale = 1) {
         const canvas = document.createElement('canvas');
-        canvas.width = this.grid.colCount * scale;
-        canvas.height = this.grid.rowCount * scale;
+        canvas.width = grid.colCount * scale;
+        canvas.height = grid.rowCount * scale;
         const ctx = canvas.getContext('2d');
 
-        this.grid.layerManager.layers.forEach(layer => {
+        const layerManager = LayerManager.getInstance();
+        layerManager.getLayers(grid).forEach(layer => {
             if (layer.visible) {
-                for (let row = 0; row < this.grid.rowCount; row++) {
-                    for (let col = 0; col < this.grid.colCount; col++) {
+                for (let row = 0; row < grid.rowCount; row++) {
+                    for (let col = 0; col < grid.colCount; col++) {
                         const color = layer.cells[row][col];
                         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                         ctx.fillRect(col * scale, row * scale, scale, scale);
@@ -28,15 +132,9 @@ class IOManager {
         return canvas.toDataURL();
     }
 
-    // 画像入力
-    importImage(imageData, method = 'simple') {
-        // 画像データを解析してグリッドに適用するロジック
-        // methodに応じて異なる処理を行う（例：simple, average, dithering等）
-    }
-
-    // JSON形式でエクスポート
-    exportAsJson() {
-        const data = this.grid.layerManager.layers.map(layer => ({
+    exportAsJson(grid) {
+        const layerManager = LayerManager.getInstance();
+        const data = layerManager.getLayers(grid).map(layer => ({
             name: layer.name,
             visible: layer.visible,
             cells: layer.cells.map(row => row.map(color => ({
@@ -49,11 +147,12 @@ class IOManager {
         return JSON.stringify(data);
     }
 
-    // JSON形式でインポート
-    importFromJson(jsonString) {
+    importFromJson(grid, jsonString) {
         const data = JSON.parse(jsonString);
-        this.grid.layerManager.layers = data.map(layerData => {
-            const layer = new Layer(layerData.cells.length, layerData.cells[0].length, layerData.name);
+        const layerManager = LayerManager.getInstance();
+        layerManager.clearLayers(grid);
+        data.forEach(layerData => {
+            const layer = layerManager.createLayer(grid, layerData.cells.length, layerData.cells[0].length, layerData.name).newLayer;
             layer.visible = layerData.visible;
             layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
                 colorData.r,
@@ -61,21 +160,19 @@ class IOManager {
                 colorData.b,
                 colorData.a
             )));
-            return layer;
         });
-        this.grid.layerManager.currentLayerIndex = 0;
-        this.grid.draw();
+        grid.draw();
     }
 
-    // 16進数形式でエクスポート
-    exportAsHexArray() {
-        return JSON.stringify(this.grid.layerManager.getCurrentLayer().cells.flat().map(color => 
+    exportAsHexArray(grid) {
+        const layerManager = LayerManager.getInstance();
+        const currentLayer = layerManager.getCurrentLayer(grid);
+        return JSON.stringify(currentLayer.cells.flat().map(color => 
             `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
         ));
     }
 
-    // 16進数形式でインポート
-    importFromHexArray(hexArray) {
+    importFromHexArray(grid, hexArray) {
         const colors = JSON.parse(hexArray).map(hex => {
             const r = parseInt(hex.slice(1, 3), 16);
             const g = parseInt(hex.slice(3, 5), 16);
@@ -83,16 +180,120 @@ class IOManager {
             return new Color(r, g, b, 255);
         });
 
-        const layer = this.grid.layerManager.getCurrentLayer();
+        const layerManager = LayerManager.getInstance();
+        const layer = layerManager.getCurrentLayer(grid);
         for (let i = 0; i < colors.length && i < layer.cells.length * layer.cells[0].length; i++) {
             const row = Math.floor(i / layer.cells[0].length);
             const col = i % layer.cells[0].length;
             layer.cells[row][col] = colors[i];
         }
-        this.grid.draw();
+        grid.draw();
+    }
+
+    processInputImageForGridAndPalette(image, method, params, grid, paletteManager) {
+        const imageData = this.getImageData(image, params.preResize ? grid.colCount : null, params.preResize ? grid.rowCount : null);
+        const colors = this.extractColors(imageData, method, params);
+
+        const targetOption = document.getElementById('inputTargetSelect').value;
+        const [target, mode] = targetOption.split('_');
+
+        if (target === 'layer') {
+            const layerManager = LayerManager.getInstance();
+            if (mode === 'Current') {
+                this.applyColorsToGrid(grid, colors, imageData.width, imageData.height);
+            } else if (mode === 'new') {
+                const { newLayer } = layerManager.createLayer(grid, grid.rowCount, grid.colCount, 'Image Layer');
+                this.applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayer.id);
+            }
+            grid.draw();
+        } else if (target === 'palette') {
+            const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+            const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
+            if (mode === 'Current') {
+                const currentPalette = paletteManager.getCurrentPalette();
+                if (currentPalette) {
+                    this.applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
+                }
+            } else if (mode === 'new') {
+                const newPalette = paletteManager.createPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette");
+                this.applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
+            }
+            paletteManager.updatePaletteDisplay();
+        }
+    }
+
+    getImageData(img, targetWidth, targetHeight) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (targetWidth && targetHeight) {
+            const aspectRatio = img.width / img.height;
+            const targetAspectRatio = targetWidth / targetHeight;
+
+            let width, height;
+            if (aspectRatio > targetAspectRatio) {
+                width = targetWidth;
+                height = width / aspectRatio;
+            } else {
+                height = targetHeight;
+                width = height * aspectRatio;
+            }
+
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, width, height);
+        } else {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0, img.width, img.height);
+        }
+
+        return ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+
+    extractColors(imageData, method, params) {
+        // 既存の extractColors 関数の実装をここに配置
+        // method に応じて異なる色抽出アルゴリズムを呼び出す
+    }
+
+    applyColorsToGrid(grid, colors, sourceWidth, sourceHeight, layerId = null) {
+        const layerManager = LayerManager.getInstance();
+        const targetLayer = layerId ? layerManager.findLayer(grid, layerId) : layerManager.getCurrentLayer(grid);
+
+        for (let y = 0; y < sourceHeight; y++) {
+            for (let x = 0; x < sourceWidth; x++) {
+                const index = y * sourceWidth + x;
+                const color = colors[index];
+
+                if (y < grid.rowCount && x < grid.colCount) {
+                    targetLayer.cells[y][x] = color;
+                }
+            }
+        }
+    }
+
+    applyColorsToPalette(palette, colors, sourceWidth, sourceHeight) {
+        const paletteWidth = palette.colCount;
+        const paletteHeight = palette.rowCount;
+        const newColors = [];
+
+        for (let y = 0; y < paletteHeight; y++) {
+            for (let x = 0; x < paletteWidth; x++) {
+                const sourceX = Math.floor(x * sourceWidth / paletteWidth);
+                const sourceY = Math.floor(y * sourceHeight / paletteHeight);
+                const index = sourceY * sourceWidth + sourceX;
+
+                if (index < colors.length) {
+                    newColors.push(colors[index]);
+                } else {
+                    newColors.push(new Color(255, 255, 255, 0));
+                }
+            }
+        }
+
+        palette.setColors(newColors);
     }
 }
-
 
 
 
