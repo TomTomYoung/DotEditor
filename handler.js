@@ -64,6 +64,206 @@ function initHandler(){
 
     //#endregion Top
 
+
+    //#region I/O
+
+    document.getElementById('inputTargetSelect').addEventListener('change', function() {
+        if (this.value.includes('layer')) {
+            document.getElementById('gridSelectorContainer').style.display = 'block';
+            GridManager.updateGridSelector();
+        } else {
+            document.getElementById('gridSelectorContainer').style.display = 'none';
+        }
+    });
+
+    document.getElementById('extractMethod').addEventListener('change', function() {
+        const method = this.value;
+        document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
+        document.getElementById(`${method}Params`).style.display = 'block';
+        // if (method !== 'simple') {
+        //     document.getElementById(`${method}Params`).style.display = 'block';
+        // }
+    });
+
+    document.getElementById('processInputImageButton').addEventListener('click', () => {
+        if (heldImage) {
+            const method = document.getElementById('extractMethod').value;
+            let params = {};
+
+            // console.log(method);
+
+            switch (method) {
+                case 'simple':
+                    params.preResize = document.querySelector('#simpleParams .preResize').checked; 
+                    break;                
+                case 'average':
+                    params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+                    params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+                    params.preResize = document.querySelector('#averageParams .preResize').checked; 
+                    break;                
+                case 'dithering':
+                    
+                    params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
+                    const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
+                    params.palette = getDitheringPaletteColors(ditheringReference);
+                    break;
+
+                case 'frequency':
+                    params.limit = parseInt(document.getElementById('colorCount').value);
+                    params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
+                    break;
+                case 'skip':
+                    params.limit = parseInt(document.getElementById('skipFactor').value);
+                    params.preResize = document.querySelector('#skipParams .preResize').checked; 
+                    break;
+                case 'kmeans':
+                    params.k = parseInt(document.getElementById('kValue').value);
+                    params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
+                    break;
+            }
+            processInputImageForGridAndPalette(heldImage, method, params);
+        } else {
+            alert('Please select or paste an image first.');
+        }
+    });
+
+    // tempImagePasteAreaのペーストイベントリスナー
+    document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
+        const items = e.clipboardData.items;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                const blob = items[i].getAsFile();
+                handleImageInput(blob);
+            }
+        }
+    });
+
+    // imageInputの変更イベントリスナー
+    document.getElementById('imageInput').addEventListener('change', (event) => {
+        if (event.target.files && event.target.files[0]) {
+            handleImageInput(event.target.files[0]);
+        }
+    });
+
+    document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
+
+    document.getElementById('loadStringButton').addEventListener('click', () => {
+        const input = document.getElementById('stringInput').value.trim();
+        const targetOption = document.getElementById('inputTargetSelect').value;
+
+        let colors;
+        try {
+            const parsedInput = JSON.parse(input);
+
+            if (Array.isArray(parsedInput)) {
+                if (typeof parsedInput[0] === 'string') {
+                    // hex形式の配列
+                    colors = parsedInput.map(hexToColor);
+                } else if (typeof parsedInput[0] === 'number') {
+                    // 2値形式の配列
+                    colors = parsedInput.map(v => v === 0 ? new Color(255, 255, 255, 255) : new Color(0, 0, 0, 255));
+                } else if (typeof parsedInput[0] === 'object') {
+                    // オブジェクト形式の配列
+                    colors = parsedInput.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
+                } else {
+                    throw new Error('配列の要素が認識できない形式です。');
+                }
+            } else {
+                throw new Error('入力は配列形式である必要があります。');
+            }
+        } catch (e) {
+            alert('無効な入力形式です: ' + e.message);
+            return;
+        }
+        const [target, mode] = targetOption.split('_');
+
+        switch (target) {
+            case 'layer':
+                if (mode === 'Current') {
+                    // 現在のレイヤーに適用
+                    const currentLayer = grid.currentLayer;
+                    
+                    //console.log(currentLayer);
+
+                    if (currentLayer) {
+                        for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
+                            const row = Math.floor(i / currentLayer.cells[0].length);
+                            const col = i % currentLayer.cells[0].length;
+                            currentLayer.cells[row][col] = colors[i];
+                        }
+                        grid.draw();
+                    }
+                } else if (mode === 'new') {
+                    // 新しいレイヤーを作成して色を適用
+                    const {newLayer, newLayerId} = grid.addLayer();                    
+                    for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
+                        const row = Math.floor(i / newLayer.cells[0].length);
+                        const col = i % newLayer.cells[0].length;
+                        newLayer.cells[row][col] = colors[i];
+                    }
+                    grid.draw();
+                }
+                break;
+
+            case 'palette':
+                if (mode === 'Current') {
+                    // 現在のパレットに適用
+                    const currentPalette = paletteManager.getCurrentPalette();
+                    if (currentPalette) {
+                        currentPalette.setColors(colors);
+                        paletteManager.updatePaletteDisplay();
+                    }
+                } else if (mode === 'new') {
+                    // 新しいパレットを作成して色を適用
+                    const rowCount = Math.ceil(Math.sqrt(colors.length));
+                    const colCount = Math.ceil(colors.length / rowCount);
+                    paletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
+                    paletteManager.updatePaletteDisplay();
+                }
+                break;
+        }
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const output = document.getElementById('jsonOutput');
+        output.select();
+        document.execCommand('copy');
+        alert("カラーオブジェクトデータがクリップボードにコピーされました！");
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const output = document.getElementById('jsonOutput').value;
+        const blob = new Blob([output], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'grid_colors.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('copyHexBtn').addEventListener('click', () => {
+        const output = document.getElementById('hexOutput');
+        output.select();
+        document.execCommand('copy');
+        alert("16進数配列データがクリップボードにコピーされました！");
+    });
+
+    document.getElementById('exportHexBtn').addEventListener('click', () => {
+        const output = document.getElementById('hexOutput').value;
+        const blob = new Blob([output], {type: 'text/plain'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'grid_colors_hex.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    //#endregion I/O
+
+
+
     //#region Convolution
 
     document.getElementById('applyFilterBtn').addEventListener('click', applyFilter);
@@ -562,196 +762,6 @@ function initHandler(){
     //#endregion Palette Size
 
 
-    //#region I/O
-
-    document.getElementById('extractMethod').addEventListener('change', function() {
-        const method = this.value;
-        document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
-        document.getElementById(`${method}Params`).style.display = 'block';
-        // if (method !== 'simple') {
-        //     document.getElementById(`${method}Params`).style.display = 'block';
-        // }
-    });
-
-    document.getElementById('processInputImageButton').addEventListener('click', () => {
-        if (heldImage) {
-            const method = document.getElementById('extractMethod').value;
-            let params = {};
-
-            // console.log(method);
-
-            switch (method) {
-                case 'simple':
-                    params.preResize = document.querySelector('#simpleParams .preResize').checked; 
-                    break;                
-                case 'average':
-                    params.blockWidth = parseInt(document.getElementById('blockWidth').value);
-                    params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-                    params.preResize = document.querySelector('#averageParams .preResize').checked; 
-                    break;                
-                case 'dithering':
-                    
-                    params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
-                    const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-                    params.palette = getDitheringPaletteColors(ditheringReference);
-                    break;
-
-                case 'frequency':
-                    params.limit = parseInt(document.getElementById('colorCount').value);
-                    params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
-                    break;
-                case 'skip':
-                    params.limit = parseInt(document.getElementById('skipFactor').value);
-                    params.preResize = document.querySelector('#skipParams .preResize').checked; 
-                    break;
-                case 'kmeans':
-                    params.k = parseInt(document.getElementById('kValue').value);
-                    params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
-                    break;
-            }
-            processInputImageForGridAndPalette(heldImage, method, params);
-        } else {
-            alert('Please select or paste an image first.');
-        }
-    });
-
-    // tempImagePasteAreaのペーストイベントリスナー
-    document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
-        const items = e.clipboardData.items;
-        for (let i = 0; i < items.length; i++) {
-            if (items[i].type.indexOf('image') !== -1) {
-                const blob = items[i].getAsFile();
-                handleImageInput(blob);
-            }
-        }
-    });
-
-    // imageInputの変更イベントリスナー
-    document.getElementById('imageInput').addEventListener('change', (event) => {
-        if (event.target.files && event.target.files[0]) {
-            handleImageInput(event.target.files[0]);
-        }
-    });
-
-    document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
-
-    document.getElementById('loadStringButton').addEventListener('click', () => {
-        const input = document.getElementById('stringInput').value.trim();
-        const targetOption = document.getElementById('inputTargetSelect').value;
-
-        let colors;
-        try {
-            const parsedInput = JSON.parse(input);
-
-            if (Array.isArray(parsedInput)) {
-                if (typeof parsedInput[0] === 'string') {
-                    // hex形式の配列
-                    colors = parsedInput.map(hexToColor);
-                } else if (typeof parsedInput[0] === 'number') {
-                    // 2値形式の配列
-                    colors = parsedInput.map(v => v === 0 ? new Color(255, 255, 255, 255) : new Color(0, 0, 0, 255));
-                } else if (typeof parsedInput[0] === 'object') {
-                    // オブジェクト形式の配列
-                    colors = parsedInput.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
-                } else {
-                    throw new Error('配列の要素が認識できない形式です。');
-                }
-            } else {
-                throw new Error('入力は配列形式である必要があります。');
-            }
-        } catch (e) {
-            alert('無効な入力形式です: ' + e.message);
-            return;
-        }
-
-        //console.log(colors);
-
-        const [target, mode] = targetOption.split('_');
-
-        switch (target) {
-            case 'layer':
-                if (mode === 'Current') {
-                    // 現在のレイヤーに適用
-                    const currentLayer = grid.currentLayer;
-                    
-                    //console.log(currentLayer);
-
-                    if (currentLayer) {
-                        for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
-                            const row = Math.floor(i / currentLayer.cells[0].length);
-                            const col = i % currentLayer.cells[0].length;
-                            currentLayer.cells[row][col] = colors[i];
-                        }
-                        grid.draw();
-                    }
-                } else if (mode === 'new') {
-                    // 新しいレイヤーを作成して色を適用
-                    const {newLayer, newLayerId} = grid.addLayer();                    
-                    for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
-                        const row = Math.floor(i / newLayer.cells[0].length);
-                        const col = i % newLayer.cells[0].length;
-                        newLayer.cells[row][col] = colors[i];
-                    }
-                    grid.draw();
-                }
-                break;
-
-            case 'palette':
-                if (mode === 'Current') {
-                    // 現在のパレットに適用
-                    const currentPalette = paletteManager.getCurrentPalette();
-                    if (currentPalette) {
-                        currentPalette.setColors(colors);
-                        paletteManager.updatePaletteDisplay();
-                    }
-                } else if (mode === 'new') {
-                    // 新しいパレットを作成して色を適用
-                    const rowCount = Math.ceil(Math.sqrt(colors.length));
-                    const colCount = Math.ceil(colors.length / rowCount);
-                    paletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
-                    paletteManager.updatePaletteDisplay();
-                }
-                break;
-        }
-    });
-
-    document.getElementById('copyJsonBtn').addEventListener('click', () => {
-        const output = document.getElementById('jsonOutput');
-        output.select();
-        document.execCommand('copy');
-        alert("カラーオブジェクトデータがクリップボードにコピーされました！");
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const output = document.getElementById('jsonOutput').value;
-        const blob = new Blob([output], {type: 'application/json'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'grid_colors.json';
-        a.click();
-        URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('copyHexBtn').addEventListener('click', () => {
-        const output = document.getElementById('hexOutput');
-        output.select();
-        document.execCommand('copy');
-        alert("16進数配列データがクリップボードにコピーされました！");
-    });
-
-    document.getElementById('exportHexBtn').addEventListener('click', () => {
-        const output = document.getElementById('hexOutput').value;
-        const blob = new Blob([output], {type: 'text/plain'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'grid_colors_hex.txt';
-        a.click();
-        URL.revokeObjectURL(url);
-    });
-
-    //#endregion I/O
 
     //#region Grid Controls
 

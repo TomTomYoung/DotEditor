@@ -17,7 +17,8 @@ class GridManager {
 
     createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
         const grid = new Grid(rowCount, colCount, canvasWidth, canvasHeight, id);
-        grid.canvasContainer.id = id;
+        grid.canvasContainer.id = 'canvasContainer_'+grid.id;
+        grid.canvas.id = 'canvas_'+grid.id;
 
         this.grids.set(grid.id, grid);
         if (!this.currentGridId) {
@@ -28,9 +29,15 @@ class GridManager {
 
     createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
         const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
+        InputManager.getInstance().addTargetElement(grid.canvas.id, grid.canvas, 'grid');
         grid.updateGridOutput();
-        const guiManager = new GUIManager();
-        const window = guiManager.createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
+        const window = GUIManager.getInstance().createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
+        
+        // グリッドのキャンバスにイベントリスナーを追加
+        grid.canvas.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
+        // ウィンドウ要素にイベントリスナーを追加
+        window.element.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
+        
         return {grid, window};
     }     
 
@@ -196,8 +203,14 @@ class GridManager {
     //     document.getElementById('gridLineOpacity').value = parseFloat(grid.gridLineColor.split(',')[3]);
     //     document.getElementById('isSquareCell').checked = grid.isSquareCell;
     // }
+
+
+    static updateDOM(grid){
+        GridManager.updateGridSizeInputs(grid);
+        GridManager.updateGridSelector();
+    }
     
-    updateGridSizeInputs(grid) {
+    static updateGridSizeInputs(grid) {
         document.getElementById('rowInput').value = grid.rowCount;
         document.getElementById('colInput').value = grid.colCount;
         document.getElementById('gridWidth').value = grid.width.toFixed(0);
@@ -205,6 +218,27 @@ class GridManager {
         document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
         document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
     }    
+
+    static updateGridSelector() {
+        const gridSelector = document.getElementById('gridSelector')
+        gridSelector.innerHTML = '';
+        
+        // GridManagerからすべてのグリッドIDを取得
+        const gridManager = GridManager.getInstance();
+        const gridIds = gridManager.getAllGridIds();
+
+        // グリッドの選択肢を生成
+        gridIds.forEach(id => {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `Grid ${id}`;
+            gridSelector.appendChild(option);
+        });
+
+        // 現在のグリッドを選択状態にする
+        const currentGridId = gridManager.getCurrentGrid().id;
+        gridSelector.value = currentGridId;
+    }
 
 
 }

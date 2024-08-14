@@ -243,9 +243,12 @@ function init(){
 
     //GridManager->GridManager.createGrid->guiManager.createWindowForElementById
     const  {grid: initialGrid, window: gridWindow} = gridManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
-    inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid');
+    gridWindow.id='initialGridContainer';
+    //inputManager.addTargetElement(initialGrid.canvas.id, initialGrid.canvas, 'grid');
     initialGrid.draw();
 
+    GridManager.updateGridSizeInputs(initialGrid);
+    GridManager.updateGridSelector();
 
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));

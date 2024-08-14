@@ -331,14 +331,15 @@ class Grid {
 
 function handleTargetChange(e) {
     const gridManager = GridManager.getInstance();
-    gridManager.updateGridControlsUI(gridManager.getCurrentGrid());
+    GridManager.updateDOM(gridManager.getCurrentGrid());
     updateCommonControlsUI();
 }
 
 function handleNewGrid() {
     const gridManager = GridManager.getInstance();
-    const newGrid = gridManager.createGridWithWindow(0, 0, 400, 400, 10, 10);
-    gridManager.updateGridControlsUI(newGrid.grid);
+    const {grid: newGrid, window: newWindow} = gridManager.createGridWithWindow(0, 0, 400, 400, 10, 10);
+    newGrid.draw();
+    GridManager.updateDOM(newGrid);
 }
 
 function handleDeleteGrid() {
@@ -349,9 +350,9 @@ function handleDeleteGrid() {
         if (gridManager.getAllGridIds().length > 0) {
             const newCurrentGridId = gridManager.getAllGridIds()[0];
             gridManager.setCurrentGrid(newCurrentGridId);
-            gridManager.updateGridControlsUI(gridManager.getCurrentGrid());
+            GridManager.updateDOM(gridManager.getCurrentGrid());
         } else {
-            clearGridControlsUI();
+            GridManager.updateDOM(gridManager.getCurrentGrid());
         }
     }
 }
@@ -492,244 +493,4 @@ function handleAnchorResizeGrid() {
     currentGrid.anchorResize(newRowCount, newColCount, currentGrid.width, currentGrid.height, anchor);
 }
 
-
-//#region handle
-
-// function handleTargetChange(e) {
-//     const targetType = e.target.value;
-//     if (targetType === 'grid') {
-//         const gridManager = GridManager.getInstance();
-//         gridManager.updateGridControlsUI(gridManager.getCurrentGrid());
-//     } else if (targetType === 'palette') {
-//         const paletteManager = PaletteManager.getInstance();
-//         paletteManager.updatePaletteControlsUI(paletteManager.getCurrentPalette());
-//     }
-//     updateCommonControlsUI();
-// }
-
-// function handleNewGrid() {
-//     const gridManager = GridManager.getInstance();
-//     const newGrid = gridManager.createGridWithWindow(0, 0, 400, 400, 10, 10);
-//     gridManager.updateGridControlsUI(newGrid.grid);
-// }
-
-// function handleDeleteGrid() {
-//     const gridManager = GridManager.getInstance();
-//     const currentGridId = gridManager.getCurrentGrid().id;
-//     if (currentGridId && confirm('Are you sure you want to delete this grid?')) {
-//         gridManager.removeGrid(currentGridId);
-//         if (gridManager.getAllGridIds().length > 0) {
-//             const newCurrentGridId = gridManager.getAllGridIds()[0];
-//             gridManager.setCurrentGrid(newCurrentGridId);
-//             gridManager.updateGridControlsUI(gridManager.getCurrentGrid());
-//         } else {
-//             clearGridControlsUI();
-//         }
-//     }
-// }
-
-// function handleUpdateGridCountSize() {
-//     const target = document.getElementById('gridTargetSelect').value;    
-//     const newRows = parseInt(document.getElementById('rowInput').value);
-//     const newCols = parseInt(document.getElementById('colInput').value);
-
-//     if (newRows > 0 && newCols > 0) {
-//         if (target === 'grid') {
-//             const currentGrid = GridManager.getInstance().getCurrentGrid();
-//             currentGrid.resize(newRows, newCols, currentGrid.width, currentGrid.height);
-//         } else if (target === 'palette') {
-//             const currentPalette = paletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 currentPalette.resizeGridCount(newRows, newCols);                
-//                 paletteManager.updatePaletteDisplay();
-//             }
-//         }
-//     } else {
-//         alert("Invalid grid size. Please enter positive numbers.");
-//     }
-// }
-
-// function handleUpdateGridSize() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-//     const currentPalette = paletteManager.getCurrentPalette();
-//     if (!currentPalette) {return;}
-
-//     let newWidth = parseInt(document.getElementById('gridWidth').value);
-//     let newHeight = parseInt(document.getElementById('gridHeight').value);
-//     const rowCount = target === 'grid'? currentGrid.rowCount : currentPalette.rowCount;
-//     const colCount = target === 'grid'? currentGrid.colCount : currentPalette.colCount
-
-//     let cellWidth, cellHeight;
-
-//     if (currentGrid.isSquareCell) {
-//         // 正方形のセルを維持
-//         const cellSize = Math.min(newWidth / colCount, newHeight / rowCount);
-//         cellWidth = cellHeight = cellSize;
-//         newWidth = cellSize * colCount;
-//         newHeight = cellSize * rowCount;
-//     } else {
-//         cellWidth = newWidth / colCount;
-//         cellHeight = newHeight / rowCount;
-//     }
-
-//     if (target === 'grid') {
-//         currentGrid.resize(rowCount, colCount, newWidth, newHeight);
-//     } else if (target === 'palette') {
-//         // currentPalette.resizePalette(newRows, newCols);
-//         currentPalette.resizePalette(rowCount, colCount, newWidth, newHeight);
-//         paletteManager.updatePaletteDisplay();
-//     }
-
-//     // 更新された値を入力フィールドに反映
-//     document.getElementById('gridWidth').value = newWidth.toFixed(0);
-//     document.getElementById('gridHeight').value = newHeight.toFixed(0);
-//     document.getElementById('cellWidth').value = cellWidth.toFixed(2);
-//     document.getElementById('cellHeight').value = cellHeight.toFixed(2);
-
-// }
-
-// function handleUpdateCellSize() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-
-//     let cellWidth = parseFloat(document.getElementById('cellWidth').value);
-//     let cellHeight = parseFloat(document.getElementById('cellHeight').value);
-//     const rowCount = currentGrid.rowCount;
-//     const colCount = currentGrid.colCount;
-
-//     if (target === 'grid' && currentGrid.isSquareCell) {
-//         // セルを正方形に保つ
-//         const cellSize = Math.min(cellWidth, cellHeight);
-//         cellWidth = cellSize;
-//         cellHeight = cellSize;
-//     }
-
-//     const width = cellWidth * colCount;
-//     const height = cellHeight * rowCount;
-
-//     if (target === 'grid') {
-//         currentGrid.resize(rowCount, colCount, width, height);
-//     } else if (target === 'palette') {
-//         const currentPalette = paletteManager.getCurrentPalette();
-//         if (currentPalette) {
-//             currentPalette.resizePalette(newRows, newCols);
-//             paletteManager.updatePaletteDisplay();
-//         }
-//     }
-
-//     // 更新された値を入力フィールドに反映
-//     document.getElementById('cellWidth').value = cellWidth.toFixed(2);
-//     document.getElementById('cellHeight').value = cellHeight.toFixed(2);
-//     document.getElementById('gridWidth').value = width.toFixed(0);
-//     document.getElementById('gridHeight').value = height.toFixed(0);
-
-// }
-
-// グリッド線の表示/非表示の切り替え
-// function toggleGridLines() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-//     const showGridLines = document.getElementById('showGridLines').checked;
-
-//     if (target === 'grid') {
-//         currentGrid.onGridLine = showGridLines;
-//         currentGrid.draw();
-//     } else if (target === 'palette') {
-//         const currentPalette = paletteManager.getCurrentPalette();
-//         if (currentPalette) {
-//             currentPalette.onGridLine = showGridLines;
-//             currentPalette.draw();
-//         }
-//     }
-// }
-
-// // グリッド線の不透明度の更新
-// function updateGridLineOpacity() {
-//     const target = document.getElementById('gridTargetSelect').value;
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-//     const opacity = parseFloat(document.getElementById('gridLineOpacity').value);
-
-//     if (target === 'grid') {
-//         currentGrid.lineColor = `rgba(0, 0, 0, ${opacity})`;
-//         currentGrid.draw();
-//     } else if (target === 'palette') {
-//         const currentPalette = paletteManager.getCurrentPalette();
-//         if (currentPalette) {
-//             currentPalette.lineColor = `rgba(0, 0, 0, ${opacity})`;
-//             currentPalette.draw();
-//         }
-//     }
-// }
-
-//#region resize追加部
-
-// function handleAddRowCol() {
-//     const count = parseInt(document.getElementById('addCount').value) || 1;
-//     const addTop = document.getElementById('addTop').checked;
-//     const addBottom = document.getElementById('addBottom').checked;
-//     const addLeft = document.getElementById('addLeft').checked;
-//     const addRight = document.getElementById('addRight').checked;
-
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-
-//     let newRowCount = currentGrid.rowCount;
-//     let newColCount = currentGrid.colCount;
-
-//     if (addTop || addBottom) newRowCount += count;
-//     if (addLeft || addRight) newColCount += count;
-
-//     const rowOffset = addTop ? count : 0;
-//     const colOffset = addLeft ? count : 0;
-
-//     currentGrid.resize(newRowCount, newColCount, currentGrid.width, currentGrid.height);
-
-//     //セルの内容を新しい位置に移動
-//     for (let layerIndex = currentGrid.layers.length - 1; layerIndex >= 0; layerIndex--) {
-//         for (let row = currentGrid.rowCount - 1; row >= 0; row--) {
-//             for (let col = currentGrid.colCount - 1; col >= 0; col--) {
-//                 const oldRow = row - rowOffset;
-//                 const oldCol = col - colOffset;
-//                 if (oldRow >= 0 && oldRow < currentGrid.rowCount - count &&
-//                     oldCol >= 0 && oldCol < currentGrid.colCount - count) {
-//                     currentGrid.getLayer(layerIndex).cells[row][col] = currentGrid.getLayer(layerIndex).cells[oldRow][oldCol];
-//                 } else {
-//                     currentGrid.getLayer(layerIndex).cells[row][col] = new Color(255, 255, 255, 0);
-//                 }
-//             }
-//         }
-//     }
-
-//     currentGrid.draw();
-//     layerManager.updateLayerList();
-//     currentGrid.updateGridOutput();
-//     updateGridSizeInputs();
-// }
-
-// function handleAnchorResizeGrid() {
-//     const newRowCount = parseInt(document.getElementById('rowInput').value);
-//     const newColCount = parseInt(document.getElementById('colInput').value);
-
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-
-//     if (newRowCount <= 0 || newColCount <= 0) {
-//         alert("無効なグリッドサイズです。正の数を入力してください。");
-//         return;
-//     }
-
-//     const anchor = document.querySelector('#anchorResizeControls .direction-selector input:checked').id.replace('resize', '').toLowerCase();
-
-//     currentGrid.anchorResize(newRowCount, newColCount, currentGrid.width, currentGrid.height, anchor);
-// }
-
-// // Function to update grid size inputs
-// function updateGridSizeInputs() {
-//     const currentGrid = GridManager.getInstance().getCurrentGrid();
-//     document.getElementById('rowInput').value = currentGrid.rowCount;
-//     document.getElementById('colInput').value = currentGrid.colCount;
-// }
-
-//#endregion
-
-//#endregion handle
 
