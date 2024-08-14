@@ -121,17 +121,17 @@ class BaseSelectionTool extends BaseTool{
     }
 
     addCell(e, grid, cellCoordinate){    
-        grid.selectionManager.addCell(cellCoordinate.row, cellCoordinate.col);
+        SelectionManager.getInstance().addCell(grid, cellCoordinate.row, cellCoordinate.col);
         grid.drawSelectionOverlay();        
     }
 
     subCell(e, grid, cellCoordinate){     
-        grid.selectionManager.subCell(cellCoordinate.row, cellCoordinate.col);
+        SelectionManager.getInstance().subCell(grid, cellCoordinate.row, cellCoordinate.col);
         grid.drawSelectionOverlay();
     }
 
     toggleCell(e, grid, cellCoordinate){     
-        grid.selectionManager.toggleCell(cellCoordinate.row, cellCoordinate.col);
+        SelectionManager.getInstance().toggleCell(grid, cellCoordinate.row, cellCoordinate.col);
         grid.drawSelectionOverlay();
     }
 
@@ -431,15 +431,15 @@ class RectangleSelectionTool extends BaseTool {
     }   
 
     startSelection(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
+        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
     }
 
     updateSelection(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
+        SelectionManager.getInstance().updateSelection(grid, cell.row, cell.col);
     }
 
     endSelection(e, grid, cell) {
-        grid.selectionManager.endSelection();
+        SelectionManager.getInstance().endSelection(grid);
     }
 }
 
@@ -460,8 +460,8 @@ class IndividualSelectionTool extends BaseTool {
     }   
 
     startSelection(e, grid, cell) {
-        grid.selectionManager.setSelectionMode('individual');
-        grid.selectionManager.startSelection(cell.row, cell.col);
+        SelectionManager.getInstance().setSelectionMode('individual');
+        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
     }
 }
 
@@ -472,15 +472,15 @@ class LassoSelectionTool extends BaseTool {
     }
 
     handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
+        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
     }
 
     handleMouseMove(e, grid, cell) {
-        grid.selectionManager.updateSelection(cell.row, cell.col);
+        SelectionManager.getInstance().updateSelection(grid, cell.row, cell.col);
     }
 
     handleMouseUp(e, grid, cell) {
-        grid.selectionManager.endSelection();
+        SelectionManager.getInstance().endSelection(grid);
     }
 }
 
@@ -491,8 +491,8 @@ class FillSelectionTool extends BaseColorTool {
     }
 
     handleMouseDown(e, grid, cell) {
-        grid.selectionManager.startSelection(cell.row, cell.col);
-        grid.selectionManager.endSelection();
+        SelectionManager.getInstance().startSelection(grid,cell.row, cell.col);
+        SelectionManager.getInstance().endSelection(grid);
     }
 }
 

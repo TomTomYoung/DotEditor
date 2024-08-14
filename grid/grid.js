@@ -26,7 +26,7 @@ class Grid {
         this.viewManager.updateViewportInfo(this);
         //this.viewManager.updateViewportInfoById();
         this.transformManager = new TransformManager(this);        
-        this.selectionManager = new SelectionManager(this);
+        //this.selectionManager = new SelectionManager(this);
         this.copiedSelection = null;
         this.ioManager = new IOManager(this);   
 
@@ -67,6 +67,45 @@ class Grid {
 
     }
 
+
+    destroy() {
+        // イベントリスナーの削除
+        this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
+        
+        // キャンバスの削除
+        this.canvas.remove();
+        
+        // キャンバスコンテナの削除
+        if (this.canvasContainer.parentNode) {
+            this.canvasContainer.parentNode.removeChild(this.canvasContainer);
+        }
+
+        // マネージャーのクリーンアップ
+        if (this.layerManager) {
+            // LayerManagerのクリーンアップ処理があれば呼び出す
+            this.layerManager.cleanup();
+        }
+
+        // if (this.selectionManager) {
+        //     // SelectionManagerのクリーンアップ処理があれば呼び出す
+        //     this.selectionManager.cleanup();
+        // }
+
+        // ViewManagerからこのグリッドのビューポートを削除
+        ViewManager.getInstance().removeViewport(this.id);
+
+        // その他のリソースの解放
+        this.ctx = null;
+        this.canvas = null;
+        this.canvasContainer = null;
+        this.layerManager = null;
+        //this.selectionManager = null;
+        this.surfaceLayer = null;
+        this.ioManager = null;
+
+        console.log(`Grid ${this.id} has been destroyed.`);
+    }    
+
     //#region get/set
 
     get width() { return this.canvas.width; }
@@ -98,8 +137,10 @@ class Grid {
     }
 
     deleteSelection() {
-        if (!this.selectionManager.selection) return;
-        this.selectionManager.selection.forEach(cellKey => {
+
+        const selection = SelectionManager.getInstance.getSelection(this);
+        if (!selection) return;
+        selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
             this.setColorAtIndex(row, col, new Color(255, 255, 255, 0));
         });
@@ -162,7 +203,8 @@ class Grid {
 
     setColorAtIndex(row, col, color) {       
         if (!this.isValidIndex(row, col)) return false;        
-        if (this.selectionManager.selection.size > 0 && !this.selectionManager.isSelected(row, col)) return false;
+        const selectionManager = SelectionManager.getInstance();
+        if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
         const action = {
             type: 'setColor',            
             layerId: this.layerManager.currentLayerId,
@@ -247,7 +289,7 @@ class Grid {
     drawSelectionOverlay() {
         this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
 
-        this.selectionManager.selection.forEach(cellKey => {
+        SelectionManager.getInstance().getSelection(this).selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
             this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
         });
@@ -336,24 +378,67 @@ function handleTargetChange(e) {
 }
 
 function handleNewGrid() {
+
+    const canvasWidth = parseInt(document.getElementById('newGridCanvasWidth').value, 10);
+    const canvasHeight = parseInt(document.getElementById('newGridCanvasHeight').value, 10);
+    const rowCount = parseInt(document.getElementById('newGridRowCount').value, 10);
+    const colCount = parseInt(document.getElementById('newGridColCount').value, 10);
+
+    if (isNaN(canvasWidth) || isNaN(canvasHeight) || isNaN(rowCount) || isNaN(colCount)) {
+        alert('Please enter valid numbers for all fields.');
+        return;
+    }
+
     const gridManager = GridManager.getInstance();
-    const {grid: newGrid, window: newWindow} = gridManager.createGridWithWindow(0, 0, 400, 400, 10, 10);
+    const {grid: newGrid, window: newWindow} = gridManager.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
     newGrid.draw();
     GridManager.updateDOM(newGrid);
 }
 
+// function handleDeleteGrid() {
+//     const gridManager = GridManager.getInstance();
+//     const currentGridId = gridManager.getCurrentGrid().id;
+//     if (currentGridId && confirm('Are you sure you want to delete this grid?')) {
+//         gridManager.removeGrid(currentGridId);
+//         if (gridManager.getAllGridIds().length > 0) {
+//             const newCurrentGridId = gridManager.getAllGridIds()[0];
+//             gridManager.setCurrentGrid(newCurrentGridId);
+//             GridManager.updateDOM(gridManager.getCurrentGrid());
+//         } else {
+//             GridManager.updateDOM(gridManager.getCurrentGrid());
+//         }
+//     }
+// }
+
 function handleDeleteGrid() {
     const gridManager = GridManager.getInstance();
-    const currentGridId = gridManager.getCurrentGrid().id;
-    if (currentGridId && confirm('Are you sure you want to delete this grid?')) {
-        gridManager.removeGrid(currentGridId);
-        if (gridManager.getAllGridIds().length > 0) {
-            const newCurrentGridId = gridManager.getAllGridIds()[0];
+    const currentGrid = gridManager.getCurrentGrid();
+    
+    if (!currentGrid) {
+        console.warn('No current grid to delete.');
+        return;
+    }
+
+    const currentGridId = currentGrid.id;
+
+    if (confirm('Are you sure you want to delete this grid?')) {
+        // グリッドとそのウィンドウを破棄
+        gridManager.destroyGridAndWindow(currentGridId);
+
+        const remainingGridIds = gridManager.getAllGridIds();
+        if (remainingGridIds.length > 0) {
+            // 残りのグリッドの中から新しい現在のグリッドを設定
+            const newCurrentGridId = remainingGridIds[0];
             gridManager.setCurrentGrid(newCurrentGridId);
-            GridManager.updateDOM(gridManager.getCurrentGrid());
+            //updateDOMForGrid(gridManager.getCurrentGrid());
         } else {
-            GridManager.updateDOM(gridManager.getCurrentGrid());
+            // グリッドが残っていない場合、UIをクリア
+            //clearGridUI();
         }
+
+        // グリッド一覧の更新など、必要に応じて追加の UI 更新を行う
+        //updateGridList();
+        GridManager.updateDOM(gridManager.getCurrentGrid());
     }
 }
 

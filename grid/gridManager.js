@@ -5,6 +5,7 @@ class GridManager {
         }
         GridManager.instance = this;
         this.grids = new Map();
+        this.windows = new Map(); // グリッドIDとウィンドウのマッピングを保持
         this.currentGridId = null;
     }
 
@@ -37,9 +38,45 @@ class GridManager {
         grid.canvas.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
         // ウィンドウ要素にイベントリスナーを追加
         window.element.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
-        
+        this.windows.set(id, window); // ウィンドウをマッピングに追加
         return {grid, window};
     }     
+
+    destroyGridAndWindow(id) {
+        const grid = this.getGrid(id);
+        const window = this.windows.get(id);
+
+        if (!grid) {
+            console.warn(`Grid with id ${id} does not exist.`);
+            return false;
+        }
+
+        // グリッドの破棄
+        grid.destroy();
+
+        // ウィンドウの破棄
+        if (window) {
+            const guiManager = GUIManager.getInstance();
+            guiManager.removeWindow(id);
+            this.windows.delete(id);
+        }
+
+        // GridManagerからグリッドを削除
+        this.removeGrid(id);
+
+        // 現在のグリッドが削除された場合、別のグリッドを現在のグリッドとして設定
+        if (this.currentGridId === id) {
+            const remainingGrids = Array.from(this.grids.keys());
+            if (remainingGrids.length > 0) {
+                this.setCurrentGrid(remainingGrids[0]);
+            } else {
+                this.currentGridId = null;
+            }
+        }
+
+        console.log(`Grid and Window ${id} have been destroyed and removed from GridManager.`);
+        return true;
+    }
 
     removeGrid(id) {
         if (!this.grids.has(id)) {
