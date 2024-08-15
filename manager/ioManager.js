@@ -132,6 +132,7 @@ class ImageProcessor {
         return colors;
     }
 
+    //ImageDataオブジェクトを返す
     static getImageData(img) {
         // 元の画像データをコピーするためのキャンバスを作成
         const canvas = document.createElement('canvas');
@@ -144,10 +145,11 @@ class ImageProcessor {
         // キャンバスに画像を描画
         ctx.drawImage(img, 0, 0, img.width, img.height);
     
-        // 描画された画像データを取得して返す
+        // 描画された画像Pixelデータ(ImageDataオブジェクト)を取得して返す
         return ctx.getImageData(0, 0, img.width, img.height);
     }
 
+    //リサイズされたImageDataオブジェクトを返す
     static resizeImage(img, gridWidth, gridHeight) {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
@@ -180,10 +182,13 @@ class ImageProcessor {
 // GridProcessor.js
 class GridProcessor {
     static processForGrid(grid, img, method, params, mode) {
+
+        //Pixelデータ(ImageDataオブジェクト)の取得
         const imageData = params.preResize ? 
             ImageProcessor.resizeImage(img, grid.colCount, grid.rowCount) : 
             ImageProcessor.getImageData(img);
         
+        //色の抽出関数。Pixelの総数は同数、または基本的には減る。
         const colors = ImageProcessor.extractColors(imageData, method, params);
 
         if (mode === 'Current') {
@@ -230,10 +235,10 @@ class PaletteProcessor {
 class ExtractFunctions{
 
     // そのまま抽出。ただし事前にリサイズ関数が挟まる（シンプルな方法）
+    // つまりImageDataからColor配列を作成するだけの関数。
+    // 動作: 画像内の各ピクセルをそのまま抽出します。
+    // 結果: 生成されるColorオブジェクトの数は、元の画像のピクセル数と同じです。
     static extractColorsSimple(imageData) {
-
-        // console.log("ok");
-
         const colors = [];
         for (let i = 0; i < imageData.data.length; i += 4) {
             colors.push(new Color(
@@ -247,6 +252,9 @@ class ExtractFunctions{
     }
 
     // 平均色を使用する方法
+    // 動作: 指定されたblockWidthとblockHeightのブロックごとに平均色を計算し、その平均色を抽出します。
+    // 結果: 生成されるColorオブジェクトの数は、元の画像のピクセル数よりも少なくなります。
+    // 具体的には、各ブロックが複数のピクセルを包含するため、全体の色数が減少します。
     static extractColorsAverage(imageData, blockWidth, blockHeight) {
         const colors = [];
         for (let y = 0; y < imageData.height; y += blockHeight) {
@@ -274,6 +282,8 @@ class ExtractFunctions{
     }
 
     // ディザリングを適用する方法
+    // 動作: ディザリングを適用しながら各ピクセルを処理します。
+    // 結果: 生成されるColorオブジェクトの数は、元の画像のピクセル数と同じです。
     static extractColorsWithDithering(imageData, palette) {
         const colors = [];
         const error = new Array(imageData.width * imageData.height * 3).fill(0);
@@ -365,6 +375,9 @@ class ExtractFunctions{
     }
 
     // 頻度：画像から最も頻繁に使用されている色を抽出する関数
+    // 動作: 画像内で最も頻繁に使用されている色を抽出します。
+    // 結果: 指定されたlimitに応じて、生成されるColorオブジェクトの数は変動しますが、
+    // 一般的にはピクセル数よりも少なくなります。
     static extractColorsFrequency(imageData, limit) {
         const colorCounts = {};
         for (let i = 0; i < imageData.data.length; i += 4) {
@@ -382,6 +395,9 @@ class ExtractFunctions{
     }
 
     // 画像から等間隔で色を抽出する関数
+    // 動作: 等間隔で色を抽出します。
+    // 結果: 指定されたlimitに応じて、生成されるColorオブジェクトの数は
+    // ピクセル数よりも少なくなります。
     static extractColorsSkip(imageData, limit) {
         const colors = ExtractFunctions.extractColorsFrequency(imageData, imageData.width * imageData.height);
         const skip = Math.max(1, Math.floor(colors.length / limit));
@@ -389,6 +405,8 @@ class ExtractFunctions{
     }
 
     // k-meansアルゴリズムを使用して画像から代表的な色を抽出する関数
+    // 動作: k-meansアルゴリズムを使用して代表的な色を抽出します。
+    // 結果: 指定されたkの値に応じて、生成されるColorオブジェクトの数はピクセル数よりも少なくなります。
     static extractColorsKmeans(imageData, k) {
         const points = [];
         for (let i = 0; i < imageData.data.length; i += 4) {
@@ -400,6 +418,29 @@ class ExtractFunctions{
 }//ExtractFunctions
 
 //#region I/O
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+    
+    // グリッドセレクターから選択されたグリッドを取得
+    const gridManager = GridManager.getInstance();
+    // const selectedGridId = document.getElementById('gridSelector').value;
+    // const selectedGrid = gridManager.getGrid(selectedGridId);     
+
+    const dataURL = selectedGrid.export(gridManager.currentGrid.cellWidth);
+    window.open(dataURL);
+});
+
+document.getElementById('exportPixelBtn').addEventListener('click', () => {
+    
+    // グリッドセレクターから選択されたグリッドを取得
+    const gridManager = GridManager.getInstance();
+    // const selectedGridId = document.getElementById('gridSelector').value;
+    // const selectedGrid = gridManager.getGrid(selectedGridId);        
+
+    const dataURL = gridManager.currentGrid.export(1);
+    window.open(dataURL);
+});
+
 
 //#region 即時貼付プロセス型ハンドラ
 
@@ -601,7 +642,7 @@ function handleHeldingImageProcess(){
                 
                 params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
                 const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-                params.palette = getDitheringPaletteColors(ditheringReference);
+                params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
                 break;
 
             case 'frequency':

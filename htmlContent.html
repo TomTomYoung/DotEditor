@@ -21,8 +21,7 @@
             <input type="color" id="colorPicker" value="#000000">
             <button id="undoBtn">Undo</button>
             <button id="redoBtn">Redo</button>
-            <button id="exportBtn">Export (1:1)</button>
-            <button id="exportPixelBtn">Export (1 cell = 1 pixel)</button>
+
         </div>
 
         <div id="mainContainer">
@@ -154,8 +153,8 @@
                                 </div>                                                
                             </div>                                            
                             <div id="ditheringParams" style="display: none;">
-                                <label for="paletteSize">Palette Size:</label>
-                                <input type="number" id="paletteSize" min="2" max="256" value="16">
+                                <!-- <label for="paletteSize">Palette Size:</label>
+                                <input type="number" id="paletteSize" min="2" max="256" value="16"> -->
                                 <div>
                                     <label for="preResize">Pre-Resize:</label>
                                     <input type="checkbox" class="preResize">
@@ -210,7 +209,7 @@
 
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Output From</h4>                                
                 <select id="outputTargetSelect">
-                    <option value="grid">Main Grid</option>                                    
+                    <option value="grid">Current Grid</option>                                    
                     <option value="layer_current">Current Layer</option>                                    
                     <option value="palette_current">Current Palette</option>
                     <option value="layer_id">Layer By ID</option>
@@ -218,6 +217,9 @@
                     <option value="palette_id">Palette By ID</option>
                     <option value="palette_name">Palette By Name</option>                                    
                 </select>
+
+                <button id="exportBtn">Export (1:1)</button>
+                <button id="exportPixelBtn">Export (1 cell = 1 pixel)</button>                
 
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">String Output</h4>                          
                               

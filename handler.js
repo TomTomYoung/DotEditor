@@ -52,15 +52,7 @@ function initHandler(){
 
     document.getElementById('redoBtn').addEventListener('click', () => grid.redo());
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
-        const dataURL = grid.export(grid.cellWidth);
-        window.open(dataURL);
-    });
 
-    document.getElementById('exportPixelBtn').addEventListener('click', () => {
-        const dataURL = grid.export(1);
-        window.open(dataURL);
-    });
 
     //#endregion Top
 
@@ -96,9 +88,6 @@ function initHandler(){
         }
     });
 
-
-
-
     document.getElementById('extractMethod').addEventListener('change', function() {
         const method = this.value;
         document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
@@ -107,48 +96,6 @@ function initHandler(){
         //     document.getElementById(`${method}Params`).style.display = 'block';
         // }
     });
-
-    // document.getElementById('processInputImageButton').addEventListener('click', () => {
-    //     if (heldImage) {
-    //         const method = document.getElementById('extractMethod').value;
-    //         let params = {};
-
-    //         // console.log(method);
-
-    //         switch (method) {
-    //             case 'simple':
-    //                 params.preResize = document.querySelector('#simpleParams .preResize').checked; 
-    //                 break;                
-    //             case 'average':
-    //                 params.blockWidth = parseInt(document.getElementById('blockWidth').value);
-    //                 params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-    //                 params.preResize = document.querySelector('#averageParams .preResize').checked; 
-    //                 break;                
-    //             case 'dithering':
-                    
-    //                 params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
-    //                 const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-    //                 params.palette = getDitheringPaletteColors(ditheringReference);
-    //                 break;
-
-    //             case 'frequency':
-    //                 params.limit = parseInt(document.getElementById('colorCount').value);
-    //                 params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
-    //                 break;
-    //             case 'skip':
-    //                 params.limit = parseInt(document.getElementById('skipFactor').value);
-    //                 params.preResize = document.querySelector('#skipParams .preResize').checked; 
-    //                 break;
-    //             case 'kmeans':
-    //                 params.k = parseInt(document.getElementById('kValue').value);
-    //                 params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
-    //                 break;
-    //         }
-    //         processInputImageForGridAndPalette(heldImage, method, params);
-    //     } else {
-    //         alert('Please select or paste an image first.');
-    //     }
-    // });
 
     document.getElementById('processInputImageButton').addEventListener('click',handleHeldingImageProcess);
 
@@ -159,6 +106,11 @@ function initHandler(){
     document.getElementById('loadStringButton').addEventListener('click', () => {
         const input = document.getElementById('stringInput').value.trim();
         const targetOption = document.getElementById('inputTargetSelect').value;
+
+        // グリッドセレクターから選択されたグリッドを取得
+        const gridManager = GridManager.getInstance();
+        const selectedGridId = document.getElementById('gridSelector').value;
+        const selectedGrid = gridManager.getGrid(selectedGridId);
 
         let colors;
         try {
@@ -190,7 +142,7 @@ function initHandler(){
             case 'layer':
                 if (mode === 'Current') {
                     // 現在のレイヤーに適用
-                    const currentLayer = grid.currentLayer;
+                    const currentLayer = selectedGrid.currentLayer;
                     
                     //console.log(currentLayer);
 
@@ -200,17 +152,17 @@ function initHandler(){
                             const col = i % currentLayer.cells[0].length;
                             currentLayer.cells[row][col] = colors[i];
                         }
-                        grid.draw();
+                        selectedGrid.draw();
                     }
                 } else if (mode === 'new') {
                     // 新しいレイヤーを作成して色を適用
-                    const {newLayer, newLayerId} = grid.addLayer();                    
+                    const {newLayer, newLayerId} = selectedGrid.addLayer();                    
                     for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
                         const row = Math.floor(i / newLayer.cells[0].length);
                         const col = i % newLayer.cells[0].length;
                         newLayer.cells[row][col] = colors[i];
                     }
-                    grid.draw();
+                    selectedGrid.draw();
                 }
                 break;
 

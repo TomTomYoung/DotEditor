@@ -31,12 +31,8 @@ class ZIndexManager {
     updateZIndices() {
         if (this.domWindows.length * this.increment + this.baseIndex > Number.MAX_SAFE_INTEGER) {
             this.rebaseIndices();
-        }
-        
+        }        
         this.domWindows.forEach((window, index) => {
-
-            //console.log('Updating zIndex for window:', window);
-
             window.style.zIndex = this.baseIndex + index * this.increment;
         });
     }
@@ -49,9 +45,6 @@ class ZIndexManager {
 
     // 新しいウィンドウを追加
     addWindow(domWindow) {
-
-        //console.log('Adding window:', domWindow);
-
         this.domWindows.push(domWindow);
         this.updateZIndices();
     }

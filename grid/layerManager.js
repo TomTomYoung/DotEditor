@@ -1111,7 +1111,7 @@ class LayerManager {
                 for (let row = 0; row < layer.cells.length; row++) {
                     for (let col = 0; col < layer.cells[row].length; col++) {
                         const color = layer.cells[row][col];
-                        if (color.a > 0) {
+                        if (color && color.a > 0) {
                             ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                             ctx.fillRect(col * grid.cellWidth, row * grid.cellHeight, grid.cellWidth, grid.cellHeight);
                         }

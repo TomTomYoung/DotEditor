@@ -94,6 +94,10 @@ class GridManager {
         return this.grids.get(id);
     }
 
+    get currentGrid(){
+        return this.grids.get(this.currentGridId);
+    }
+
     getCurrentGrid() {
         return this.grids.get(this.currentGridId);
     }
