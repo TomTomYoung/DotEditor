@@ -110,6 +110,28 @@ class Grid {
         console.log(`Grid ${this.id} has been destroyed.`);
     }    
 
+    //Img入力
+    applyColorsFromImg(extractedColors, sourceImgWidth, sourceImgHeight, layerId = null) {
+        const targetLayer = layerId !== null ? this.layerManager.findLayer(this, layerId) : this.layerManager.getCurrentLayer(this);
+
+        if (!targetLayer) {
+            throw new Error("Target layer not found");
+        }
+
+        for (let y = 0; y < sourceImgHeight; y++) {
+            for (let x = 0; x < sourceImgWidth; x++) {
+                const index = y * sourceImgWidth + x;
+                const color = extractedColors[index];
+
+                if (y < this.rowCount && x < this.colCount) {
+                    targetLayer.cells[y][x] = color;
+                }
+            }
+        }
+
+        this.draw(); // グリッドを再描画
+    }
+
     //#region get/set
 
     get width() { return this.canvas.width; }
@@ -158,13 +180,14 @@ class Grid {
     addLayer(name = "") {
         const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.rowCount, this.colCount, name);
         this.draw();
-        return newLayerId;
+        this.layerManager.updateLayerList(this);
+        return { newLayer, newLayerId };
     }
 
     insertLayer(index, name = "") {
         const { newLayer, newLayerId } = this.layerManager.createLayerAt(this, index, this.rowCount, this.colCount, name);
         this.draw();
-        return newLayerId;
+        return { newLayer, newLayerId };
     }
 
     removeLayer(layerId) {

@@ -1074,24 +1074,157 @@ class LayerManager {
         return true;
     }
 
+    // updateLayerList(grid) {
+    //     const layerList = document.getElementById('layerList');
+    //     layerList.innerHTML = '';
+    //     const layers = this.getLayers(grid);
+    //     layers.forEach((layer, index) => {
+    //         const li = document.createElement('li');
+    //         li.innerHTML = `
+    //             <input type="checkbox" ${layer.visible ? 'checked' : ''}>
+    //             <span>${layer.name}</span>
+    //             <button class="moveUp">↑</button>
+    //             <button class="moveDown">↓</button>
+    //         `;
+    //         li.querySelector('input').addEventListener('change', () => this.toggleLayerVisibility(grid, layer.id));
+    //         li.querySelector('.moveUp').addEventListener('click', () => this.moveLayerUp(grid, layer.id));
+    //         li.querySelector('.moveDown').addEventListener('click', () => this.moveLayerDown(grid, layer.id));
+    //         layerList.appendChild(li);
+    //     });
+    // }
+
     updateLayerList(grid) {
         const layerList = document.getElementById('layerList');
         layerList.innerHTML = '';
-        const layers = this.getLayers(grid);
-        layers.forEach((layer, index) => {
+    
+        const createLayerItem = (layer, depth = 0) => {
             const li = document.createElement('li');
-            li.innerHTML = `
-                <input type="checkbox" ${layer.visible ? 'checked' : ''}>
-                <span>${layer.name}</span>
-                <button class="moveUp">↑</button>
-                <button class="moveDown">↓</button>
+            li.style.paddingLeft = `${depth * 20}px`;
+    
+            const content_wrapper = document.createElement('div');
+            li.appendChild(content_wrapper);
+    
+            const left_tab = document.createElement('div');
+            left_tab.style.display = 'flex';
+            left_tab.style.flexDirection = 'row';
+            content_wrapper.appendChild(left_tab);
+    
+            const visibilityCheckbox = document.createElement('div');
+            visibilityCheckbox.className = 'eye';
+            if (!layer.visible) {
+                visibilityCheckbox.classList.add('closed');
+            }
+            visibilityCheckbox.addEventListener('click', () => {
+                this.toggleLayerVisibility(grid, layer.id);
+                this.updateLayerList(grid);
+            });
+            left_tab.appendChild(visibilityCheckbox);
+    
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'layer';
+            radio.checked = layer.id === this.getCurrentLayerId(grid);
+            radio.addEventListener('change', () => this.setCurrentLayer(grid, layer));
+            left_tab.appendChild(radio);
+    
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'layerList-buttons';
+    
+            const upButton = document.createElement('button');
+            upButton.textContent = '↑';
+            upButton.className = 'layerList-button';
+            upButton.addEventListener('click', () => {
+                this.moveLayerUp(grid, layer.id);
+                this.updateLayerList(grid);
+            });
+            buttonContainer.appendChild(upButton);
+    
+            const downButton = document.createElement('button');
+            downButton.textContent = '↓';
+            downButton.className = 'layerList-button';
+            downButton.addEventListener('click', () => {
+                this.moveLayerDown(grid, layer.id);
+                this.updateLayerList(grid);
+            });
+            buttonContainer.appendChild(downButton);
+    
+            left_tab.appendChild(buttonContainer);
+    
+            const middle_tab = document.createElement('div');
+            middle_tab.style.display = 'flex';
+            middle_tab.style.flexDirection = 'column';
+            content_wrapper.appendChild(middle_tab);
+    
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = layer.name;
+            nameSpan.addEventListener('dblclick', () => {
+                const newName = prompt('Enter new layer name:', layer.name);
+                if (newName) {
+                    this.renameLayer(grid, layer.id, newName);
+                    this.updateLayerList(grid);
+                }
+            });
+            middle_tab.appendChild(nameSpan);
+    
+            const blendModeSelect = document.createElement('select');
+            blendModeSelect.innerHTML = `
+                <option value="normal" ${layer.blendMode === 'normal' ? 'selected' : ''}>Normal</option>
+                <option value="multiply" ${layer.blendMode === 'multiply' ? 'selected' : ''}>Multiply</option>
+                <option value="screen" ${layer.blendMode === 'screen' ? 'selected' : ''}>Screen</option>
+                <option value="overlay" ${layer.blendMode === 'overlay' ? 'selected' : ''}>Overlay</option>
+                <option value="darken" ${layer.blendMode === 'darken' ? 'selected' : ''}>Darken</option>
+                <option value="lighten" ${layer.blendMode === 'lighten' ? 'selected' : ''}>Lighten</option>
+                <option value="color-dodge" ${layer.blendMode === 'color-dodge' ? 'selected' : ''}>Color Dodge</option>
+                <option value="color-burn" ${layer.blendMode === 'color-burn' ? 'selected' : ''}>Color Burn</option>
+                <option value="hard-light" ${layer.blendMode === 'hard-light' ? 'selected' : ''}>Hard Light</option>
+                <option value="soft-light" ${layer.blendMode === 'soft-light' ? 'selected' : ''}>Soft Light</option>
+                <option value="difference" ${layer.blendMode === 'difference' ? 'selected' : ''}>Difference</option>
+                <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
             `;
-            li.querySelector('input').addEventListener('change', () => this.toggleLayerVisibility(grid, layer.id));
-            li.querySelector('.moveUp').addEventListener('click', () => this.moveLayerUp(grid, layer.id));
-            li.querySelector('.moveDown').addEventListener('click', () => this.moveLayerDown(grid, layer.id));
-            layerList.appendChild(li);
+            blendModeSelect.addEventListener('change', (e) => {
+                layer.blendMode = e.target.value;
+                this.updateLayerList(grid);
+            });
+            middle_tab.appendChild(blendModeSelect);
+    
+            const opacitySlider = document.createElement('input');
+            opacitySlider.type = 'range';
+            opacitySlider.min = '0';
+            opacitySlider.max = '1';
+            opacitySlider.step = '0.1';
+            opacitySlider.value = layer.opacity || 1;
+            opacitySlider.addEventListener('input', (e) => {
+                this.setLayerOpacity(grid, layer.id, parseFloat(e.target.value));
+                this.updateLayerList(grid);
+            });
+            middle_tab.appendChild(opacitySlider);
+    
+            if (layer instanceof LayerGroup) {
+                const toggleButton = document.createElement('button');
+                toggleButton.textContent = layer.expanded ? '▼' : '►';
+                toggleButton.addEventListener('click', () => {
+                    layer.expanded = !layer.expanded;
+                    this.updateLayerList(grid);
+                });
+                left_tab.appendChild(toggleButton);
+    
+                if (layer.expanded) {
+                    const subList = document.createElement('ul');
+                    layer.layers.forEach(subLayer => {
+                        subList.appendChild(createLayerItem(subLayer, depth + 1));
+                    });
+                    li.appendChild(subList);
+                }
+            }
+    
+            return li;
+        };
+    
+        const layers = this.getLayers(grid);
+        layers.forEach(layer => {
+            layerList.appendChild(createLayerItem(layer));
         });
-    }
+    } 
 
     reset(grid) {
         this.layerSets.set(grid.id, []);

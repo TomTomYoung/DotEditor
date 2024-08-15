@@ -293,6 +293,27 @@ class Palette {
         this.draw();
     }
 
+    //Img入力
+    applyColorsFromImg(extractedColors, sourceImgWidth, sourceImgHeight) {
+        const newColors = [];
+
+        for (let y = 0; y < this.rowCount; y++) {
+            for (let x = 0; x < this.colCount; x++) {
+                const sourceX = Math.floor(x * sourceImgWidth / this.colCount);
+                const sourceY = Math.floor(y * sourceImgHeight / this.rowCount);
+                const index = sourceY * sourceImgWidth + sourceX;
+
+                if (index < extractedColors.length) {
+                    newColors.push(extractedColors[index]);
+                } else {
+                    newColors.push(new Color(255, 255, 255, 0));
+                }
+            }
+        }
+
+        this.setColors(newColors);
+    }    
+
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
