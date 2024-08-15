@@ -151,6 +151,53 @@ class Grid {
         this.draw();
     }
 
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    addLayer(name = "") {
+        const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.rowCount, this.colCount, name);
+        this.draw();
+        return newLayerId;
+    }
+
+    insertLayer(index, name = "") {
+        const { newLayer, newLayerId } = this.layerManager.createLayerAt(this, index, this.rowCount, this.colCount, name);
+        this.draw();
+        return newLayerId;
+    }
+
+    removeLayer(layerId) {
+        this.layerManager.removeLayer(this, layerId);
+        this.draw();
+    }
+
+    getLayer(layerId) {
+        return this.layerManager.findLayer(this, layerId);
+    }
+
+    setCurrentLayer(layerId) {
+        this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
+    }
+
+    moveLayerUp(layerId) {
+        this.layerManager.moveLayerUp(this, layerId);
+        this.draw();
+    }
+
+    moveLayerDown(layerId) {
+        this.layerManager.moveLayerDown(this, layerId);
+        this.draw();
+    }
+
+    toggleLayerVisibility(layerId) {
+        this.layerManager.toggleLayerVisibility(this, layerId);
+        this.draw();
+    }
+
+    renameLayer(layerId, newName) {
+        this.layerManager.renameLayer(this, layerId, newName);
+    }
 
 
     //#region History
@@ -234,6 +281,10 @@ class Grid {
         this.ctx.fillRect(0, 0, this.width, this.height);
     }    
 
+    drawLayers(){
+        this.layerManager.drawLayers(this, this.ctx);
+    }
+
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
@@ -263,7 +314,7 @@ class Grid {
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this, this.ctx);
-        this.layerManager.drawLayers(this, this.ctx);
+        this.drawLayers();
         if (this.onGridLine) {
             this.drawGridLines();
         }
@@ -313,7 +364,7 @@ class Grid {
     }
 
     resize(newRowCount, newColCount, newWidth, newHeight) {        
-        const oldLayers = this.layerManager.layers;
+        const oldLayers = this.layers;
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;
 

@@ -533,67 +533,242 @@ function handleInstantPastedImage(e) {
     }
 }
 
-function getTargetSize() {
+// function getTargetSize() {
+//     const useExistingSize = document.getElementById('useExistingSize').checked;
+//     const targetOption = document.getElementById('inputTargetSelect').value;
+//     const [target, mode] = targetOption.split('_');
+    
+//     //既存のGridサイズ、あるいはパレットサイズ
+//     if (useExistingSize) {
+//         if (target === 'layer') {
+//             return {
+//                 rows: grid.rowCount,
+//                 cols: grid.colCount
+//             };
+//         } else if (target === 'palette') {
+//             const currentPalette = paletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 return {                         
+//                     // rows: currentPalette.rowCount,
+//                     // cols: currentPalette.colCount
+//                     rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
+//                     cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
+//                 };
+//             }
+//         }
+//     }//if (useExistingSize)
+    
+//     // If not using existing size or if there's no current palette, use input values
+//     return {
+//         rows: parseInt(document.getElementById('inputRows').value),
+//         cols: parseInt(document.getElementById('inputCols').value)
+//     };
+// }
+
+//即時貼り付け
+// function processInstant(img) {
+
+//     const targetOption = document.getElementById('inputTargetSelect').value;
+//     const [target, mode] = targetOption.split('_');
+
+//     const canvas = document.createElement('canvas');
+//     const ctx = canvas.getContext('2d');
+
+//     //#region グリッドのリサイズ
+
+//     //既存のサイズ
+//     //オブジェクトの分割代入
+//     //getTargetSize()関数が返すオブジェクトから rows と cols プロパティを取り出し、
+//     //それらを destHeight と destWidth という新しい変数に割り当て
+//     let { rows: destGridHeight, cols: destGridWidth } = getTargetSize();
+
+//     //inputからサイズを入力（resizeが発生する）
+//     const useExistingSize = document.getElementById('useExistingSize').checked;
+//     if (!useExistingSize) {
+
+//         // getTargetSizeは!useExistingSizeならinputからとる
+//         // つまり以下2行は不要
+//         // destHeight = parseInt(document.getElementById('inputRows').value);
+//         // destWidth = parseInt(document.getElementById('inputCols').value);
+
+//         // グリッドまたはパレットのサイズを変更
+//         if (target === 'layer') {
+//             grid.resize(destGridHeight, destGridWidth, grid.width, grid.height);
+//         } else if (target === 'palette') {
+//             const currentPalette = paletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 currentPalette.resizeGridCount(destGridHeight, destGridWidth);
+//             }
+//         }
+//     }
+        
+//     //#endregion グリッドのリサイズ
+        
+//     //#region キャンバスのリサイズ
+
+//     //aspectRatioが大きい=横に長い
+//     const imageAspectRatio = img.width / img.height;
+//     const targetGridAspectRatio = destGridWidth / destGridHeight;
+
+//     //sourceから切り取るサイズ
+//     let srcWidth, srcHeight;
+
+//     //この場合、比が違っても強引に圧縮される。
+//     //横長を正方形グリッドに当てた場合、横が詰められる
+//     // srcWidth = img.width;
+//     // srcHeight = img.height;
+
+
+//     //比が維持される。
+//     //pixelキャンバスが正方の場合、
+//     //destGridWidthとdestGridHeightは打ち消し合って
+//     //結果srcHeight=srcWidthとなって正方になる。
+//     //入力画像のほうが横に長い場合
+//     if (imageAspectRatio > targetGridAspectRatio) {
+//         srcWidth = img.width;
+//         srcHeight = (srcWidth / destGridWidth) * destGridHeight;
+//         // 画像を切り取る範囲が画像を超えた場合
+//         // この処理はブラウザがやる
+//         // if (srcHeight > img.height) {
+//         //     srcHeight = img.height;
+//         //     srcWidth = (srcHeight / destGridHeight) * destGridWidth;
+//         // }
+//     //pixelキャンバスのほうが横に長い場合
+//     } else {
+//         srcHeight = img.height;
+//         srcWidth = (srcHeight / destGridHeight) * destGridWidth;
+//         // if (srcWidth > img.width) {
+//         //     srcWidth = img.width;
+//         //     srcHeight = (srcWidth / destGridWidth) * destGridHeight;
+//         // }
+//     }
+
+//     //キャンバスサイズの確定。
+//     //このキャンバスはpixel単位である。極めて小さい。
+//     canvas.width = destGridWidth;
+//     canvas.height = destGridHeight;
+
+//     //確定したキャンバスに画像を書き込む。
+//     //画像からpixel単位キャンバスへの拡大縮小（基本縮小）が発生する。
+//     // image: 描画する画像オブジェクト。
+//     // sx: 画像の切り取り開始位置の x 座標。
+//     // sy: 画像の切り取り開始位置の y 座標。
+//     // sWidth: 切り取る画像の幅。
+//     // sHeight: 切り取る画像の高さ。
+//     // dx: 描画先のキャンバスの x 座標。
+//     // dy: 描画先のキャンバスの y 座標。
+//     // dWidth: キャンバス上での描画幅。
+//     // dHeight: キャンバス上での描画高さ。
+//     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destGridWidth, destGridHeight);
+    
+//     //#endregion キャンバスのリサイズ
+    
+//     //#region 色データの適用
+    
+//     const imageData = ctx.getImageData(0, 0, destGridWidth, destGridHeight);
+//     const colors = [];
+
+//     //以下はグリッドやパレットで処理しても良い
+//     //pixelキャンバスから色データ引っこ抜いてgridに描画してもらう。
+//     for (let y = 0; y < destGridHeight; y++) {
+//         for (let x = 0; x < destGridWidth; x++) {
+//             const i = (y * destGridWidth + x) * 4;
+//             const r = imageData.data[i];
+//             const g = imageData.data[i + 1];
+//             const b = imageData.data[i + 2];
+//             const color = new Color(r, g, b);
+//             colors.push(color);
+
+//             if (target === 'layer') {
+//                 if (mode === 'Current') {
+//                     grid.setColorAtIndex(y, x, color);
+//                 }
+//             }
+//         }
+//     }
+
+//     if (target === 'layer') {
+//         if (mode === 'new') {
+//             const {newLayer, newLayerId} = grid.addLayer();            
+//             colors.forEach((color, i) => {
+//                 const row = Math.floor(i / destGridWidth);
+//                 const col = i % destGridWidth;
+//                 if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
+//                     newLayer.cells[row][col] = color;
+//                 }                             
+//             });
+//         }
+//         grid.draw();
+//     } else if (target === 'palette') {
+//         if (mode === 'Current') {
+//             const currentPalette = paletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 currentPalette.setColors(colors);
+//             }
+//         } else if (mode === 'new') {
+//             paletteManager.addPalette(destGridHeight, destGridWidth, 200, 200, '新しいパレット', colors);
+//         }
+//         paletteManager.updatePaletteDisplay();
+//     }
+
+//     //#endregion 色データの適用
+
+// }
+
+
+function getTargetSize(selectedGrid) {
     const useExistingSize = document.getElementById('useExistingSize').checked;
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
     
-    //既存のGridサイズ、あるいはパレットサイズ
     if (useExistingSize) {
         if (target === 'layer') {
             return {
-                rows: grid.rowCount,
-                cols: grid.colCount
+                rows: selectedGrid.rowCount,
+                cols: selectedGrid.colCount
             };
         } else if (target === 'palette') {
             const currentPalette = paletteManager.getCurrentPalette();
             if (currentPalette) {
                 return {                         
-                    // rows: currentPalette.rowCount,
-                    // cols: currentPalette.colCount
-                    rows: currentPalette ? currentPalette.colCount : 16, // デフォルト値
-                    cols: currentPalette ? currentPalette.rowCount : 16 // デフォルト値                       
+                    rows: currentPalette ? currentPalette.colCount : 16,
+                    cols: currentPalette ? currentPalette.rowCount : 16                      
                 };
             }
         }
-    }//if (useExistingSize)
+    }
     
-    // If not using existing size or if there's no current palette, use input values
     return {
         rows: parseInt(document.getElementById('inputRows').value),
         cols: parseInt(document.getElementById('inputCols').value)
     };
 }
 
-//即時貼り付け
 function processInstant(img) {
-
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
 
+    // グリッドセレクターから選択されたグリッドを取得
+    const gridManager = GridManager.getInstance();
+    const selectedGridId = document.getElementById('gridSelector').value;
+    const selectedGrid = gridManager.getGrid(selectedGridId);
+
+    if (!selectedGrid) {
+        console.error('No grid selected');
+        return;
+    }
+
     //#region グリッドのリサイズ
 
-    //既存のサイズ
-    //オブジェクトの分割代入
-    //getTargetSize()関数が返すオブジェクトから rows と cols プロパティを取り出し、
-    //それらを destHeight と destWidth という新しい変数に割り当て
-    let { rows: destGridHeight, cols: destGridWidth } = getTargetSize();
+    let { rows: destGridHeight, cols: destGridWidth } = getTargetSize(selectedGrid);
 
-    //inputからサイズを入力（resizeが発生する）
     const useExistingSize = document.getElementById('useExistingSize').checked;
     if (!useExistingSize) {
-
-        // getTargetSizeは!useExistingSizeならinputからとる
-        // つまり以下2行は不要
-        // destHeight = parseInt(document.getElementById('inputRows').value);
-        // destWidth = parseInt(document.getElementById('inputCols').value);
-
-        // グリッドまたはパレットのサイズを変更
         if (target === 'layer') {
-            grid.resize(destGridHeight, destGridWidth, grid.width, grid.height);
+            selectedGrid.resize(destGridHeight, destGridWidth, selectedGrid.width, selectedGrid.height);
         } else if (target === 'palette') {
             const currentPalette = paletteManager.getCurrentPalette();
             if (currentPalette) {
@@ -606,59 +781,22 @@ function processInstant(img) {
         
     //#region キャンバスのリサイズ
 
-    //aspectRatioが大きい=横に長い
     const imageAspectRatio = img.width / img.height;
     const targetGridAspectRatio = destGridWidth / destGridHeight;
 
-    //sourceから切り取るサイズ
     let srcWidth, srcHeight;
 
-    //この場合、比が違っても強引に圧縮される。
-    //横長を正方形グリッドに当てた場合、横が詰められる
-    // srcWidth = img.width;
-    // srcHeight = img.height;
-
-
-    //比が維持される。
-    //pixelキャンバスが正方の場合、
-    //destGridWidthとdestGridHeightは打ち消し合って
-    //結果srcHeight=srcWidthとなって正方になる。
-    //入力画像のほうが横に長い場合
     if (imageAspectRatio > targetGridAspectRatio) {
         srcWidth = img.width;
         srcHeight = (srcWidth / destGridWidth) * destGridHeight;
-        // 画像を切り取る範囲が画像を超えた場合
-        // この処理はブラウザがやる
-        // if (srcHeight > img.height) {
-        //     srcHeight = img.height;
-        //     srcWidth = (srcHeight / destGridHeight) * destGridWidth;
-        // }
-    //pixelキャンバスのほうが横に長い場合
     } else {
         srcHeight = img.height;
         srcWidth = (srcHeight / destGridHeight) * destGridWidth;
-        // if (srcWidth > img.width) {
-        //     srcWidth = img.width;
-        //     srcHeight = (srcWidth / destGridWidth) * destGridHeight;
-        // }
     }
 
-    //キャンバスサイズの確定。
-    //このキャンバスはpixel単位である。極めて小さい。
     canvas.width = destGridWidth;
     canvas.height = destGridHeight;
 
-    //確定したキャンバスに画像を書き込む。
-    //画像からpixel単位キャンバスへの拡大縮小（基本縮小）が発生する。
-    // image: 描画する画像オブジェクト。
-    // sx: 画像の切り取り開始位置の x 座標。
-    // sy: 画像の切り取り開始位置の y 座標。
-    // sWidth: 切り取る画像の幅。
-    // sHeight: 切り取る画像の高さ。
-    // dx: 描画先のキャンバスの x 座標。
-    // dy: 描画先のキャンバスの y 座標。
-    // dWidth: キャンバス上での描画幅。
-    // dHeight: キャンバス上での描画高さ。
     ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destGridWidth, destGridHeight);
     
     //#endregion キャンバスのリサイズ
@@ -668,8 +806,6 @@ function processInstant(img) {
     const imageData = ctx.getImageData(0, 0, destGridWidth, destGridHeight);
     const colors = [];
 
-    //以下はグリッドやパレットで処理しても良い
-    //pixelキャンバスから色データ引っこ抜いてgridに描画してもらう。
     for (let y = 0; y < destGridHeight; y++) {
         for (let x = 0; x < destGridWidth; x++) {
             const i = (y * destGridWidth + x) * 4;
@@ -679,17 +815,15 @@ function processInstant(img) {
             const color = new Color(r, g, b);
             colors.push(color);
 
-            if (target === 'layer') {
-                if (mode === 'Current') {
-                    grid.setColorAtIndex(y, x, color);
-                }
+            if (target === 'layer' && mode === 'Current') {
+                selectedGrid.setColorAtIndex(y, x, color);
             }
         }
     }
 
     if (target === 'layer') {
         if (mode === 'new') {
-            const {newLayer, newLayerId} = grid.addLayer();            
+            const {newLayer, newLayerId} = selectedGrid.addLayer();            
             colors.forEach((color, i) => {
                 const row = Math.floor(i / destGridWidth);
                 const col = i % destGridWidth;
@@ -698,7 +832,7 @@ function processInstant(img) {
                 }                             
             });
         }
-        grid.draw();
+        selectedGrid.draw();
     } else if (target === 'palette') {
         if (mode === 'Current') {
             const currentPalette = paletteManager.getCurrentPalette();
@@ -712,7 +846,6 @@ function processInstant(img) {
     }
 
     //#endregion 色データの適用
-
 }
 
 // 画像保持型ハンドラ
