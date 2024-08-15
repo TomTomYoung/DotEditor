@@ -203,6 +203,26 @@ class Grid {
         this.draw();
     }
 
+    addLayerGroup(name = "") {
+        const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newGroup, newGroupId };
+    }
+
+    insertLayerGroup(index, name = "") {
+        const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newGroup, newGroupId };
+    }
+
+    removeLayerGroup(groupId) {
+        this.layerManager.removeLayer(this, groupId);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+    }    
+
     getLayer(layerId) {
         return this.layerManager.findLayer(this, layerId);
     }

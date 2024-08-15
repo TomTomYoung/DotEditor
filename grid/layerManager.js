@@ -798,6 +798,89 @@ class LayerManager {
         return { newLayer: layer, newLayerId: layer.id };
     }
 
+    // createLayerGroupAt(index, name = "", parentId = null) {
+    //     this.layerCount++;
+    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+    //     if (parentId) {
+    //         const parent = this.findLayer(parentId);
+    //         if (parent instanceof LayerGroup) {
+    //             parent.layers.splice(index, 0, group);
+    //         } else {
+    //             throw new Error("Parent is not a LayerGroup");
+    //         }
+    //     } else {
+    //         this.layers.splice(index, 0, group);
+    //     }
+    //     this.currentLayerId = group.id;
+    //     this.currentLayer = group;
+    //     return { newGroup: group, newGroupId: group.id };
+    // }
+
+
+    // createLayerGroupAtNext(name = "", currentId, parentId = null) {
+    //     this.layerCount++;
+    //     const current = this.findLayer(currentId);
+    //     const group = new LayerGroup(name || `グループ ${this.layerCount}`);
+    //     if (parentId) {
+    //         const parent = this.findLayer(parentId);
+    //         if (parent instanceof LayerGroup) {
+    //             const index = parent.layers.indexOf(current);
+    //             parent.layers.splice(index, 0, group);
+    //         } else {
+    //             throw new Error("Parent is not a LayerGroup");
+    //         }
+    //     } else {
+    //         const index = this.layers.indexOf(current);
+    //         this.layers.splice(index, 0, group);
+    //     }
+    //     this.currentLayerId = group.id;
+    //     this.currentLayer = group;
+    //     return { newGroup: group, newGroupId: group.id };
+    // }
+
+    createLayerGroupAt(grid, index, name = "", parentId = null) {
+        const layerCount = this.incrementLayerCount(grid);
+        const group = new LayerGroup(name || `グループ ${layerCount}`);
+        
+        if (parentId) {
+            const parent = this.findLayer(grid, parentId);
+            if (parent instanceof LayerGroup) {
+                parent.layers.splice(index, 0, group);
+            } else {
+                throw new Error("Parent is not a LayerGroup");
+            }
+        } else {
+            const layers = this.getLayers(grid);
+            layers.splice(index, 0, group);
+        }
+        
+        this.setCurrentLayer(grid, group);
+        return { newGroup: group, newGroupId: group.id };
+    }
+
+    createLayerGroupAtNext(grid, name = "", currentId, parentId = null) {
+        const layerCount = this.incrementLayerCount(grid);
+        const current = this.findLayer(grid, currentId);
+        const group = new LayerGroup(name || `グループ ${layerCount}`);
+        
+        if (parentId) {
+            const parent = this.findLayer(grid, parentId);
+            if (parent instanceof LayerGroup) {
+                const index = parent.layers.indexOf(current);
+                parent.layers.splice(index + 1, 0, group);
+            } else {
+                throw new Error("Parent is not a LayerGroup");
+            }
+        } else {
+            const layers = this.getLayers(grid);
+            const index = layers.indexOf(current);
+            layers.splice(index + 1, 0, group);
+        }
+        
+        this.setCurrentLayer(grid, group);
+        return { newGroup: group, newGroupId: group.id };
+    }    
+
     // removeLayer(grid, id) {
     //     const layers = this.getLayers(grid);
     //     const index = layers.findIndex(layer => layer.id === id);
@@ -859,9 +942,33 @@ class LayerManager {
         }
     }
 
+    // drawLayers(grid, ctx) {
+    //     this.getLayers(grid).forEach(layer => {
+    //         if (layer.visible) {
+    //             ctx.globalAlpha = layer.opacity;
+    //             ctx.globalCompositeOperation = layer.blendMode;
+    //             for (let row = 0; row < layer.cells.length; row++) {
+    //                 for (let col = 0; col < layer.cells[row].length; col++) {
+    //                     const color = layer.cells[row][col];
+    //                     if (color.a > 0) {
+    //                         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+    //                         ctx.fillRect(col * grid.cellWidth, row * grid.cellHeight, grid.cellWidth, grid.cellHeight);
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     });
+    // }
+
     drawLayers(grid, ctx) {
-        this.getLayers(grid).forEach(layer => {
-            if (layer.visible) {
+        const drawLayer = (layer) => {
+            if (!layer.visible) return;
+    
+            if (layer instanceof LayerGroup) {
+                // If it's a LayerGroup, recursively draw its children
+                layer.layers.forEach(drawLayer);
+            } else {
+                // Regular layer drawing
                 ctx.globalAlpha = layer.opacity;
                 ctx.globalCompositeOperation = layer.blendMode;
                 for (let row = 0; row < layer.cells.length; row++) {
@@ -874,8 +981,10 @@ class LayerManager {
                     }
                 }
             }
-        });
-    }
+        };
+    
+        this.getLayers(grid).forEach(drawLayer);
+    }    
 
     // findLayer(grid, id) {
     //     return this.getLayers(grid).find(layer => layer.id === id);
