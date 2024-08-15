@@ -76,6 +76,29 @@ function initHandler(){
         }
     });
 
+    document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
+
+    // tempImagePasteAreaのペーストイベントリスナー
+    document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
+        const items = e.clipboardData.items;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                const blob = items[i].getAsFile();
+                handleHeldImage(blob);
+            }
+        }
+    });
+
+    // imageInputの変更イベントリスナー
+    document.getElementById('imageInput').addEventListener('change', (event) => {
+        if (event.target.files && event.target.files[0]) {
+            handleHeldImage(event.target.files[0]);
+        }
+    });
+
+
+
+
     document.getElementById('extractMethod').addEventListener('change', function() {
         const method = this.value;
         document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
@@ -85,67 +108,53 @@ function initHandler(){
         // }
     });
 
-    document.getElementById('processInputImageButton').addEventListener('click', () => {
-        if (heldImage) {
-            const method = document.getElementById('extractMethod').value;
-            let params = {};
+    // document.getElementById('processInputImageButton').addEventListener('click', () => {
+    //     if (heldImage) {
+    //         const method = document.getElementById('extractMethod').value;
+    //         let params = {};
 
-            // console.log(method);
+    //         // console.log(method);
 
-            switch (method) {
-                case 'simple':
-                    params.preResize = document.querySelector('#simpleParams .preResize').checked; 
-                    break;                
-                case 'average':
-                    params.blockWidth = parseInt(document.getElementById('blockWidth').value);
-                    params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-                    params.preResize = document.querySelector('#averageParams .preResize').checked; 
-                    break;                
-                case 'dithering':
+    //         switch (method) {
+    //             case 'simple':
+    //                 params.preResize = document.querySelector('#simpleParams .preResize').checked; 
+    //                 break;                
+    //             case 'average':
+    //                 params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+    //                 params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+    //                 params.preResize = document.querySelector('#averageParams .preResize').checked; 
+    //                 break;                
+    //             case 'dithering':
                     
-                    params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
-                    const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-                    params.palette = getDitheringPaletteColors(ditheringReference);
-                    break;
+    //                 params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
+    //                 const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
+    //                 params.palette = getDitheringPaletteColors(ditheringReference);
+    //                 break;
 
-                case 'frequency':
-                    params.limit = parseInt(document.getElementById('colorCount').value);
-                    params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
-                    break;
-                case 'skip':
-                    params.limit = parseInt(document.getElementById('skipFactor').value);
-                    params.preResize = document.querySelector('#skipParams .preResize').checked; 
-                    break;
-                case 'kmeans':
-                    params.k = parseInt(document.getElementById('kValue').value);
-                    params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
-                    break;
-            }
-            processInputImageForGridAndPalette(heldImage, method, params);
-        } else {
-            alert('Please select or paste an image first.');
-        }
-    });
+    //             case 'frequency':
+    //                 params.limit = parseInt(document.getElementById('colorCount').value);
+    //                 params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
+    //                 break;
+    //             case 'skip':
+    //                 params.limit = parseInt(document.getElementById('skipFactor').value);
+    //                 params.preResize = document.querySelector('#skipParams .preResize').checked; 
+    //                 break;
+    //             case 'kmeans':
+    //                 params.k = parseInt(document.getElementById('kValue').value);
+    //                 params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
+    //                 break;
+    //         }
+    //         processInputImageForGridAndPalette(heldImage, method, params);
+    //     } else {
+    //         alert('Please select or paste an image first.');
+    //     }
+    // });
 
-    // tempImagePasteAreaのペーストイベントリスナー
-    document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
-        const items = e.clipboardData.items;
-        for (let i = 0; i < items.length; i++) {
-            if (items[i].type.indexOf('image') !== -1) {
-                const blob = items[i].getAsFile();
-                handleImageInput(blob);
-            }
-        }
-    });
+    document.getElementById('processInputImageButton').addEventListener('click',handleHeldingImageProcess);
 
-    // imageInputの変更イベントリスナー
-    document.getElementById('imageInput').addEventListener('change', (event) => {
-        if (event.target.files && event.target.files[0]) {
-            handleImageInput(event.target.files[0]);
-        }
-    });
 
-    document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
+
+
 
     document.getElementById('loadStringButton').addEventListener('click', () => {
         const input = document.getElementById('stringInput').value.trim();

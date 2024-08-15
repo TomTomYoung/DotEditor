@@ -401,7 +401,8 @@ class ExtractFunctions{
 
 //#region I/O
 
-//即時貼り付けハンドラ
+//#region 即時貼付プロセス型ハンドラ
+
 function handleInstantPastedImage(e) {    
     const items = e.clipboardData.items;
     for (let i = 0; i < items.length; i++) {
@@ -461,6 +462,7 @@ function processInstant(img) {
     const selectedGridId = document.getElementById('gridSelector').value;
     const selectedGrid = gridManager.getGrid(selectedGridId);
 
+    //セレクタがパレット選んでてもGridの選択は外れてないという考えか
     if (!selectedGrid) {
         console.error('No grid selected');
         return;
@@ -553,8 +555,11 @@ function processInstant(img) {
     //#endregion 色データの適用
 }
 
-// 画像保持型ハンドラ
-function handleImageInput(file) {
+//#endregion 即時貼付型ハンドラ
+
+//#region 画像保持プロセス型ハンドラ
+
+function handleHeldImage(file) {
     const reader = new FileReader();
     reader.onload = function(e) {
         heldImage = new Image();
@@ -571,6 +576,51 @@ function displayThumbnail(img) {
     const thumbnail = document.getElementById('imageThumbnail');
     thumbnail.src = img.src;
     thumbnail.style.display = 'block';
+}
+
+//#endregion 画像保持型ハンドラ
+
+//processInputImageForGridAndPaletteの前
+//methodおよびそのパラメータを回収する。
+function handleHeldingImageProcess(){
+    if (heldImage) {
+        
+        const method = document.getElementById('extractMethod').value;
+        let params = {};
+
+        switch (method) {
+            case 'simple':
+                params.preResize = document.querySelector('#simpleParams .preResize').checked; 
+                break;                
+            case 'average':
+                params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+                params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+                params.preResize = document.querySelector('#averageParams .preResize').checked; 
+                break;                
+            case 'dithering':
+                
+                params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
+                const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
+                params.palette = getDitheringPaletteColors(ditheringReference);
+                break;
+
+            case 'frequency':
+                params.limit = parseInt(document.getElementById('colorCount').value);
+                params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
+                break;
+            case 'skip':
+                params.limit = parseInt(document.getElementById('skipFactor').value);
+                params.preResize = document.querySelector('#skipParams .preResize').checked; 
+                break;
+            case 'kmeans':
+                params.k = parseInt(document.getElementById('kValue').value);
+                params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
+                break;
+        }
+        processInputImageForGridAndPalette(heldImage, method, params);
+    } else {
+        alert('Please select or paste an image first.');
+    }        
 }
 
 //入力画像をGridとPaletteに対して適用する処理
@@ -690,6 +740,9 @@ function displayThumbnail(img) {
 
 
 // main.js
+
+//入力画像をGridとPaletteに対して適用する処理
+//別にこの関数自体はheldImage限定ではない。
 function processInputImageForGridAndPalette(img, method, params) {
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
