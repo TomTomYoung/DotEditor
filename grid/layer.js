@@ -90,69 +90,71 @@ class LayerGroup {
 
 function handleClearGrid() {
     const layerManager = LayerManager.getInstance();
-    layerManager.clearGrid();
-    grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    layerManager.clearGrid(currentGrid);
+    currentGrid.draw();
 }
 
 function handleClearCurrentLayer() {
     const layerManager = LayerManager.getInstance();
-    layerManager.clearCurrentLayer();
-    grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    layerManager.clearCurrentLayer(currentGrid);
+    currentGrid.draw();
 }
 
 //draw不要操作
 //Layer以外のリネームができても良い
 //ただし下手な場合分けは機能不全を起こす
 function handleRenameCurrentLayer() {
-
-    const currentId = layerManager.currentLayerId;
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
     const newName = prompt('新しいレイヤー名を入力してください:');
     if (newName) {
-        layerManager.renameLayer(currentId, newName);
-        layerManager.updateLayerList();
+        layerManager.renameLayer(currentGrid, currentLayerId, newName);
+        layerManager.updateLayerList(currentGrid);
     }
-
-    // const targetObj = getSelectedTarget();
-    // if (targetObj && targetObj.type === 'layer') {
-    //     const index = layerManager.layers.indexOf(targetObj.target);
-    //     const newName = prompt('新しいレイヤー名を入力してください:', targetObj.target.name);
-    //     if (newName) {
-    //         layerManager.renameLayer(index, newName);
-    //         layerManager.updateLayerList();
-    //     }
-    // } else {
-    //     alert('レイヤーの名前変更は特定のレイヤーを選択している場合のみ可能です。');
-    // }
 }
+
 //ブレンドモードによってはdrawが必要
 function handleCopyCurrentLayer() {
-    const currentId = layerManager.currentLayerId;
-    const newIndex = layerManager.copyLayer(currentId);
-    if (newIndex !== -1) {
-        layerManager.updateLayerList();
-        grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
+
+    //const currentId = layerManager.currentLayerId;
+    const { layer, layerId } = layerManager.copyLayer(currentGrid, currentLayerId);
+    if (!layerId) {
+        layerManager.updateLayerList(currentGrid);
+        currentGrid.draw();
     }
+
+    //やってもやらいでも
+    //layerManager.setCurrentLayer(currentGrid, layer)
 }
 
 function handleMergeCurrentLayer() {
-    
-    const current = layerManager.currentLayer;
-    const currentId = layerManager.currentLayerId;
-    const parent = layerManager.findParent(currentId);
-    const parentId = parent.id;
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
 
-    let index = -1;
-    if(parent){
-        index = parent.layers.indexOf(current);
-    }
-    else{
-        index = this.layers.indexOf(current);
-    }
+    const currentLayer = layerManager.getCurrentLayer(currentGrid);
+    const currentLayerId = lcurrentLayer.id;
+    const {parent, index} = layerManager.findParent(currentGrid, currentLayerId);
+    //const parentId = parentLayer.id;
+
+    // let index = -1;
+    // if(parentLayer){
+    //     index = parentLayer.layers.indexOf(currentLayer);
+    // }
+    // else{
+    //     //最上位
+    //     index = currentGrid.layers.indexOf(currentLayer);
+    // }
 
     if (index > 0) {
-        if (layerManager.mergeLayers(layerManager.getPrev(currentId).id, currentId)) {
-            layerManager.updateLayerList();
-            grid.draw();
+        if (layerManager.mergeLayers(currentGrid, layerManager.getPrev(currentGrid, currentLayerId).id, currentLayerId)) {
+            layerManager.updateLayerList(currentGrid);
+            currentGrid.draw();
         }
     } else {
         alert('最上位のレイヤーは統合できません。');
@@ -160,39 +162,51 @@ function handleMergeCurrentLayer() {
 }
 
 function handleShowOnlySelectedLayer() {
-    layerManager.layers.forEach((layer, index) => {
-        layer.visible = (layerManager.layers[index].id=== layerManager.currentLayerId);
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
+
+    currentGrid.layers.forEach((layer, index) => {
+        layer.visible = (layerManager.layers[index].id=== currentLayerId);
     });
-    layerManager.updateLayerList();
-    grid.draw();
+    layerManager.updateLayerList(currentGrid);
+    currentGrid.draw();
 }
 
 
 function handleBlendModeSelect(e, layer){
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
     layer.blendMode = e.target.value;
-    grid.draw();
+    currentGrid.draw();
 }
 
 function handleOpacitySlider(e, id){
-    layerManager.setLayerOpacity(id, parseFloat(e.target.value));
-    grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    layerManager.setLayerOpacity(currentGrid, id, parseFloat(e.target.value));
+    currentGrid.draw();
 }
 
 //GUI構築はupdateLayerListが行う
 function handleMoveLayerUp(id) {
-    layerManager.moveLayerUp(id);
-    layerManager.updateLayerList();
-    grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    layerManager.moveLayerUp(currentGrid, id);
+    layerManager.updateLayerList(currentGrid);
+    currentGrid.draw();
 }
 
 function handleMoveLayerDown(id) {
-    layerManager.moveLayerDown(id);
-    layerManager.updateLayerList();
-    grid.draw();
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
+    layerManager.moveLayerDown(currentGrid, id);
+    layerManager.updateLayerList(currentGrid);
+    currentGrid.draw();
 }
 
 function handleToggleLayerVisibility(element, layerIndex) {
-
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    const layerManager = LayerManager.getInstance();
     element.classList.toggle('closed');
 
     // console.log('Before toggle:', element.className);
@@ -203,9 +217,9 @@ function handleToggleLayerVisibility(element, layerIndex) {
     
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。
-    layerManager.toggleLayerVisibility(layerIndex);
-    layerManager.updateLayerList();
-    grid.draw();
+    layerManager.toggleLayerVisibility(currentGrid, layerIndex);
+    layerManager.updateLayerList(currentGrid);
+    currentGrid.draw();
 
     //AIへ。
     //currentLayerは選択中のレイヤーであって

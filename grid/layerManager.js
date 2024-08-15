@@ -892,6 +892,120 @@ class LayerManager {
         return null;
     }    
 
+    findParent(grid, layerId, layers = this.getLayers(grid)) {
+        for (let i = 0; i < layers.length; i++) {
+            if (layers[i].id === layerId) {
+                return { parent: layers, index: i };
+            }
+            if (layers[i] instanceof LayerGroup) {
+                const result = this.findParent(grid, layerId, layers[i].layers);
+                if (result) {
+                    return result;
+                }
+            }
+        }
+        return null;
+    }
+
+    findLayerAndParent(grid, layerId, layers = this.getLayers(grid)) {
+        for (let i = 0; i < layers.length; i++) {
+            if (layers[i].id === layerId) {
+                return { layer: layers[i], parent: layers, index: i };
+            }
+            if (layers[i] instanceof LayerGroup) {
+                const result = this.findLayerAndParent(grid, layerId, layers[i].layers);
+                if (result.layer) {
+                    return result;
+                }
+            }
+        }
+        return { layer: null, parent: null, index: -1 };
+    }
+
+    getLayerPath(grid, id) {
+        const path = [];
+        const findPath = (layers, targetId, currentPath) => {
+            for (let i = 0; i < layers.length; i++) {
+                const layer = layers[i];
+                const newPath = [...currentPath, i];
+                if (layer.id === targetId) {
+                    path.push(...newPath);
+                    return true;
+                }
+                if (layer instanceof LayerGroup) {
+                    if (findPath(layer.layers, targetId, newPath)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        findPath(this.getLayers(grid), id, []);
+        return path;
+    }
+
+    getLayerByPath(grid, path) {
+        let current = this.getLayers(grid);
+        for (const index of path) {
+            if (current[index] instanceof LayerGroup) {
+                current = current[index].layers;
+            } else {
+                return current[index];
+            }
+        }
+        return null;
+    }
+
+    getPrev(grid, layerId) {
+        const layers = this.getLayers(grid);
+        const findPrevInLayers = (layers, targetId) => {
+            for (let i = 0; i < layers.length; i++) {
+                if (layers[i].id === targetId) {
+                    if (i > 0) {
+                        return layers[i - 1];
+                    }
+                    return null;
+                }
+                if (layers[i] instanceof LayerGroup) {
+                    const prevInGroup = findPrevInLayers(layers[i].layers, targetId);
+                    if (prevInGroup) {
+                        return prevInGroup;
+                    }
+                }
+            }
+            return null;
+        };
+
+        return findPrevInLayers(layers, layerId);
+    }    
+
+    getNext(grid, layerId) {
+        const layers = this.getLayers(grid);
+        const findNextInLayers = (layers, targetId) => {
+            for (let i = 0; i < layers.length; i++) {
+                if (layers[i].id === targetId) {
+                    if (i < layers.length - 1) {
+                        return layers[i + 1];
+                    }
+                    return null;
+                }
+                if (layers[i] instanceof LayerGroup) {
+                    const nextInGroup = findNextInLayers(layers[i].layers, targetId);
+                    if (nextInGroup) {
+                        return nextInGroup;
+                    }
+                    // グループ内で見つからなかった場合、グループの次のレイヤーを返す
+                    if (i < layers.length - 1) {
+                        return layers[i + 1];
+                    }
+                }
+            }
+            return null;
+        };
+
+        return findNextInLayers(layers, layerId);
+    }    
+
     renameLayer(grid, layerId, newName) {
         const layer = this.findLayer(grid, layerId);
         if (layer) {
@@ -1023,11 +1137,12 @@ class LayerManager {
             // グループのコピー処理
             const { newGroup, newGroupId } = this.createLayerGroup(grid, `${originalLayer.name} (Copy)`);
             originalLayer.layers.forEach(subLayer => {
-                const copiedSubLayerId = this.copyLayer(grid, subLayer.id);
-                const copiedSubLayer = this.findLayer(grid, copiedSubLayerId);
+                const { layer: copiedSubLayer, layerId: copiedSubLayerId } = this.copyLayer(grid, subLayer.id);
+                // const copiedSubLayerId = this.copyLayer(grid, subLayer.id);
+                // const copiedSubLayer = this.findLayer(grid, copiedSubLayerId);
                 newGroup.layers.push(copiedSubLayer);
             });
-            return newGroupId;
+            return { layer: newGroup, layerId: newGroupId };
         } else {
             // 通常のレイヤーのコピー処理
             const { newLayer, newLayerId } = this.createLayer(
@@ -1040,7 +1155,7 @@ class LayerManager {
             newLayer.blendMode = originalLayer.blendMode;
             newLayer.visible = originalLayer.visible;
             newLayer.opacity = originalLayer.opacity;
-            return newLayerId;
+            return { layer: newLayer, layerId: newLayerId };
         }
     }    
 
