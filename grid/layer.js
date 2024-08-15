@@ -102,6 +102,11 @@ function handleClearCurrentLayer() {
     currentGrid.draw();
 }
 
+function handleRemoveLayer(){    
+    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    currentGrid.removeLayer(currentGrid.currentLayerId);
+}
+
 //draw不要操作
 //Layer以外のリネームができても良い
 //ただし下手な場合分けは機能不全を起こす

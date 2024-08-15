@@ -892,20 +892,38 @@ class LayerManager {
         return null;
     }    
 
-    findParent(grid, layerId, layers = this.getLayers(grid)) {
+    // findParent(grid, layerId, layers = this.getLayers(grid)) {
+    //     for (let i = 0; i < layers.length; i++) {
+    //         if (layers[i].id === layerId) {
+    //             return { parent: layers, index: i };
+    //         }
+    //         if (layers[i] instanceof LayerGroup) {
+    //             const result = this.findParent(grid, layerId, layers[i].layers);
+    //             if (result) {
+    //                 return result;
+    //             }
+    //         }
+    //     }
+    //     return null;
+    // }
+
+    findParent(grid, layerId, layers = this.getLayers(grid), parent = null) {
         for (let i = 0; i < layers.length; i++) {
             if (layers[i].id === layerId) {
-                return { parent: layers, index: i };
+                // レイヤーが見つかった場合、親LayerGroupとインデックスを返す
+                return { parent: parent, index: i };
             }
             if (layers[i] instanceof LayerGroup) {
-                const result = this.findParent(grid, layerId, layers[i].layers);
+                // レイヤーグループの場合、再帰的に探索
+                const result = this.findParent(grid, layerId, layers[i].layers, layers[i]);
                 if (result) {
                     return result;
                 }
             }
         }
+        // レイヤーが見つからない場合は null を返す
         return null;
-    }
+    }    
 
     findLayerAndParent(grid, layerId, layers = this.getLayers(grid)) {
         for (let i = 0; i < layers.length; i++) {

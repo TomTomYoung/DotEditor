@@ -177,6 +177,14 @@ class Grid {
         return this.layerManager.getLayers(this);
     }
 
+    get currentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
     addLayer(name = "") {
         const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.rowCount, this.colCount, name);
         this.draw();
