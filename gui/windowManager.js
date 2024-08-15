@@ -21,6 +21,13 @@ class WindowManager {
         this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
         document.addEventListener('mousemove', this.onMouseMove.bind(this));
         document.addEventListener('mouseup', this.onMouseUp.bind(this));
+
+
+        // //dockしてdragする時にzindexを変更するため、その保存用。
+        // this.originalZIndices = new Map();
+
+        this.zIndexManager = ZIndexManager.getInstance();
+        this.dockedGroups = new Map(); // ドッキンググループを管理するためのMap        
     }
 
     static getInstance() {
@@ -31,10 +38,24 @@ class WindowManager {
     }
 
     createWindow(x, y, width, height, id) {
+        // const win = new Window(x, y, width, height, id);
+        // this.windows.push(win);
+        // this.container.appendChild(win.element);
+        // return win;
+
+        // 1. 新しい Window インスタンスを作成
         const win = new Window(x, y, width, height, id);
+        // 2. 作成したウィンドウを内部の配列に追加
         this.windows.push(win);
+        // 3. ウィンドウの DOM 要素をコンテナに追加
         this.container.appendChild(win.element);
-        return win;
+        // 4. ZIndexManager を使用して新しいウィンドウの z-index を設定
+        this.zIndexManager.addWindow(win.element);
+        // // 5. 新しいウィンドウを最前面に持ってくる
+        this.bringToFront(win.element);
+
+        // 6. 作成したウィンドウオブジェクトを返す
+        return win;        
     }
 
 
@@ -121,11 +142,72 @@ class WindowManager {
 
     //#region ハンドラ
 
-    onMouseDown(e) {                
+    // onMouseDown(e) {                
+    //     if (!e || !e.target) {
+    //         console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
+    //         return;
+    //     }        
+    //     const windowElement = e.target.closest('.window');
+    //     if (!windowElement) return;
+
+    //     const win = this.windows.find(w => w.element === windowElement);
+    //     if (!win) return;
+
+    //     this.activeWindow = win;
+    //     this.bringToFront(win);
+
+    //     if (e.target.classList.contains('window-bar')) {
+    //         this.isDragging = true;
+    //         this.offsetX = e.clientX - win.left;
+    //         this.offsetY = e.clientY - win.top;
+    //     } else if (e.target.classList.contains('resize-bar')) {       
+    //         this.isResizing = true;
+    //         this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
+    //         this.offsetX = e.clientX;
+    //         this.offsetY = e.clientY;
+    //     }  else {
+    //        // ウィンドウ内部でのクリックの場合、何もしない
+    //        return;
+    //     }
+    // }
+
+    // onMouseDown(e) {
+    //     if (!e || !e.target) {
+    //         console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
+    //         return;
+    //     }
+    //     const windowElement = e.target.closest('.window');
+    //     if (!windowElement) return;
+
+    //     const win = this.windows.find(w => w.element === windowElement);
+    //     if (!win) return;
+
+    //     this.activeWindow = win;
+    //     this.bringToFront(win);
+
+    //     if (e.target.classList.contains('window-bar')) {
+    //         this.isDragging = true;
+    //         this.offsetX = e.clientX - win.left;
+    //         this.offsetY = e.clientY - win.top;
+            
+    //         // ドラッグ開始時にz-indexを引き上げる
+    //         this.raiseZIndex(win);
+    //     } else if (e.target.classList.contains('resize-bar')) {
+    //         this.isResizing = true;
+    //         this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
+    //         this.offsetX = e.clientX;
+    //         this.offsetY = e.clientY;
+    //     } else {
+    //         // ウィンドウ内部でのクリックの場合、何もしない
+    //         return;
+    //     }
+    // }
+
+    onMouseDown(e) {
         if (!e || !e.target) {
             console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
             return;
-        }        
+        }
         const windowElement = e.target.closest('.window');
         if (!windowElement) return;
 
@@ -133,22 +215,51 @@ class WindowManager {
         if (!win) return;
 
         this.activeWindow = win;
-        this.bringToFront(win);
 
         if (e.target.classList.contains('window-bar')) {
             this.isDragging = true;
             this.offsetX = e.clientX - win.left;
             this.offsetY = e.clientY - win.top;
-        } else if (e.target.classList.contains('resize-bar')) {       
+            
+            // ドッキンググループを最前面に引き上げる
+            this.bringGroupToFront(win);
+        } else if (e.target.classList.contains('resize-bar')) {
             this.isResizing = true;
             this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
             this.offsetX = e.clientX;
             this.offsetY = e.clientY;
-        }  else {
-           // ウィンドウ内部でのクリックの場合、何もしない
-           return;
+        } else {
+            return;
         }
     }
+
+    raiseZIndex(win) {
+        const affectedWindows = this.getDockedWindows(win);
+        const maxZ = Math.max(...this.windows.map(w => parseInt(w.element.style.zIndex) || 0)) + 1;
+        
+        affectedWindows.forEach((w, index) => {
+            this.originalZIndices.set(w.id, w.element.style.zIndex);
+            w.element.style.zIndex = maxZ + index;
+        });
+    }
+
+    getDockedWindows(win) {
+        const dockedWindows = [win];
+        const checkDocked = (w) => {
+            this.windows.forEach(other => {
+                if (other.leftDock === w || other.topDock === w || other.rightDock === w || other.bottomDock === w) {
+                    if (!dockedWindows.includes(other)) {
+                        dockedWindows.push(other);
+                        checkDocked(other);
+                    }
+                }
+            });
+        };
+        checkDocked(win);
+        return dockedWindows;
+    }
+
+
 
     onMouseMove(e) {
         if (!e || !e.target) {
@@ -171,9 +282,49 @@ class WindowManager {
         this.activeWindow = null;
     }
 
+    // onMouseUp(e) {
+    //     if (this.isDragging) {
+    //         // ドラッグ終了時に全てのウィンドウのz-indexを元に戻す
+    //         this.originalZIndices.forEach((zIndex, id) => {
+    //             const win = this.windows.find(w => w.id === id);
+    //             if (win) {
+    //                 win.element.style.zIndex = zIndex;
+    //             }
+    //         });
+    //         this.originalZIndices.clear();
+    //     }
+        
+    //     this.isDragging = false;
+    //     this.isResizing = false;
+    //     this.activeWindow = null;
+    // }
+
     //#endregion ハンドラ
 
     //#region Dragger
+
+    // dragWindow(e) {
+    //     const win = this.activeWindow;
+    //     const newX = e.clientX - this.offsetX;
+    //     const newY = e.clientY - this.offsetY;
+
+    //     win.left = newX;
+    //     win.top = newY;
+
+    //     this.checkDocking(win);
+    // }
+
+    // dragWindow(e) {
+    //     const win = this.activeWindow;
+    //     const newX = e.clientX - this.offsetX;
+    //     const newY = e.clientY - this.offsetY;
+
+    //     win.left = newX;
+    //     win.top = newY;
+
+    //     this.checkDocking(win);
+    //     this.updateDockedWindows(win);
+    // }
 
     dragWindow(e) {
         const win = this.activeWindow;
@@ -184,7 +335,111 @@ class WindowManager {
         win.top = newY;
 
         this.checkDocking(win);
+        this.updateDockedWindows(win);
     }
+
+    getDockedGroup(win) {
+        if (this.dockedGroups.has(win.id)) {
+            return this.dockedGroups.get(win.id);
+        }
+
+        const group = new Set([win]);
+        const addToGroup = (w) => {
+            this.windows.forEach(other => {
+                if (other.leftDock === w || other.topDock === w || other.rightDock === w || other.bottomDock === w) {
+                    if (!group.has(other)) {
+                        group.add(other);
+                        addToGroup(other);
+                    }
+                }
+            });
+        };
+        addToGroup(win);
+
+        const groupArray = Array.from(group);
+        groupArray.forEach(w => this.dockedGroups.set(w.id, groupArray));
+        return groupArray;
+    }
+
+    updateDockedGroups(win) {
+        const newGroup = this.getDockedGroup(win);
+        newGroup.forEach(w => this.dockedGroups.set(w.id, newGroup));
+    }    
+
+    // updateDockedWindows(win) {
+    //     const updatePosition = (w) => {
+    //         if (w.rightDock) {
+    //             w.rightDock.left = w.right;
+    //             w.rightDock.top = w.top;
+    //             updatePosition(w.rightDock);
+    //         }
+    //         if (w.bottomDock) {
+    //             w.bottomDock.left = w.left;
+    //             w.bottomDock.top = w.bottom;
+    //             updatePosition(w.bottomDock);
+    //         }
+    //     };
+    //     updatePosition(win);
+    // }    
+
+    updateDockedWindows(win) {
+        const group = this.getDockedGroup(win);
+        const updatePosition = (w) => {
+            if (w.rightDock) {
+                w.rightDock.left = w.right;
+                w.rightDock.top = w.top;
+                updatePosition(w.rightDock);
+            }
+            if (w.bottomDock) {
+                w.bottomDock.left = w.left;
+                w.bottomDock.top = w.bottom;
+                updatePosition(w.bottomDock);
+            }
+        };
+        updatePosition(win);
+    }
+
+    checkDocking(win) {
+        if (win.leftDock) win.leftDock.rightDock = null;
+        if (win.topDock) win.topDock.bottomDock = null;
+        win.leftDock = null;
+        win.topDock = null;
+    
+        for (let i = 0; i < this.windows.length; i++) {
+            const other = this.windows[i];
+            if (other === win) continue;
+    
+            if (other.right + this.dockingThreshold > win.left && win.left > other.right &&
+                other.top < win.top && win.top < other.bottom) {
+                win.leftDock = other;
+                other.rightDock = win;
+                win.left = other.right;
+            } else if (other.bottom + this.dockingThreshold > win.top && win.top > other.bottom &&
+                other.left < win.left && win.left < other.right) {
+                win.topDock = other;
+                other.bottomDock = win;
+                win.top = other.bottom;
+            }
+        }
+
+        // ドッキング状態が変更された場合、ドッキンググループを更新
+        this.updateDockedGroups(win);
+    }
+
+    // bringToFront(win) {
+    //     const maxZ = Math.max(...this.windows.map(w => parseInt(w.element.style.zIndex) || 0));
+    //     win.element.style.zIndex = maxZ + 1;
+    // }
+
+    bringToFront(window) {
+        this.zIndexManager.bringToFront(window);
+    }    
+
+    bringGroupToFront(win) {
+        const group = this.getDockedGroup(win);
+        group.forEach(w => this.zIndexManager.bringToFront(w.element));
+    }    
+
 
     //#endregion Dragger
 
@@ -215,34 +470,8 @@ class WindowManager {
     //#endregion Resize
 
 
-    checkDocking(win) {
-        if (win.leftDock) win.leftDock.rightDock = null;
-        if (win.topDock) win.topDock.bottomDock = null;
-        win.leftDock = null;
-        win.topDock = null;
-    
-        for (let i = 0; i < this.windows.length; i++) {
-            const other = this.windows[i];
-            if (other === win) continue;
-    
-            if (other.right + this.dockingThreshold > win.left && win.left > other.right &&
-                other.top < win.top && win.top < other.bottom) {
-                win.leftDock = other;
-                other.rightDock = win;
-                win.left = other.right;
-            } else if (other.bottom + this.dockingThreshold > win.top && win.top > other.bottom &&
-                other.left < win.left && win.left < other.right) {
-                win.topDock = other;
-                other.bottomDock = win;
-                win.top = other.bottom;
-            }
-        }
-    }
 
-    bringToFront(win) {
-        const maxZ = Math.max(...this.windows.map(w => parseInt(w.element.style.zIndex) || 0));
-        win.element.style.zIndex = maxZ + 1;
-    }
+
 
     removeWindow(id) {
         const index = this.windows.findIndex(w => w.id === id);
