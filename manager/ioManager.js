@@ -421,13 +421,23 @@ class ExtractFunctions{
 
 document.getElementById('exportBtn').addEventListener('click', () => {
     
+    
     // グリッドセレクターから選択されたグリッドを取得
     const gridManager = GridManager.getInstance();
     // const selectedGridId = document.getElementById('gridSelector').value;
     // const selectedGrid = gridManager.getGrid(selectedGridId);     
 
-    const dataURL = selectedGrid.export(gridManager.currentGrid.cellWidth);
-    window.open(dataURL);
+    const dataURL = IOManager.getInstance().exportAsImage(gridManager.currentGrid, gridManager.currentGrid.cellWidth);
+
+    //const dataURL = gridManager.currentGrid.export(gridManager.currentGrid.cellWidth);
+    //window.open(dataURL);
+
+    const link = document.createElement('a');
+    link.href = dataURL;
+    link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
+    document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+    link.click(); // リンクをクリックしてダウンロードを開始
+    document.body.removeChild(link); // リンクをドキュメントから削除
 });
 
 document.getElementById('exportPixelBtn').addEventListener('click', () => {
@@ -436,9 +446,18 @@ document.getElementById('exportPixelBtn').addEventListener('click', () => {
     const gridManager = GridManager.getInstance();
     // const selectedGridId = document.getElementById('gridSelector').value;
     // const selectedGrid = gridManager.getGrid(selectedGridId);        
+    
+    const dataURL = IOManager.getInstance().exportAsImage(gridManager.currentGrid, 1);
 
-    const dataURL = gridManager.currentGrid.export(1);
-    window.open(dataURL);
+    //const dataURL = gridManager.currentGrid.export(1);
+    //window.open(dataURL);
+
+    const link = document.createElement('a');
+    link.href = dataURL;
+    link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
+    document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+    link.click(); // リンクをクリックしてダウンロードを開始
+    document.body.removeChild(link); // リンクをドキュメントから削除
 });
 
 
