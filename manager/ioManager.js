@@ -97,87 +97,87 @@ class IOManager {
     }
 }
 
-class ImageProcessor {
+// class ImageProcessor {
 
-    // 抽出方法に基づいて色を抽出する関数
-    static extractColors(imageData, method, params) {
-        const { width, height, data } = imageData;
-        let colors = [];
+//     // 抽出方法に基づいて色を抽出する関数
+//     static extractColors(imageData, method, params) {
+//         const { width, height, data } = imageData;
+//         let colors = [];
 
-        switch (method) {
-            case 'simple':
-                colors = ExtractFunctions.extractColorsSimple(imageData);
-                break;
-            case 'average':
-                colors = ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
-                break;            
-            case 'dithering':
-                colors = ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
-                break;
+//         switch (method) {
+//             case 'simple':
+//                 colors = ExtractFunctions.extractColorsSimple(imageData);
+//                 break;
+//             case 'average':
+//                 colors = ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+//                 break;            
+//             case 'dithering':
+//                 colors = ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
+//                 break;
 
-            case 'frequency':
-                colors = ExtractFunctions.extractColorsFrequency(imageData, params.limit);
-                break;
-            case 'skip':
-                colors = ExtractFunctions.extractColorsSkip(imageData, params.limit);
-                break;
-            case 'kmeans':
-                colors = ExtractFunctions.extractColorsKmeans(imageData, params.k);
-                break;
-            default:
-                console.error('Unknown extraction method');
-                return [];
-        }
+//             case 'frequency':
+//                 colors = ExtractFunctions.extractColorsFrequency(imageData, params.limit);
+//                 break;
+//             case 'skip':
+//                 colors = ExtractFunctions.extractColorsSkip(imageData, params.limit);
+//                 break;
+//             case 'kmeans':
+//                 colors = ExtractFunctions.extractColorsKmeans(imageData, params.k);
+//                 break;
+//             default:
+//                 console.error('Unknown extraction method');
+//                 return [];
+//         }
 
-        return colors;
-    }
+//         return colors;
+//     }
 
-    //ImageDataオブジェクトを返す
-    static getImageData(img) {
-        // 元の画像データをコピーするためのキャンバスを作成
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+//     //ImageDataオブジェクトを返す
+//     static getImageData(img) {
+//         // 元の画像データをコピーするためのキャンバスを作成
+//         const canvas = document.createElement('canvas');
+//         const ctx = canvas.getContext('2d');
     
-        // キャンバスのサイズを画像のサイズに設定
-        canvas.width = img.width;
-        canvas.height = img.height;
+//         // キャンバスのサイズを画像のサイズに設定
+//         canvas.width = img.width;
+//         canvas.height = img.height;
     
-        // キャンバスに画像を描画
-        ctx.drawImage(img, 0, 0, img.width, img.height);
+//         // キャンバスに画像を描画
+//         ctx.drawImage(img, 0, 0, img.width, img.height);
     
-        // 描画された画像Pixelデータ(ImageDataオブジェクト)を取得して返す
-        return ctx.getImageData(0, 0, img.width, img.height);
-    }
+//         // 描画された画像Pixelデータ(ImageDataオブジェクト)を取得して返す
+//         return ctx.getImageData(0, 0, img.width, img.height);
+//     }
 
-    //リサイズされたImageDataオブジェクトを返す
-    static resizeImage(img, gridWidth, gridHeight) {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const aspectRatio = img.width / img.height;
-        const gridAspectRatio = gridWidth / gridHeight;
+//     //リサイズされたImageDataオブジェクトを返す
+//     static resizeImage(img, gridWidth, gridHeight) {
+//         const canvas = document.createElement('canvas');
+//         const ctx = canvas.getContext('2d');
+//         const aspectRatio = img.width / img.height;
+//         const gridAspectRatio = gridWidth / gridHeight;
     
-        let srcWidth, srcHeight, destWidth, destHeight;
+//         let srcWidth, srcHeight, destWidth, destHeight;
     
-        if (aspectRatio > gridAspectRatio) {
-            destWidth = gridWidth;
-            destHeight = Math.min(gridHeight, Math.floor(destWidth / aspectRatio));
-        } else {
-            destHeight = gridHeight;
-            destWidth = Math.min(gridWidth, Math.floor(destHeight * aspectRatio));
-        }
+//         if (aspectRatio > gridAspectRatio) {
+//             destWidth = gridWidth;
+//             destHeight = Math.min(gridHeight, Math.floor(destWidth / aspectRatio));
+//         } else {
+//             destHeight = gridHeight;
+//             destWidth = Math.min(gridWidth, Math.floor(destHeight * aspectRatio));
+//         }
     
-        srcWidth = img.width;
-        srcHeight = (srcWidth / destWidth) * destHeight;
+//         srcWidth = img.width;
+//         srcHeight = (srcWidth / destWidth) * destHeight;
     
-        canvas.width = destWidth;
-        canvas.height = destHeight;
+//         canvas.width = destWidth;
+//         canvas.height = destHeight;
     
-        ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
+//         ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
     
-        return ctx.getImageData(0, 0, destWidth, destHeight);
-    }
+//         return ctx.getImageData(0, 0, destWidth, destHeight);
+//     }
 
-}
+// }
 
 // GridProcessor.js
 class GridProcessor {
@@ -419,6 +419,7 @@ class ExtractFunctions{
 
 //#region I/O
 
+
 document.getElementById('exportBtn').addEventListener('click', () => {
     
     
@@ -640,96 +641,171 @@ function displayThumbnail(img) {
 
 //#endregion 画像保持型ハンドラ
 
-//processInputImageForGridAndPaletteの前
-//methodおよびそのパラメータを回収する。
-function handleHeldingImageProcess(){
-    if (heldImage) {
+
+//#region 旧版
+// //processInputImageForGridAndPaletteの前
+// //methodおよびそのパラメータを回収する。
+// function handleHeldingImageProcess(){
+//     if (heldImage) {
         
-        const method = document.getElementById('extractMethod').value;
-        let params = {};
+//         const method = document.getElementById('extractMethod').value;
+//         let params = {};
 
-        switch (method) {
-            case 'simple':
-                params.preResize = document.querySelector('#simpleParams .preResize').checked; 
-                break;                
-            case 'average':
-                params.blockWidth = parseInt(document.getElementById('blockWidth').value);
-                params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-                params.preResize = document.querySelector('#averageParams .preResize').checked; 
-                break;                
-            case 'dithering':
+//         switch (method) {
+//             case 'simple':
+//                 params.preResize = document.querySelector('#simpleParams .preResize').checked; 
+//                 break;                
+//             case 'average':
+//                 params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+//                 params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+//                 params.preResize = document.querySelector('#averageParams .preResize').checked; 
+//                 break;                
+//             case 'dithering':
                 
-                params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
-                const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
-                params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
-                break;
+//                 params.preResize = document.querySelector('#ditheringParams .preResize').checked; 
+//                 const ditheringReference = document.getElementById('ditheringReferenceSelect').value;                    
+//                 params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
+//                 break;
 
-            case 'frequency':
-                params.limit = parseInt(document.getElementById('colorCount').value);
-                params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
-                break;
-            case 'skip':
-                params.limit = parseInt(document.getElementById('skipFactor').value);
-                params.preResize = document.querySelector('#skipParams .preResize').checked; 
-                break;
-            case 'kmeans':
-                params.k = parseInt(document.getElementById('kValue').value);
-                params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
-                break;
-        }
-        processInputImageForGridAndPalette(heldImage, method, params);
-    } else {
-        alert('Please select or paste an image first.');
-    }        
-}
-
-//入力画像をGridとPaletteに対して適用する処理
-// function processInputImageForGridAndPalette(img, method, params) {
-//     const targetOption = document.getElementById('inputTargetSelect').value;
-//     const [target, mode] = targetOption.split('_');
-
-//     let imageData, colors;
-
-//     if (target === 'layer') {
-//         if (params.preResize) {
-//             imageData = resizeImage(img, grid.colCount, grid.rowCount);
-//         } else {
-//             imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
-//         }        
-//         colors = extractColors(imageData, method, params);
-
-//         if (mode === 'Current') {
-//             applyColorsToGrid(grid, colors, imageData.width, imageData.height);
-//         } else if (mode === 'new') {
-//             const {newLayer, newLayerId} = grid.addLayer();
-//             applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerId);
+//             case 'frequency':
+//                 params.limit = parseInt(document.getElementById('colorCount').value);
+//                 params.preResize = document.querySelector('#frequencyParams .preResize').checked; 
+//                 break;
+//             case 'skip':
+//                 params.limit = parseInt(document.getElementById('skipFactor').value);
+//                 params.preResize = document.querySelector('#skipParams .preResize').checked; 
+//                 break;
+//             case 'kmeans':
+//                 params.k = parseInt(document.getElementById('kValue').value);
+//                 params.preResize = document.querySelector('#kmeansParams .preResize').checked; 
+//                 break;
 //         }
-//         grid.draw();
-//     } else if (target === 'palette') {
-//         const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
-//         const paletteColsValue = parseInt(document.getElementById("paletteCols").value);        
-//         if (params.preResize) {
-//             imageData = resizeImage(img, grid.colCount, grid.rowCount);
-//         } else {
-//             imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
-//         }        
-//         colors = extractColors(imageData, method, params);
+//         processInputImageForGridAndPalette(heldImage, method, params);
+//     } else {
+//         alert('Please select or paste an image first.');
+//     }        
+// }
 
-//         if (mode === 'Current') {
-//             const currentPalette = paletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
-//             }
-//         } else if (mode === 'new') {
-//             const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
-//             applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
-//             paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "画像パレット", newPalette.colors);
-//         }
-//         paletteManager.updatePaletteDisplay();
-//     }
-// }//processInputImageForGridAndPalette
+// //入力画像をGridとPaletteに対して適用する処理
+// // function processInputImageForGridAndPalette(img, method, params) {
+// //     const targetOption = document.getElementById('inputTargetSelect').value;
+// //     const [target, mode] = targetOption.split('_');
+
+// //     let imageData, colors;
+
+// //     if (target === 'layer') {
+// //         if (params.preResize) {
+// //             imageData = resizeImage(img, grid.colCount, grid.rowCount);
+// //         } else {
+// //             imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
+// //         }        
+// //         colors = extractColors(imageData, method, params);
+
+// //         if (mode === 'Current') {
+// //             applyColorsToGrid(grid, colors, imageData.width, imageData.height);
+// //         } else if (mode === 'new') {
+// //             const {newLayer, newLayerId} = grid.addLayer();
+// //             applyColorsToGrid(grid, colors, imageData.width, imageData.height, newLayerId);
+// //         }
+// //         grid.draw();
+// //     } else if (target === 'palette') {
+// //         const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+// //         const paletteColsValue = parseInt(document.getElementById("paletteCols").value);        
+// //         if (params.preResize) {
+// //             imageData = resizeImage(img, grid.colCount, grid.rowCount);
+// //         } else {
+// //             imageData = getImageData(img); // リサイズしない場合は元の画像データを使用
+// //         }        
+// //         colors = extractColors(imageData, method, params);
+
+// //         if (mode === 'Current') {
+// //             const currentPalette = paletteManager.getCurrentPalette();
+// //             if (currentPalette) {
+// //                 applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
+// //             }
+// //         } else if (mode === 'new') {
+// //             const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+// //             applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
+// //             paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "画像パレット", newPalette.colors);
+// //         }
+// //         paletteManager.updatePaletteDisplay();
+// //     }
+// // }//processInputImageForGridAndPalette
 
 
+// // function processInputImageForGridAndPalette(img, method, params) {
+// //     const targetOption = document.getElementById('inputTargetSelect').value;
+// //     const [target, mode] = targetOption.split('_');
+
+// //     const gridManager = GridManager.getInstance();
+// //     const gridSelector = document.getElementById('gridSelector');
+// //     const selectedGridId = gridSelector.value;
+// //     const selectedGrid = gridManager.getGrid(selectedGridId);
+
+// //     if (!selectedGrid) {
+// //         alert("No grid is selected or the selected grid doesn't exist.");
+// //         return;
+// //     }
+
+// //     let imageData, colors;
+
+// //     try {
+// //         if (target === 'layer') {
+// //             if (params.preResize) {
+// //                 imageData = resizeImage(img, selectedGrid.colCount, selectedGrid.rowCount);
+// //             } else {
+// //                 imageData = getImageData(img);
+// //             }        
+// //             colors = extractColors(imageData, method, params);
+
+// //             if (mode === 'Current') {
+// //                 applyColorsToGrid(selectedGrid, colors, imageData.width, imageData.height);
+// //             } else if (mode === 'new') {
+// //                 const newLayerId = selectedGrid.addLayer("Image Layer");
+// //                 applyColorsToGrid(selectedGrid, colors, imageData.width, imageData.height, newLayerId);
+// //             } else {
+// //                 throw new Error("Invalid layer mode");
+// //             }
+// //             selectedGrid.draw();
+// //         } else if (target === 'palette') {
+// //             const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+// //             const paletteColsValue = parseInt(document.getElementById("paletteCols").value);        
+// //             if (params.preResize) {
+// //                 imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
+// //             } else {
+// //                 imageData = getImageData(img);
+// //             }        
+// //             colors = extractColors(imageData, method, params);
+
+// //             if (mode === 'Current') {
+// //                 const currentPalette = paletteManager.getCurrentPalette();
+// //                 if (currentPalette) {
+// //                     applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
+// //                 } else {
+// //                     throw new Error("No current palette available");
+// //                 }
+// //             } else if (mode === 'new') {
+// //                 const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+// //                 applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
+// //                 paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+// //             } else {
+// //                 throw new Error("Invalid palette mode");
+// //             }
+// //             paletteManager.updatePaletteDisplay();
+// //         } else {
+// //             throw new Error("Invalid target option");
+// //         }
+// //     } catch (error) {
+// //         console.error("Error processing image:", error);
+// //         alert(`An error occurred while processing the image: ${error.message}`);
+// //     }
+// // }
+
+
+// // main.js
+
+// //入力画像をGridとPaletteに対して適用する処理
+// //別にこの関数自体はheldImage限定ではない。
 // function processInputImageForGridAndPalette(img, method, params) {
 //     const targetOption = document.getElementById('inputTargetSelect').value;
 //     const [target, mode] = targetOption.split('_');
@@ -739,56 +815,16 @@ function handleHeldingImageProcess(){
 //     const selectedGridId = gridSelector.value;
 //     const selectedGrid = gridManager.getGrid(selectedGridId);
 
-//     if (!selectedGrid) {
+//     if (!selectedGrid && target === 'layer') {
 //         alert("No grid is selected or the selected grid doesn't exist.");
 //         return;
 //     }
 
-//     let imageData, colors;
-
 //     try {
 //         if (target === 'layer') {
-//             if (params.preResize) {
-//                 imageData = resizeImage(img, selectedGrid.colCount, selectedGrid.rowCount);
-//             } else {
-//                 imageData = getImageData(img);
-//             }        
-//             colors = extractColors(imageData, method, params);
-
-//             if (mode === 'Current') {
-//                 applyColorsToGrid(selectedGrid, colors, imageData.width, imageData.height);
-//             } else if (mode === 'new') {
-//                 const newLayerId = selectedGrid.addLayer("Image Layer");
-//                 applyColorsToGrid(selectedGrid, colors, imageData.width, imageData.height, newLayerId);
-//             } else {
-//                 throw new Error("Invalid layer mode");
-//             }
-//             selectedGrid.draw();
+//             GridProcessor.processForGrid(selectedGrid, img, method, params, mode);
 //         } else if (target === 'palette') {
-//             const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
-//             const paletteColsValue = parseInt(document.getElementById("paletteCols").value);        
-//             if (params.preResize) {
-//                 imageData = resizeImage(img, paletteColsValue, paletteRowsValue);
-//             } else {
-//                 imageData = getImageData(img);
-//             }        
-//             colors = extractColors(imageData, method, params);
-
-//             if (mode === 'Current') {
-//                 const currentPalette = paletteManager.getCurrentPalette();
-//                 if (currentPalette) {
-//                     applyColorsToPalette(currentPalette, colors, imageData.width, imageData.height);
-//                 } else {
-//                     throw new Error("No current palette available");
-//                 }
-//             } else if (mode === 'new') {
-//                 const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
-//                 applyColorsToPalette(newPalette, colors, imageData.width, imageData.height);
-//                 paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
-//             } else {
-//                 throw new Error("Invalid palette mode");
-//             }
-//             paletteManager.updatePaletteDisplay();
+//             PaletteProcessor.processForPalette(img, method, params, mode);
 //         } else {
 //             throw new Error("Invalid target option");
 //         }
@@ -798,37 +834,234 @@ function handleHeldingImageProcess(){
 //     }
 // }
 
+//#endregion 旧版
 
-// main.js
+//#endregion I/O
 
-//入力画像をGridとPaletteに対して適用する処理
-//別にこの関数自体はheldImage限定ではない。
-function processInputImageForGridAndPalette(img, method, params) {
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split('_');
 
-    const gridManager = GridManager.getInstance();
-    const gridSelector = document.getElementById('gridSelector');
-    const selectedGridId = gridSelector.value;
-    const selectedGrid = gridManager.getGrid(selectedGridId);
 
-    if (!selectedGrid && target === 'layer') {
-        alert("No grid is selected or the selected grid doesn't exist.");
-        return;
+//現状、グリッド側のリサイズ工程は無い
+class ImageProcessor {
+    static processImage(img, method, params, targetInfo) {
+        const { target, mode, dimensions } = this.organizeTargetInfo(targetInfo);
+        const imageData = this.prepareImageData(img, params.preResize, dimensions);
+        const colors = this.extractColors(imageData, method, params);
+        this.applyToTarget(target, mode, colors, imageData.width, imageData.height);
     }
 
-    try {
+    static organizeTargetInfo(targetInfo) {
+        return {
+            target: targetInfo.target,
+            mode: targetInfo.mode,
+            dimensions: targetInfo.dimensions
+        };
+    }
+
+    static prepareImageData(img, shouldResize, dimensions) {
+        if (shouldResize) {
+            return this.resizeImage(img, dimensions.width, dimensions.height);
+        } else {
+            return this.getImageData(img);
+        }
+    }
+
+    static getImageData(img) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0, img.width, img.height);
+        return ctx.getImageData(0, 0, img.width, img.height);
+    }
+
+    static resizeImage(img, targetWidth, targetHeight) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const aspectRatio = img.width / img.height;
+        const targetAspectRatio = targetWidth / targetHeight;
+
+        let srcWidth, srcHeight, destWidth, destHeight;
+
+        if (aspectRatio > targetAspectRatio) {
+            destWidth = targetWidth;
+            destHeight = Math.min(targetHeight, Math.floor(destWidth / aspectRatio));
+        } else {
+            destHeight = targetHeight;
+            destWidth = Math.min(targetWidth, Math.floor(destHeight * aspectRatio));
+        }
+
+        srcWidth = img.width;
+        srcHeight = (srcWidth / destWidth) * destHeight;
+
+        canvas.width = destWidth;
+        canvas.height = destHeight;
+
+        ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
+
+        return ctx.getImageData(0, 0, destWidth, destHeight);
+    }
+
+    static extractColors(imageData, method, params) {
+        switch (method) {
+            case 'simple':
+                return ExtractFunctions.extractColorsSimple(imageData);
+            case 'average':
+                return ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+            case 'dithering':
+                return ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
+            case 'frequency':
+                return ExtractFunctions.extractColorsFrequency(imageData, params.limit);
+            case 'skip':
+                return ExtractFunctions.extractColorsSkip(imageData, params.limit);
+            case 'kmeans':
+                return ExtractFunctions.extractColorsKmeans(imageData, params.k);
+            default:
+                throw new Error('Unknown extraction method');
+        }
+    }
+
+    static applyToTarget(target, mode, colors, width, height) {
         if (target === 'layer') {
-            GridProcessor.processForGrid(selectedGrid, img, method, params, mode);
+            this.applyToGrid(mode, colors, width, height);
         } else if (target === 'palette') {
-            PaletteProcessor.processForPalette(img, method, params, mode);
+            this.applyToPalette(mode, colors, width, height);
         } else {
             throw new Error("Invalid target option");
         }
+    }
+
+    static applyToGrid(mode, colors, width, height) {
+        const gridManager = GridManager.getInstance();
+        const selectedGrid = gridManager.getCurrentGrid();
+
+        if (mode === 'Current') {
+            selectedGrid.applyColorsFromImg(colors, width, height);
+        } else if (mode === 'new') {
+            const newLayerId = selectedGrid.addLayer("Image Layer");
+            selectedGrid.applyColorsFromImg(colors, width, height, newLayerId);
+        } else {
+            throw new Error("Invalid layer mode");
+        }
+        selectedGrid.draw();
+    }
+
+    static applyToPalette(mode, colors, width, height) {
+        const paletteManager = PaletteManager.getInstance();
+        
+        if (mode === 'Current') {
+            const currentPalette = paletteManager.getCurrentPalette();
+            if (currentPalette) {
+                currentPalette.applyColorsFromImg(colors, width, height);
+            } else {
+                throw new Error("No current palette available");
+            }
+        } else if (mode === 'new') {
+            const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+            const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
+            const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+            newPalette.applyColorsFromImg(colors, width, height);
+            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+        } else {
+            throw new Error("Invalid palette mode");
+        }
+        paletteManager.updatePaletteDisplay();
+    }
+
+    // 各抽出メソッドの実装（extractColorsSimple, extractColorsAverage, etc.）
+    // これらのメソッドは既存のコードをそのまま使用できます
+}
+
+// Event listener for the process button
+document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
+
+function handleHeldingImageProcess() {
+    if (heldImage) {
+        const method = document.getElementById('extractMethod').value;
+        let params = getMethodParams(method);
+        processInputImageForGridAndPalette(heldImage, method, params);
+    } else {
+        alert('Please select or paste an image first.');
+    }
+}
+
+function getMethodParams(method) {
+    let params = {};
+    switch (method) {
+        case 'simple':
+            params.preResize = document.querySelector('#simpleParams .preResize').checked;
+            break;
+        case 'average':
+            params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+            params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+            params.preResize = document.querySelector('#averageParams .preResize').checked;
+            break;
+        case 'dithering':
+            params.preResize = document.querySelector('#ditheringParams .preResize').checked;
+            const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
+            params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
+            break;
+        case 'frequency':
+            params.limit = parseInt(document.getElementById('colorCount').value);
+            params.preResize = document.querySelector('#frequencyParams .preResize').checked;
+            break;
+        case 'skip':
+            params.limit = parseInt(document.getElementById('skipFactor').value);
+            params.preResize = document.querySelector('#skipParams .preResize').checked;
+            break;
+        case 'kmeans':
+            params.k = parseInt(document.getElementById('kValue').value);
+            params.preResize = document.querySelector('#kmeansParams .preResize').checked;
+            break;
+    }
+    return params;
+}
+
+function getTargetDimensions(target, mode) {
+    const useExistingSize = document.getElementById('useExistingSize').checked;
+
+    if (useExistingSize) {
+        if (target === 'layer') {
+            const gridManager = GridManager.getInstance();
+            const selectedGrid = gridManager.getCurrentGrid();
+            return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
+        } else if (target === 'palette') {
+            const currentPalette = PaletteManager.getInstance().getCurrentPalette();
+            if (currentPalette) {
+                return {
+                    width: currentPalette.colCount,
+                    height: currentPalette.rowCount
+                };
+            }
+        }
+    }
+
+    // If not using existing size or if there's no current palette
+    return {
+        width: parseInt(document.getElementById("inputCols").value),
+        height: parseInt(document.getElementById("inputRows").value)
+    };
+}
+
+function processInputImageForGridAndPalette(img, method, params) {
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const [target, mode] = targetOption.split('_');
+    
+    const dimensions = getTargetDimensions(target, mode);
+    
+    const targetInfo = { target, mode, dimensions };
+    
+    try {
+        ImageProcessor.processImage(img, method, params, targetInfo);
     } catch (error) {
         console.error("Error processing image:", error);
         alert(`An error occurred while processing the image: ${error.message}`);
     }
 }
 
-//#endregion I/O
+
+
+
+
+
+
+

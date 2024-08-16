@@ -97,7 +97,7 @@ function initHandler(){
         // }
     });
 
-    document.getElementById('processInputImageButton').addEventListener('click',handleHeldingImageProcess);
+    //document.getElementById('processInputImageButton').addEventListener('click',handleHeldingImageProcess);
 
 
 
