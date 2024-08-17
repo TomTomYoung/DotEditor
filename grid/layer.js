@@ -36,10 +36,8 @@ class GridLayer extends BaseLayer{
         this._height = height;
         this.rowCount = rowCount;
         this.colCount = colCount;
-        this._cellWidth = 1;  // 初期値、後で調整可能
-        this._cellHeight = 1; // 初期値、後で調整可能        
-
-        
+        this._cellWidth = width/colCount;  // 初期値、後で調整可能
+        this._cellHeight = height/rowCount; // 初期値、後で調整可能        
     }
 
     //#region get / set
@@ -77,9 +75,6 @@ class GridLayer extends BaseLayer{
     setColorAtIndex(row, col, color) {
         if (!this.isValidIndex(row, col)) return false;   
         if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
-
-            //console.log('gridLayer, setColorAtIndex');
-
             this.cells[row][col] = color;
         }
     }
@@ -99,19 +94,10 @@ class GridLayer extends BaseLayer{
     }
 
     draw(ctx, grid) {
-
-
-        
-
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         const cellWidth = this.cellWidth;
         const cellHeight = this.cellHeight;
-
-        console.log('gridLayer, draw');
-        console.log(this.cells);
-        console.log(cellWidth);
-        console.log(cellHeight);
 
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {

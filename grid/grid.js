@@ -19,9 +19,7 @@ class Grid {
 
         this.layerManager = LayerManager.getInstance();
 
-        //this.layerManager = new LayerManager(this);
-        this.layerManager.createLayer(this, rowCount, colCount, "Background");
-        this.layerManager.updateLayerList(this);
+
 
 
         //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
@@ -75,7 +73,10 @@ class Grid {
         this.history = [];
         this.historyIndex = -1;
 
-
+        
+        //this.layerManager = new LayerManager(this);
+        this.layerManager.createLayer(this, rowCount, colCount, "Background");
+        this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridLayer(rowCount, colCount, this.width, this.height, "Surface Layer");
 
 
