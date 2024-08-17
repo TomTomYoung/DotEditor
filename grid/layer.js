@@ -18,37 +18,92 @@ class BaseLayer {
 class GridLayer extends BaseLayer{
     constructor(rowCount, colCount, name = "") {
         super(name);
+
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         this.identifier = 'layer';
 
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         this.name = name;
+
         this.blendMode = 'normal';
         this.visible = true;
         this.opacity = 1;
         this.locked = false;
 
+        this.isSquareCell = true;
         this.rowCount = rowCount;
         this.colCount = colCount;
+        this._cellWidth = 1;  // 初期値、後で調整可能
+        this._cellHeight = 1; // 初期値、後で調整可能        
+
+        
     }
 
-    draw(ctx, grid) {
+    //#region get / set
+
+    get lowerEdge() {
+        const cw = this.width / this.colCount;
+        const ch = this.height / this.rowCount;
+        return Math.min(cw, ch);
+    }
+
+    get cellWidth() {
+        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
+    }
+
+    get cellHeight() {
+        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
+    }    
+
+    get gridWidth() { return this.cellWidth * this.colCount; }
+    get gridHeight() { return this.cellHeight * this.rowCount; }    
+
+    //#endregion get / set
+
+    isValidIndex(row, col) {
+        return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
+    }
+
+    setColorAtIndex(row, col, color) {
+        if (!this.isValidIndex(row, col)) return false;   
+        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
+            this.cells[row][col] = color;
+        }
+    }
+
+    getColorAtIndex(row, col) {
+        if (!this.isValidIndex(row, col)) return null;
+        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
+            return this.cells[row][col];
+        }
+        return null;
+    }
+
+
+    drawCell(row, col, color) {
+        this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+        this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
+    }
+
+    draw(ctx, width, height) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
-        for (let row = 0; row < this.cells.length; row++) {
-            for (let col = 0; col < this.cells[row].length; col++) {
+        const cellWidth = width / this.colCount;
+        const cellHeight = height / this.rowCount;
+        for (let row = 0; row < this.rowCount; row++) {
+            for (let col = 0; col < this.colCount; col++) {
                 const color = this.cells[row][col];
-                if (color && color.a > 0) {
+                if (color.a > 0) {
                     ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-                    ctx.fillRect(col * grid.cellWidth, row * grid.cellHeight, grid.cellWidth, grid.cellHeight);
+                    ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
                 }
             }
         }
     }
 
-    clear(){
-        this.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
+    clear() {
+        this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
     rename(newName) {

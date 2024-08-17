@@ -1,554 +1,6 @@
 
 
 
-// class TransformManager {
-//     constructor(grid) {
-//         this.grid = grid;
-//     }
-
-//     // translate(target, dx, dy) {
-//     //     this.applyTransform(target, (x, y) => [x - dx, y - dy]);
-//     // }
-
-//     // scale(target, originRow, originCol, scaleX, scaleY) {
-//     //     this.applyTransform(target, (x, y) => [
-//     //         originCol + (x - originCol) / scaleX,
-//     //         originRow + (y - originRow) / scaleY
-//     //     ]);
-//     // }
-
-//     // rotate(target, originRow, originCol, angle) {
-//     //     const cos = Math.cos(angle);
-//     //     const sin = Math.sin(angle);
-//     //     this.applyTransform(target, (x, y) => [
-//     //         originCol + (x - originCol) * cos + (y - originRow) * sin,
-//     //         originRow - (x - originCol) * sin + (y - originRow) * cos
-//     //     ]);
-//     // }
-
-//     // flip(target, x1, y1, x2, y2) {
-//     //     const dx = x2 - x1;
-//     //     const dy = y2 - y1;
-//     //     const a = (dx * dx - dy * dy) / (dx * dx + dy * dy);
-//     //     const b = 2 * dx * dy / (dx * dx + dy * dy);
-//     //     this.applyTransform(target, (x, y) => [
-//     //         a * (x - x1) + b * (y - y1) + x1,
-//     //         b * (x - x1) - a * (y - y1) + y1
-//     //     ]);
-//     // }
-
-
-//     translate(targetObj, dx, dy) {
-//         this.applyTransformToTarget(targetObj, (x, y) => [x - dx, y - dy]);
-//     }
-
-//     scale(targetObj, originRow, originCol, scaleX, scaleY) {
-//         this.applyTransformToTarget(targetObj, (x, y) => [
-//             originCol + (x - originCol) / scaleX,
-//             originRow + (y - originRow) / scaleY
-//         ]);
-//     }
-
-//     rotate(targetObj, originRow, originCol, angle) {
-//         const cos = Math.cos(angle);
-//         const sin = Math.sin(angle);
-//         this.applyTransformToTarget(targetObj, (x, y) => [
-//             originCol + (x - originCol) * cos + (y - originRow) * sin,
-//             originRow - (x - originCol) * sin + (y - originRow) * cos
-//         ]);
-//     }
-
-//     flip(targetObj, x1, y1, x2, y2) {
-//         const dx = x2 - x1;
-//         const dy = y2 - y1;
-//         const a = (dx * dx - dy * dy) / (dx * dx + dy * dy);
-//         const b = 2 * dx * dy / (dx * dx + dy * dy);
-//         this.applyTransformToTarget(targetObj, (x, y) => [
-//             a * (x - x1) + b * (y - y1) + x1,
-//             b * (x - x1) - a * (y - y1) + y1
-//         ]);
-//     }
-
-//     // applyTransform(target, transformFunc) {
-//     //     const newCells = Array(this.grid.rowCount).fill().map(() =>
-//     //         Array(this.grid.colCount).fill(new Color(255, 255, 255, 0))
-//     //     );
-
-//     //     const processCell = (row, col) => {
-//     //         const [oldX, oldY] = transformFunc(col, row);
-//     //         const oldRow = Math.round(oldY);
-//     //         const oldCol = Math.round(oldX);
-//     //         if (this.grid.isValidIndex(oldRow, oldCol)) {
-//     //             if (target === 'selection') {
-//     //                 newCells[row][col] = this.grid.currentLayer.cells[oldRow][oldCol];
-//     //             } else {
-//     //                 newCells[row][col] = this.grid.getColorAtIndex(oldRow, oldCol);
-//     //             }
-//     //         }
-//     //     };
-
-//     //     if (Array.isArray(target)) {
-//     //         // グリッド全体の処理
-//     //         target.forEach((layer, index) => {
-//     //             for (let row = 0; row < this.grid.rowCount; row++) {
-//     //                 for (let col = 0; col < this.grid.colCount; col++) {
-//     //                     processCell(row, col);
-//     //                 }
-//     //             }
-//     //             this.grid.layers[index].cells = newCells.map(row => [...row]);
-//     //         });
-//     //     } else if (target.cells) {
-//     //         // 単一レイヤーの処理
-//     //         for (let row = 0; row < this.grid.rowCount; row++) {
-//     //             for (let col = 0; col < this.grid.colCount; col++) {
-//     //                 processCell(row, col);
-//     //             }
-//     //         }
-//     //         target.cells = newCells.map(row => [...row]);
-//     //     } else if (target === 'selection') {
-//     //         // 選択領域の処理
-//     //         const selection = this.grid.selectionManager.selection;
-//     //         if (selection) {
-//     //             for (let row = selection.minRow; row <= selection.maxRow; row++) {
-//     //                 for (let col = selection.minCol; col <= selection.maxCol; col++) {
-//     //                     processCell(row, col);
-//     //                 }
-//     //             }
-//     //             // 選択領域のみを更新
-//     //             for (let row = selection.minRow; row <= selection.maxRow; row++) {
-//     //                 for (let col = selection.minCol; col <= selection.maxCol; col++) {
-//     //                     this.grid.currentLayer.cells[row][col] = newCells[row][col];
-//     //                 }
-//     //             }
-//     //         }
-//     //     }
-
-//     //     this.grid.draw(); // グリッドを再描画
-//     // }
-
-
-//     applyTransformToTarget(targetObj, transformFunc) {
-//         const newCells = Array(this.grid.rowCount).fill().map(() =>
-//             Array(this.grid.colCount).fill(new Color(255, 255, 255, 0))
-//         );
-
-//         const processCell = (row, col) => {
-//             const [oldX, oldY] = transformFunc(col, row);
-//             const oldRow = Math.round(oldY);
-//             const oldCol = Math.round(oldX);
-//             if (this.grid.isValidIndex(oldRow, oldCol)) {
-//                 newCells[row][col] = this.grid.getColorAtIndex(oldRow, oldCol);
-//             }
-//         };
-
-//         switch (targetObj.type) {
-//             case 'grid':
-//                 for (let row = 0; row < this.grid.rowCount; row++) {
-//                     for (let col = 0; col < this.grid.colCount; col++) {
-//                         processCell(row, col);
-//                     }
-//                 }
-//                 targetObj.target.forEach(layer => {
-//                     layer.cells = newCells.map(row => [...row]);
-//                 });
-//                 break;
-//             case 'layer':
-//                 for (let row = 0; row < this.grid.rowCount; row++) {
-//                     for (let col = 0; col < this.grid.colCount; col++) {
-//                         processCell(row, col);
-//                     }
-//                 }
-//                 targetObj.target.cells = newCells;
-//                 break;
-//             case 'selection':
-//                 if (targetObj.target) {
-//                     for (let row = targetObj.target.minRow; row <= targetObj.target.maxRow; row++) {
-//                         for (let col = targetObj.target.minCol; col <= targetObj.target.maxCol; col++) {
-//                             processCell(row, col);
-//                         }
-//                     }
-//                     for (let row = targetObj.target.minRow; row <= targetObj.target.maxRow; row++) {
-//                         for (let col = targetObj.target.minCol; col <= targetObj.target.maxCol; col++) {
-//                             this.grid.currentLayer.cells[row][col] = newCells[row][col];
-//                         }
-//                     }
-//                 }
-//                 break;
-//         }
-
-//         this.grid.draw();
-//     }
-// }
-
-
-
-// //#region アフィン
-
-
-// // function updateCurrentToolDisplay(toolName) {
-// //     document.getElementById('currentToolName').textContent = toolName;
-// // }
-
-
-
-// //#endregion
-
-// class TransformManager {
-//     constructor(grid) {
-//         this.grid = grid;
-//         this.transformStack = [];
-//         this.currentTransform = this.createIdentityTransform();
-//     }
-
-//     createIdentityTransform() {
-//         return {
-//             translate: { x: 0, y: 0 },
-//             scale: { x: 1, y: 1 },
-//             rotate: 0,
-//             flip: { horizontal: false, vertical: false }
-//         };
-//     }
-
-//     translate(dx, dy, target = 'current') {
-//         const transform = { ...this.currentTransform, translate: { x: dx, y: dy } };
-//         this.applyTransform(transform, target);
-//     }
-
-//     scale(sx, sy, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             scale: { x: sx, y: sy },
-//             translate: {
-//                 x: centerX - centerX * sx,
-//                 y: centerY - centerY * sy
-//             }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     rotate(angle, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             rotate: angle,
-//             translate: {
-//                 x: centerX - centerX * Math.cos(angle) + centerY * Math.sin(angle),
-//                 y: centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle)
-//             }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     flip(horizontal, vertical, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             flip: { horizontal, vertical }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     applyTransform(transform, target = 'current') {
-//         this.transformStack.push(this.currentTransform);
-//         this.currentTransform = transform;
-
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = this.grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             this.grid.layerManager.layers.forEach(layer => this.transformLayer(layer, transform));
-//             this.grid.draw();
-//             return;
-//         } else {
-//             targetLayer = this.grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.transformLayer(targetLayer, transform);
-//             this.grid.draw();
-//         }
-//     }
-
-//     transformLayer(layer, transform) {
-//         const newCells = Array(this.grid.rowCount).fill().map(() => 
-//             Array(this.grid.colCount).fill(new Color(255, 255, 255, 0))
-//         );
-
-//         for (let y = 0; y < this.grid.rowCount; y++) {
-//             for (let x = 0; x < this.grid.colCount; x++) {
-//                 const { sourceX, sourceY } = this.getSourceCoordinates(x, y, transform);
-//                 if (this.grid.isValidIndex(sourceY, sourceX)) {
-//                     newCells[y][x] = layer.cells[sourceY][sourceX];
-//                 }
-//             }
-//         }
-
-//         layer.cells = newCells;
-//     }
-
-//     getSourceCoordinates(x, y, transform) {
-//         // 変換の逆適用
-//         let sourceX = x - transform.translate.x;
-//         let sourceY = y - transform.translate.y;
-
-//         // 回転の逆適用
-//         const cosTheta = Math.cos(-transform.rotate);
-//         const sinTheta = Math.sin(-transform.rotate);
-//         const rotatedX = sourceX * cosTheta - sourceY * sinTheta;
-//         const rotatedY = sourceX * sinTheta + sourceY * cosTheta;
-//         sourceX = rotatedX;
-//         sourceY = rotatedY;
-
-//         // スケーリングの逆適用
-//         sourceX /= transform.scale.x;
-//         sourceY /= transform.scale.y;
-
-//         // 反転の適用
-//         if (transform.flip.horizontal) {
-//             sourceX = this.grid.colCount - 1 - sourceX;
-//         }
-//         if (transform.flip.vertical) {
-//             sourceY = this.grid.rowCount - 1 - sourceY;
-//         }
-
-//         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
-//     }
-
-//     previewTransform(grid, transform, target = 'current') {
-//         // プレビュー用の一時的なキャンバスを作成
-//         const previewCanvas = document.createElement('canvas');
-//         previewCanvas.width = grid.width;
-//         previewCanvas.height = grid.height;
-//         const ctx = previewCanvas.getContext('2d');
-
-//         // 変換を適用
-//         ctx.save();
-//         ctx.translate(transform.translate.x, transform.translate.y);
-//         ctx.rotate(grid, transform.rotate);
-//         ctx.scale(transform.scale.x, transform.scale.y);
-//         if (transform.flip.horizontal) ctx.scale(-1, 1);
-//         if (transform.flip.vertical) ctx.scale(1, -1);
-
-//         // ターゲットレイヤーを描画
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = this.grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             this.grid.layerManager.layers.forEach(layer => this.drawLayer(ctx, layer));
-//         } else {
-//             targetLayer = this.grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.drawLayer(ctx, targetLayer);
-//         }
-
-//         ctx.restore();
-
-//         return previewCanvas;
-//     }
-
-//     drawLayer(ctx, layer) {
-//         for (let y = 0; y < this.grid.rowCount; y++) {
-//             for (let x = 0; x < this.grid.colCount; x++) {
-//                 const color = layer.cells[y][x];
-//                 ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-//                 ctx.fillRect(x * this.grid.cellWidth, y * this.grid.cellHeight, this.grid.cellWidth, this.grid.cellHeight);
-//             }
-//         }
-//     }
-
-//     undo() {
-//         if (this.transformStack.length > 0) {
-//             this.currentTransform = this.transformStack.pop();
-//             this.grid.draw();
-//         }
-//     }
-
-//     reset() {
-//         this.currentTransform = this.createIdentityTransform();
-//         this.transformStack = [];
-//         this.grid.draw();
-//     }
-// }
-
-
-
-
-// class TransformManager {
-//     constructor(grid) {
-//         this.grid = grid;
-//         this.transformStack = [];
-//         this.currentTransform = this.createIdentityTransform();
-//     }
-
-//     createIdentityTransform() {
-//         return {
-//             translate: { x: 0, y: 0 },
-//             scale: { x: 1, y: 1 },
-//             rotate: 0,
-//             flip: { horizontal: false, vertical: false }
-//         };
-//     }
-
-//     translate(dx, dy, target = 'current') {
-//         const transform = { ...this.currentTransform, translate: { x: dx, y: dy } };
-//         this.applyTransform(transform, target);
-//     }
-
-//     scale(sx, sy, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             scale: { x: sx, y: sy },
-//             translate: {
-//                 x: centerX - centerX * sx,
-//                 y: centerY - centerY * sy
-//             }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     rotate(angle, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             rotate: angle,
-//             translate: {
-//                 x: centerX - centerX * Math.cos(angle) + centerY * Math.sin(angle),
-//                 y: centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle)
-//             }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     flip(horizontal, vertical, target = 'current') {
-//         const transform = {
-//             ...this.currentTransform,
-//             flip: { horizontal, vertical }
-//         };
-//         this.applyTransform(transform, target);
-//     }
-
-//     applyTransform(transform, target = 'current') {
-//         this.transformStack.push(this.currentTransform);
-//         this.currentTransform = transform;
-
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = this.grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             this.grid.layerManager.layers.forEach(layer => this.transformLayer(layer, transform));
-//             this.grid.draw();
-//             return;
-//         } else {
-//             targetLayer = this.grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.transformLayer(targetLayer, transform);
-//             this.grid.draw();
-//         }
-//     }
-
-//     transformLayer(layer, transform) {
-//         const newCells = Array(this.grid.rowCount).fill().map(() => 
-//             Array(this.grid.colCount).fill(new Color(255, 255, 255, 0))
-//         );
-
-//         for (let y = 0; y < this.grid.rowCount; y++) {
-//             for (let x = 0; x < this.grid.colCount; x++) {
-//                 const { sourceX, sourceY } = this.getSourceCoordinates(x, y, transform);
-//                 if (this.grid.isValidIndex(sourceY, sourceX)) {
-//                     newCells[y][x] = layer.cells[sourceY][sourceX];
-//                 }
-//             }
-//         }
-
-//         layer.cells = newCells;
-//     }
-
-//     getSourceCoordinates(x, y, transform) {
-//         // 変換の逆適用
-//         let sourceX = x - transform.translate.x;
-//         let sourceY = y - transform.translate.y;
-
-//         // 回転の逆適用
-//         const cosTheta = Math.cos(-transform.rotate);
-//         const sinTheta = Math.sin(-transform.rotate);
-//         const rotatedX = sourceX * cosTheta - sourceY * sinTheta;
-//         const rotatedY = sourceX * sinTheta + sourceY * cosTheta;
-//         sourceX = rotatedX;
-//         sourceY = rotatedY;
-
-//         // スケーリングの逆適用
-//         sourceX /= transform.scale.x;
-//         sourceY /= transform.scale.y;
-
-//         // 反転の適用
-//         if (transform.flip.horizontal) {
-//             sourceX = this.grid.colCount - 1 - sourceX;
-//         }
-//         if (transform.flip.vertical) {
-//             sourceY = this.grid.rowCount - 1 - sourceY;
-//         }
-
-//         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
-//     }
-
-//     previewTransform(grid, transform, target = 'current') {
-//         // プレビュー用の一時的なキャンバスを作成
-//         const previewCanvas = document.createElement('canvas');
-//         previewCanvas.width = grid.width;
-//         previewCanvas.height = grid.height;
-//         const ctx = previewCanvas.getContext('2d');
-
-//         // 変換を適用
-//         ctx.save();
-//         ctx.translate(transform.translate.x, transform.translate.y);
-//         ctx.rotate(grid, transform.rotate);
-//         ctx.scale(transform.scale.x, transform.scale.y);
-//         if (transform.flip.horizontal) ctx.scale(-1, 1);
-//         if (transform.flip.vertical) ctx.scale(1, -1);
-
-//         // ターゲットレイヤーを描画
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = this.grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             this.grid.layerManager.layers.forEach(layer => this.drawLayer(ctx, layer));
-//         } else {
-//             targetLayer = this.grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.drawLayer(ctx, targetLayer);
-//         }
-
-//         ctx.restore();
-
-//         return previewCanvas;
-//     }
-
-//     drawLayer(ctx, layer) {
-//         for (let y = 0; y < this.grid.rowCount; y++) {
-//             for (let x = 0; x < this.grid.colCount; x++) {
-//                 const color = layer.cells[y][x];
-//                 ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-//                 ctx.fillRect(x * this.grid.cellWidth, y * this.grid.cellHeight, this.grid.cellWidth, this.grid.cellHeight);
-//             }
-//         }
-//     }
-
-//     undo() {
-//         if (this.transformStack.length > 0) {
-//             this.currentTransform = this.transformStack.pop();
-//             this.grid.draw();
-//         }
-//     }
-
-//     reset() {
-//         this.currentTransform = this.createIdentityTransform();
-//         this.transformStack = [];
-//         this.grid.draw();
-//     }
-// }
 
 
 // class TransformManager {
@@ -568,20 +20,18 @@
 //         return TransformManager.instance;
 //     }
 
-//     getTransform(grid) {
-//         const id = grid.id;
-//         if (!this.transforms.has(id)) {
-//             this.transforms.set(id, this.createIdentityTransform());
+//     getTransform(target) {
+//         if (!this.transforms.has(target.id)) {
+//             this.transforms.set(target.id, this.createIdentityTransform());
 //         }
-//         return this.transforms.get(id);
+//         return this.transforms.get(target.id);
 //     }
 
-//     getTransformStack(grid) {
-//         const id = grid.id;
-//         if (!this.transformStacks.has(id)) {
-//             this.transformStacks.set(id, []);
+//     getTransformStack(target) {
+//         if (!this.transformStacks.has(target.id)) {
+//             this.transformStacks.set(target.id, []);
 //         }
-//         return this.transformStacks.get(id);
+//         return this.transformStacks.get(target.id);
 //     }
 
 //     createIdentityTransform() {
@@ -593,246 +43,19 @@
 //         };
 //     }
 
-//     translate(grid, dx, dy, target = 'current') {
-//         const transform = { ...this.getTransform(grid), translate: { x: dx, y: dy } };
-//         this.applyTransform(grid, transform, target);
-//     }
-
-//     scale(grid, sx, sy, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.getTransform(grid),
-//             scale: { x: sx, y: sy },
-//             translate: {
-//                 x: centerX - centerX * sx,
-//                 y: centerY - centerY * sy
-//             }
-//         };
-//         this.applyTransform(grid, transform, target);
-//     }
-
-//     rotate(grid, angle, centerX, centerY, target = 'current') {
-//         const transform = {
-//             ...this.getTransform(grid),
-//             rotate: angle,
-//             translate: {
-//                 x: centerX - centerX * Math.cos(angle) + centerY * Math.sin(angle),
-//                 y: centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle)
-//             }
-//         };
-//         this.applyTransform(grid, transform, target);
-//     }
-
-//     flip(grid, horizontal, vertical, target = 'current') {
-//         const transform = {
-//             ...this.getTransform(grid),
-//             flip: { horizontal, vertical }
-//         };
-//         this.applyTransform(grid, transform, target);
-//     }
-
-//     applyTransform(grid, transform, target = 'current') {
-//         const transformStack = this.getTransformStack(grid);
-//         transformStack.push(this.getTransform(grid));
-//         this.transforms.set(grid.id, transform);
-
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             grid.layerManager.layers.forEach(layer => this.transformLayer(grid, layer, transform));
-//             grid.draw();
-//             return;
-//         } else {
-//             targetLayer = grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.transformLayer(grid, targetLayer, transform);
-//             grid.draw();
-//         }
-//     }
-
-//     transformLayer(grid, layer, transform) {
-//         const newCells = Array(grid.rowCount).fill().map(() => 
-//             Array(grid.colCount).fill(new Color(255, 255, 255, 0))
-//         );
-
-//         for (let y = 0; y < grid.rowCount; y++) {
-//             for (let x = 0; x < grid.colCount; x++) {
-//                 const { sourceX, sourceY } = this.getSourceCoordinates(x, y, transform);
-//                 if (grid.isValidIndex(sourceY, sourceX)) {
-//                     newCells[y][x] = layer.cells[sourceY][sourceX];
-//                 }
-//             }
-//         }
-
-//         layer.cells = newCells;
-//     }
-
-//     getSourceCoordinates(x, y, transform) {
-//         // 変換の逆適用
-//         let sourceX = x - transform.translate.x;
-//         let sourceY = y - transform.translate.y;
-
-//         // 回転の逆適用
-//         const cosTheta = Math.cos(-transform.rotate);
-//         const sinTheta = Math.sin(-transform.rotate);
-//         const rotatedX = sourceX * cosTheta - sourceY * sinTheta;
-//         const rotatedY = sourceX * sinTheta + sourceY * cosTheta;
-//         sourceX = rotatedX;
-//         sourceY = rotatedY;
-
-//         // スケーリングの逆適用
-//         sourceX /= transform.scale.x;
-//         sourceY /= transform.scale.y;
-
-//         // 反転の適用
-//         if (transform.flip.horizontal) {
-//             sourceX = this.grid.colCount - 1 - sourceX;
-//         }
-//         if (transform.flip.vertical) {
-//             sourceY = this.grid.rowCount - 1 - sourceY;
-//         }
-
-//         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
-//     }
-
-//     previewTransform(grid, transform, target = 'current') {
-//         const previewCanvas = document.createElement('canvas');
-//         previewCanvas.width = grid.width;
-//         previewCanvas.height = grid.height;
-//         const ctx = previewCanvas.getContext('2d');
-
-//         ctx.save();
-//         ctx.translate(transform.translate.x, transform.translate.y);
-//         ctx.rotate(transform.rotate);
-//         ctx.scale(transform.scale.x, transform.scale.y);
-//         if (transform.flip.horizontal) ctx.scale(-1, 1);
-//         if (transform.flip.vertical) ctx.scale(1, -1);
-
-//         let targetLayer;
-//         if (target === 'current') {
-//             targetLayer = grid.layerManager.getCurrentLayer();
-//         } else if (target === 'all') {
-//             grid.layerManager.layers.forEach(layer => this.drawLayer(ctx, layer));
-//         } else {
-//             targetLayer = grid.layerManager.getLayer(target);
-//         }
-
-//         if (targetLayer) {
-//             this.drawLayer(ctx, targetLayer);
-//         }
-
-//         ctx.restore();
-
-//         return previewCanvas;
-//     }
-
-//     drawLayer(ctx, layer) {
-//         for (let y = 0; y < layer.cells.length; y++) {
-//             for (let x = 0; x < layer.cells[y].length; x++) {
-//                 const color = layer.cells[y][x];
-//                 ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-//                 ctx.fillRect(x * this.grid.cellWidth, y * this.grid.cellHeight, this.grid.cellWidth, this.grid.cellHeight);
-//             }
-//         }
-//     }
-
-//     undo(grid) {
-//         const transformStack = this.getTransformStack(grid);
-//         if (transformStack.length > 0) {
-//             this.transforms.set(grid.id, transformStack.pop());
-//             grid.draw();
-//         }
-//     }
-
-//     reset(grid) {
-//         this.transforms.set(grid.id, this.createIdentityTransform());
-//         this.transformStacks.set(grid.id, []);
-//         grid.draw();
-//     }
-
-//     getTransformParams(grid) {
-//         const transform = this.getTransform(grid);
-//         return {
-//             translateX: transform.translate.x.toFixed(2),
-//             translateY: transform.translate.y.toFixed(2),
-//             scaleX: transform.scale.x.toFixed(2),
-//             scaleY: transform.scale.y.toFixed(2),
-//             rotate: (transform.rotate * 180 / Math.PI).toFixed(2),
-//             flipHorizontal: transform.flip.horizontal,
-//             flipVertical: transform.flip.vertical
-//         };
-//     }
-
-//     updateTransformInfo(grid) {
-//         const params = this.getTransformParams(grid);
-//         document.getElementById('transformTranslateX').textContent = params.translateX;
-//         document.getElementById('transformTranslateY').textContent = params.translateY;
-//         document.getElementById('transformScaleX').textContent = params.scaleX;
-//         document.getElementById('transformScaleY').textContent = params.scaleY;
-//         document.getElementById('transformRotate').textContent = params.rotate;
-//         document.getElementById('transformFlipHorizontal').textContent = params.flipHorizontal;
-//         document.getElementById('transformFlipVertical').textContent = params.flipVertical;
-//     }
-// }
-
-
-// class TransformManager {
-//     constructor() {
-//         if (TransformManager.instance) {
-//             return TransformManager.instance;
-//         }
-//         TransformManager.instance = this;
-//         this.transforms = new Map(); // キーは 'gridId_layerId' の形式
-//         this.transformStacks = new Map(); // 変換履歴のスタック
-//     }
-
-//     static getInstance() {
-//         if (!TransformManager.instance) {
-//             TransformManager.instance = new TransformManager();
-//         }
-//         return TransformManager.instance;
-//     }
-
-//     getTransform(gridId, layerId = 'grid') {
-//         const key = `${gridId}_${layerId}`;
-//         if (!this.transforms.has(key)) {
-//             this.transforms.set(key, this.createIdentityTransform());
-//         }
-//         return this.transforms.get(key);
-//     }
-
-//     getTransformStack(gridId, layerId = 'grid') {
-//         const key = `${gridId}_${layerId}`;
-//         if (!this.transformStacks.has(key)) {
-//             this.transformStacks.set(key, []);
-//         }
-//         return this.transformStacks.get(key);
-//     }
-
-//     createIdentityTransform() {
-//         return {
-//             translate: { x: 0, y: 0 },
-//             scale: { x: 1, y: 1 },
-//             rotate: 0,
-//             flip: { horizontal: false, vertical: false }
-//         };
-//     }
-
-//     translate(grid, dx, dy, layerId = 'grid') {
+//     translate(target, dx, dy) {
 //         const transform = { 
-//             ...this.getTransform(grid.id, layerId), 
+//             ...this.getTransform(target), 
 //             translate: { 
-//                 x: this.getTransform(grid.id, layerId).translate.x + dx, 
-//                 y: this.getTransform(grid.id, layerId).translate.y + dy 
+//                 x: this.getTransform(target).translate.x + dx, 
+//                 y: this.getTransform(target).translate.y + dy 
 //             } 
 //         };
-//         this.applyTransform(grid, transform, layerId);
+//         this.applyTransform(target, transform);
 //     }
 
-//     scale(grid, sx, sy, centerX, centerY, layerId = 'grid') {
-//         const currentTransform = this.getTransform(grid.id, layerId);
+//     scale(target, sx, sy, centerX, centerY) {
+//         const currentTransform = this.getTransform(target);
 //         const transform = {
 //             ...currentTransform,
 //             scale: { 
@@ -844,11 +67,11 @@
 //                 y: currentTransform.translate.y + (centerY - centerY * sy)
 //             }
 //         };
-//         this.applyTransform(grid, transform, layerId);
+//         this.applyTransform(target, transform);
 //     }
 
-//     rotate(grid, angle, centerX, centerY, layerId = 'grid') {
-//         const currentTransform = this.getTransform(grid.id, layerId);
+//     rotate(target, angle, centerX, centerY) {
+//         const currentTransform = this.getTransform(target);
 //         const newAngle = currentTransform.rotate + angle;
 //         const transform = {
 //             ...currentTransform,
@@ -858,11 +81,11 @@
 //                 y: currentTransform.translate.y + (centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle))
 //             }
 //         };
-//         this.applyTransform(grid, transform, layerId);
+//         this.applyTransform(target, transform);
 //     }
 
-//     flip(grid, horizontal, vertical, layerId = 'grid') {
-//         const currentTransform = this.getTransform(grid.id, layerId);
+//     flip(target, horizontal, vertical) {
+//         const currentTransform = this.getTransform(target);
 //         const transform = {
 //             ...currentTransform,
 //             flip: { 
@@ -870,34 +93,81 @@
 //                 vertical: vertical ? !currentTransform.flip.vertical : currentTransform.flip.vertical
 //             }
 //         };
-//         this.applyTransform(grid, transform, layerId);
+//         this.applyTransform(target, transform);
 //     }
 
-//     applyTransform(grid, transform, layerId = 'grid') {
-//         const transformStack = this.getTransformStack(grid.id, layerId);
-//         transformStack.push(this.getTransform(grid.id, layerId));
-//         this.transforms.set(`${grid.id}_${layerId}`, transform);
+//     applyTransform(target, transform) {
+//         const transformStack = this.getTransformStack(target);
+//         transformStack.push(this.getTransform(target));
+//         this.transforms.set(target.id, transform);
 
-//         if (layerId === 'grid') {
-//             grid.layerManager.layers.forEach(layer => this.transformLayer(grid, layer, transform));
-//         } else {
-//             const targetLayer = grid.layerManager.getLayer(layerId);
-//             if (targetLayer) {
-//                 this.transformLayer(grid, targetLayer, transform);
-//             }
+//         if (target.identifier === 'grid') {
+//             target.layerManager.layers.forEach(layer => this.transformGridLayer(target, layer, transform));
+//         } else if (target.identifier === 'layer') {
+//             this.transformGridLayer(target.grid, target, transform);
 //         }
 
-//         grid.draw();
+//         if (target.identifier === 'grid' || target.grid) {
+//             (target.grid || target).draw();
+//         }
 //     }
 
-//     transformLayer(grid, layer, transform) {
+//     // applyTransform(target, transformFunc) {
+//     //     const newCells = Array(this.grid.rowCount).fill().map(() =>Array(this.grid.colCount).fill(newColor(255, 255, 255, 0))
+//     //     );
+    
+//     //     const processCell = (row, col) => {
+//     //         const [newX, newY] = transformFunc(col, row);
+//     //         const roundedX = Math.round(newX);
+//     //         const roundedY = Math.round(newY);
+//     //         if (this.grid.isValidIndex(roundedY, roundedX)) {
+//     //             newCells[roundedY][roundedX] = this.grid.getColorAtIndex(row, col);
+//     //         }
+//     //     };
+    
+//     //     if (Array.isArray(target)) {
+//     //         // グリッド全体の処理
+//     //         target.forEach((layer, index) => {
+//     //             for (let row = 0; row < this.grid.rowCount; row++) {
+//     //                 for (let col = 0; col < this.grid.colCount; col++) {
+//     //                     processCell(row, col);
+//     //                 }
+//     //             }
+//     //             this.grid.layers[index].cells = newCells.map(row => [...row]);
+//     //         });
+//     //     } else if (target.cells) {
+//     //         // 単一レイヤーの処理for (let row = 0; row < this.grid.rowCount; row++) {
+//     //             for (let col = 0; col < this.grid.colCount; col++) {
+//     //                 processCell(row, col);
+//     //             }            
+//     //         target.cells = newCells.map(row => [...row]);
+//     //     } else if (target === 'selection') {
+//     //         // 選択領域の処理const selection = this.grid.selectionManager.selection;
+//     //         if (selection) {
+//     //             for (let row = selection.minRow; row <= selection.maxRow; row++) {
+//     //                 for (let col = selection.minCol; col <= selection.maxCol; col++) {
+//     //                     processCell(row, col);
+//     //                 }
+//     //             }
+//     //             // 選択領域のみを更新for (let row = selection.minRow; row <= selection.maxRow; row++) {
+//     //                 for (let col = selection.minCol; col <= selection.maxCol; col++) {
+//     //                     this.grid.currentLayer.cells[row][col] = newCells[row][col];
+//     //                 }
+//     //             }
+//     //         }
+//     //     }
+    
+//     //     this.grid.draw(); // グリッドを再描画
+//     // }
+
+//     transformGridLayer(grid, layer, transform) {
 //         const newCells = Array(grid.rowCount).fill().map(() => 
 //             Array(grid.colCount).fill(new Color(255, 255, 255, 0))
 //         );
 
 //         for (let y = 0; y < grid.rowCount; y++) {
 //             for (let x = 0; x < grid.colCount; x++) {
-//                 const { sourceX, sourceY } = this.getSourceCoordinates(grid, x, y, transform);
+//                 const { sourceX, sourceY } = this.getSourceGridCoordinates(grid, x, y, transform);
 //                 if (grid.isValidIndex(sourceY, sourceX)) {
 //                     newCells[y][x] = layer.cells[sourceY][sourceX];
 //                 }
@@ -907,7 +177,8 @@
 //         layer.cells = newCells;
 //     }
 
-//     getSourceCoordinates(grid, x, y, transform) {
+//     //逆変換して元座標を取得
+//     getSourceGridCoordinates(grid, x, y, transform) {
 //         let sourceX = x - transform.translate.x;
 //         let sourceY = y - transform.translate.y;
 
@@ -931,7 +202,8 @@
 //         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
 //     }
 
-//     previewTransform(grid, transform, layerId = 'grid') {
+//     previewTransform(target, transform) {
+//         const grid = target.identifier === 'grid' ? target : target.grid;
 //         const previewCanvas = document.createElement('canvas');
 //         previewCanvas.width = grid.width;
 //         previewCanvas.height = grid.height;
@@ -944,13 +216,10 @@
 //         if (transform.flip.horizontal) ctx.scale(-1, 1);
 //         if (transform.flip.vertical) ctx.scale(1, -1);
 
-//         if (layerId === 'grid') {
-//             grid.layerManager.layers.forEach(layer => this.drawLayer(ctx, grid, layer));
-//         } else {
-//             const targetLayer = grid.layerManager.getLayer(layerId);
-//             if (targetLayer) {
-//                 this.drawLayer(ctx, grid, targetLayer);
-//             }
+//         if (target.identifier === 'grid') {
+//             target.layerManager.layers.forEach(layer => this.drawLayer(ctx, grid, layer));
+//         } else if (target.identifier === 'layer') {
+//             this.drawLayer(ctx, grid, target);
 //         }
 
 //         ctx.restore();
@@ -968,24 +237,24 @@
 //         }
 //     }
 
-//     undo(grid, layerId = 'grid') {
-//         const transformStack = this.getTransformStack(grid.id, layerId);
+//     undo(target) {
+//         const transformStack = this.getTransformStack(target);
 //         if (transformStack.length > 0) {
 //             const previousTransform = transformStack.pop();
-//             this.transforms.set(`${grid.id}_${layerId}`, previousTransform);
-//             this.applyTransform(grid, previousTransform, layerId);
+//             this.transforms.set(target.id, previousTransform);
+//             this.applyTransform(target, previousTransform);
 //         }
 //     }
 
-//     reset(grid, layerId = 'grid') {
+//     reset(target) {
 //         const identityTransform = this.createIdentityTransform();
-//         this.transforms.set(`${grid.id}_${layerId}`, identityTransform);
-//         this.transformStacks.set(`${grid.id}_${layerId}`, []);
-//         this.applyTransform(grid, identityTransform, layerId);
+//         this.transforms.set(target.id, identityTransform);
+//         this.transformStacks.set(target.id, []);
+//         this.applyTransform(target, identityTransform);
 //     }
 
-//     getTransformParams(grid, layerId = 'grid') {
-//         const transform = this.getTransform(grid.id, layerId);
+//     getTransformParams(target) {
+//         const transform = this.getTransform(target);
 //         return {
 //             translateX: transform.translate.x.toFixed(2),
 //             translateY: transform.translate.y.toFixed(2),
@@ -997,8 +266,8 @@
 //         };
 //     }
 
-//     updateTransformInfo(grid, layerId = 'grid') {
-//         const params = this.getTransformParams(grid, layerId);
+//     updateTransformInfo(target) {
+//         const params = this.getTransformParams(target);
 //         document.getElementById('transformTranslateX').textContent = params.translateX;
 //         document.getElementById('transformTranslateY').textContent = params.translateY;
 //         document.getElementById('transformScaleX').textContent = params.scaleX;
@@ -1009,6 +278,260 @@
 //     }
 // }
 
+
+
+
+// class TransformManager {
+//     constructor() {
+//         if (TransformManager.instance) {
+//             return TransformManager.instance;
+//         }
+//         TransformManager.instance = this;
+//         this.transforms = new Map();
+//         this.transformStacks = new Map();
+//     }
+
+//     static getInstance() {
+//         if (!TransformManager.instance) {
+//             TransformManager.instance = new TransformManager();
+//         }
+//         return TransformManager.instance;
+//     }
+
+//     getTransform(target) {
+//         if (!this.transforms.has(target.id)) {
+//             this.transforms.set(target.id, this.createIdentityTransform());
+//         }
+//         return this.transforms.get(target.id);
+//     }
+
+//     getTransformStack(target) {
+//         if (!this.transformStacks.has(target.id)) {
+//             this.transformStacks.set(target.id, []);
+//         }
+//         return this.transformStacks.get(target.id);
+//     }
+
+//     createIdentityTransform() {
+//         return {
+//             translate: { x: 0, y: 0 },
+//             scale: { x: 1, y: 1 },
+//             rotate: 0,
+//             flip: { horizontal: false, vertical: false }
+//         };
+//     }
+
+//     translate(target, dx, dy) {
+//         const transform = { 
+//             ...this.getTransform(target), 
+//             translate: { 
+//                 x: this.getTransform(target).translate.x + dx, 
+//                 y: this.getTransform(target).translate.y + dy 
+//             } 
+//         };
+//         this.applyTransform(target, transform);
+//     }
+
+//     scale(target, sx, sy, centerX, centerY) {
+//         const currentTransform = this.getTransform(target);
+//         const transform = {
+//             ...currentTransform,
+//             scale: { 
+//                 x: currentTransform.scale.x * sx, 
+//                 y: currentTransform.scale.y * sy 
+//             },
+//             translate: {
+//                 x: currentTransform.translate.x + (centerX - centerX * sx),
+//                 y: currentTransform.translate.y + (centerY - centerY * sy)
+//             }
+//         };
+//         this.applyTransform(target, transform);
+//     }
+
+//     rotate(target, angle, centerX, centerY) {
+//         const currentTransform = this.getTransform(target);
+//         const newAngle = currentTransform.rotate + angle;
+//         const transform = {
+//             ...currentTransform,
+//             rotate: newAngle,
+//             translate: {
+//                 x: currentTransform.translate.x + (centerX - centerX * Math.cos(angle) + centerY * Math.sin(angle)),
+//                 y: currentTransform.translate.y + (centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle))
+//             }
+//         };
+//         this.applyTransform(target, transform);
+//     }
+
+//     flip(target, horizontal, vertical) {
+//         const currentTransform = this.getTransform(target);
+//         const transform = {
+//             ...currentTransform,
+//             flip: { 
+//                 horizontal: horizontal ? !currentTransform.flip.horizontal : currentTransform.flip.horizontal,
+//                 vertical: vertical ? !currentTransform.flip.vertical : currentTransform.flip.vertical
+//             }
+//         };
+//         this.applyTransform(target, transform);
+//     }
+
+//     applyTransform(target, transform) {
+//         const transformStack = this.getTransformStack(target);
+//         transformStack.push(this.getTransform(target));
+//         this.transforms.set(target.id, transform);
+
+//         if (target.identifier === 'grid') {
+//             target.layers.forEach(layer => this.transformLayer(layer, transform, target));
+//         } else if (target.identifier === 'layer') {
+//             this.transformLayer(target, transform, target.grid);
+//         }
+
+//         if (target.identifier === 'grid' || target.grid) {
+//             (target.grid || target).draw();
+//         }
+//     }
+
+//     transformLayer(layer, transform, grid) {
+//         const newCells = Array(layer.rowCount).fill().map(() => 
+//             Array(layer.colCount).fill(new Color(255, 255, 255, 0))
+//         );
+
+//         for (let y = 0; y < layer.rowCount; y++) {
+//             for (let x = 0; x < layer.colCount; x++) {
+//                 const { sourceX, sourceY } = this.getSourceCoordinates(x, y, transform, layer.rowCount, layer.colCount);
+//                 if (this.isValidIndex(sourceY, sourceX, layer.rowCount, layer.colCount)) {
+//                     newCells[y][x] = layer.cells[sourceY][sourceX];
+//                 }
+//             }
+//         }
+
+//         layer.cells = newCells;
+//     }
+
+//     getTargetCoordinates(x, y, transform, rowCount, colCount) {
+//         let targetX = x * transform.scale.x;
+//         let targetY = y * transform.scale.y;
+
+//         const cosTheta = Math.cos(transform.rotate);
+//         const sinTheta = Math.sin(transform.rotate);
+//         const rotatedX = targetX * cosTheta - targetY * sinTheta;
+//         const rotatedY = targetX * sinTheta + targetY * cosTheta;
+
+//         targetX = rotatedX + transform.translate.x;
+//         targetY = rotatedY + transform.translate.y;
+
+//         if (transform.flip.horizontal) {
+//             targetX = colCount - 1 - targetX;
+//         }
+//         if (transform.flip.vertical) {
+//             targetY = rowCount - 1 - targetY;
+//         }
+
+//         return { targetX, targetY };
+//     }
+
+//     getSourceCoordinates(x, y, transform, rowCount, colCount) {
+//         let sourceX = x - transform.translate.x;
+//         let sourceY = y - transform.translate.y;
+
+//         const cosTheta = Math.cos(-transform.rotate);
+//         const sinTheta = Math.sin(-transform.rotate);
+//         const rotatedX = sourceX * cosTheta - sourceY * sinTheta;
+//         const rotatedY = sourceX * sinTheta + sourceY * cosTheta;
+//         sourceX = rotatedX;
+//         sourceY = rotatedY;
+
+//         sourceX /= transform.scale.x;
+//         sourceY /= transform.scale.y;
+
+//         if (transform.flip.horizontal) {
+//             sourceX = colCount - 1 - sourceX;
+//         }
+//         if (transform.flip.vertical) {
+//             sourceY = rowCount - 1 - sourceY;
+//         }
+
+//         return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
+//     }
+
+//     isValidIndex(row, col, rowCount, colCount) {
+//         return row >= 0 && row < rowCount && col >= 0 && col < colCount;
+//     }
+
+//     previewTransform(target, transform) {
+//         const grid = target.identifier === 'grid' ? target : target.grid;
+//         const previewCanvas = document.createElement('canvas');
+//         previewCanvas.width = grid.width;
+//         previewCanvas.height = grid.height;
+//         const ctx = previewCanvas.getContext('2d');
+
+//         ctx.save();
+//         ctx.translate(transform.translate.x, transform.translate.y);
+//         ctx.rotate(transform.rotate);
+//         ctx.scale(transform.scale.x, transform.scale.y);
+//         if (transform.flip.horizontal) ctx.scale(-1, 1);
+//         if (transform.flip.vertical) ctx.scale(1, -1);
+
+//         if (target.identifier === 'grid') {
+//             target.layers.forEach(layer => this.drawLayer(ctx, grid, layer));
+//         } else if (target.identifier === 'layer') {
+//             this.drawLayer(ctx, grid, target);
+//         }
+
+//         ctx.restore();
+
+//         return previewCanvas;
+//     }
+
+//     drawLayer(ctx, grid, layer) {
+//         for (let y = 0; y < layer.rowCount; y++) {
+//             for (let x = 0; x < layer.colCount; x++) {
+//                 const color = layer.cells[y][x];
+//                 ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+//                 ctx.fillRect(x * grid.cellWidth, y * grid.cellHeight, grid.cellWidth, grid.cellHeight);
+//             }
+//         }
+//     }
+
+//     undo(target) {
+//         const transformStack = this.getTransformStack(target);
+//         if (transformStack.length > 0) {
+//             const previousTransform = transformStack.pop();
+//             this.transforms.set(target.id, previousTransform);
+//             this.applyTransform(target, previousTransform);
+//         }
+//     }
+
+//     reset(target) {
+//         const identityTransform = this.createIdentityTransform();
+//         this.transforms.set(target.id, identityTransform);
+//         this.transformStacks.set(target.id, []);
+//         this.applyTransform(target, identityTransform);
+//     }
+
+//     getTransformParams(target) {
+//         const transform = this.getTransform(target);
+//         return {
+//             translateX: transform.translate.x.toFixed(2),
+//             translateY: transform.translate.y.toFixed(2),
+//             scaleX: transform.scale.x.toFixed(2),
+//             scaleY: transform.scale.y.toFixed(2),
+//             rotate: (transform.rotate * 180 / Math.PI).toFixed(2),
+//             flipHorizontal: transform.flip.horizontal,
+//             flipVertical: transform.flip.vertical
+//         };
+//     }
+
+//     updateTransformInfo(target) {
+//         const params = this.getTransformParams(target);
+//         document.getElementById('transformTranslateX').textContent = params.translateX;
+//         document.getElementById('transformTranslateY').textContent = params.translateY;
+//         document.getElementById('transformScaleX').textContent = params.scaleX;
+//         document.getElementById('transformScaleY').textContent = params.scaleY;
+//         document.getElementById('transformRotate').textContent = params.rotate;
+//         document.getElementById('transformFlipHorizontal').textContent = params.flipHorizontal;
+//         document.getElementById('transformFlipVertical').textContent = params.flipVertical;
+//     }
+// }
 
 
 class TransformManager {
@@ -1028,18 +551,18 @@ class TransformManager {
         return TransformManager.instance;
     }
 
-    getTransform(target) {
-        if (!this.transforms.has(target.id)) {
-            this.transforms.set(target.id, this.createIdentityTransform());
+    getTransform(grid) {
+        if (!this.transforms.has(grid.id)) {
+            this.transforms.set(grid.id, this.createIdentityTransform());
         }
-        return this.transforms.get(target.id);
+        return this.transforms.get(grid.id);
     }
 
-    getTransformStack(target) {
-        if (!this.transformStacks.has(target.id)) {
-            this.transformStacks.set(target.id, []);
+    getTransformStack(grid) {
+        if (!this.transformStacks.has(grid.id)) {
+            this.transformStacks.set(grid.id, []);
         }
-        return this.transformStacks.get(target.id);
+        return this.transformStacks.get(grid.id);
     }
 
     createIdentityTransform() {
@@ -1051,19 +574,19 @@ class TransformManager {
         };
     }
 
-    translate(target, dx, dy) {
+    translate(grid, dx, dy) {
         const transform = { 
-            ...this.getTransform(target), 
+            ...this.getTransform(grid), 
             translate: { 
-                x: this.getTransform(target).translate.x + dx, 
-                y: this.getTransform(target).translate.y + dy 
+                x: this.getTransform(grid).translate.x + dx, 
+                y: this.getTransform(grid).translate.y + dy 
             } 
         };
-        this.applyTransform(target, transform);
+        this.applyTransform(grid, transform);
     }
 
-    scale(target, sx, sy, centerX, centerY) {
-        const currentTransform = this.getTransform(target);
+    scale(grid, sx, sy, centerX, centerY) {
+        const currentTransform = this.getTransform(grid);
         const transform = {
             ...currentTransform,
             scale: { 
@@ -1075,11 +598,11 @@ class TransformManager {
                 y: currentTransform.translate.y + (centerY - centerY * sy)
             }
         };
-        this.applyTransform(target, transform);
+        this.applyTransform(grid, transform);
     }
 
-    rotate(target, angle, centerX, centerY) {
-        const currentTransform = this.getTransform(target);
+    rotate(grid, angle, centerX, centerY) {
+        const currentTransform = this.getTransform(grid);
         const newAngle = currentTransform.rotate + angle;
         const transform = {
             ...currentTransform,
@@ -1089,11 +612,11 @@ class TransformManager {
                 y: currentTransform.translate.y + (centerY - centerX * Math.sin(angle) - centerY * Math.cos(angle))
             }
         };
-        this.applyTransform(target, transform);
+        this.applyTransform(grid, transform);
     }
 
-    flip(target, horizontal, vertical) {
-        const currentTransform = this.getTransform(target);
+    flip(grid, horizontal, vertical) {
+        const currentTransform = this.getTransform(grid);
         const transform = {
             ...currentTransform,
             flip: { 
@@ -1101,115 +624,127 @@ class TransformManager {
                 vertical: vertical ? !currentTransform.flip.vertical : currentTransform.flip.vertical
             }
         };
-        this.applyTransform(target, transform);
+        this.applyTransform(grid, transform);
     }
 
-    applyTransform(target, transform) {
-        const transformStack = this.getTransformStack(target);
-        transformStack.push(this.getTransform(target));
-        this.transforms.set(target.id, transform);
-
-        if (target.identifier === 'grid') {
-            target.layerManager.layers.forEach(layer => this.transformLayer(target, layer, transform));
-        } else if (target.identifier === 'layer') {
-            this.transformLayer(target.grid, target, transform);
-        }
-
-        if (target.identifier === 'grid' || target.grid) {
-            (target.grid || target).draw();
-        }
+    applyTransform(grid, transform) {
+        const transformStack = this.getTransformStack(grid);
+        transformStack.push(this.getTransform(grid));
+        this.transforms.set(grid.id, transform);
+        grid.draw(); // グリッドの再描画をトリガー
     }
 
-    transformLayer(grid, layer, transform) {
-        const newCells = Array(grid.rowCount).fill().map(() => 
-            Array(grid.colCount).fill(new Color(255, 255, 255, 0))
-        );
+    getDisplayCoordinates(grid, x, y) {
+        const transform = this.getTransform(grid);
+        let displayX = x;
+        let displayY = y;
+
+        // スケーリング
+        displayX *= transform.scale.x;
+        displayY *= transform.scale.y;
+
+        // 回転
+        const cosTheta = Math.cos(transform.rotate);
+        const sinTheta = Math.sin(transform.rotate);
+        const rotatedX = displayX * cosTheta - displayY * sinTheta;
+        const rotatedY = displayX * sinTheta + displayY * cosTheta;
+        displayX = rotatedX;
+        displayY = rotatedY;
+
+        // 平行移動
+        displayX += transform.translate.x;
+        displayY += transform.translate.y;
+
+        // 反転
+        if (transform.flip.horizontal) {
+            displayX = grid.colCount - 1 - displayX;
+        }
+        if (transform.flip.vertical) {
+            displayY = grid.rowCount - 1 - displayY;
+        }
+
+        return { x: displayX, y: displayY };
+    }
+
+    getGridCoordinates(grid, displayX, displayY) {
+        const transform = this.getTransform(grid);
+        let x = displayX;
+        let y = displayY;
+
+        // 反転
+        if (transform.flip.horizontal) {
+            x = grid.colCount - 1 - x;
+        }
+        if (transform.flip.vertical) {
+            y = grid.rowCount - 1 - y;
+        }
+
+        // 平行移動
+        x -= transform.translate.x;
+        y -= transform.translate.y;
+
+        // 回転
+        const cosTheta = Math.cos(-transform.rotate);
+        const sinTheta = Math.sin(-transform.rotate);
+        const rotatedX = x * cosTheta - y * sinTheta;
+        const rotatedY = x * sinTheta + y * cosTheta;
+        x = rotatedX;
+        y = rotatedY;
+
+        // スケーリング
+        x /= transform.scale.x;
+        y /= transform.scale.y;
+
+        return { x: Math.round(x), y: Math.round(y) };
+    }
+
+    drawTransformedGrid(ctx, grid) {
+        const cellWidth = grid.cellWidth;
+        const cellHeight = grid.cellHeight;
 
         for (let y = 0; y < grid.rowCount; y++) {
             for (let x = 0; x < grid.colCount; x++) {
-                const { sourceX, sourceY } = this.getSourceCoordinates(grid, x, y, transform);
-                if (grid.isValidIndex(sourceY, sourceX)) {
-                    newCells[y][x] = layer.cells[sourceY][sourceX];
-                }
+                const { x: displayX, y: displayY } = this.getDisplayCoordinates(grid, x, y);
+                const color = grid.cells[y][x];
+                ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+                ctx.fillRect(
+                    displayX * cellWidth,
+                    displayY * cellHeight,
+                    cellWidth,
+                    cellHeight
+                );
             }
         }
-
-        layer.cells = newCells;
     }
 
-    getSourceCoordinates(grid, x, y, transform) {
-        let sourceX = x - transform.translate.x;
-        let sourceY = y - transform.translate.y;
-
-        const cosTheta = Math.cos(-transform.rotate);
-        const sinTheta = Math.sin(-transform.rotate);
-        const rotatedX = sourceX * cosTheta - sourceY * sinTheta;
-        const rotatedY = sourceX * sinTheta + sourceY * cosTheta;
-        sourceX = rotatedX;
-        sourceY = rotatedY;
-
-        sourceX /= transform.scale.x;
-        sourceY /= transform.scale.y;
-
-        if (transform.flip.horizontal) {
-            sourceX = grid.colCount - 1 - sourceX;
-        }
-        if (transform.flip.vertical) {
-            sourceY = grid.rowCount - 1 - sourceY;
-        }
-
-        return { sourceX: Math.round(sourceX), sourceY: Math.round(sourceY) };
-    }
-
-    previewTransform(target, transform) {
-        const grid = target.identifier === 'grid' ? target : target.grid;
+    previewTransform(grid, transform) {
         const previewCanvas = document.createElement('canvas');
         previewCanvas.width = grid.width;
         previewCanvas.height = grid.height;
         const ctx = previewCanvas.getContext('2d');
 
-        ctx.save();
-        ctx.translate(transform.translate.x, transform.translate.y);
-        ctx.rotate(transform.rotate);
-        ctx.scale(transform.scale.x, transform.scale.y);
-        if (transform.flip.horizontal) ctx.scale(-1, 1);
-        if (transform.flip.vertical) ctx.scale(1, -1);
-
-        if (target.identifier === 'grid') {
-            target.layerManager.layers.forEach(layer => this.drawLayer(ctx, grid, layer));
-        } else if (target.identifier === 'layer') {
-            this.drawLayer(ctx, grid, target);
-        }
-
-        ctx.restore();
+        const originalTransform = this.getTransform(grid);
+        this.transforms.set(grid.id, transform);
+        this.drawTransformedGrid(ctx, grid);
+        this.transforms.set(grid.id, originalTransform);
 
         return previewCanvas;
     }
 
-    drawLayer(ctx, grid, layer) {
-        for (let y = 0; y < layer.cells.length; y++) {
-            for (let x = 0; x < layer.cells[y].length; x++) {
-                const color = layer.cells[y][x];
-                ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-                ctx.fillRect(x * grid.cellWidth, y * grid.cellHeight, grid.cellWidth, grid.cellHeight);
-            }
-        }
-    }
-
-    undo(target) {
-        const transformStack = this.getTransformStack(target);
+    undo(grid) {
+        const transformStack = this.getTransformStack(grid);
         if (transformStack.length > 0) {
             const previousTransform = transformStack.pop();
-            this.transforms.set(target.id, previousTransform);
-            this.applyTransform(target, previousTransform);
+            this.transforms.set(grid.id, previousTransform);
+            grid.draw();
         }
     }
 
-    reset(target) {
+    reset(grid) {
         const identityTransform = this.createIdentityTransform();
-        this.transforms.set(target.id, identityTransform);
-        this.transformStacks.set(target.id, []);
-        this.applyTransform(target, identityTransform);
+        this.transforms.set(grid.id, identityTransform);
+        this.transformStacks.set(grid.id, []);
+        grid.draw();
     }
 
     getTransformParams(target) {
@@ -1234,6 +769,5 @@ class TransformManager {
         document.getElementById('transformRotate').textContent = params.rotate;
         document.getElementById('transformFlipHorizontal').textContent = params.flipHorizontal;
         document.getElementById('transformFlipVertical').textContent = params.flipVertical;
-    }
+    }    
 }
-

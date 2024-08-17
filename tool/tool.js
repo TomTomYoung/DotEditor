@@ -3,29 +3,77 @@
 //#region Tool
 
 // 基底ツールクラス
+// class BaseTool {
+//     constructor(name) {
+//         this.name = name;   
+//         this.describe = '';
+
+//         //関数名文字とToolFunctionの辞書
+//         this.functions = {};
+//         //操作種文字列とToolFunctionの辞書
+//         this.actionMethods = {};
+
+//         //操作種文字列配列
+//         //toolControlsで使用される。GUI用
+//         this.actionTypes = null;        
+//     }
+
+//     //関数名文字列とToolFunctionの接続
+//     addFunction(name, func, description = '') {
+//         this.functions[name] = new ToolFunction(name, func, description);
+//     }
+
+//     //操作（マウス操作など）とToolFunctionの接続
+//     //Toolに存在するメソッドが優先
+//     //なければToolManagerのメソッドを取りに行く
+//     setActionMethod(action, functionName) {
+//         if (this.functions[functionName]) {
+//             this.actionMethods[action] = this.functions[functionName];
+//         } else {
+//             const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
+//             if (globalFunction) {
+//                 this.actionMethods[action] = globalFunction;
+//             }
+//         }
+//     }
+
+//     executeAction(action, e, grid, cellCoordinate) {
+//         const method = this.actionMethods[action];
+//         if (method) {       
+//             method.execute(e, grid, cellCoordinate);
+//         }
+//     }    
+
+//     init(){
+//         //例えばラインツールで始点を選択した後に別のツールに切り替えたとき
+//         //ラインツールの始点を削除したりする時に使う。
+//         //それをしない場合、別のツールから戻ってきた時に始点情報が残っている。
+//     }
+
+//     finalize(){
+//         //終了時
+//     }
+
+// }
+
+
 class BaseTool {
     constructor(name) {
-        this.name = name;   
+        this.name = name;
         this.describe = '';
-
-        //関数名文字とToolFunctionの辞書
-        this.functions = {};
-        //操作種文字列とToolFunctionの辞書
-        this.actionMethods = {};
+        
+        this.functions = {};//関数名文字とToolFunctionの辞書
+        this.actionMethods = {};//操作種文字列とToolFunctionの辞書
 
         //操作種文字列配列
         //toolControlsで使用される。GUI用
-        this.actionTypes = null;        
+        this.actionTypes = null;
     }
 
-    //関数名文字列とToolFunctionの接続
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
     }
 
-    //操作（マウス操作など）とToolFunctionの接続
-    //Toolに存在するメソッドが優先
-    //なければToolManagerのメソッドを取りに行く
     setActionMethod(action, functionName) {
         if (this.functions[functionName]) {
             this.actionMethods[action] = this.functions[functionName];
@@ -37,12 +85,12 @@ class BaseTool {
         }
     }
 
-    executeAction(action, e, grid, cellCoordinate) {
+    executeAction(action, e, target, coordinate) {
         const method = this.actionMethods[action];
-        if (method) {       
-            method.execute(e, grid, cellCoordinate);
+        if (method) {
+            method.execute(e, target, coordinate);
         }
-    }    
+    }
 
     init(){
         //例えばラインツールで始点を選択した後に別のツールに切り替えたとき
@@ -54,7 +102,70 @@ class BaseTool {
         //終了時
     }
 
+
 }
+
+
+
+
+
+// class BaseColorTool extends BaseTool {
+//     constructor(name, color = new Color(0, 0, 0)) {
+//         super(name);
+//         this.currentColor = color;
+
+//         this.addFunction('putCurrentColor', this.putCurrentColor.bind(this), 'Set color to Current Color');
+//         this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from target');
+//     }
+
+//     putCurrentColor(e, target, coordinate) {
+//         if (target instanceof GridLayer) {
+//             target.setColorAtIndex(coordinate.row, coordinate.col, this.currentColor);
+//         } else if (target instanceof CanvasLayer) {
+//             target.ctx.fillStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a / 255})`;
+//             target.ctx.fillRect(coordinate.x, coordinate.y, 1, 1);
+//         } else if (target instanceof VectorLayer) {
+//             target.addShape(new Point(coordinate.x, coordinate.y, this.currentColor));
+//         } else if (target instanceof Grid) {
+//             const currentLayer = target.getCurrentLayer();
+//             if (currentLayer) {
+//                 this.putCurrentColor(e, currentLayer, coordinate);
+//             }
+//         } else if (target instanceof SelectionManager) {
+//             target.setColorInSelection(this.currentColor);
+//         }
+//         // 他の可能なターゲットタイプに対する処理を追加
+//     }
+
+//     pickColor(e, target, coordinate) {
+//         let color;
+//         if (target instanceof GridLayer) {
+//             color = target.getColorAtIndex(coordinate.row, coordinate.col);
+//         } else if (target instanceof CanvasLayer) {
+//             const imageData = target.ctx.getImageData(coordinate.x, coordinate.y, 1, 1);
+//             color = new Color(imageData.data[0], imageData.data[1], imageData.data[2], imageData.data[3]);
+//         } else if (target instanceof VectorLayer) {
+//             color = target.getColorAtPoint(coordinate.x, coordinate.y);
+//         } else if (target instanceof Grid) {
+//             const currentLayer = target.getCurrentLayer();
+//             if (currentLayer) {
+//                 color = this.pickColor(e, currentLayer, coordinate);
+//             }
+//         } else if (target instanceof SelectionManager) {
+//             color = target.getColorAtCoordinate(coordinate);
+//         }
+//         // 他の可能なターゲットタイプに対する処理を追加
+
+//         if (color) {
+//             this.currentColor = color;
+//             this.updateColorPicker(color);
+//             ToolManager.getInstance().updateCurrentToolDisplay();
+//         }
+//     }
+
+//     // ... その他のメソッド
+// }
+
 
 class BaseColorTool extends BaseTool{
     constructor(name, color = new Color(0, 0, 0)) {

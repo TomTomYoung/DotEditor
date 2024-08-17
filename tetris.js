@@ -311,7 +311,7 @@ function stopTetrisGame() {
     clearTimeout(tetrisLoop);
     document.removeEventListener('keydown', handleTetrisKeydown);
     document.getElementById('tetrisControls').style.display = 'none';
-    grid.clearCells();
+    grid.clear();
     grid.draw();
 }
 

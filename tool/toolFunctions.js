@@ -1,5 +1,18 @@
 
 
+// class ToolFunction {
+//     constructor(name, func, description = '') {
+//         this.name = name;
+//         this.func = func;
+//         this.description = description;
+//     }
+
+//     execute(e, grid, cellCoordinate) {
+//         return this.func(e, grid, cellCoordinate);
+//     }
+// }
+
+
 class ToolFunction {
     constructor(name, func, description = '') {
         this.name = name;
@@ -7,8 +20,8 @@ class ToolFunction {
         this.description = description;
     }
 
-    execute(e, grid, cellCoordinate) {
-        return this.func(e, grid, cellCoordinate);
+    execute(e, target, coordinate) {
+        return this.func(e, target, coordinate);
     }
 }
 

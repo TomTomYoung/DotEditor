@@ -27,34 +27,75 @@ class InputManager {
     }
 
     //一応paletteを扱う能力を持つ。
+    // getCoordinate(e, type, element) {
+    //     const rect = element.getBoundingClientRect();
+    //     const x = e.clientX - rect.left;
+    //     const y = e.clientY - rect.top;
+
+    //     switch (type) {
+    //         case 'grid':
+    //             const grid = GridManager.getInstance().getCurrentGrid();                
+    //             return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
+    //         case 'palette':
+    //             return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
+    //         default:
+    //             return { x, y };
+    //     }
+    // }
+
     getCoordinate(e, type, element) {
         const rect = element.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-
+    
         switch (type) {
             case 'grid':
                 const grid = GridManager.getInstance().getCurrentGrid();                
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
             case 'palette':
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
+            case 'canvas':
+                return { x, y };
+            case 'vector':
+                return { x, y };
             default:
                 return { x, y };
         }
     }
 
+
+    // getTargetObject(targetId) {
+    //     const target = this.targetElements.get(targetId);
+    //     if (!target) return null;
+
+    //     //typeはinputmanager登録時に手で入力するもの
+    //     switch (target.type) {
+    //         case 'grid':
+    //             return GridManager.getInstance().getCurrentGrid();
+    //         case 'palette':
+    //             return PaletteManager.getInstance().getPalette(targetId);
+    //         default:
+    //             //例えばtargetIdがcanvas.idならelementはcanvasになる。
+    //             return target.element;
+    //     }
+    // }    
+
     getTargetObject(targetId) {
         const target = this.targetElements.get(targetId);
         if (!target) return null;
-
-        //typeはinputmanager登録時に手で入力するもの
+    
         switch (target.type) {
             case 'grid':
                 return GridManager.getInstance().getCurrentGrid();
             case 'palette':
                 return PaletteManager.getInstance().getPalette(targetId);
+            case 'canvas':
+                return target.element;
+            case 'vector':
+                return VectorLayerManager.getInstance().getLayer(targetId);
+            case 'selection':
+                return SelectionManager.getInstance().getSelection(GridManager.getInstance().getCurrentGrid());
             default:
-                //例えばtargetIdがcanvas.idならelementはcanvasになる。
                 return target.element;
         }
     }    
@@ -322,14 +363,23 @@ class InputManager {
         }
     }
 
+    // dispatchKeyAction(action, e, targetId) {
+    //     const modifier = this.getModifierPrefix(targetId);
+    //     const fullAction = `${modifier}${action}`;
+    //     const currentTool = this.toolManager.getCurrentTool();
+    //     if (currentTool && currentTool.actionMethods[fullAction]) {
+    //         currentTool.actionMethods[fullAction].execute(e);
+    //     }
+    // }
+
     dispatchKeyAction(action, e, targetId) {
         const modifier = this.getModifierPrefix(targetId);
         const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[fullAction]) {
-            currentTool.actionMethods[fullAction].execute(e);
+            currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetId));
         }
-    }
+    }    
 
     //#endregion Dispatch
 

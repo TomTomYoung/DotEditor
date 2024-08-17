@@ -24,9 +24,15 @@ class Grid {
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridLayer(rowCount, colCount, "Surface Layer");
 
+
+        //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
+
+        //Grid単位
         this.viewManager = new ViewManager();        
         this.viewManager.updateViewportInfo(this);
         //this.viewManager.updateViewportInfoById();
+
+        //Layer単位
         this.transformManager = new TransformManager();        
         this.selectionManager = new SelectionManager();
         //this.copiedSelection = null;
@@ -34,7 +40,7 @@ class Grid {
 
         //#endregion Manager
         
-        //#region DOM
+        //#region CanvasおよびDOMをもつ
 
         this.canvas = document.createElement('canvas');
         this.canvas.width = canvasWidth;
@@ -51,6 +57,7 @@ class Grid {
         this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
         //#endregion DOM
+
 
         this.rowCount = rowCount;
         this.colCount = colCount;
@@ -137,30 +144,30 @@ class Grid {
     get width() { return this.canvas.width; }
     get height() { return this.canvas.height; }
 
-    get lowerEdge() {
-        const cw = this.width / this.colCount;
-        const ch = this.height / this.rowCount;
-        return Math.min(cw, ch);
-    }
+    // get lowerEdge() {
+    //     const cw = this.width / this.colCount;
+    //     const ch = this.height / this.rowCount;
+    //     return Math.min(cw, ch);
+    // }
 
-    get cellWidth() {
-        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
-    }
+    // get cellWidth() {
+    //     return this.isSquareCell ? this.lowerEdge : this._cellWidth;
+    // }
 
-    get cellHeight() {
-        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
-    }
+    // get cellHeight() {
+    //     return this.isSquareCell ? this.lowerEdge : this._cellHeight;
+    // }
 
-    get gridWidth() { return this.cellWidth * this.colCount; }
-    get gridHeight() { return this.cellHeight * this.rowCount; }
+    // get gridWidth() { return this.cellWidth * this.colCount; }
+    // get gridHeight() { return this.cellHeight * this.rowCount; }
 
     //#endregion get/set
 
-    getGridIndex(x, y) {
-        const col = Math.floor(x / this.cellWidth);
-        const row = Math.floor(y / this.cellHeight);
-        return { row, col };
-    }
+    // getGridIndex(x, y) {
+    //     const col = Math.floor(x / this.cellWidth);
+    //     const row = Math.floor(y / this.cellHeight);
+    //     return { row, col };
+    // }
 
     deleteSelection() {
 
@@ -184,6 +191,10 @@ class Grid {
     get currentLayerId(){
         return this.currentLayer.id;
     }
+
+
+
+    //#region add / insert/ remove
 
     addLayer(name = "") {
         const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.rowCount, this.colCount, name);
@@ -222,6 +233,8 @@ class Grid {
         this.draw();
         this.layerManager.updateLayerList(this);
     }    
+
+    //#endregion add / insert/ remove
 
     getLayer(layerId) {
         return this.layerManager.findLayer(this, layerId);
@@ -327,7 +340,7 @@ class Grid {
         return this.layerManager.getCurrentLayer(this).cells[row][col];
     }
 
-    clearCells() {
+    clear() {
         this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
         this.ctx.fillRect(0, 0, this.width, this.height);
     }    
@@ -336,10 +349,10 @@ class Grid {
         this.layerManager.drawLayers(this, this.ctx);
     }
 
-    drawCell(row, col, color) {
-        this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-        this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    }
+    // drawCell(row, col, color) {
+    //     this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+    //     this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
+    // }
 
     drawGridLine(sx, sy, ex, ey) {
         this.ctx.strokeStyle = this.gridLineColor;
@@ -365,19 +378,25 @@ class Grid {
     draw() {
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.viewManager.applyTransform(this, this.ctx);
+
         this.drawLayers();
+
         if (this.onGridLine) {
             this.drawGridLines();
         }
+
         // Surface layer drawing
-        for (let row = 0; row < this.rowCount; row++) {
-            for (let col = 0; col < this.colCount; col++) {
-                const color = this.surfaceLayer.cells[row][col];
-                if (color.a > 0) {
-                    this.drawCell(row, col, color);
-                }
-            }
-        }
+        this.surfaceLayer.draw(this.ctx, this);
+
+        // for (let row = 0; row < this.rowCount; row++) {
+        //     for (let col = 0; col < this.colCount; col++) {
+        //         const color = this.surfaceLayer.cells[row][col];
+        //         if (color.a > 0) {
+        //             this.drawCell(row, col, color);
+        //         }
+        //     }
+        // }
+
         this.viewManager.restoreTransform(this.ctx);
     }
 
