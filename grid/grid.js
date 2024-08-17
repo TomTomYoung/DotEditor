@@ -22,7 +22,7 @@ class Grid {
         //this.layerManager = new LayerManager(this);
         this.layerManager.createLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new Layer(rowCount, colCount, "Surface Layer");
+        this.surfaceLayer = new GridLayer(rowCount, colCount, "Surface Layer");
 
         this.viewManager = new ViewManager();        
         this.viewManager.updateViewportInfo(this);
@@ -427,7 +427,7 @@ class Grid {
         this._cellHeight = newHeight / newRowCount;
 
         // surfaceLayerのリサイズ
-        const newSurfaceLayer = new Layer(newRowCount, newColCount, "Surface Layer");
+        const newSurfaceLayer = new GridLayer(newRowCount, newColCount, "Surface Layer");
         for (let r = 0; r < Math.min(oldRowCount, newRowCount); r++) {
             for (let c = 0; c < Math.min(oldColCount, newColCount); c++) {
                 newSurfaceLayer.cells[r][c] = this.surfaceLayer.cells[r][c];

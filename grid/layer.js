@@ -1,9 +1,23 @@
 
 
+class BaseLayer {
+    constructor(name) {
+        this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.name = name;
+        this.visible = true;
+        this.opacity = 1;
+        this.blendMode = 'normal';
+    }
 
-class Layer {
+    draw(ctx, grid) { throw new Error("Method 'draw()' must be implemented."); }
+    clear() { throw new Error("Method 'clear()' must be implemented."); }
+    resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
+}
+
+
+class GridLayer extends BaseLayer{
     constructor(rowCount, colCount, name = "") {
-
+        super(name);
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         this.identifier = 'layer';
@@ -19,10 +33,113 @@ class Layer {
         this.colCount = colCount;
     }
 
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        for (let row = 0; row < this.cells.length; row++) {
+            for (let col = 0; col < this.cells[row].length; col++) {
+                const color = this.cells[row][col];
+                if (color && color.a > 0) {
+                    ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+                    ctx.fillRect(col * grid.cellWidth, row * grid.cellHeight, grid.cellWidth, grid.cellHeight);
+                }
+            }
+        }
+    }
+
     clear(){
         this.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
     }
+
+    rename(newName) {
+        this.name = newName;
+    }
+
+    copy() {
+        const newLayer = new GridLayer(this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
+        newLayer.cells = JSON.parse(JSON.stringify(this.cells));
+        newLayer.blendMode = this.blendMode;
+        newLayer.visible = this.visible;
+        newLayer.opacity = this.opacity;
+        return newLayer;
+    }
+
+    resize(newRowCount, newColCount) {
+        const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
+        for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
+            for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
+                newCells[row][col] = this.cells[row][col];
+            }
+        }
+        this.cells = newCells;
+        this.rowCount = newRowCount;
+        this.colCount = newColCount;
+    }
+
+    toggleVisibility() {
+        this.visible = !this.visible;
+    }
+
+    setOpacity(opacity) {
+        this.opacity = Math.max(0, Math.min(1, opacity));
+    }
+
+
 }
+
+class CanvasLayer extends BaseLayer {
+    constructor(width, height, name) {
+        super(name);
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');
+    }
+
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        ctx.drawImage(this.canvas, 0, 0);
+    }
+
+    clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    resize(width, height) {
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.putImageData(imageData, 0, 0);
+    }
+}
+
+class VectorLayer extends BaseLayer {
+    constructor(name) {
+        super(name);
+        this.shapes = [];
+    }
+
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        this.shapes.forEach(shape => shape.draw(ctx));
+    }
+
+    clear() {
+        this.shapes = [];
+    }
+
+    resize(width, height) {
+        // 必要に応じてベクター形状のスケーリング
+    }
+
+    addShape(shape) {
+        this.shapes.push(shape);
+    }
+}
+
+
 
 class LayerGroup {
     constructor(name = "New Group") {
@@ -34,6 +151,43 @@ class LayerGroup {
         this.expanded = true;
         this.locked = false;
     }
+
+    draw(ctx, grid) {
+        if (this.visible) {
+            this.layers.forEach(layer => layer.draw(ctx, grid));
+        }
+    }
+
+    clear() {
+        this.layers.forEach(layer => layer.clear());
+    }    
+
+    rename(newName) {
+        this.name = newName;
+    }
+
+    copy() {
+        const newGroup = new LayerGroup(`${this.name} (Copy)`);
+        newGroup.layers = this.layers.map(layer => layer.copy());
+        newGroup.visible = this.visible;
+        newGroup.expanded = this.expanded;
+        return newGroup;
+    }
+
+    resize(width, height) {
+        this.layers.forEach(layer => layer.resize(width, height));
+    }
+
+    toggleVisibility() {
+        this.visible = !this.visible;
+    }
+
+    setOpacity(opacity) {
+        this.opacity = Math.max(0, Math.min(1, opacity));
+        this.layers.forEach(layer => layer.setOpacity(opacity));
+    }
+
+
 
     addLayer(layer) {
         this.layers.push(layer);
