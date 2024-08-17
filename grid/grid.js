@@ -22,7 +22,6 @@ class Grid {
         //this.layerManager = new LayerManager(this);
         this.layerManager.createLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new GridLayer(rowCount, colCount, "Surface Layer");
 
 
         //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
@@ -75,6 +74,10 @@ class Grid {
 
         this.history = [];
         this.historyIndex = -1;
+
+
+        this.surfaceLayer = new GridLayer(rowCount, colCount, this.width, this.height, "Surface Layer");
+
 
     }
 
@@ -144,22 +147,22 @@ class Grid {
     get width() { return this.canvas.width; }
     get height() { return this.canvas.height; }
 
-    // get lowerEdge() {
-    //     const cw = this.width / this.colCount;
-    //     const ch = this.height / this.rowCount;
-    //     return Math.min(cw, ch);
-    // }
+    get lowerEdge() {
+        const cw = this.width / this.colCount;
+        const ch = this.height / this.rowCount;
+        return Math.min(cw, ch);
+    }
 
-    // get cellWidth() {
-    //     return this.isSquareCell ? this.lowerEdge : this._cellWidth;
-    // }
+    get cellWidth() {
+        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
+    }
 
-    // get cellHeight() {
-    //     return this.isSquareCell ? this.lowerEdge : this._cellHeight;
-    // }
+    get cellHeight() {
+        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
+    }
 
-    // get gridWidth() { return this.cellWidth * this.colCount; }
-    // get gridHeight() { return this.cellHeight * this.rowCount; }
+    get gridWidth() { return this.cellWidth * this.colCount; }
+    get gridHeight() { return this.cellHeight * this.rowCount; }
 
     //#endregion get/set
 
@@ -185,13 +188,16 @@ class Grid {
     }
 
     get currentLayer(){
-        return this.layerManager.getCurrentLayer(this);
+        return this.getCurrentLayer();
     }
 
     get currentLayerId(){
         return this.currentLayer.id;
     }
 
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
 
 
     //#region add / insert/ remove
@@ -387,7 +393,7 @@ class Grid {
         
 
         // Surface layer drawing
-        this.surfaceLayer.draw(this.ctx, this);
+        //this.surfaceLayer.draw(this.ctx, this);
 
         // for (let row = 0; row < this.rowCount; row++) {
         //     for (let col = 0; col < this.colCount; col++) {
@@ -447,7 +453,7 @@ class Grid {
         this._cellHeight = newHeight / newRowCount;
 
         // surfaceLayerのリサイズ
-        const newSurfaceLayer = new GridLayer(newRowCount, newColCount, "Surface Layer");
+        const newSurfaceLayer = new GridLayer(newRowCount, newColCount, this.width, this.height, "Surface Layer");
         for (let r = 0; r < Math.min(oldRowCount, newRowCount); r++) {
             for (let c = 0; c < Math.min(oldColCount, newColCount); c++) {
                 newSurfaceLayer.cells[r][c] = this.surfaceLayer.cells[r][c];

@@ -16,7 +16,7 @@ class BaseLayer {
 
 
 class GridLayer extends BaseLayer{
-    constructor(rowCount, colCount, name = "") {
+    constructor(rowCount, colCount, width, height, name = "") {
         super(name);
 
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
@@ -32,6 +32,8 @@ class GridLayer extends BaseLayer{
         this.locked = false;
 
         this.isSquareCell = true;
+        this._width = width;
+        this._height = height;
         this.rowCount = rowCount;
         this.colCount = colCount;
         this._cellWidth = 1;  // 初期値、後で調整可能
@@ -41,6 +43,13 @@ class GridLayer extends BaseLayer{
     }
 
     //#region get / set
+
+    get width(){
+        return this._width;
+    }
+    get height(){
+        return this._height;
+    }
 
     get lowerEdge() {
         const cw = this.width / this.colCount;
@@ -68,6 +77,9 @@ class GridLayer extends BaseLayer{
     setColorAtIndex(row, col, color) {
         if (!this.isValidIndex(row, col)) return false;   
         if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
+
+            //console.log('gridLayer, setColorAtIndex');
+
             this.cells[row][col] = color;
         }
     }
@@ -86,14 +98,24 @@ class GridLayer extends BaseLayer{
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
     }
 
-    draw(ctx, width, height) {
+    draw(ctx, grid) {
+
+
+        
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
-        const cellWidth = width / this.colCount;
-        const cellHeight = height / this.rowCount;
+        const cellWidth = this.cellWidth;
+        const cellHeight = this.cellHeight;
+
+        console.log('gridLayer, draw');
+        console.log(this.cells);
+        console.log(cellWidth);
+        console.log(cellHeight);
+
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
-                const color = this.cells[row][col];
+                const color = this.cells[row][col];                
                 if (color.a > 0) {
                     ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                     ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
@@ -111,7 +133,7 @@ class GridLayer extends BaseLayer{
     }
 
     copy() {
-        const newLayer = new GridLayer(this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
+        const newLayer = new GridLayer(this.cells.length, this.cells[0].length, this.width, this.height, `${this.name} (Copy)`);
         newLayer.cells = JSON.parse(JSON.stringify(this.cells));
         newLayer.blendMode = this.blendMode;
         newLayer.visible = this.visible;
@@ -142,7 +164,7 @@ class GridLayer extends BaseLayer{
 
 }
 
-class CanvasLayer extends BaseLayer {
+class RasterLayer extends BaseLayer {
     constructor(width, height, name) {
         super(name);
         this.canvas = document.createElement('canvas');

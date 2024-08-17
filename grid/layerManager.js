@@ -270,7 +270,7 @@ class LayerManager {
     
     createLayerAt(grid, index, rowCount, colCount, name = "", parentId = null) {
         const layerCount = this.incrementLayerCount(grid);
-        const layer = new GridLayer(rowCount, colCount, name || `Layer ${layerCount}`);
+        const layer = new GridLayer(rowCount, colCount, grid.width, grid.height, name || `Layer ${layerCount}`);
         if (parentId) {
             const parent = this.findLayer(grid, parentId);
             if (parent instanceof LayerGroup) {
@@ -287,7 +287,7 @@ class LayerManager {
     createLayerAtNext(grid, rowCount, colCount, name = "", currentId, parentId = null) {
         const layerCount = this.incrementLayerCount(grid);
         const current = this.findLayer(grid, currentId);
-        const layer = new GridLayer(rowCount, colCount, name || `Layer ${layerCount}`);
+        const layer = new GridLayer(rowCount, colCount, grid.width, grid.height, name || `Layer ${layerCount}`);
         
         if (parentId) {
             const parent = this.findLayer(grid, parentId);

@@ -189,23 +189,36 @@ class BaseColorTool extends BaseTool{
     }    
 
     putCurrentColor(e, grid, cellCoordinate){
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
+
+
+
+        const currentLayer = grid.getCurrentLayer();
+
+        console.log('putCurrentColor');
+        console.log(grid);
+        console.log(currentLayer);
+                
+        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
     }
 
     putBlack(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
+        const currentLayer = grid.getCurrentLayer();
+        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
     }
 
     putWhite(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
+        const currentLayer = grid.getCurrentLayer();
+        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
     }
 
     putTransparent(e, grid, cellCoordinate) {
-        grid.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
+        const currentLayer = grid.getCurrentLayer();
+        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
     }
 
     pickColor(e, grid, cellCoordinate) {
-        const color = grid.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
+        const currentLayer = grid.getCurrentLayer();
+        const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
         this.currentColor = color;
         this.updateColorPicker(color);
         new ToolManager().updateCurrentToolDisplay();
@@ -307,12 +320,14 @@ class PenTool extends BaseColorTool {
     }   
 
     penStart(e, grid, cell) {     
-        grid.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
+        const currentLayer = grid.getCurrentLayer();
+        currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
         this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
         this.lastCell = cell; 
     }
 
     penDraw(e, grid, cell) {
+        
         if (this.isDrawing && this.lastCell) {
             if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                 this.drawLine(grid, this.lastCell, cell);
@@ -322,6 +337,7 @@ class PenTool extends BaseColorTool {
     }
 
     drawLine(grid, startCell, endCell) {
+        const currentLayer = grid.getCurrentLayer();
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
@@ -331,7 +347,7 @@ class PenTool extends BaseColorTool {
         let currentCell = {...startCell};
 
         while (true) {
-            grid.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
+            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {

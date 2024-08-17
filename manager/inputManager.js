@@ -27,22 +27,6 @@ class InputManager {
     }
 
     //一応paletteを扱う能力を持つ。
-    // getCoordinate(e, type, element) {
-    //     const rect = element.getBoundingClientRect();
-    //     const x = e.clientX - rect.left;
-    //     const y = e.clientY - rect.top;
-
-    //     switch (type) {
-    //         case 'grid':
-    //             const grid = GridManager.getInstance().getCurrentGrid();                
-    //             return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
-    //         case 'palette':
-    //             return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
-    //         default:
-    //             return { x, y };
-    //     }
-    // }
-
     getCoordinate(e, type, element) {
         const rect = element.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -54,7 +38,7 @@ class InputManager {
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
             case 'palette':
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
-            case 'canvas':
+            case 'raster':
                 return { x, y };
             case 'vector':
                 return { x, y };
@@ -62,23 +46,6 @@ class InputManager {
                 return { x, y };
         }
     }
-
-
-    // getTargetObject(targetId) {
-    //     const target = this.targetElements.get(targetId);
-    //     if (!target) return null;
-
-    //     //typeはinputmanager登録時に手で入力するもの
-    //     switch (target.type) {
-    //         case 'grid':
-    //             return GridManager.getInstance().getCurrentGrid();
-    //         case 'palette':
-    //             return PaletteManager.getInstance().getPalette(targetId);
-    //         default:
-    //             //例えばtargetIdがcanvas.idならelementはcanvasになる。
-    //             return target.element;
-    //     }
-    // }    
 
     getTargetObject(targetId) {
         const target = this.targetElements.get(targetId);
@@ -89,7 +56,7 @@ class InputManager {
                 return GridManager.getInstance().getCurrentGrid();
             case 'palette':
                 return PaletteManager.getInstance().getPalette(targetId);
-            case 'canvas':
+            case 'raster':
                 return target.element;
             case 'vector':
                 return VectorLayerManager.getInstance().getLayer(targetId);
@@ -102,9 +69,12 @@ class InputManager {
 
     //#region add/remove
 
-    addTargetElement(id, element, type) {
-        if (this.targetElements.has(id)) {
-            console.warn(`Element with id ${id} already exists in InputManager.`);
+    //domID : canvas.id
+    //domElement : canvas
+    //type : 'grid'
+    addTargetElement(domID, domElement, type) {
+        if (this.targetElements.has(domID)) {
+            console.warn(`Element with id ${domID} already exists in InputManager.`);
             return;
         }
 
@@ -115,8 +85,8 @@ class InputManager {
             modifiers: { ctrl: false, shift: false, alt: false }
         };
 
-        this.targetElements.set(id, { element, type, inputState });
-        this.setupElementEventListeners(id, element);
+        this.targetElements.set(domID, { element: domElement, type, inputState });
+        this.setupElementEventListeners(domID, domElement);
     }
 
     removeTargetElement(id) {
@@ -359,6 +329,10 @@ class InputManager {
         const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[fullAction]) {
+            
+            // console.log('dispatchToolAction');
+            // console.log(currentTool.actionMethods[fullAction]);
+
             currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetId), coordinate);
         }
     }
