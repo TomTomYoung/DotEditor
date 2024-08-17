@@ -189,31 +189,27 @@ class BaseColorTool extends BaseTool{
     }    
 
     putCurrentColor(e, grid, cellCoordinate){
-
-
-
-        const currentLayer = grid.getCurrentLayer();
-
-        console.log('putCurrentColor');
-        console.log(grid);
-        console.log(currentLayer);
-                
+        const currentLayer = grid.getCurrentLayer();                
         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
+        grid.draw();
     }
 
     putBlack(e, grid, cellCoordinate) {
         const currentLayer = grid.getCurrentLayer();
         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
+        grid.draw();
     }
 
     putWhite(e, grid, cellCoordinate) {
         const currentLayer = grid.getCurrentLayer();
         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
+        grid.draw();
     }
 
     putTransparent(e, grid, cellCoordinate) {
         const currentLayer = grid.getCurrentLayer();
         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
+        grid.draw();
     }
 
     pickColor(e, grid, cellCoordinate) {
@@ -324,6 +320,7 @@ class PenTool extends BaseColorTool {
         currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
         this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
         this.lastCell = cell; 
+        grid.draw();
     }
 
     penDraw(e, grid, cell) {
@@ -334,6 +331,7 @@ class PenTool extends BaseColorTool {
                 this.lastCell = cell;                
             }
         }
+        
     }
 
     drawLine(grid, startCell, endCell) {
@@ -348,6 +346,7 @@ class PenTool extends BaseColorTool {
 
         while (true) {
             currentLayer.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
+            grid.draw();
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
@@ -357,13 +356,14 @@ class PenTool extends BaseColorTool {
             if (e2 < dx) {
                 err += dx;
                 currentCell.row += sy;
-            }
+            }            
         }
     }
 
     penEnd(e, grid, cell) {
         this.isDrawing = false;
         this.lastCell = null;
+        grid.draw();
     }
 }
 

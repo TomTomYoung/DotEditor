@@ -101,14 +101,15 @@ class GridLayer extends BaseLayer{
 
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
-                const color = this.cells[row][col];                
+                const color = this.cells[row][col];                        
                 if (color.a > 0) {
                     ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                     ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
                 }
             }
-        }
+        }        
     }
+    
 
     clear() {
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
