@@ -1478,6 +1478,8 @@ class LayerManager {
     //     });
     // }
 
+    
+
     updateLayerList(grid) {
         const layerList = document.getElementById('layerList');
         layerList.innerHTML = '';
