@@ -384,6 +384,7 @@ class Grid {
         if (this.onGridLine) {
             this.drawGridLines();
         }
+        
 
         // Surface layer drawing
         this.surfaceLayer.draw(this.ctx, this);
