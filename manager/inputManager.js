@@ -34,7 +34,7 @@ class InputManager {
     
         switch (type) {
             case 'grid':
-                const grid = GridManager.getInstance().getCurrentGrid();                
+                const grid = LayerBoardManager.getInstance().getCurrentGrid();                
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
             case 'palette':
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
@@ -53,7 +53,7 @@ class InputManager {
     
         switch (target.type) {
             case 'grid':
-                return GridManager.getInstance().getCurrentGrid();
+                return LayerBoardManager.getInstance().getCurrentGrid();
             case 'palette':
                 return PaletteManager.getInstance().getPalette(targetId);
             case 'raster':
@@ -61,7 +61,7 @@ class InputManager {
             case 'vector':
                 return VectorLayerManager.getInstance().getLayer(targetId);
             case 'selection':
-                return SelectionManager.getInstance().getSelection(GridManager.getInstance().getCurrentGrid());
+                return SelectionManager.getInstance().getSelection(LayerBoardManager.getInstance().getCurrentGrid());
             default:
                 return target.element;
         }

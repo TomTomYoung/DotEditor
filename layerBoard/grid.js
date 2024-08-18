@@ -27,24 +27,47 @@ class LayerBoard {
         this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
         //#endregion DOM
-
-
-
     }
+
+    handleContextMenu(e) {
+        e.preventDefault();
+        return false;
+    }
+
+    draw(){}
+
+    resize(newWidth, newHeight) {
+        this.canvas.width = newWidth;
+        this.canvas.height = newHeight;
+        this.canvasContainer.style.width = newWidth + 'px';
+        this.canvasContainer.style.height = newHeight + 'px';
+    }
+
+    destroy() {
+
+        //inputmanagerやwindowにも補足される
+
+        this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
+        this.canvas.remove();
+        if (this.canvasContainer.parentNode) {
+            this.canvasContainer.parentNode.removeChild(this.canvasContainer);
+        }
+        this.ctx = null;
+        this.canvas = null;
+        this.canvasContainer = null;
+    }    
 
 }
 
-
-
-class Grid extends LayerBoard{
+class GridLayerBoard extends LayerBoard{
 
     static indexCount = 0;
     
     constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
 
-        this.indexId = `grid${Grid.indexCount}`;  
-        Grid.indexCount++;
+        this.indexId = `grid${GridLayerBoard.indexCount}`;  
+        GridLayerBoard.indexCount++;
 
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
@@ -476,10 +499,7 @@ class Grid extends LayerBoard{
         //this.draw();
     }
 
-    handleContextMenu(e) {
-        e.preventDefault();
-        return false;
-    }
+
 
     resize(newRowCount, newColCount, newWidth, newHeight) {        
         const oldLayers = this.layers;
@@ -543,213 +563,281 @@ class Grid extends LayerBoard{
     }
 }//Grid
 
+class PaletteLayerBoard extends LayerBoard {
+    constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = 'palette_' + this.id;
+        this.identifier = 'palette';
 
-function handleTargetChange(e) {
-    const gridManager = GridManager.getInstance();
-    GridManager.updateDOM(gridManager.getCurrentGrid());
-    updateCommonControlsUI();
-}
+        this.rowCount = rowCount;
+        this.colCount = colCount;
+        this._cellWidth = canvasWidth / this.colCount;
+        this._cellHeight = canvasHeight / this.rowCount;
 
-function handleNewGrid() {
+        this.colors = Array(rowCount * colCount).fill(new Color(255, 255, 255, 255));
 
-    const canvasWidth = parseInt(document.getElementById('newGridCanvasWidth').value, 10);
-    const canvasHeight = parseInt(document.getElementById('newGridCanvasHeight').value, 10);
-    const rowCount = parseInt(document.getElementById('newGridRowCount').value, 10);
-    const colCount = parseInt(document.getElementById('newGridColCount').value, 10);
-
-    if (isNaN(canvasWidth) || isNaN(canvasHeight) || isNaN(rowCount) || isNaN(colCount)) {
-        alert('Please enter valid numbers for all fields.');
-        return;
+        this.layerManager.createGridLayer(this, rowCount, colCount, "Palette Layer");
     }
 
-    const gridManager = GridManager.getInstance();
-    const {grid: newGrid, window: newWindow} = gridManager.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
-    newGrid.draw();
-    GridManager.updateDOM(newGrid);
-}
-
-// function handleDeleteGrid() {
-//     const gridManager = GridManager.getInstance();
-//     const currentGridId = gridManager.getCurrentGrid().id;
-//     if (currentGridId && confirm('Are you sure you want to delete this grid?')) {
-//         gridManager.removeGrid(currentGridId);
-//         if (gridManager.getAllGridIds().length > 0) {
-//             const newCurrentGridId = gridManager.getAllGridIds()[0];
-//             gridManager.setCurrentGrid(newCurrentGridId);
-//             GridManager.updateDOM(gridManager.getCurrentGrid());
-//         } else {
-//             GridManager.updateDOM(gridManager.getCurrentGrid());
-//         }
-//     }
-// }
-
-function handleDeleteGrid() {
-    const gridManager = GridManager.getInstance();
-    const currentGrid = gridManager.getCurrentGrid();
-    
-    if (!currentGrid) {
-        console.warn('No current grid to delete.');
-        return;
+    setColor(index, color) {
+        if (index >= 0 && index < this.colors.length) {
+            this.colors[index] = color;
+            this.draw();
+        }
     }
 
-    const currentGridId = currentGrid.id;
+    getColor(index) {
+        if (index >= 0 && index < this.colors.length) {
+            return this.colors[index];
+        }
+        return null;
+    }
 
-    if (confirm('Are you sure you want to delete this grid?')) {
-        // グリッドとそのウィンドウを破棄
-        gridManager.destroyGridAndWindow(currentGridId);
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let i = 0; i < this.colors.length; i++) {
+            const row = Math.floor(i / this.colCount);
+            const col = i % this.colCount;
+            const color = this.colors[i];
+            this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+            this.ctx.fillRect(col * this._cellWidth, row * this._cellHeight, this._cellWidth, this._cellHeight);
+        }
+    }
+}
 
-        const remainingGridIds = gridManager.getAllGridIds();
-        if (remainingGridIds.length > 0) {
-            // 残りのグリッドの中から新しい現在のグリッドを設定
-            const newCurrentGridId = remainingGridIds[0];
-            gridManager.setCurrentGrid(newCurrentGridId);
-            //updateDOMForGrid(gridManager.getCurrentGrid());
+class AnimationLayerBoard extends LayerBoard {
+    constructor(frameCount, canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = 'animation_' + this.id;
+        this.identifier = 'animation';
+
+        this.frameCount = frameCount;
+        this.currentFrame = 0;
+        this.frames = Array(frameCount).fill().map(() => new GridLayer(canvasWidth, canvasHeight, 1, 1, "Frame Layer"));
+        this.isPlaying = false;
+        this.fps = 24;
+
+        this.layerManager.createGridLayer(this, 1, 1, "Animation Layer");
+    }
+
+    addFrame(index) {
+        const newFrame = new GridLayer(this.canvas.width, this.canvas.height, 1, 1, `Frame ${this.frames.length}`);
+        if (index !== undefined && index >= 0 && index <= this.frames.length) {
+            this.frames.splice(index, 0, newFrame);
         } else {
-            // グリッドが残っていない場合、UIをクリア
-            //clearGridUI();
+            this.frames.push(newFrame);
         }
+        this.frameCount = this.frames.length;
+    }
 
-        // グリッド一覧の更新など、必要に応じて追加の UI 更新を行う
-        //updateGridList();
-        GridManager.updateDOM(gridManager.getCurrentGrid());
+    removeFrame(index) {
+        if (index >= 0 && index < this.frames.length) {
+            this.frames.splice(index, 1);
+            this.frameCount = this.frames.length;
+        }
+    }
+
+    play() {
+        if (!this.isPlaying) {
+            this.isPlaying = true;
+            this.animate();
+        }
+    }
+
+    stop() {
+        this.isPlaying = false;
+    }
+
+    animate() {
+        if (this.isPlaying) {
+            this.draw();
+            this.currentFrame = (this.currentFrame + 1) % this.frameCount;
+            setTimeout(() => this.animate(), 1000 / this.fps);
+        }
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        const currentFrameLayer = this.frames[this.currentFrame];
+        currentFrameLayer.draw(this.ctx, this);
     }
 }
 
-function handleUpdateGridCountSize() {
-    const newRows = parseInt(document.getElementById('rowInput').value);
-    const newCols = parseInt(document.getElementById('colInput').value);
+class RasterLayerBoard extends LayerBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = 'raster_' + this.id;
+        this.identifier = 'raster';
 
-    if (newRows > 0 && newCols > 0) {
-        const currentGrid = GridManager.getInstance().getCurrentGrid();
-        currentGrid.resize(newRows, newCols, currentGrid.width, currentGrid.height);
-    } else {
-        alert("Invalid grid size. Please enter positive numbers.");
+        this.layerManager.createGridLayer(this, 1, 1, "Raster Layer");
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.layerManager.drawLayers(this, this.ctx);
+    }
+
+    applyFilter(filterFunction) {
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        filterFunction(imageData);
+        this.ctx.putImageData(imageData, 0, 0);
     }
 }
 
-function handleUpdateGridSize() {
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
+class VectorLayerBoard extends LayerBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = 'vector_' + this.id;
+        this.identifier = 'vector';
 
-    let newWidth = parseInt(document.getElementById('gridWidth').value);
-    let newHeight = parseInt(document.getElementById('gridHeight').value);
-    const rowCount = currentGrid.rowCount;
-    const colCount = currentGrid.colCount;
-
-    let cellWidth, cellHeight;
-
-    if (currentGrid.isSquareCell) {
-        // 正方形のセルを維持
-        const cellSize = Math.min(newWidth / colCount, newHeight / rowCount);
-        cellWidth = cellHeight = cellSize;
-        newWidth = cellSize * colCount;
-        newHeight = cellSize * rowCount;
-    } else {
-        cellWidth = newWidth / colCount;
-        cellHeight = newHeight / rowCount;
+        this.shapes = [];
+        this.layerManager.createGridLayer(this, 1, 1, "Vector Layer");
     }
 
-    currentGrid.resize(rowCount, colCount, newWidth, newHeight);
-
-    // 更新された値を入力フィールドに反映
-    updateGridSizeInputs(currentGrid);
-}
-
-function handleUpdateCellSize() {
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
-
-    let cellWidth = parseFloat(document.getElementById('cellWidth').value);
-    let cellHeight = parseFloat(document.getElementById('cellHeight').value);
-    const rowCount = currentGrid.rowCount;
-    const colCount = currentGrid.colCount;
-
-    if (currentGrid.isSquareCell) {
-        // セルを正方形に保つ
-        const cellSize = Math.min(cellWidth, cellHeight);
-        cellWidth = cellHeight = cellSize;
+    addShape(shape) {
+        this.shapes.push(shape);
+        this.draw();
     }
 
-    const width = cellWidth * colCount;
-    const height = cellHeight * rowCount;
+    removeShape(index) {
+        if (index >= 0 && index < this.shapes.length) {
+            this.shapes.splice(index, 1);
+            this.draw();
+        }
+    }
 
-    currentGrid.resize(rowCount, colCount, width, height);
-
-    // 更新された値を入力フィールドに反映
-    updateGridSizeInputs(currentGrid);
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.shapes.forEach(shape => shape.draw(this.ctx));
+    }
 }
 
-function toggleGridLines() {
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
-    const showGridLines = document.getElementById('showGridLines').checked;
+class ThreeDLayerBoard extends LayerBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = '3d_' + this.id;
+        this.identifier = '3d';
 
-    currentGrid.onGridLine = showGridLines;
-    currentGrid.draw();
-}
+        // Three.jsのセットアップ
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(75, canvasWidth / canvasHeight, 0.1, 1000);
+        
+        // オフスクリーンレンダリング用のWebGLRenderer
+        this.renderer = new THREE.WebGLRenderer({ antialias: true });
+        this.renderer.setSize(canvasWidth, canvasHeight);
 
-function updateGridLineOpacity() {
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
-    const opacity = parseFloat(document.getElementById('gridLineOpacity').value);
+        this.objects = [];
 
-    currentGrid.lineColor = `rgba(0, 0, 0, ${opacity})`;
-    currentGrid.draw();
-}
+        this.camera.position.z = 5;
 
-function handleAddRowCol() {
-    const count = parseInt(document.getElementById('addCount').value) || 1;
-    const addTop = document.getElementById('addTop').checked;
-    const addBottom = document.getElementById('addBottom').checked;
-    const addLeft = document.getElementById('addLeft').checked;
-    const addRight = document.getElementById('addRight').checked;
+        // アニメーションループ
+        this.animationId = null;
+    }
 
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
+    addObject(object) {
+        this.scene.add(object);
+        this.objects.push(object);
+    }
 
-    let newRowCount = currentGrid.rowCount;
-    let newColCount = currentGrid.colCount;
+    removeObject(object) {
+        const index = this.objects.indexOf(object);
+        if (index !== -1) {
+            this.scene.remove(object);
+            this.objects.splice(index, 1);
+        }
+    }
 
-    if (addTop || addBottom) newRowCount += count;
-    if (addLeft || addRight) newColCount += count;
+    draw() {
+        // Three.jsのシーンをレンダリング
+        this.renderer.render(this.scene, this.camera);
 
-    const rowOffset = addTop ? count : 0;
-    const colOffset = addLeft ? count : 0;
+        // レンダリング結果を2Dキャンバスにコピー
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.drawImage(this.renderer.domElement, 0, 0);
+    }
 
-    currentGrid.resize(newRowCount, newColCount, currentGrid.width, currentGrid.height);
-
-    //セルの内容を新しい位置に移動
-    for (let layerIndex = currentGrid.layers.length - 1; layerIndex >= 0; layerIndex--) {
-        for (let row = currentGrid.rowCount - 1; row >= 0; row--) {
-            for (let col = currentGrid.colCount - 1; col >= 0; col--) {
-                const oldRow = row - rowOffset;
-                const oldCol = col - colOffset;
-                if (oldRow >= 0 && oldRow < currentGrid.rowCount - count &&
-                    oldCol >= 0 && oldCol < currentGrid.colCount - count) {
-                    currentGrid.getLayer(layerIndex).cells[row][col] = currentGrid.getLayer(layerIndex).cells[oldRow][oldCol];
-                } else {
-                    currentGrid.getLayer(layerIndex).cells[row][col] = new Color(255, 255, 255, 0);
+    startAnimation() {
+        const animate = () => {
+            this.animationId = requestAnimationFrame(animate);
+            this.objects.forEach(object => {
+                if (object.update) {
+                    object.update();
                 }
-            }
+            });
+            this.draw();
+        };
+        animate();
+    }
+
+    stopAnimation() {
+        if (this.animationId !== null) {
+            cancelAnimationFrame(this.animationId);
+            this.animationId = null;
         }
     }
 
-    currentGrid.draw();
-    this.layerManager.updateLayerList(currentGrid);
-    //currentGrid.layerManager.updateLayerList();
-    currentGrid.updateGridOutput();
-    updateGridSizeInputs(currentGrid);
-}
-
-function handleAnchorResizeGrid() {
-    const newRowCount = parseInt(document.getElementById('rowInput').value);
-    const newColCount = parseInt(document.getElementById('colInput').value);
-
-    const currentGrid = GridManager.getInstance().getCurrentGrid();
-
-    if (newRowCount <= 0 || newColCount <= 0) {
-        alert("無効なグリッドサイズです。正の数を入力してください。");
-        return;
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.camera.aspect = newWidth / newHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(newWidth, newHeight);
     }
 
-    const anchor = document.querySelector('#anchorResizeControls .direction-selector input:checked').id.replace('resize', '').toLowerCase();
+    destroy() {
+        this.stopAnimation();
+        super.destroy();
+        this.objects.forEach(object => {
+            if (object.geometry) object.geometry.dispose();
+            if (object.material) object.material.dispose();
+        });
+        this.scene.dispose();
+        this.renderer.dispose();
+    }
 
-    currentGrid.anchorResize(newRowCount, newColCount, currentGrid.width, currentGrid.height, anchor);
+    // カメラ制御メソッド
+    setCameraPosition(x, y, z) {
+        this.camera.position.set(x, y, z);
+    }
+
+    setCameraLookAt(x, y, z) {
+        this.camera.lookAt(new THREE.Vector3(x, y, z));
+    }
+
+    // ライティング制御メソッド
+    addLight(light) {
+        this.scene.add(light);
+    }
+
+    removeLight(light) {
+        this.scene.remove(light);
+    }
 }
 
 
+
+
+class LayerBoardUtilities {
+    static applyRasterFilter(layerBoard, filterFunction) {
+        if (layerBoard instanceof RasterLayerBoard) {
+            layerBoard.applyFilter(filterFunction);
+        } else {
+            console.warn('ApplyFilter is only applicable to RasterLayerBoard');
+        }
+    }
+
+    static addVectorShape(layerBoard, shape) {
+        if (layerBoard instanceof VectorLayerBoard) {
+            layerBoard.addShape(shape);
+        } else {
+            console.warn('AddShape is only applicable to VectorLayerBoard');
+        }
+    }
+
+    static add3DObject(layerBoard, object) {
+        if (layerBoard instanceof ThreeDLayerBoard) {
+            layerBoard.addObject(object);
+        } else {
+            console.warn('AddObject is only applicable to ThreeDLayerBoard');
+        }
+    }
+}

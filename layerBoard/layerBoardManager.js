@@ -1,29 +1,137 @@
-class GridManager {
+class LayerBoardManager {
     constructor() {
-        if (GridManager.instance) {
-            return GridManager.instance;
+        if (LayerBoardManager.instance) {
+            return LayerBoardManager.instance;
         }
-        GridManager.instance = this;
+        LayerBoardManager.instance = this;
         this.grids = new Map();
         this.windows = new Map(); // グリッドIDとウィンドウのマッピングを保持
-        this.currentGridId = null;
+        this.currentLayerBoardId = null;
     }
 
     static getInstance() {
-        if (!GridManager.instance) {
-            GridManager.instance = new GridManager();
+        if (!LayerBoardManager.instance) {
+            LayerBoardManager.instance = new LayerBoardManager();
         }
-        return GridManager.instance;
+        return LayerBoardManager.instance;
     }
 
+    createLayerBoard(type, ...args) {
+        const layerBoard = this.newBoard(type, ...args);
+        this.layerBoards.set(layerBoard.id, layerBoard);
+        if (!this.currentLayerBoardId) {
+            this.currentLayerBoardId = layerBoard.id;
+        }
+        return layerBoard;
+    }
+
+    newBoard(type, ...args) {
+        switch (type) {
+            case 'grid':
+                return new GridLayerBoard(...args);
+            case 'palette':
+                return new PaletteLayerBoard(...args);
+            case 'animation':
+                return new AnimationLayerBoard(...args);
+            case 'raster':
+                return new RasterLayerBoard(...args);
+            case 'vector':
+                return new VectorLayerBoard(...args);
+            case '3d':
+                return new ThreeDLayerBoard(...args);
+            default:
+                throw new Error('Unknown LayerBoard type');
+        }
+    }
+
+    createLayerBoardWithWindow(type, x, y, ...args) {
+        const layerBoard = this.createLayerBoard(type, ...args);
+        InputManager.getInstance().addTargetElement(layerBoard.canvas.id, layerBoard.canvas, type);
+        layerBoard.updateOutput();
+        const window = GUIManager.getInstance().createWindowForElement(layerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, layerBoard.canvas.width, layerBoard.canvas.height);
+        
+        layerBoard.canvas.addEventListener('mousedown', () => this.setCurrentLayerBoard(layerBoard.id));
+        window.element.addEventListener('mousedown', () => this.setCurrentLayerBoard(layerBoard.id));
+        this.windows.set(layerBoard.id, window);
+        return { layerBoard, window };
+    }
+
+    destroyLayerBoardAndWindow(id) {
+        const layerBoard = this.getLayerBoard(id);
+        const window = this.windows.get(id);
+
+        if (!layerBoard) {
+            console.warn(`LayerBoard with id ${id} does not exist.`);
+            return false;
+        }
+
+        layerBoard.destroy();
+
+        if (window) {
+            const guiManager = GUIManager.getInstance();
+            guiManager.removeWindow(id);
+            this.windows.delete(id);
+        }
+
+        this.layerBoards.delete(id);
+
+        if (this.currentLayerBoardId === id) {
+            const remainingLayerBoards = Array.from(this.layerBoards.keys());
+            if (remainingLayerBoards.length > 0) {
+                this.setCurrentLayerBoard(remainingLayerBoards[0]);
+            } else {
+                this.currentLayerBoardId = null;
+            }
+        }
+
+        return true;
+    }
+
+    getLayerBoard(id) {
+        return this.layerBoards.get(id);
+    }
+
+    getCurrentLayerBoard() {
+        return this.layerBoards.get(this.currentLayerBoardId);
+    }
+
+    setCurrentLayerBoard(id) {
+        if (!this.layerBoards.has(id)) {
+            console.warn(`LayerBoard with id ${id} does not exist.`);
+            return false;
+        }
+        this.currentLayerBoardId = id;
+        return true;
+    }
+
+    getAllLayerBoardIds() {
+        return Array.from(this.layerBoards.keys());
+    }
+
+    updateAllLayerBoardsOutput() {
+        this.layerBoards.forEach(layerBoard => layerBoard.updateOutput());
+    }
+
+    drawAllLayerBoards() {
+        this.layerBoards.forEach(layerBoard => layerBoard.draw());
+    }
+
+
+
+    // createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {
+    //     const grid = this.createLayerBoard('grid', rowCount, colCount, canvasWidth, canvasHeight, id);
+    //     return grid;
+    // }
+
+
     createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
-        const grid = new Grid(rowCount, colCount, canvasWidth, canvasHeight, id);
+        const grid = new GridLayerBoard(rowCount, colCount, canvasWidth, canvasHeight, id);
         // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
         // grid.canvas.id = 'canvas_'+grid.id;
 
         this.grids.set(grid.id, grid);
-        if (!this.currentGridId) {
-            this.currentGridId = grid.id;
+        if (!this.currentLayerBoardId) {
+            this.currentLayerBoardId = grid.id;
         }
         return grid;
     }
@@ -41,6 +149,9 @@ class GridManager {
         this.windows.set(id, window); // ウィンドウをマッピングに追加
         return {grid, window};
     }     
+
+
+
 
     destroyGridAndWindow(id) {
         const grid = this.getGrid(id);
@@ -61,20 +172,20 @@ class GridManager {
             this.windows.delete(id);
         }
 
-        // GridManagerからグリッドを削除
+        // LayerBoradManagerからグリッドを削除
         this.removeGrid(id);
 
         // 現在のグリッドが削除された場合、別のグリッドを現在のグリッドとして設定
-        if (this.currentGridId === id) {
+        if (this.currentLayerBoardId === id) {
             const remainingGrids = Array.from(this.grids.keys());
             if (remainingGrids.length > 0) {
                 this.setCurrentGrid(remainingGrids[0]);
             } else {
-                this.currentGridId = null;
+                this.currentLayerBoardId = null;
             }
         }
 
-        console.log(`Grid and Window ${id} have been destroyed and removed from GridManager.`);
+        console.log(`Grid and Window ${id} have been destroyed and removed from LayerBoardManager.`);
         return true;
     }
 
@@ -84,8 +195,8 @@ class GridManager {
             return false;
         }
         this.grids.delete(id);
-        if (this.currentGridId === id) {
-            this.currentGridId = this.grids.size > 0 ? this.grids.keys().next().value : null;
+        if (this.currentLayerBoardId === id) {
+            this.currentLayerBoardId = this.grids.size > 0 ? this.grids.keys().next().value : null;
         }
         return true;
     }
@@ -95,11 +206,11 @@ class GridManager {
     }
 
     get currentGrid(){
-        return this.grids.get(this.currentGridId);
+        return this.grids.get(this.currentLayerBoardId);
     }
 
     getCurrentGrid() {
-        return this.grids.get(this.currentGridId);
+        return this.grids.get(this.currentLayerBoardId);
     }
 
     setCurrentGrid(id) {
@@ -107,7 +218,7 @@ class GridManager {
             console.warn(`Grid with id ${id} does not exist.`);
             return false;
         }
-        this.currentGridId = id;
+        this.currentLayerBoardId = id;
         return true;
     }
 
@@ -220,35 +331,11 @@ class GridManager {
 
 
 
-    // clearGridControlsUI() {
-    //     document.getElementById('gridWidth').value = '';
-    //     document.getElementById('gridHeight').value = '';
-    //     document.getElementById('rowInput').value = '';
-    //     document.getElementById('colInput').value = '';
-    //     document.getElementById('cellWidth').value = '';
-    //     document.getElementById('cellHeight').value = '';
-    //     document.getElementById('showGridLines').checked = false;
-    //     document.getElementById('gridLineOpacity').value = '1';
-    //     document.getElementById('isSquareCell').checked = true;
-    // }    
-
-    // updateGridControlsUI(grid) {
-    //     if (!grid) return;
-    //     document.getElementById('gridWidth').value = grid.width;
-    //     document.getElementById('gridHeight').value = grid.height;
-    //     document.getElementById('rowInput').value = grid.rowCount;
-    //     document.getElementById('colInput').value = grid.colCount;
-    //     document.getElementById('cellWidth').value = grid.cellWidth.toFixed(2);
-    //     document.getElementById('cellHeight').value = grid.cellHeight.toFixed(2);
-    //     document.getElementById('showGridLines').checked = grid.onGridLine;
-    //     document.getElementById('gridLineOpacity').value = parseFloat(grid.gridLineColor.split(',')[3]);
-    //     document.getElementById('isSquareCell').checked = grid.isSquareCell;
-    // }
 
 
     static updateDOM(grid){
-        GridManager.updateGridSizeInputs(grid);
-        GridManager.updateGridSelector();
+        LayerBoardManager.updateGridSizeInputs(grid);
+        LayerBoardManager.updateGridSelector();
     }
     
     static updateGridSizeInputs(grid) {
@@ -264,9 +351,8 @@ class GridManager {
         const gridSelector = document.getElementById('gridSelector')
         gridSelector.innerHTML = '';
         
-        // GridManagerからすべてのグリッドIDを取得
-        const gridManager = GridManager.getInstance();
-        const gridIds = gridManager.getAllGridIds();
+        // LayerBoardridManager = LayerBoardManager.getInstance();
+        const gridIds = layerBoardManager.getAllGridIds();
 
         // グリッドの選択肢を生成
         gridIds.forEach(id => {
@@ -277,7 +363,7 @@ class GridManager {
         });
 
         // 現在のグリッドを選択状態にする
-        const currentGridId = gridManager.getCurrentGrid().id;
+        const currentGridId = layerBoardManager.getCurrentGrid().id;
         gridSelector.value = currentGridId;
     }
 

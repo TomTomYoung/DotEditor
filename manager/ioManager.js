@@ -501,17 +501,9 @@ class ExtractFunctions{
 
 document.getElementById('exportBtn').addEventListener('click', () => {
     
-    
     // グリッドセレクターから選択されたグリッドを取得
-    const gridManager = GridManager.getInstance();
-    // const selectedGridId = document.getElementById('gridSelector').value;
-    // const selectedGrid = gridManager.getGrid(selectedGridId);     
-
-    const dataURL = IOManager.getInstance().exportAsImage(gridManager.currentGrid, gridManager.currentGrid.cellWidth);
-
-    //const dataURL = gridManager.currentGrid.export(gridManager.currentGrid.cellWidth);
-    //window.open(dataURL);
-
+    const layerBoardManager = LayerBoardManager.getInstance();
+    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentGrid, layerBoardManager.currentGrid.cellWidth);
     const link = document.createElement('a');
     link.href = dataURL;
     link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
@@ -523,15 +515,8 @@ document.getElementById('exportBtn').addEventListener('click', () => {
 document.getElementById('exportPixelBtn').addEventListener('click', () => {
     
     // グリッドセレクターから選択されたグリッドを取得
-    const gridManager = GridManager.getInstance();
-    // const selectedGridId = document.getElementById('gridSelector').value;
-    // const selectedGrid = gridManager.getGrid(selectedGridId);        
-    
-    const dataURL = IOManager.getInstance().exportAsImage(gridManager.currentGrid, 1);
-
-    //const dataURL = gridManager.currentGrid.export(1);
-    //window.open(dataURL);
-
+    const layerBoardManager = LayerBoardManager.getInstance();
+    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentGrid, 1);
     const link = document.createElement('a');
     link.href = dataURL;
     link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
@@ -598,9 +583,9 @@ function processInstant(img) {
     const ctx = canvas.getContext('2d');
 
     // グリッドセレクターから選択されたグリッドを取得
-    const gridManager = GridManager.getInstance();
+    const layerBoardManager = LayerBoardManager.getInstance();
     const selectedGridId = document.getElementById('gridSelector').value;
-    const selectedGrid = gridManager.getGrid(selectedGridId);
+    const selectedGrid = layerBoardManager.getGrid(selectedGridId);
 
     //セレクタがパレット選んでてもGridの選択は外れてないという考えか
     if (!selectedGrid) {
@@ -815,8 +800,8 @@ class ImageProcessor {
     }
 
     static applyToGrid(mode, colors, width, height) {
-        const gridManager = GridManager.getInstance();
-        const selectedGrid = gridManager.getCurrentGrid();
+        const layerBoardManager = LayerBoardManager.getInstance();
+        const selectedGrid = layerBoardManager.getCurrentGrid();
 
         if (mode === 'Current') {
             selectedGrid.applyColorsFromImg(colors, width, height);
@@ -905,8 +890,8 @@ function getTargetDimensions(target, mode) {
 
     if (useExistingSize) {
         if (target === 'layer') {
-            const gridManager = GridManager.getInstance();
-            const selectedGrid = gridManager.getCurrentGrid();
+            const layerBoardManager = LayerBoardManager.getInstance();
+            const selectedGrid = layerBoardManager.getCurrentGrid();
             return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
         } else if (target === 'palette') {
             const currentPalette = PaletteManager.getInstance().getCurrentPalette();
