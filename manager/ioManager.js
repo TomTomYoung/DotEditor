@@ -122,7 +122,7 @@ class IOManager {
         const layerManager = LayerManager.getInstance();
         layerManager.clearLayers(grid);
         data.forEach(layerData => {
-            const layer = layerManager.createGridLayer(grid, layerData.cells.length, layerData.cells[0].length, layerData.name).newLayer;
+            const layer = layerManager.layerFactory.createGridLayer(grid, layerData.cells.length, layerData.cells[0].length, layerData.name).newLayer;
             layer.visible = layerData.visible;
             layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
                 colorData.r,

@@ -21,7 +21,7 @@ function handleNewGrid() {
     }
 
     const layerBoardManager = LayerBoardManager.getInstance();
-    const {grid: newGrid, window: newWindow} = layerBoardManager.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
+    const {grid: newGrid, window: newWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
     newGrid.draw();
     LayerBoardManager.updateDOM(newGrid);
 }

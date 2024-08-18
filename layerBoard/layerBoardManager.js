@@ -16,6 +16,10 @@ class LayerBoardManager {
         return LayerBoardManager.instance;
     }
 
+    get layerBoardFactory(){
+        return new LayerBoardFactory(this);
+    }
+
     createLayerBoard(type, ...args) {
         const layerBoard = this.newBoard(type, ...args);
         this.layerBoards.set(layerBoard.id, layerBoard);
@@ -118,13 +122,22 @@ class LayerBoardManager {
 
 
 
-    createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {
-        const grid = this.createLayerBoard('grid', rowCount, colCount, canvasWidth, canvasHeight, id);
-        return grid;
-    }
+    // createGrid(canvasWidth, canvasHeight, rowCount, colCount, id) {
+    //     const grid = this.createLayerBoard('grid', canvasWidth, canvasHeight, rowCount, colCount, id);
+    //     return grid;
+    // }
+
+    // createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {
+    //     const { layerBoard: grid, window } = this.createLayerBoardWithWindow('grid', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
+        
+    //     // グリッド特有の追加処理があればここで行う
+    //     grid.updateGridOutput();
+
+    //     return { grid, window };
+    // }
 
     // createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
-    //     const grid = new GridLayerBoard(rowCount, colCount, canvasWidth, canvasHeight, id);
+    //     const grid = new GridLayerBoard(canvasWidth, canvasHeight, rowCount, colCount, id);
     //     // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
     //     // grid.canvas.id = 'canvas_'+grid.id;
 
@@ -135,19 +148,19 @@ class LayerBoardManager {
     //     return grid;
     // }
 
-    createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
-        const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
-        InputManager.getInstance().addTargetElement(grid.canvas.id, grid.canvas, 'grid');
-        grid.updateGridOutput();
-        const window = GUIManager.getInstance().createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
+    // createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
+    //     const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
+    //     InputManager.getInstance().addTargetElement(grid.canvas.id, grid.canvas, 'grid');
+    //     grid.updateGridOutput();
+    //     const window = GUIManager.getInstance().createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
         
-        // グリッドのキャンバスにイベントリスナーを追加
-        grid.canvas.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
-        // ウィンドウ要素にイベントリスナーを追加
-        window.element.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
-        this.windows.set(id, window); // ウィンドウをマッピングに追加
-        return {grid, window};
-    }     
+    //     // グリッドのキャンバスにイベントリスナーを追加
+    //     grid.canvas.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
+    //     // ウィンドウ要素にイベントリスナーを追加
+    //     window.element.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
+    //     this.windows.set(id, window); // ウィンドウをマッピングに追加
+    //     return {grid, window};
+    // }     
 
 
 
@@ -252,7 +265,7 @@ class LayerBoardManager {
             console.warn(`Source grid with id ${sourceId} does not exist.`);
             return false;
         }
-        const targetGrid = this.createGrid(targetId, sourceGrid.rowCount, sourceGrid.colCount, sourceGrid.width, sourceGrid.height);
+        const targetGrid = this.layerBoardFactory.createGrid(targetId, sourceGrid.rowCount, sourceGrid.colCount, sourceGrid.width, sourceGrid.height);
         
         // Copy layers
         sourceGrid.layers.forEach(layer => {
@@ -314,7 +327,7 @@ class LayerBoardManager {
         const importData = JSON.parse(jsonData);
         Object.entries(importData).forEach(([id, gridData]) => {
             const gridObject = JSON.parse(gridData);
-            const grid = this.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
+            const grid = this.layerBoardFactory.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
             IOManager.getInstance().importFromJson(grid, gridData);
         });
     }

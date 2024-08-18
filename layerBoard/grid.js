@@ -10,6 +10,9 @@ class LayerBoard {
 
         this.id = id || `layerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+        this.toolManager = ToolManager.getInstance();
+        this.layerManager = LayerManager.getInstance();
+
         //#region CanvasおよびDOMをもつ
 
         this.canvas = document.createElement('canvas');
@@ -57,13 +60,18 @@ class LayerBoard {
         this.canvasContainer = null;
     }    
 
+
+    //LayerBoardを捕捉してるDOMとかの更新
+    updateOutput(){
+
+    }
 }
 
 class GridLayerBoard extends LayerBoard{
 
     static indexCount = 0;
     
-    constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
+    constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
 
         this.indexId = `grid${GridLayerBoard.indexCount}`;  
@@ -78,9 +86,8 @@ class GridLayerBoard extends LayerBoard{
 
         //#region Manager
 
-        this.toolManager = ToolManager.getInstance();
-
-        this.layerManager = LayerManager.getInstance();
+        // this.toolManager = ToolManager.getInstance();
+        // this.layerManager = LayerManager.getInstance();
 
 
 
@@ -138,7 +145,8 @@ class GridLayerBoard extends LayerBoard{
 
         
         //this.layerManager = new LayerManager(this);
-        this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
+        //this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
+        this.layerManager.layerFactory.createGridLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridLayer(this.width, this.height, rowCount, colCount, "Surface Layer");
 
@@ -267,14 +275,14 @@ class GridLayerBoard extends LayerBoard{
     //#region add / insert/ remove
 
     addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.createGridLayer(this, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridLayer(this, this.rowCount, this.colCount, name);
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
     }
 
     insertLayer(index, name = "") {
-        const { newLayer, newLayerId } = this.layerManager.createGridLayerAt(this, index, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridLayerAt(this, index, this.rowCount, this.colCount, name);
         this.draw();
         return { newLayer, newLayerId };
     }
@@ -528,7 +536,7 @@ class GridLayerBoard extends LayerBoard{
         const minColCount = Math.min(oldColCount, newColCount);
 
         oldLayers.forEach(oldLayer => {
-            const {newLayer, newLayerId} = this.layerManager.createGridLayer(this, newRowCount, newColCount, oldLayer.name);
+            const {newLayer, newLayerId} = this.layerManager.layerFactory.createGridLayer(this, newRowCount, newColCount, oldLayer.name);
             newLayer.blendMode = oldLayer.blendMode;
             newLayer.visible = oldLayer.visible;
 
@@ -548,6 +556,10 @@ class GridLayerBoard extends LayerBoard{
 
         this.draw();
         this.layerManager.updateLayerList(this);
+        this.updateGridOutput();
+    }
+
+    updateOutput(){
         this.updateGridOutput();
     }
 
@@ -576,7 +588,7 @@ class PaletteLayerBoard extends LayerBoard {
 
         this.colors = Array(rowCount * colCount).fill(new Color(255, 255, 255, 255));
 
-        this.layerManager.createGridLayer(this, rowCount, colCount, "Palette Layer");
+        this.layerManager.layerFactory.createGridLayer(this, rowCount, colCount, "Palette Layer");
     }
 
     setColor(index, color) {
@@ -617,7 +629,7 @@ class AnimationLayerBoard extends LayerBoard {
         this.isPlaying = false;
         this.fps = 24;
 
-        this.layerManager.createGridLayer(this, 1, 1, "Animation Layer");
+        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Animation Layer");
     }
 
     addFrame(index) {
@@ -669,7 +681,7 @@ class RasterLayerBoard extends LayerBoard {
         this.id = 'raster_' + this.id;
         this.identifier = 'raster';
 
-        this.layerManager.createGridLayer(this, 1, 1, "Raster Layer");
+        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Raster Layer");
     }
 
     draw() {
@@ -691,7 +703,7 @@ class VectorLayerBoard extends LayerBoard {
         this.identifier = 'vector';
 
         this.shapes = [];
-        this.layerManager.createGridLayer(this, 1, 1, "Vector Layer");
+        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Vector Layer");
     }
 
     addShape(shape) {

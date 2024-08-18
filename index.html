@@ -119,8 +119,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('tool/toolFunctions.js');    
         await loadScript('tool/toolManager.js');
 
-        await loadScript('layer/layer.js');
+        await loadScript('layer/layer.js');        
         await loadScript('layer/layerManager.js');
+        await loadScript('layer/layerFactory.js');
 
         await loadScript('palette/palette.js');
         await loadScript('palette/paletteManager.js');
@@ -135,12 +136,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('layerBoard/grid.js');
         await loadScript('layerBoard/layerBoardManager.js');
         await loadScript('layerBoard/layerBoardHandler.js');
-
+        await loadScript('layerBoard/layerBoardFactory.js');
          
-
-
-
-
         
         await loadScript('blendMode.js');
         await loadScript('handler.js');
@@ -176,7 +173,7 @@ function init(){
     windowManager = WindowManager.getInstance();    
     inputManager = InputManager.getInstance();
     toolManager = ToolManager.getInstance();
-    layerBoardManager = LayerBoardManager.getInstance();
+    layerBoardManager = LayerBoardManager.getInstance();    
     paletteManager = PaletteManager.getInstance();
 
     viewManager = ViewManager.getInstance();
@@ -189,7 +186,7 @@ function init(){
     const colCount = 20;
 
 
-    const  {grid: initialGrid, window: gridWindow} = layerBoardManager.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
+    const  {grid: initialGrid, window: gridWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
     gridWindow.id='initialGridContainer';
     initialGrid.draw();
 

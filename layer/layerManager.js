@@ -28,6 +28,11 @@ class LayerManager {
 
     //#region get/set
 
+
+    get layerFactory(){
+        return new LayerFactory(this);
+    }
+
     getLayerCount(layerBoard) {
         if (!this.layerCounts.has(layerBoard.id)) {
             this.layerCounts.set(layerBoard.id, 0);
@@ -220,8 +225,6 @@ class LayerManager {
     //#region create / createAt / remove
 
     //Group考慮
-
-
     newLayer(layerType, args) {
         let layer = null;
     
@@ -302,235 +305,105 @@ class LayerManager {
     
         return { newLayer: layer, newLayerId: layer.id };
     }
+
+    createLayerAt(layerBoard, layerType, index, args = {}) {
+        const layerCount = this.incrementLayerCount(layerBoard);
+        const layer = this.newLayer(layerType, {
+            layerBoard: layerBoard,
+            ...args,
+            layerCount: layerCount
+        });
     
-    createGridLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
-        const args = {
-            rowCount: rowCount,
-            colCount: colCount,
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(gridBoard, 'grid', args);
-    }
-
-    createRasterLayer(layerBoard, name = "", parentId = null) {
-        const args = {
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(layerBoard, 'raster', args);
-    }
-
-    createVectorLayer(layerBoard, name = "", parentId = null) {
-        const args = {
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(layerBoard, 'vector', args);
-    }
-
-    createPaletteLayer(layerBoard, colors = [], name = "", parentId = null) {
-        const args = {
-            colors: colors,
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(layerBoard, 'palette', args);
-    }
-
-    createThreeDLayer(layerBoard, name = "", parentId = null) {
-        const args = {
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(layerBoard, 'threeD', args);
-    }
-
-    createAnimationLayer(layerBoard, fps = 24, name = "", parentId = null) {
-        const args = {
-            fps: fps,
-            name: name,
-            parentId: parentId
-        };
-        return this.createLayer(layerBoard, 'animation', args);
-    }
-
-
-    // newLayer(layerType, args) {
-    //     let layer = null;
-    
-    //     if (layerType === 'grid') {
-    //         layer = new GridLayer(
-    //             args.layerBoard.width,
-    //             args.layerBoard.height,
-    //             args.rowCount,
-    //             args.colCount,
-    //             args.name || `Layer ${args.layerCount}`
-    //         );
-    //     }
-    
-    //     return layer;
-    // }
-    
-    // createLayer(layerBoard, layerType, args) {
-    //     const layerCount = this.incrementLayerCount(layerBoard);
-    //     const layer = this.newLayer(layerType, {
-    //         layerBoard: layerBoard,
-    //         rowCount: args.rowCount,
-    //         colCount: args.colCount,
-    //         name: args.name,
-    //         layerCount: layerCount
-    //     });
-    
-    //     if (args.parentId) {
-    //         const parent = this.findLayer(layerBoard, args.parentId);
-    //         if (parent instanceof LayerGroup) {
-    //             parent.layers.splice(args.index || parent.layers.length, 0, layer);
-    //         } else {
-    //             throw new Error("Parent is not a LayerGroup");
-    //         }
-    //     } else {
-    //         this.getLayers(layerBoard).splice(args.index || this.getLayers(layerBoard).length, 0, layer);
-    //     }
-    
-    //     return { newLayer: layer, newLayerId: layer.id };
-    // }
-    
-    // createGridLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
-    //     const args = {
-    //         rowCount: rowCount,
-    //         colCount: colCount,
-    //         name: name,
-    //         parentId: parentId
-    //     };
-    //     return this.createLayer(gridBoard, 'grid', args);
-    // }
-
-
-    // newLayer(layerType, args) {
-    //     let layer = null;
-    
-    //     if (layerType === 'grid') {
-    //         layer = new GridLayer(
-    //             args.gridBoard.width,
-    //             args.gridBoard.height,
-    //             args.rowCount,
-    //             args.colCount,
-    //             args.name || `Layer ${args.layerCount}`
-    //         );
-    //     }
-    
-    //     return layer;
-    // }
-
-    // createLayer(layerType){
-    //     const layerCount = this.incrementLayerCount(grid);
-    //     const layer = new GridLayer(grid.width, grid.height, rowCount, colCount, name || `Layer ${layerCount}`);
-    //     if (parentId) {
-    //         const parent = this.findLayer(grid, parentId);
-    //         if (parent instanceof LayerGroup) {
-    //             parent.layers.splice(index, 0, layer);
-    //         } else {
-    //             throw new Error("Parent is not a LayerGroup");
-    //         }
-    //     } else {
-    //         this.getLayers(grid).splice(index, 0, layer);
-    //     }
-    //     return { newLayer: layer, newLayerId: layer.id };
-    // }
-
-    // createGridLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
-    //     this.createLayer(gridBoard, args);
-    //     // const layerCount = this.incrementLayerCount(gridBoard);
-    //     // const layer = new GridLayer(gridBoard.width, gridBoard.height, rowCount, colCount, name || `Layer ${layerCount}`);
-    //     // if (parentId) {
-    //     //     const parent = this.findLayer(gridBoard, parentId);
-    //     //     if (parent instanceof LayerGroup) {
-    //     //         parent.layers.push(layer);
-    //     //     } else {
-    //     //         throw new Error("Parent is not a LayerGroup");
-    //     //     }
-    //     // } else {
-    //     //     this.getLayers(gridBoard).push(layer);
-    //     // }
-    //     // if (!this.getCurrentLayer(gridBoard)) {
-    //     //     this.setCurrentLayer(gridBoard, layer);
-    //     // }
-    //     return { newLayer: layer, newLayerId: layer.id };
-    // }    
-    
-    createGridLayerAt(grid, index, rowCount, colCount, name = "", parentId = null) {
-
-        return { newLayer: layer, newLayerId: layer.id };
-    }
-
-    createGridLayerAtNext(grid, rowCount, colCount, name = "", currentId, parentId = null) {
-        const layerCount = this.incrementLayerCount(grid);
-        const current = this.findLayer(grid, currentId);
-        const layer = new GridLayer(grid.width, grid.height, rowCount, colCount, name || `Layer ${layerCount}`);
-        
-        if (parentId) {
-            const parent = this.findLayer(grid, parentId);
+        if (args.parentId) {
+            const parent = this.findLayer(layerBoard, args.parentId);
             if (parent instanceof LayerGroup) {
-                const currentIndex = parent.layers.indexOf(current);
-                parent.layers.splice(currentIndex + 1, 0, layer);
+                parent.layers.splice(index, 0, layer);
             } else {
                 throw new Error("Parent is not a LayerGroup");
             }
         } else {
-            const layers = this.getLayers(grid);
-            const currentIndex = layers.indexOf(current);
-            layers.splice(currentIndex + 1, 0, layer);
+            this.getLayers(layerBoard).splice(index, 0, layer);
         }
-        
-        this.setCurrentLayer(grid, layer);
+    
+        if (!this.getCurrentLayer(layerBoard)) {
+            this.setCurrentLayer(layerBoard, layer);
+        }
+    
         return { newLayer: layer, newLayerId: layer.id };
+    }
+    
+    createLayerAtNext(layerBoard, layerType, currentId, args = {}) {
+        const current = this.findLayer(layerBoard, currentId);
+        if (!current) {
+            throw new Error("Current layer not found");
+        }
+    
+        let index;
+        let parent;
+    
+        if (args.parentId) {
+            parent = this.findLayer(layerBoard, args.parentId);
+            if (parent instanceof LayerGroup) {
+                index = parent.layers.indexOf(current) + 1;
+            } else {
+                throw new Error("Parent is not a LayerGroup");
+            }
+        } else {
+            const layers = this.getLayers(layerBoard);
+            index = layers.indexOf(current) + 1;
+        }
+    
+        return this.createLayerAt(layerBoard, layerType, index, {
+            ...args,
+            parentId: args.parentId || (parent ? parent.id : null)
+        });
     }
 
 
-    createLayerGroup(grid, name = "New Group", parentId = null) {
-        const layerCount = this.incrementLayerCount(grid);
+
+    createLayerGroup(layerBoard, name = "New Group", parentId = null) {
+        const layerCount = this.incrementLayerCount(layerBoard);
         const group = new LayerGroup(name || `Group ${layerCount}`);
         if (parentId) {
-            const parent = this.findLayer(grid, parentId);
+            const parent = this.findLayer(layerBoard, parentId);
             if (parent instanceof LayerGroup) {
                 parent.layers.push(group);
             } else {
                 throw new Error("Parent is not a LayerGroup");
             }
         } else {
-            this.getLayers(grid).push(group);
+            this.getLayers(layerBoard).push(group);
         }
         return { newGroup: group, newGroupId: group.id };
     }
 
-    createLayerGroupAt(grid, index, name = "", parentId = null) {
-        const layerCount = this.incrementLayerCount(grid);
+    createLayerGroupAt(layerBoard, index, name = "", parentId = null) {
+        const layerCount = this.incrementLayerCount(layerBoard);
         const group = new LayerGroup(name || `グループ ${layerCount}`);
         
         if (parentId) {
-            const parent = this.findLayer(grid, parentId);
+            const parent = this.findLayer(layerBoard, parentId);
             if (parent instanceof LayerGroup) {
                 parent.layers.splice(index, 0, group);
             } else {
                 throw new Error("Parent is not a LayerGroup");
             }
         } else {
-            const layers = this.getLayers(grid);
+            const layers = this.getLayers(layerBoard);
             layers.splice(index, 0, group);
         }
         
-        this.setCurrentLayer(grid, group);
+        this.setCurrentLayer(layerBoard, group);
         return { newGroup: group, newGroupId: group.id };
     }
 
-    createLayerGroupAtNext(grid, name = "", currentId, parentId = null) {
-        const layerCount = this.incrementLayerCount(grid);
-        const current = this.findLayer(grid, currentId);
+    createLayerGroupAtNext(layerBoard, name = "", currentId, parentId = null) {
+        const layerCount = this.incrementLayerCount(layerBoard);
+        const current = this.findLayer(layerBoard, currentId);
         const group = new LayerGroup(name || `グループ ${layerCount}`);
         
         if (parentId) {
-            const parent = this.findLayer(grid, parentId);
+            const parent = this.findLayer(layerBoard, parentId);
             if (parent instanceof LayerGroup) {
                 const index = parent.layers.indexOf(current);
                 parent.layers.splice(index + 1, 0, group);
@@ -538,16 +411,16 @@ class LayerManager {
                 throw new Error("Parent is not a LayerGroup");
             }
         } else {
-            const layers = this.getLayers(grid);
+            const layers = this.getLayers(layerBoard);
             const index = layers.indexOf(current);
             layers.splice(index + 1, 0, group);
         }
         
-        this.setCurrentLayer(grid, group);
+        this.setCurrentLayer(layerBoard, group);
         return { newGroup: group, newGroupId: group.id };
     }    
 
-    removeLayer(grid, id) {
+    removeLayer(layerBoard, id) {
         const removeLayerRecursive = (layers) => {
             for (let i = 0; i < layers.length; i++) {
                 if (layers[i].id === id) {
@@ -563,10 +436,10 @@ class LayerManager {
             return false;
         };
 
-        const layers = this.getLayers(grid);
+        const layers = this.getLayers(layerBoard);
         if (removeLayerRecursive(layers)) {
-            if (this.getCurrentLayer(grid).id === id) {
-                this.setCurrentLayer(grid, layers[layers.length - 1] || null);
+            if (this.getCurrentLayer(layerBoard).id === id) {
+                this.setCurrentLayer(layerBoard, layers[layers.length - 1] || null);
             }
         }
     }   
@@ -575,16 +448,16 @@ class LayerManager {
 
     //#region draw / clear
 
-    drawLayers(grid, ctx) {
-        this.getLayers(grid).forEach(layer => layer.draw(ctx, grid));
+    drawLayers(layerBoard, ctx) {
+        this.getLayers(layerBoard).forEach(layer => layer.draw(ctx, layerBoard));
     }
 
-    clearGrid(grid) {
-        this.getLayers(grid).forEach(layer => layer.clear());
+    clearGrid(layerBoard) {
+        this.getLayers(layerBoard).forEach(layer => layer.clear());
     }    
 
-    clearCurrentLayer(grid) {
-        const currentLayer = this.getCurrentLayer(grid);
+    clearCurrentLayer(layerBoard) {
+        const currentLayer = this.getCurrentLayer(layerBoard);
         if (currentLayer) {
             if (currentLayer instanceof LayerGroup) {
                 currentLayer.layers.forEach(layer => layer.clear());
@@ -598,7 +471,7 @@ class LayerManager {
 
     //#region move
 
-    moveLayerUp(grid, id) {
+    moveLayerUp(layerBoard, id) {
         const moveUp = (layers, targetId) => {
             for (let i = 0; i < layers.length; i++) {
                 if (layers[i].id === targetId) {
@@ -616,10 +489,10 @@ class LayerManager {
             return false;
         };
     
-        moveUp(this.getLayers(grid), id);
+        moveUp(this.getLayers(layerBoard), id);
     }
     
-    moveLayerDown(grid, id) {
+    moveLayerDown(layerBoard, id) {
         const moveDown = (layers, targetId) => {
             for (let i = 0; i < layers.length; i++) {
                 if (layers[i].id === targetId) {
@@ -637,17 +510,17 @@ class LayerManager {
             return false;
         };
     
-        moveDown(this.getLayers(grid), id);
+        moveDown(this.getLayers(layerBoard), id);
     }    
 
-    moveLayerToGroup(grid, layerId, groupId) {
-        const layer = this.findLayer(grid, layerId);
-        const group = this.findLayer(grid, groupId);
+    moveLayerToGroup(layerBoard, layerId, groupId) {
+        const layer = this.findLayer(layerBoard, layerId);
+        const group = this.findLayer(layerBoard, groupId);
 
         if (layer && group instanceof LayerGroup) {
-            this.removeLayer(grid, layerId);
+            this.removeLayer(layerBoard, layerId);
             group.layers.push(layer);
-            this.setCurrentLayer(grid, layer);
+            this.setCurrentLayer(layerBoard, layer);
         } else {
             throw new Error("Invalid layer or group");
         }
@@ -657,47 +530,47 @@ class LayerManager {
 
     //#region util
 
-    renameLayer(grid, layerId, newName) {
-        const layer = this.findLayer(grid, layerId);
+    renameLayer(layerBoard, layerId, newName) {
+        const layer = this.findLayer(layerBoard, layerId);
         if (layer) {
             layer.rename(newName);
         }
     }
 
-    setLayerOpacity(grid, id, opacity) {
-        const layer = this.findLayer(grid, id);
+    setLayerOpacity(layerBoard, id, opacity) {
+        const layer = this.findLayer(layerBoard, id);
         if (layer) {
             layer.setOpacity(opacity);
         }
     }
 
-    toggleLayerLock(grid, id) {
-        const layer = this.findLayer(grid, id);
+    toggleLayerLock(layerBoard, id) {
+        const layer = this.findLayer(layerBoard, id);
         if (layer) {
             layer.locked = !layer.locked;
         }
     }
 
-    toggleLayerVisibility(grid, id) {
-        const layer = this.findLayer(grid, id);
+    toggleLayerVisibility(layerBoard, id) {
+        const layer = this.findLayer(layerBoard, id);
         if (layer) {
             layer.toggleVisibility();
         }
     }
 
-    copyLayer(grid, layerId) {
-        const originalLayer = this.findLayer(grid, layerId);
+    copyLayer(layerBoard, layerId) {
+        const originalLayer = this.findLayer(layerBoard, layerId);
         if (originalLayer) {
             const copiedLayer = originalLayer.copy();
-            this.addLayerToGrid(grid, copiedLayer);
+            this.addLayerToGrid(layerBoard, copiedLayer);
             return copiedLayer.id;
         }
         return null;
     }
 
-    mergeLayers(grid, targetLayerId, sourceLayerId) {
-        const targetLayer = this.findLayer(grid, targetLayerId);
-        const sourceLayer = this.findLayer(grid, sourceLayerId);
+    mergeLayers(layerBoard, targetLayerId, sourceLayerId) {
+        const targetLayer = this.findLayer(layerBoard, targetLayerId);
+        const sourceLayer = this.findLayer(layerBoard, sourceLayerId);
         if (!targetLayer || !sourceLayer || targetLayerId === sourceLayerId) return false;
     
         if (targetLayer instanceof LayerGroup && sourceLayer instanceof LayerGroup) {
@@ -710,7 +583,7 @@ class LayerManager {
             targetLayer.layers.push(sourceLayer);
         } else if (sourceLayer instanceof LayerGroup) {
             // 単一レイヤーにグループをマージ: グループの内容を平坦化して新しいレイヤーを作成
-            const flattenedCells = this.flattenGroupCells(sourceLayer, grid.rowCount, grid.colCount);
+            const flattenedCells = this.flattenGroupCells(sourceLayer, layerBoard.rowCount, layerBoard.colCount);
             for (let row = 0; row < targetLayer.cells.length; row++) {
                 for (let col = 0; col < targetLayer.cells[0].length; col++) {
                     targetLayer.cells[row][col] = this.applyBlendMode(targetLayer.cells[row][col], flattenedCells[row][col], 'normal');
@@ -725,8 +598,8 @@ class LayerManager {
             }
         }
     
-        this.removeLayer(grid, sourceLayerId);
-        this.setCurrentLayer(grid, targetLayer);
+        this.removeLayer(layerBoard, sourceLayerId);
+        this.setCurrentLayer(layerBoard, targetLayer);
         return true;
     }
     
@@ -751,7 +624,7 @@ class LayerManager {
 
     //#endregion util   
 
-    updateLayerList(grid) {
+    updateLayerList(layerBoard) {
         const layerList = document.getElementById('layerList');
         layerList.innerHTML = '';
     
@@ -773,16 +646,16 @@ class LayerManager {
                 visibilityCheckbox.classList.add('closed');
             }
             visibilityCheckbox.addEventListener('click', () => {
-                this.toggleLayerVisibility(grid, layer.id);
-                this.updateLayerList(grid);
+                this.toggleLayerVisibility(layerBoard, layer.id);
+                this.updateLayerList(layerBoard);
             });
             left_tab.appendChild(visibilityCheckbox);
     
             const radio = document.createElement('input');
             radio.type = 'radio';
             radio.name = 'layer';
-            radio.checked = layer.id === this.getCurrentLayerId(grid);
-            radio.addEventListener('change', () => this.setCurrentLayer(grid, layer));
+            radio.checked = layer.id === this.getCurrentLayerId(layerBoard);
+            radio.addEventListener('change', () => this.setCurrentLayer(layerBoard, layer));
             left_tab.appendChild(radio);
     
             const buttonContainer = document.createElement('div');
@@ -792,8 +665,8 @@ class LayerManager {
             upButton.textContent = '↑';
             upButton.className = 'layerList-button';
             upButton.addEventListener('click', () => {
-                this.moveLayerUp(grid, layer.id);
-                this.updateLayerList(grid);
+                this.moveLayerUp(layerBoard, layer.id);
+                this.updateLayerList(layerBoard);
             });
             buttonContainer.appendChild(upButton);
     
@@ -801,8 +674,8 @@ class LayerManager {
             downButton.textContent = '↓';
             downButton.className = 'layerList-button';
             downButton.addEventListener('click', () => {
-                this.moveLayerDown(grid, layer.id);
-                this.updateLayerList(grid);
+                this.moveLayerDown(layerBoard, layer.id);
+                this.updateLayerList(layerBoard);
             });
             buttonContainer.appendChild(downButton);
     
@@ -818,8 +691,8 @@ class LayerManager {
             nameSpan.addEventListener('dblclick', () => {
                 const newName = prompt('Enter new layer name:', layer.name);
                 if (newName) {
-                    this.renameLayer(grid, layer.id, newName);
-                    this.updateLayerList(grid);
+                    this.renameLayer(layerBoard, layer.id, newName);
+                    this.updateLayerList(layerBoard);
                 }
             });
             middle_tab.appendChild(nameSpan);
@@ -841,7 +714,7 @@ class LayerManager {
             `;
             blendModeSelect.addEventListener('change', (e) => {
                 layer.blendMode = e.target.value;
-                this.updateLayerList(grid);
+                this.updateLayerList(layerBoard);
             });
             middle_tab.appendChild(blendModeSelect);
     
@@ -852,8 +725,8 @@ class LayerManager {
             opacitySlider.step = '0.1';
             opacitySlider.value = layer.opacity || 1;
             opacitySlider.addEventListener('input', (e) => {
-                this.setLayerOpacity(grid, layer.id, parseFloat(e.target.value));
-                this.updateLayerList(grid);
+                this.setLayerOpacity(layerBoard, layer.id, parseFloat(e.target.value));
+                this.updateLayerList(layerBoard);
             });
             middle_tab.appendChild(opacitySlider);
     
@@ -862,7 +735,7 @@ class LayerManager {
                 toggleButton.textContent = layer.expanded ? '▼' : '►';
                 toggleButton.addEventListener('click', () => {
                     layer.expanded = !layer.expanded;
-                    this.updateLayerList(grid);
+                    this.updateLayerList(layerBoard);
                 });
                 left_tab.appendChild(toggleButton);
     
@@ -878,16 +751,16 @@ class LayerManager {
             return li;
         };
     
-        const layers = this.getLayers(grid);
+        const layers = this.getLayers(layerBoard);
         layers.forEach(layer => {
             layerList.appendChild(createLayerItem(layer));
         });
     } 
 
-    reset(grid) {
-        this.layerSets.set(grid.id, []);
-        this.currentLayers.set(grid.id, null);
-        this.layerCounts.set(grid.id, 0);
+    reset(layerBoard) {
+        this.layerSets.set(layerBoard.id, []);
+        this.currentLayers.set(layerBoard.id, null);
+        this.layerCounts.set(layerBoard.id, 0);
     }
 }
 
