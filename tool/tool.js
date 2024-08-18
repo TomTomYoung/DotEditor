@@ -309,6 +309,9 @@ class PenTool extends BaseColorTool {
     }
 
     penEnd(e, layerBoard, cell) {
+
+        console.log('penEnd', layerBoard);
+        
         this.isDrawing = false;
         this.lastCell = null;
         layerBoard.draw();

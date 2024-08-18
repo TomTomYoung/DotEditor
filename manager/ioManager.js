@@ -503,7 +503,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     
     // グリッドセレクターから選択されたグリッドを取得
     const layerBoardManager = LayerBoardManager.getInstance();
-    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentGrid, layerBoardManager.currentGrid.cellWidth);
+    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentLayerBoard, layerBoardManager.currentLayerBoard.cellWidth);
     const link = document.createElement('a');
     link.href = dataURL;
     link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
@@ -516,7 +516,7 @@ document.getElementById('exportPixelBtn').addEventListener('click', () => {
     
     // グリッドセレクターから選択されたグリッドを取得
     const layerBoardManager = LayerBoardManager.getInstance();
-    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentGrid, 1);
+    const dataURL = IOManager.getInstance().exportAsImage(layerBoardManager.currentLayerBoard, 1);
     const link = document.createElement('a');
     link.href = dataURL;
     link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
@@ -585,7 +585,7 @@ function processInstant(img) {
     // グリッドセレクターから選択されたグリッドを取得
     const layerBoardManager = LayerBoardManager.getInstance();
     const selectedGridId = document.getElementById('gridSelector').value;
-    const selectedGrid = layerBoardManager.getGrid(selectedGridId);
+    const selectedGrid = layerBoardManager.getLayerBoard(selectedGridId);
 
     //セレクタがパレット選んでてもGridの選択は外れてないという考えか
     if (!selectedGrid) {
@@ -801,7 +801,7 @@ class ImageProcessor {
 
     static applyToGrid(mode, colors, width, height) {
         const layerBoardManager = LayerBoardManager.getInstance();
-        const selectedGrid = layerBoardManager.getCurrentGrid();
+        const selectedGrid = layerBoardManager.getCurrentLayerBoard();
 
         if (mode === 'Current') {
             selectedGrid.applyColorsFromImg(colors, width, height);
@@ -891,7 +891,7 @@ function getTargetDimensions(target, mode) {
     if (useExistingSize) {
         if (target === 'layer') {
             const layerBoardManager = LayerBoardManager.getInstance();
-            const selectedGrid = layerBoardManager.getCurrentGrid();
+            const selectedGrid = layerBoardManager.getCurrentLayerBoard();
             return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
         } else if (target === 'palette') {
             const currentPalette = PaletteManager.getInstance().getCurrentPalette();

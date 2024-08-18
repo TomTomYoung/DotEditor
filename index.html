@@ -186,13 +186,23 @@ function init(){
     const colCount = 20;
 
 
-    const  {gridBoard: initialGrid, window: gridWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
+    const  {gridBoard: initialGrid, window: gridWindow} = 
+        layerBoardManager.layerBoardFactory.createGridWithWindow(
+            x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');            
     gridWindow.id='initialGridContainer';
     initialGrid.draw();
+    LayerBoardManager.updateDOM(initialGrid);
+    // LayerBoardManager.updateGridSizeInputs(initialGrid);
+    // LayerBoardManager.updateGridSelector();
 
-    LayerBoardManager.updateGridSizeInputs(initialGrid);
-    LayerBoardManager.updateGridSelector();
+    const  {raster: initialCanvas, window: canvasWindow} = 
+        layerBoardManager.layerBoardFactory.createRasterWithWindow(
+            x,y,canvasWidth,canvasHeight, 'initialCanvasContainer'); 
+    canvasWindow.id='initialCanvasContainer';
+    initialCanvas.draw();
+    LayerBoardManager.updateDOM(initialCanvas);
 
+    
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);

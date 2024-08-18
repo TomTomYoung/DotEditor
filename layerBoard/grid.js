@@ -81,8 +81,8 @@ class GridLayerBoard extends LayerBoard{
 
         this.id = 'grid_' + this.id;
 
-        //transformとかで使う
-        this.identifier = 'grid';
+        this.boardType = 'grid';
+        this.classIdentifier = 'layerBoard';
 
         //#region Manager
 
@@ -152,7 +152,6 @@ class GridLayerBoard extends LayerBoard{
 
 
     }
-
 
     destroy() {
         // イベントリスナーの削除
@@ -238,22 +237,7 @@ class GridLayerBoard extends LayerBoard{
 
     //#endregion get/set
 
-    // getGridIndex(x, y) {
-    //     const col = Math.floor(x / this.cellWidth);
-    //     const row = Math.floor(y / this.cellHeight);
-    //     return { row, col };
-    // }
 
-    deleteSelection() {
-
-        const selection = this.selectionManager.getSelection(this);
-        if (!selection) return;
-        selection.forEach(cellKey => {
-            const [row, col] = cellKey.split(',').map(Number);
-            this.setColorAtIndex(row, col, new Color(255, 255, 255, 0));
-        });
-        this.draw();
-    }
 
     get layers(){
         return this.layerManager.getLayers(this);
@@ -512,7 +496,7 @@ class GridLayerBoard extends LayerBoard{
 
 
 
-    resize(newRowCount, newColCount, newWidth, newHeight) {        
+    resize(newWidth, newHeight, newRowCount, newColCount) {        
         const oldLayers = this.layers;
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;
@@ -563,23 +547,60 @@ class GridLayerBoard extends LayerBoard{
         GridLayerBoard.updateDOM(this);
     }
 
-    // updateOutput(){
-    //     this.updateGridOutput();
-    // }
+    deleteSelection() {
 
-    // updateGridOutput() {
-    //     const jsonOutput = this.ioManager.exportAsJson(this);
-    //     const hexOutput = this.ioManager.exportAsHexArray(this);
-    //     document.getElementById('jsonOutput').value = jsonOutput;
-    //     document.getElementById('hexOutput').value = hexOutput;
-    // }
+        const selection = this.selectionManager.getSelection(this);
+        if (!selection) return;
+        selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            this.setColorAtIndex(row, col, new Color(255, 255, 255, 0));
+        });
+        this.draw();
+    }    
+
+
+    //#region DOM update
 
     static updateDOM(layerBoard) {
         const jsonOutput = layerBoard.ioManager.exportAsJson(layerBoard);
         const hexOutput = layerBoard.ioManager.exportAsHexArray(layerBoard);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
+
+        GridLayerBoard.updateGridSizeInputs(layerBoard);
+        GridLayerBoard.updateGridSelector();        
     }
+
+    static updateGridSizeInputs(grid) {
+        document.getElementById('rowInput').value = grid.rowCount;
+        document.getElementById('colInput').value = grid.colCount;
+        document.getElementById('gridWidth').value = grid.width.toFixed(0);
+        document.getElementById('gridHeight').value = grid.height.toFixed(0);
+        document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
+        document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
+    }    
+
+    static updateGridSelector() {
+        const gridSelector = document.getElementById('gridSelector')
+        gridSelector.innerHTML = '';
+        
+        // LayerBoardridManager = LayerBoardManager.getInstance();
+        const gridIds = layerBoardManager.getAllLayerBoardIds();
+
+        // グリッドの選択肢を生成
+        gridIds.forEach(id => {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `Grid ${id}`;
+            gridSelector.appendChild(option);
+        });
+
+        // 現在のグリッドを選択状態にする
+        const currentGridId = layerBoardManager.getCurrentLayerBoard().id;
+        gridSelector.value = currentGridId;
+    }    
+
+    //#endregion DOM update
 
     appendTo(container) {
         container.appendChild(this.canvas);
@@ -590,7 +611,8 @@ class PaletteLayerBoard extends LayerBoard {
     constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'palette_' + this.id;
-        this.identifier = 'palette';
+        this.boardType = 'palette';
+        this.classIdentifier = 'layerBoard';
 
         this.rowCount = rowCount;
         this.colCount = colCount;
@@ -632,7 +654,8 @@ class AnimationLayerBoard extends LayerBoard {
     constructor(frameCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'animation_' + this.id;
-        this.identifier = 'animation';
+        this.boardType = 'animation';
+        this.classIdentifier = 'layerBoard';
 
         this.frameCount = frameCount;
         this.currentFrame = 0;
@@ -690,7 +713,8 @@ class RasterLayerBoard extends LayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'raster_' + this.id;
-        this.identifier = 'raster';
+        this.boardType = 'raster';
+        this.classIdentifier = 'layerBoard';
 
         this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Raster Layer");
     }
@@ -711,7 +735,8 @@ class VectorLayerBoard extends LayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'vector_' + this.id;
-        this.identifier = 'vector';
+        this.boardType = 'vector';
+        this.classIdentifier = 'layerBoard';
 
         this.shapes = [];
         this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Vector Layer");
@@ -739,7 +764,8 @@ class ThreeDLayerBoard extends LayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = '3d_' + this.id;
-        this.identifier = '3d';
+        this.boardType = '3d';
+        this.classIdentifier = 'layerBoard';
 
         // Three.jsのセットアップ
         this.scene = new THREE.Scene();

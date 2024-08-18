@@ -4,6 +4,7 @@ class BaseLayer {
     constructor(name) {
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
+        this.layerType = '';
         this.visible = true;
         this.opacity = 1;
         this.blendMode = 'normal';
@@ -20,7 +21,8 @@ class GridLayer extends BaseLayer{
 
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.identifier = 'layer';
+        this.layerType = 'grid';
+        this.classIdentifier = 'layer';
 
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         this.name = name;
@@ -92,7 +94,7 @@ class GridLayer extends BaseLayer{
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
     }
 
-    draw(ctx, grid) {
+    draw(ctx, layerBoar) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         const cellWidth = this.cellWidth;
@@ -150,68 +152,18 @@ class GridLayer extends BaseLayer{
 
 }
 
-class RasterLayer extends BaseLayer {
-    constructor(width, height, name) {
-        super(name);
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d');
-    }
-
-    draw(ctx, grid) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        ctx.drawImage(this.canvas, 0, 0);
-    }
-
-    clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-
-    resize(width, height) {
-        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx.putImageData(imageData, 0, 0);
-    }
-}
-
-class VectorLayer extends BaseLayer {
-    constructor(name) {
-        super(name);
-        this.shapes = [];
-    }
-
-    draw(ctx, grid) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        this.shapes.forEach(shape => shape.draw(ctx));
-    }
-
-    clear() {
-        this.shapes = [];
-    }
-
-    resize(width, height) {
-        // 必要に応じてベクター形状のスケーリング
-    }
-
-    addShape(shape) {
-        this.shapes.push(shape);
-    }
-}
-
 class PaletteLayer extends BaseLayer {
     constructor(name, width, height, colors = []) {
         super(name);
+        this.layerType = 'palette';
+        this.classIdentifier = 'layer';
         this.width = width;
         this.height = height;
         this.colors = colors;
         this.selectedColor = null;
     }
 
-    draw(ctx, grid) {
+    draw(ctx, layerBoar) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         const cellWidth = this.width / Math.ceil(Math.sqrt(this.colors.length));
@@ -247,9 +199,73 @@ class PaletteLayer extends BaseLayer {
     }
 }
 
+class RasterLayer extends BaseLayer {
+    constructor(width, height, name) {
+        super(name);
+        this.layerType = 'raster';
+        this.classIdentifier = 'layer';
+        //独自のcanvasを持つ（gridやpaletteはデータのみでcanvasを持たない）
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');
+
+        
+    }
+
+    draw(ctx, layerBoar) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        ctx.drawImage(this.canvas, 0, 0);
+    }
+
+    clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    resize(width, height) {
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.putImageData(imageData, 0, 0);
+    }
+}
+
+class VectorLayer extends BaseLayer {
+    constructor(name) {
+        super(name);
+        this.layerType = 'vector';
+        this.classIdentifier = 'layer';
+        this.shapes = [];
+    }
+
+    draw(ctx, layerBoar) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        this.shapes.forEach(shape => shape.draw(ctx));
+    }
+
+    clear() {
+        this.shapes = [];
+    }
+
+    resize(width, height) {
+        // 必要に応じてベクター形状のスケーリング
+    }
+
+    addShape(shape) {
+        this.shapes.push(shape);
+    }
+}
+
+
+
 class ThreeDLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
+        this.layerType = '3d';
+        this.classIdentifier = 'layer';
+
         this.width = width;
         this.height = height;
         this.scene = new THREE.Scene();
@@ -258,7 +274,7 @@ class ThreeDLayer extends BaseLayer {
         this.renderer.setSize(width, height);
     }
 
-    draw(ctx, grid) {
+    draw(ctx, layerBoar) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         this.renderer.render(this.scene, this.camera);
@@ -291,6 +307,9 @@ class ThreeDLayer extends BaseLayer {
 class AnimationLayer extends BaseLayer {
     constructor(name, width, height, fps = 24) {
         super(name);
+        this.layerType = 'animation';
+        this.classIdentifier = 'layer';
+
         this.width = width;
         this.height = height;
         this.fps = fps;
@@ -300,7 +319,7 @@ class AnimationLayer extends BaseLayer {
         this.lastFrameTime = 0;
     }
 
-    draw(ctx, grid) {
+    draw(ctx, layerBoar) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         if (this.frames.length > 0) {
@@ -360,6 +379,8 @@ class AnimationLayer extends BaseLayer {
 class LayerGroup {
     constructor(name = "New Group") {
         this.id = `group_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.layerType = 'group';
+        this.classIdentifier = 'layer';
         
         this.name = name;
         this.layers = [];
@@ -368,9 +389,9 @@ class LayerGroup {
         this.locked = false;
     }
 
-    draw(ctx, grid) {
+    draw(ctx, layerBoard) {
         if (this.visible) {
-            this.layers.forEach(layer => layer.draw(ctx, grid));
+            this.layers.forEach(layer => layer.draw(ctx, layerBoard));
         }
     }
 
@@ -451,63 +472,63 @@ class LayerGroup {
 
 //#region レイヤーハンドラ
 
-function handleClearGrid() {
+function handleClearLayers() {
     const layerManager = LayerManager.getInstance();
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
-    layerManager.clearGrid(currentGrid);
-    currentGrid.draw();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    layerManager.clearLayers(currentLayerBoard);
+    currentLayerBoard.draw();
 }
 
 function handleClearCurrentLayer() {
     const layerManager = LayerManager.getInstance();
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
-    layerManager.clearCurrentLayer(currentGrid);
-    currentGrid.draw();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    layerManager.clearCurrentLayer(currentLayerBoard);
+    currentLayerBoard.draw();
 }
 
 function handleRemoveLayer(){    
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
-    currentGrid.removeLayer(currentGrid.currentLayerId);
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    currentLayerBoard.removeLayer(currentLayerBoard.currentLayerId);
 }
 
 //draw不要操作
 //Layer以外のリネームができても良い
 //ただし下手な場合分けは機能不全を起こす
 function handleRenameCurrentLayer() {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
+    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
     const newName = prompt('新しいレイヤー名を入力してください:');
     if (newName) {
-        layerManager.renameLayer(currentGrid, currentLayerId, newName);
-        layerManager.updateLayerList(currentGrid);
+        layerManager.renameLayer(currentLayerBoard, currentLayerId, newName);
+        layerManager.updateLayerList(currentLayerBoard);
     }
 }
 
 //ブレンドモードによってはdrawが必要
 function handleCopyCurrentLayer() {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
+    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
 
     //const currentId = layerManager.currentLayerId;
-    const { layer, layerId } = layerManager.copyLayer(currentGrid, currentLayerId);
+    const { layer, layerId } = layerManager.copyLayer(currentLayerBoard, currentLayerId);
     if (!layerId) {
-        layerManager.updateLayerList(currentGrid);
-        currentGrid.draw();
+        layerManager.updateLayerList(currentLayerBoard);
+        currentLayerBoard.draw();
     }
 
     //やってもやらいでも
-    //layerManager.setCurrentLayer(currentGrid, layer)
+    //layerManager.setCurrentLayer(currentLayerBoard, layer)
 }
 
 function handleMergeCurrentLayer() {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
 
-    const currentLayer = layerManager.getCurrentLayer(currentGrid);
+    const currentLayer = layerManager.getCurrentLayer(currentLayerBoard);
     const currentLayerId = lcurrentLayer.id;
-    const {parent, index} = layerManager.findParent(currentGrid, currentLayerId);
+    const {parent, index} = layerManager.findParent(currentLayerBoard, currentLayerId);
     //const parentId = parentLayer.id;
 
     // let index = -1;
@@ -520,9 +541,9 @@ function handleMergeCurrentLayer() {
     // }
 
     if (index > 0) {
-        if (layerManager.mergeLayers(currentGrid, layerManager.getPrev(currentGrid, currentLayerId).id, currentLayerId)) {
-            layerManager.updateLayerList(currentGrid);
-            currentGrid.draw();
+        if (layerManager.mergeLayers(currentLayerBoard, layerManager.getPrev(currentLayerBoard, currentLayerId).id, currentLayerId)) {
+            layerManager.updateLayerList(currentLayerBoard);
+            currentLayerBoard.draw();
         }
     } else {
         alert('最上位のレイヤーは統合できません。');
@@ -530,57 +551,57 @@ function handleMergeCurrentLayer() {
 }
 
 function handleShowOnlySelectedLayer() {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentGrid);
+    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
 
-    currentGrid.layers.forEach((layer, index) => {
+    currentLayerBoard.layers.forEach((layer, index) => {
         layer.visible = (layerManager.layers[index].id=== currentLayerId);
     });
-    layerManager.updateLayerList(currentGrid);
-    currentGrid.draw();
+    layerManager.updateLayerList(currentLayerBoard);
+    currentLayerBoard.draw();
 }
 
 function handleBlendModeSelect(e, layer){
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     layer.blendMode = e.target.value;
-    currentGrid.draw();
+    currentLayerBoard.draw();
 }
 
 function handleOpacitySlider(e, id){
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.setLayerOpacity(currentGrid, id, parseFloat(e.target.value));
-    currentGrid.draw();
+    layerManager.setLayerOpacity(currentLayerBoard, id, parseFloat(e.target.value));
+    currentLayerBoard.draw();
 }
 
 //GUI構築はupdateLayerListが行う
 function handleMoveLayerUp(id) {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.moveLayerUp(currentGrid, id);
-    layerManager.updateLayerList(currentGrid);
-    currentGrid.draw();
+    layerManager.moveLayerUp(currentLayerBoard, id);
+    layerManager.updateLayerList(currentLayerBoard);
+    currentLayerBoard.draw();
 }
 
 function handleMoveLayerDown(id) {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.moveLayerDown(currentGrid, id);
-    layerManager.updateLayerList(currentGrid);
-    currentGrid.draw();
+    layerManager.moveLayerDown(currentLayerBoard, id);
+    layerManager.updateLayerList(currentLayerBoard);
+    currentLayerBoard.draw();
 }
 
 function handleToggleLayerVisibility(element, layerIndex) {
-    const currentGrid = LayerBoardManager.getInstance().getCurrentGrid();
+    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
     const layerManager = LayerManager.getInstance();
     element.classList.toggle('closed');
     
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。
-    layerManager.toggleLayerVisibility(currentGrid, layerIndex);
-    layerManager.updateLayerList(currentGrid);
-    currentGrid.draw();
+    layerManager.toggleLayerVisibility(currentLayerBoard, layerIndex);
+    layerManager.updateLayerList(currentLayerBoard);
+    currentLayerBoard.draw();
 
     //AIへ。
     //currentLayerは選択中のレイヤーであって

@@ -452,7 +452,7 @@ class LayerManager {
         this.getLayers(layerBoard).forEach(layer => layer.draw(ctx, layerBoard));
     }
 
-    clearGrid(layerBoard) {
+    clearLayers(layerBoard) {
         this.getLayers(layerBoard).forEach(layer => layer.clear());
     }    
 

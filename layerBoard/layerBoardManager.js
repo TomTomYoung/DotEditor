@@ -123,60 +123,17 @@ class LayerBoardManager {
 
 
 
-    // createGrid(canvasWidth, canvasHeight, rowCount, colCount, id) {
-    //     const grid = this.createLayerBoard('grid', canvasWidth, canvasHeight, rowCount, colCount, id);
-    //     return grid;
-    // }
-
-    // createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {
-    //     const { layerBoard: grid, window } = this.createLayerBoardWithWindow('grid', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
-        
-    //     // グリッド特有の追加処理があればここで行う
-    //     grid.updateGridOutput();
-
-    //     return { grid, window };
-    // }
-
-    // createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
-    //     const grid = new GridLayerBoard(canvasWidth, canvasHeight, rowCount, colCount, id);
-    //     // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
-    //     // grid.canvas.id = 'canvas_'+grid.id;
-
-    //     this.grids.set(grid.id, grid);
-    //     if (!this.currentLayerBoardId) {
-    //         this.currentLayerBoardId = grid.id;
-    //     }
-    //     return grid;
-    // }
-
-    // createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
-    //     const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);
-    //     InputManager.getInstance().addTargetElement(grid.canvas.id, grid.canvas, 'grid');
-    //     grid.updateGridOutput();
-    //     const window = GUIManager.getInstance().createWindowForElement(grid.canvasContainer, 'Grid Controls', x, y, canvasWidth, canvasHeight);
-        
-    //     // グリッドのキャンバスにイベントリスナーを追加
-    //     grid.canvas.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
-    //     // ウィンドウ要素にイベントリスナーを追加
-    //     window.element.addEventListener('mousedown', () => this.setCurrentGrid(grid.id));
-    //     this.windows.set(id, window); // ウィンドウをマッピングに追加
-    //     return {grid, window};
-    // }     
-
-
-
-
-    destroyGridAndWindow(id) {
-        const grid = this.getGrid(id);
+    destroyLayerBoardAndWindow(id) {
+        const layerBoard = this.getLayerBoard(id);
         const window = this.windows.get(id);
 
-        if (!grid) {
-            console.warn(`Grid with id ${id} does not exist.`);
+        if (!layerBoard) {
+            console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
 
         // グリッドの破棄
-        grid.destroy();
+        layerBoard.destroy();
 
         // ウィンドウの破棄
         if (window) {
@@ -186,25 +143,25 @@ class LayerBoardManager {
         }
 
         // LayerBoradManagerからグリッドを削除
-        this.removeGrid(id);
+        this.removeLayerBoard(id);
 
         // 現在のグリッドが削除された場合、別のグリッドを現在のグリッドとして設定
         if (this.currentLayerBoardId === id) {
             const remainingGrids = Array.from(this.layerBoards.keys());
             if (remainingGrids.length > 0) {
-                this.setCurrentGrid(remainingGrids[0]);
+                this.setCurrentLayerBoard(remainingGrids[0]);
             } else {
                 this.currentLayerBoardId = null;
             }
         }
 
-        console.log(`Grid and Window ${id} have been destroyed and removed from LayerBoardManager.`);
+        console.log(`LayerBoard and Window ${id} have been destroyed and removed from LayerBoardManager.`);
         return true;
     }
 
-    removeGrid(id) {
+    removeLayerBoard(id) {
         if (!this.layerBoards.has(id)) {
-            console.warn(`Grid with id ${id} does not exist.`);
+            console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
         this.layerBoards.delete(id);
@@ -214,19 +171,19 @@ class LayerBoardManager {
         return true;
     }
 
-    getGrid(id) {
+    getLayerBoard(id) {
         return this.layerBoards.get(id);
     }
 
-    get currentGrid(){
+    get currentLayerBoard(){
         return this.layerBoards.get(this.currentLayerBoardId);
     }
 
-    getCurrentGrid() {
+    getCurrentLayerBoard() {
         return this.layerBoards.get(this.currentLayerBoardId);
     }
 
-    setCurrentGrid(id) {
+    setCurrentLayerBoard(id) {
         if (!this.layerBoards.has(id)) {
             console.warn(`Grid with id ${id} does not exist.`);
             return false;
@@ -235,42 +192,79 @@ class LayerBoardManager {
         return true;
     }
 
-    getAllGridIds() {
+    getAllLayerBoardIds() {
         return Array.from(this.layerBoards.keys());
     }
 
-    resizeGrid(id, newRowCount, newColCount, newWidth, newHeight) {
-        const grid = this.getGrid(id);
-        if (!grid) {
-            console.warn(`Grid with id ${id} does not exist.`);
+    // resizeLayerBoard(id, newWidth, newHeight, newRowCount, newColCount) {
+    //     const layerBoard = this.getLayerBoard(id);
+    //     if (!layerBoard) {
+    //         console.warn(`LayerBoard with id ${id} does not exist.`);
+    //         return false;
+    //     }
+
+    //     if(layerBoard instanceof GridLayerBoard){
+    //         layerBoard.resize(newWidth, newHeight, newRowCount, newColCount);
+    //     } else {
+    //         layerBoard.resize(newWidth, newHeight);
+    //     }
+    //     return true;
+    // }
+
+    resizeLayerBoard(id, ...args) {
+        const layerBoard = this.getLayerBoard(id);
+        if (!layerBoard) {
+            console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
-        grid.resize(newRowCount, newColCount, newWidth, newHeight);
+    
+        if (layerBoard instanceof GridLayerBoard) {
+            if (args.length === 4) {
+                // 引数が4つの場合 (newWidth, newHeight, newRowCount, newColCount)
+                const [newWidth, newHeight, newRowCount, newColCount] = args;
+                layerBoard.resize(newWidth, newHeight, newRowCount, newColCount);
+            } else if (args.length === 2) {
+                // 引数が2つの場合 (newWidth, newHeight)
+                const [newWidth, newHeight] = args;
+                layerBoard.resize(newWidth, newHeight);
+            } else {
+                console.warn(`Invalid number of arguments provided.`);
+                return false;
+            }
+        } else {
+            if (args.length === 2) {
+                const [newWidth, newHeight] = args;
+                layerBoard.resize(newWidth, newHeight);
+            } else {
+                console.warn(`Invalid number of arguments provided for non-GridLayerBoard.`);
+                return false;
+            }
+        }
+        return true;
+    }    
+
+    clearLayerBoard(id) {
+        const layerBoard = this.getLayerBoard(id);
+        if (!layerBoard) {
+            console.warn(`LayerBoard with id ${id} does not exist.`);
+            return false;
+        }
+        layerBoard.layerManager.clearLayers();
+        layerBoard.draw();
         return true;
     }
 
-    clearGrid(id) {
-        const grid = this.getGrid(id);
-        if (!grid) {
-            console.warn(`Grid with id ${id} does not exist.`);
+    copyLayerBoard(sourceId, targetId) {
+        const sourceLayerBoard = this.getLayerBoard(sourceId);
+        if (!sourceLayerBoard) {
+            console.warn(`Source LayerBoard with id ${sourceId} does not exist.`);
             return false;
         }
-        grid.layerManager.clearGrid();
-        grid.draw();
-        return true;
-    }
-
-    copyGrid(sourceId, targetId) {
-        const sourceGrid = this.getGrid(sourceId);
-        if (!sourceGrid) {
-            console.warn(`Source grid with id ${sourceId} does not exist.`);
-            return false;
-        }
-        const targetGrid = this.layerBoardFactory.createGrid(targetId, sourceGrid.rowCount, sourceGrid.colCount, sourceGrid.width, sourceGrid.height);
+        const targetLayerBoard = this.layerBoardFactory.createGrid(targetId, sourceLayerBoard.rowCount, sourceLayerBoard.colCount, sourceLayerBoard.width, sourceLayerBoard.height);
         
         // Copy layers
-        sourceGrid.layers.forEach(layer => {
-            const newLayer = targetGrid.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, layer.name);
+        sourceLayerBoard.layers.forEach(layer => {
+            const newLayer = targetLayerBoard.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, layer.name);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
@@ -278,18 +272,18 @@ class LayerBoardManager {
         });
 
         // Copy other properties
-        targetGrid.onGridLine = sourceGrid.onGridLine;
-        targetGrid.gridLineColor = sourceGrid.gridLineColor;
-        targetGrid.gridLineWidth = sourceGrid.gridLineWidth;
-        targetGrid.isSquareCell = sourceGrid.isSquareCell;
+        targetLayerBoard.onGridLine = sourceLayerBoard.onGridLine;
+        targetLayerBoard.gridLineColor = sourceLayerBoard.gridLineColor;
+        targetLayerBoard.gridLineWidth = sourceLayerBoard.gridLineWidth;
+        targetLayerBoard.isSquareCell = sourceLayerBoard.isSquareCell;
 
-        targetGrid.draw();
+        targetLayerBoard.draw();
         return true;
     }
 
     mergeGrids(sourceId, targetId) {
-        const sourceGrid = this.getGrid(sourceId);
-        const targetGrid = this.getGrid(targetId);
+        const sourceGrid = this.getLayerBoard(sourceId);
+        const targetGrid = this.getLayerBoard(targetId);
         if (!sourceGrid || !targetGrid) {
             console.warn(`Source or target grid does not exist.`);
             return false;
@@ -346,39 +340,14 @@ class LayerBoardManager {
 
 
 
-    static updateDOM(grid){
-        LayerBoardManager.updateGridSizeInputs(grid);
-        LayerBoardManager.updateGridSelector();
+    static updateDOM(layerBoard){
+
+        if(layerBoard instanceof GridLayerBoard){
+            GridLayerBoard.updateDOM(layerBoard);
+        }
     }
     
-    static updateGridSizeInputs(grid) {
-        document.getElementById('rowInput').value = grid.rowCount;
-        document.getElementById('colInput').value = grid.colCount;
-        document.getElementById('gridWidth').value = grid.width.toFixed(0);
-        document.getElementById('gridHeight').value = grid.height.toFixed(0);
-        document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
-        document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
-    }    
 
-    static updateGridSelector() {
-        const gridSelector = document.getElementById('gridSelector')
-        gridSelector.innerHTML = '';
-        
-        // LayerBoardridManager = LayerBoardManager.getInstance();
-        const gridIds = layerBoardManager.getAllGridIds();
-
-        // グリッドの選択肢を生成
-        gridIds.forEach(id => {
-            const option = document.createElement('option');
-            option.value = id;
-            option.textContent = `Grid ${id}`;
-            gridSelector.appendChild(option);
-        });
-
-        // 現在のグリッドを選択状態にする
-        const currentGridId = layerBoardManager.getCurrentGrid().id;
-        gridSelector.value = currentGridId;
-    }
 
 
 }
