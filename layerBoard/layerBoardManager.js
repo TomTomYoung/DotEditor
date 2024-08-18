@@ -254,6 +254,9 @@ class LayerBoardManager {
         return true;
     }
 
+
+
+    //<<これは明確に未完成>>
     copyLayerBoard(sourceId, targetId) {
         const sourceLayerBoard = this.getLayerBoard(sourceId);
         if (!sourceLayerBoard) {
