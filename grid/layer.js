@@ -14,9 +14,8 @@ class BaseLayer {
     resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
 }
 
-
 class GridLayer extends BaseLayer{
-    constructor(rowCount, colCount, width, height, name = "") {
+    constructor(width, height, rowCount, colCount, name = "") {
         super(name);
 
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
@@ -120,7 +119,7 @@ class GridLayer extends BaseLayer{
     }
 
     copy() {
-        const newLayer = new GridLayer(this.cells.length, this.cells[0].length, this.width, this.height, `${this.name} (Copy)`);
+        const newLayer = new GridLayer(this.width, this.height, this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
         newLayer.cells = JSON.parse(JSON.stringify(this.cells));
         newLayer.blendMode = this.blendMode;
         newLayer.visible = this.visible;
@@ -202,6 +201,162 @@ class VectorLayer extends BaseLayer {
         this.shapes.push(shape);
     }
 }
+
+class PaletteLayer extends BaseLayer {
+    constructor(name, width, height, colors = []) {
+        super(name);
+        this.width = width;
+        this.height = height;
+        this.colors = colors;
+        this.selectedColor = null;
+    }
+
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        const cellWidth = this.width / Math.ceil(Math.sqrt(this.colors.length));
+        const cellHeight = this.height / Math.ceil(Math.sqrt(this.colors.length));
+
+        this.colors.forEach((color, index) => {
+            const x = (index % Math.ceil(Math.sqrt(this.colors.length))) * cellWidth;
+            const y = Math.floor(index / Math.ceil(Math.sqrt(this.colors.length))) * cellHeight;
+            ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+            ctx.fillRect(x, y, cellWidth, cellHeight);
+        });
+    }
+
+    clear() {
+        this.colors = [];
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    addColor(color) {
+        this.colors.push(color);
+    }
+
+    removeColor(index) {
+        this.colors.splice(index, 1);
+    }
+
+    selectColor(index) {
+        this.selectedColor = this.colors[index];
+    }
+}
+
+class ThreeDLayer extends BaseLayer {
+    constructor(name, width, height) {
+        super(name);
+        this.width = width;
+        this.height = height;
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+        this.renderer = new THREE.WebGLRenderer({ alpha: true });
+        this.renderer.setSize(width, height);
+    }
+
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        this.renderer.render(this.scene, this.camera);
+        ctx.drawImage(this.renderer.domElement, 0, 0);
+    }
+
+    clear() {
+        while(this.scene.children.length > 0){ 
+            this.scene.remove(this.scene.children[0]); 
+        }
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+        this.camera.aspect = width / height;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(width, height);
+    }
+
+    addObject(object) {
+        this.scene.add(object);
+    }
+
+    removeObject(object) {
+        this.scene.remove(object);
+    }
+}
+
+class AnimationLayer extends BaseLayer {
+    constructor(name, width, height, fps = 24) {
+        super(name);
+        this.width = width;
+        this.height = height;
+        this.fps = fps;
+        this.frames = [];
+        this.currentFrame = 0;
+        this.isPlaying = false;
+        this.lastFrameTime = 0;
+    }
+
+    draw(ctx, grid) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        if (this.frames.length > 0) {
+            ctx.drawImage(this.frames[this.currentFrame], 0, 0);
+        }
+
+        if (this.isPlaying) {
+            const currentTime = Date.now();
+            if (currentTime - this.lastFrameTime > 1000 / this.fps) {
+                this.currentFrame = (this.currentFrame + 1) % this.frames.length;
+                this.lastFrameTime = currentTime;
+            }
+        }
+    }
+
+    clear() {
+        this.frames = [];
+        this.currentFrame = 0;
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+        // Resize all frames
+        this.frames = this.frames.map(frame => {
+            const resizedFrame = document.createElement('canvas');
+            resizedFrame.width = width;
+            resizedFrame.height = height;
+            resizedFrame.getContext('2d').drawImage(frame, 0, 0, width, height);
+            return resizedFrame;
+        });
+    }
+
+    addFrame(frame) {
+        this.frames.push(frame);
+    }
+
+    removeFrame(index) {
+        this.frames.splice(index, 1);
+    }
+
+    play() {
+        this.isPlaying = true;
+        this.lastFrameTime = Date.now();
+    }
+
+    pause() {
+        this.isPlaying = false;
+    }
+
+    setFPS(fps) {
+        this.fps = fps;
+    }
+}
+
+
 
 
 
@@ -297,14 +452,7 @@ class LayerGroup {
     //#endregion move
 }
 
-
-
-
-
-
-
 //#region レイヤーハンドラ
-
 
 function handleClearGrid() {
     const layerManager = LayerManager.getInstance();
@@ -395,7 +543,6 @@ function handleShowOnlySelectedLayer() {
     layerManager.updateLayerList(currentGrid);
     currentGrid.draw();
 }
-
 
 function handleBlendModeSelect(e, layer){
     const currentGrid = GridManager.getInstance().getCurrentGrid();

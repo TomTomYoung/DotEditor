@@ -568,9 +568,9 @@ class FillSelectionTool extends BaseColorTool {
         super('fillSelection');
     }
 
-    handleMouseDown(e, grid, cell) {
-        SelectionManager.getInstance().startSelection(grid,cell.row, cell.col);
-        SelectionManager.getInstance().endSelection(grid);
+    handleMouseDown(e, layerBoard, cell) {
+        SelectionManager.getInstance().startSelection(layerBoard,cell.row, cell.col);
+        SelectionManager.getInstance().endSelection(layerBoard);
     }
 }
 
@@ -587,7 +587,7 @@ class StampTool extends BaseTool {
         this.stampData = data;
     }
 
-    handleMouseDown(e, grid, cell) {
+    handleMouseDown(e, layerBoard, cell) {
         if (!this.stampData) return;
 
         const stampRows = this.stampData.length;
@@ -599,8 +599,8 @@ class StampTool extends BaseTool {
             for (let j = 0; j < stampCols; j++) {
                 const gridRow = startRow + i;
                 const gridCol = startCol + j;
-                if (grid.isValidIndex(gridRow, gridCol)) {
-                    grid.setColorAtIndex(gridRow, gridCol, this.stampData[i][j]);
+                if (layerBoard.isValidIndex(gridRow, gridCol)) {
+                    layerBoard.setColorAtIndex(gridRow, gridCol, this.stampData[i][j]);
                 }
             }
         }
@@ -618,10 +618,10 @@ class GridCanvasDOMPickerTool extends BaseTool {
         this.isActive = true;
     }
 
-    handleMouseDown(e, grid, cell) {
+    handleMouseDown(e, layerBoard, cell) {
         if (!this.isActive) return;
 
-        const rect = grid.canvas.getBoundingClientRect();
+        const rect = layerBoard.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
@@ -629,11 +629,11 @@ class GridCanvasDOMPickerTool extends BaseTool {
         this.showElementInfo(element);
     }
 
-    handleMouseMove(e, grid, cell) {
+    handleMouseMove(e, layerBoard, cell) {
         // マウス移動時の処理（必要に応じて実装）
     }
 
-    handleMouseUp(e, grid, cell) {
+    handleMouseUp(e, layerBoard, cell) {
         // マウスアップ時の処理（必要に応じて実装）
     }
 

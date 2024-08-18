@@ -117,7 +117,7 @@ class Grid extends LayerBoard{
         //this.layerManager = new LayerManager(this);
         this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new GridLayer(rowCount, colCount, this.width, this.height, "Surface Layer");
+        this.surfaceLayer = new GridLayer(this.width, this.height, rowCount, colCount, "Surface Layer");
 
 
     }
@@ -494,7 +494,7 @@ class Grid extends LayerBoard{
         this._cellHeight = newHeight / newRowCount;
 
         // surfaceLayerのリサイズ
-        const newSurfaceLayer = new GridLayer(newRowCount, newColCount, this.width, this.height, "Surface Layer");
+        const newSurfaceLayer = new GridLayer(this.width, this.height, newRowCount, newColCount, "Surface Layer");
         for (let r = 0; r < Math.min(oldRowCount, newRowCount); r++) {
             for (let c = 0; c < Math.min(oldColCount, newColCount); c++) {
                 newSurfaceLayer.cells[r][c] = this.surfaceLayer.cells[r][c];
