@@ -1,14 +1,54 @@
 
-class Grid {
+
+
+
+
+
+class LayerBoard {
+
+    constructor(canvasWidth, canvasHeight, id){
+
+        this.id = id || `layerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        //#region CanvasおよびDOMをもつ
+
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = canvasWidth;
+        this.canvas.height = canvasHeight;
+        this.canvas.id = 'canvas_'+this.id;
+        this.ctx = this.canvas.getContext("2d");
+
+        this.canvasContainer = document.createElement('div');
+        this.canvasContainer.style.width = '400px'; // 幅を指定
+        this.canvasContainer.style.height = '400px'; // 高さを指定
+        this.canvasContainer.appendChild(this.canvas);
+        this.canvasContainer.id = 'canvasContainer_'+this.id;
+
+        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
+
+        //#endregion DOM
+
+
+
+    }
+
+}
+
+
+
+class Grid extends LayerBoard{
 
     static indexCount = 0;
     
     constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
-        
+        super(canvasWidth, canvasHeight, id);
+
         this.indexId = `grid${Grid.indexCount}`;  
         Grid.indexCount++;
 
-        this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.id = 'grid_' + this.id;
 
         //transformとかで使う
         this.identifier = 'grid';
@@ -39,19 +79,19 @@ class Grid {
         
         //#region CanvasおよびDOMをもつ
 
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = canvasWidth;
-        this.canvas.height = canvasHeight;
-        this.canvas.id = 'canvas_'+this.id;
-        this.ctx = this.canvas.getContext("2d");
+        // this.canvas = document.createElement('canvas');
+        // this.canvas.width = canvasWidth;
+        // this.canvas.height = canvasHeight;
+        // this.canvas.id = 'canvas_'+this.id;
+        // this.ctx = this.canvas.getContext("2d");
 
-        this.canvasContainer = document.createElement('div');
-        this.canvasContainer.style.width = '400px'; // 幅を指定
-        this.canvasContainer.style.height = '400px'; // 高さを指定
-        this.canvasContainer.appendChild(this.canvas);
-        this.canvasContainer.id = 'canvasContainer_'+this.id;
+        // this.canvasContainer = document.createElement('div');
+        // this.canvasContainer.style.width = '400px'; // 幅を指定
+        // this.canvasContainer.style.height = '400px'; // 高さを指定
+        // this.canvasContainer.appendChild(this.canvas);
+        // this.canvasContainer.id = 'canvasContainer_'+this.id;
 
-        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
+        // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
 
         //#endregion DOM
 
@@ -75,7 +115,7 @@ class Grid {
 
         
         //this.layerManager = new LayerManager(this);
-        this.layerManager.createLayer(this, rowCount, colCount, "Background");
+        this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridLayer(rowCount, colCount, this.width, this.height, "Surface Layer");
 
@@ -204,14 +244,14 @@ class Grid {
     //#region add / insert/ remove
 
     addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.createGridLayer(this, this.rowCount, this.colCount, name);
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
     }
 
     insertLayer(index, name = "") {
-        const { newLayer, newLayerId } = this.layerManager.createLayerAt(this, index, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.createGridLayerAt(this, index, this.rowCount, this.colCount, name);
         this.draw();
         return { newLayer, newLayerId };
     }
@@ -468,7 +508,7 @@ class Grid {
         const minColCount = Math.min(oldColCount, newColCount);
 
         oldLayers.forEach(oldLayer => {
-            const {newLayer, newLayerId} = this.layerManager.createLayer(this, newRowCount, newColCount, oldLayer.name);
+            const {newLayer, newLayerId} = this.layerManager.createGridLayer(this, newRowCount, newColCount, oldLayer.name);
             newLayer.blendMode = oldLayer.blendMode;
             newLayer.visible = oldLayer.visible;
 

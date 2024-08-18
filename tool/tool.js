@@ -105,68 +105,6 @@ class BaseTool {
 
 }
 
-
-
-
-
-// class BaseColorTool extends BaseTool {
-//     constructor(name, color = new Color(0, 0, 0)) {
-//         super(name);
-//         this.currentColor = color;
-
-//         this.addFunction('putCurrentColor', this.putCurrentColor.bind(this), 'Set color to Current Color');
-//         this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from target');
-//     }
-
-//     putCurrentColor(e, target, coordinate) {
-//         if (target instanceof GridLayer) {
-//             target.setColorAtIndex(coordinate.row, coordinate.col, this.currentColor);
-//         } else if (target instanceof CanvasLayer) {
-//             target.ctx.fillStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a / 255})`;
-//             target.ctx.fillRect(coordinate.x, coordinate.y, 1, 1);
-//         } else if (target instanceof VectorLayer) {
-//             target.addShape(new Point(coordinate.x, coordinate.y, this.currentColor));
-//         } else if (target instanceof Grid) {
-//             const currentLayer = target.getCurrentLayer();
-//             if (currentLayer) {
-//                 this.putCurrentColor(e, currentLayer, coordinate);
-//             }
-//         } else if (target instanceof SelectionManager) {
-//             target.setColorInSelection(this.currentColor);
-//         }
-//         // 他の可能なターゲットタイプに対する処理を追加
-//     }
-
-//     pickColor(e, target, coordinate) {
-//         let color;
-//         if (target instanceof GridLayer) {
-//             color = target.getColorAtIndex(coordinate.row, coordinate.col);
-//         } else if (target instanceof CanvasLayer) {
-//             const imageData = target.ctx.getImageData(coordinate.x, coordinate.y, 1, 1);
-//             color = new Color(imageData.data[0], imageData.data[1], imageData.data[2], imageData.data[3]);
-//         } else if (target instanceof VectorLayer) {
-//             color = target.getColorAtPoint(coordinate.x, coordinate.y);
-//         } else if (target instanceof Grid) {
-//             const currentLayer = target.getCurrentLayer();
-//             if (currentLayer) {
-//                 color = this.pickColor(e, currentLayer, coordinate);
-//             }
-//         } else if (target instanceof SelectionManager) {
-//             color = target.getColorAtCoordinate(coordinate);
-//         }
-//         // 他の可能なターゲットタイプに対する処理を追加
-
-//         if (color) {
-//             this.currentColor = color;
-//             this.updateColorPicker(color);
-//             ToolManager.getInstance().updateCurrentToolDisplay();
-//         }
-//     }
-
-//     // ... その他のメソッド
-// }
-
-
 class BaseColorTool extends BaseTool{
     constructor(name, color = new Color(0, 0, 0)) {
         super(name);
@@ -188,36 +126,46 @@ class BaseColorTool extends BaseTool{
         return this.currentColor;
     }    
 
-    putCurrentColor(e, grid, cellCoordinate){
-        const currentLayer = grid.getCurrentLayer();                
-        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
-        grid.draw();
+    putCurrentColor(e, layerBoard, cellCoordinate){
+        const currentLayer = layerBoard.getCurrentLayer();    
+        if(currentLayer instanceof GridLayer) {    
+            currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
+            layerBoard.draw();
+        }
     }
 
-    putBlack(e, grid, cellCoordinate) {
-        const currentLayer = grid.getCurrentLayer();
-        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
-        grid.draw();
+    putBlack(e, layerBoard, cellCoordinate) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer) {    
+            currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
+            layerBoard.draw();
+        }
     }
 
-    putWhite(e, grid, cellCoordinate) {
-        const currentLayer = grid.getCurrentLayer();
-        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
-        grid.draw();
+    putWhite(e, layerBoard, cellCoordinate) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer) {    
+            currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
+            layerBoard.draw();
+        }
     }
 
-    putTransparent(e, grid, cellCoordinate) {
-        const currentLayer = grid.getCurrentLayer();
-        currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
-        grid.draw();
+    putTransparent(e, layerBoard, cellCoordinate) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer) {    
+            currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
+            layerBoard.draw();
+        }
     }
 
-    pickColor(e, grid, cellCoordinate) {
-        const currentLayer = grid.getCurrentLayer();
-        const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
-        this.currentColor = color;
-        this.updateColorPicker(color);
-        new ToolManager().updateCurrentToolDisplay();
+    pickColor(e, layerBoard, cellCoordinate) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer) {            
+            const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
+            this.currentColor = color;
+            this.updateColorPicker(color);
+            new ToolManager().updateCurrentToolDisplay();
+        }
     }        
 
     // カラーピッカーの表示を更新するメソッド
@@ -227,9 +175,7 @@ class BaseColorTool extends BaseTool{
             colorPicker.value = colorToHex(color);
         }
     }
-    
-    
-}
+}//BaseColorTool
 
 class BaseSelectionTool extends BaseTool{
     constructor(name){
@@ -240,19 +186,19 @@ class BaseSelectionTool extends BaseTool{
         this.addFunction('toggleCell', this.toggleCell.bind(this), 'toggle cell against selection area');        
     }
 
-    addCell(e, grid, cellCoordinate){    
-        SelectionManager.getInstance().addCell(grid, cellCoordinate.row, cellCoordinate.col);
-        grid.drawSelectionOverlay();        
+    addCell(e, layerBoard, cellCoordinate){    
+        SelectionManager.getInstance().addCell(layerBoard, cellCoordinate.row, cellCoordinate.col);
+        layerBoard.drawSelectionOverlay();        
     }
 
-    subCell(e, grid, cellCoordinate){     
-        SelectionManager.getInstance().subCell(grid, cellCoordinate.row, cellCoordinate.col);
-        grid.drawSelectionOverlay();
+    subCell(e, layerBoard, cellCoordinate){     
+        SelectionManager.getInstance().subCell(layerBoard, cellCoordinate.row, cellCoordinate.col);
+        layerBoard.drawSelectionOverlay();
     }
 
-    toggleCell(e, grid, cellCoordinate){     
-        SelectionManager.getInstance().toggleCell(grid, cellCoordinate.row, cellCoordinate.col);
-        grid.drawSelectionOverlay();
+    toggleCell(e, layerBoard, cellCoordinate){     
+        SelectionManager.getInstance().toggleCell(layerBoard, cellCoordinate.row, cellCoordinate.col);
+        layerBoard.drawSelectionOverlay();
     }
 
 }
@@ -315,28 +261,30 @@ class PenTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }   
 
-    penStart(e, grid, cell) {     
-        const currentLayer = grid.getCurrentLayer();
-        currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
-        this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
-        this.lastCell = cell; 
-        grid.draw();
+    penStart(e, layerBoard, cell) {     
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer){
+            currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
+            this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
+            this.lastCell = cell; 
+            layerBoard.draw();
+        }
     }
 
-    penDraw(e, grid, cell) {
-        
+    penDraw(e, layerBoard, cell) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(!(currentLayer instanceof GridLayer)){return;}
+
         if (this.isDrawing && this.lastCell) {
             if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-                this.drawLine(grid, this.lastCell, cell);
+                this.drawLine(currentLayer, layerBoard, this.lastCell, cell);
                 this.lastCell = cell;                
             }
         }
-        
     }
 
-    drawLine(grid, startCell, endCell) {
-        const currentLayer = grid.getCurrentLayer();
-        const dx = Math.abs(endCell.col - startCell.col);
+    drawLine(currentLayer, layerBoard, startCell, endCell) {
+         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
         const sy = startCell.row < endCell.row ? 1 : -1;
@@ -345,8 +293,7 @@ class PenTool extends BaseColorTool {
         let currentCell = {...startCell};
 
         while (true) {
-            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
-            grid.draw();
+            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, layerBoard.toolManager.getCurrentColor());            
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
@@ -358,12 +305,13 @@ class PenTool extends BaseColorTool {
                 currentCell.row += sy;
             }            
         }
+        layerBoard.draw();
     }
 
-    penEnd(e, grid, cell) {
+    penEnd(e, layerBoard, cell) {
         this.isDrawing = false;
         this.lastCell = null;
-        grid.draw();
+        layerBoard.draw();
     }
 }
 
@@ -402,29 +350,31 @@ class LineTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }       
 
-    lineStart(e, grid, cell) {
+    lineStart(e, layerBoard, cell) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(!(currentLayer instanceof GridLayer)){return;}
+
         if (!this.startCell) {
             this.startCell = cell;
-            grid.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
-            grid.draw();//Surface系はdrawしないからすれ
+            layerBoard.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
+            layerBoard.draw();//Surface系はdrawしないからすれ
         } else {
-            grid.clearSurface();
-            this.drawLine(grid, this.startCell, cell);
-            this.startCell = null;                        
+            layerBoard.clearSurface();
+            this.drawLine(currentLayer, layerBoard, this.startCell, cell);
+            this.startCell = null;         
+                         
         }
     }
 
-    drawLine(grid, startCell, endCell) {
+    drawLine(currentLayer, layerBoard, startCell, endCell) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
         const sy = startCell.row < endCell.row ? 1 : -1;
         let err = dx - dy;
-
         let currentCell = {...startCell};
-
         while (true) {
-            grid.setColorAtIndex(currentCell.row, currentCell.col, grid.toolManager.getCurrentColor());
+            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, layerBoard.toolManager.getCurrentColor());
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
@@ -436,9 +386,10 @@ class LineTool extends BaseColorTool {
                 currentCell.row += sy;
             }
         }
+        layerBoard.draw();  
     }
 
-    drawSurfaceLine(grid, startCell, endCell, color) {
+    drawSurfaceLine(layerBoard, startCell, endCell, color) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
@@ -448,7 +399,7 @@ class LineTool extends BaseColorTool {
         let currentCell = {...startCell};
 
         while (true) {
-            grid.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+            layerBoard.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
@@ -462,11 +413,11 @@ class LineTool extends BaseColorTool {
         }
     }       
 
-    lineMove(e, grid, cell) {
+    lineMove(e, layerBoard, cell) {
         if (this.startCell) {
-            grid.clearSurface();
-            this.drawSurfaceLine(grid, this.startCell, cell, this.subColor);
-            grid.draw();//Surface系はdrawしないからすれ
+            layerBoard.clearSurface();
+            this.drawSurfaceLine(layerBoard, this.startCell, cell, this.subColor);
+            layerBoard.draw();//Surface系はdrawしないからすれ
         }
     }
 }
@@ -488,19 +439,19 @@ class FillTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }         
 
-    fill(e, grid, cell) {
+    fill(e, layerBoard, cell) {
         const row = cell.row;
         const col = cell.col;
-        const targetColor = grid.getColorAtIndex(row, col);
-        const newColor = grid.toolManager.getCurrentColor();
+        const targetColor = layerBoard.getColorAtIndex(row, col);
+        const newColor = layerBoard.toolManager.getCurrentColor();
         const stack = [[row, col]];
 
         while (stack.length > 0) {
             const [r, c] = stack.pop();
-            if (r < 0 || r >= grid.rowCount || c < 0 || c >= grid.colCount) continue;
-            if (!this.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
+            if (r < 0 || r >= layerBoard.rowCount || c < 0 || c >= layerBoard.colCount) continue;
+            if (!this.colorEquals(layerBoard.getColorAtIndex(r, c), targetColor)) continue;
 
-            grid.setColorAtIndex(r, c, newColor);
+            layerBoard.setColorAtIndex(r, c, newColor);
 
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
@@ -557,16 +508,16 @@ class RectangleSelectionTool extends BaseTool {
         this.setActionMethod('LeftUp', 'endSelection');
     }   
 
-    startSelection(e, grid, cell) {
-        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
+    startSelection(e, layerBoard, cell) {
+        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
     }
 
-    updateSelection(e, grid, cell) {
-        SelectionManager.getInstance().updateSelection(grid, cell.row, cell.col);
+    updateSelection(e, layerBoard, cell) {
+        SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
     }
 
-    endSelection(e, grid, cell) {
-        SelectionManager.getInstance().endSelection(grid);
+    endSelection(e, layerBoard, cell) {
+        SelectionManager.getInstance().endSelection(layerBoard);
     }
 }
 
@@ -586,9 +537,9 @@ class IndividualSelectionTool extends BaseTool {
         this.setActionMethod('LeftDown', 'startSelection');
     }   
 
-    startSelection(e, grid, cell) {
+    startSelection(e, layerBoard, cell) {
         SelectionManager.getInstance().setSelectionMode('individual');
-        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
+        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
     }
 }
 
@@ -598,16 +549,16 @@ class LassoSelectionTool extends BaseTool {
         super('lassoSelection');
     }
 
-    handleMouseDown(e, grid, cell) {
-        SelectionManager.getInstance().startSelection(grid, cell.row, cell.col);
+    handleMouseDown(e, layerBoard, cell) {
+        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
     }
 
-    handleMouseMove(e, grid, cell) {
-        SelectionManager.getInstance().updateSelection(grid, cell.row, cell.col);
+    handleMouseMove(e, layerBoard, cell) {
+        SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
     }
 
-    handleMouseUp(e, grid, cell) {
-        SelectionManager.getInstance().endSelection(grid);
+    handleMouseUp(e, layerBoard, cell) {
+        SelectionManager.getInstance().endSelection(layerBoard);
     }
 }
 

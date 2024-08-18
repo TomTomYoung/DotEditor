@@ -146,7 +146,7 @@ class GridManager {
         
         // Copy layers
         sourceGrid.layers.forEach(layer => {
-            const newLayer = targetGrid.layerManager.createLayer(layer.cells.length, layer.cells[0].length, layer.name);
+            const newLayer = targetGrid.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, layer.name);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
@@ -177,7 +177,7 @@ class GridManager {
 
         // Merge layers from source to target
         sourceGrid.layers.forEach(layer => {
-            const newLayer = targetGrid.layerManager.createLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
+            const newLayer = targetGrid.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
