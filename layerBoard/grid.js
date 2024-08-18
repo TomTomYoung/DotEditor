@@ -62,7 +62,7 @@ class LayerBoard {
 
 
     //LayerBoardを捕捉してるDOMとかの更新
-    updateOutput(){
+    static updateDOM(layerBoard){
 
     }
 }
@@ -365,7 +365,8 @@ class GridLayerBoard extends LayerBoard{
         this.revertAction(action);
         this.historyIndex--;
         this.draw();
-        this.updateGridOutput();
+        // this.updateGridOutput();
+        GridLayerBoard.updateDOM(this);
     }
 
     redo() {
@@ -374,7 +375,8 @@ class GridLayerBoard extends LayerBoard{
         const action = this.history[this.historyIndex];
         this.applyAction(action);
         this.draw();
-        this.updateGridOutput();
+        // this.updateGridOutput();
+        GridLayerBoard.updateDOM(this);
     }
 
     revertAction(action) {
@@ -407,7 +409,8 @@ class GridLayerBoard extends LayerBoard{
         };
         this.addToHistory(action);
         this.applyAction(action);
-        this.updateGridOutput();
+        //this.updateGridOutput();
+        GridLayerBoard.updateDOM(this);
         this.draw();
 
         return true;
@@ -556,16 +559,24 @@ class GridLayerBoard extends LayerBoard{
 
         this.draw();
         this.layerManager.updateLayerList(this);
-        this.updateGridOutput();
+        // this.updateGridOutput();
+        GridLayerBoard.updateDOM(this);
     }
 
-    updateOutput(){
-        this.updateGridOutput();
-    }
+    // updateOutput(){
+    //     this.updateGridOutput();
+    // }
 
-    updateGridOutput() {
-        const jsonOutput = this.ioManager.exportAsJson(this);
-        const hexOutput = this.ioManager.exportAsHexArray(this);
+    // updateGridOutput() {
+    //     const jsonOutput = this.ioManager.exportAsJson(this);
+    //     const hexOutput = this.ioManager.exportAsHexArray(this);
+    //     document.getElementById('jsonOutput').value = jsonOutput;
+    //     document.getElementById('hexOutput').value = hexOutput;
+    // }
+
+    static updateDOM(layerBoard) {
+        const jsonOutput = layerBoard.ioManager.exportAsJson(layerBoard);
+        const hexOutput = layerBoard.ioManager.exportAsHexArray(layerBoard);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
     }

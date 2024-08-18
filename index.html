@@ -186,7 +186,7 @@ function init(){
     const colCount = 20;
 
 
-    const  {grid: initialGrid, window: gridWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
+    const  {gridBoard: initialGrid, window: gridWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
     gridWindow.id='initialGridContainer';
     initialGrid.draw();
 

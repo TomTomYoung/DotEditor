@@ -51,7 +51,8 @@ class LayerBoardManager {
     createLayerBoardWithWindow(type, x, y, ...args) {
         const layerBoard = this.createLayerBoard(type, ...args);
         InputManager.getInstance().addTargetElement(layerBoard.canvas.id, layerBoard.canvas, type);
-        layerBoard.updateOutput();
+        // layerBoard.updateOutput();
+        LayerBoard.updateDOM(layerBoard);
         const window = GUIManager.getInstance().createWindowForElement(layerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, layerBoard.canvas.width, layerBoard.canvas.height);
         
         layerBoard.canvas.addEventListener('mousedown', () => this.setCurrentLayerBoard(layerBoard.id));
@@ -113,7 +114,7 @@ class LayerBoardManager {
     }
 
     updateAllLayerBoardsOutput() {
-        this.layerBoards.forEach(layerBoard => layerBoard.updateOutput());
+        this.layerBoards.forEach(layerBoard => LayerBoard.updateDOM(layerBoard));
     }
 
     drawAllLayerBoards() {
@@ -333,11 +334,11 @@ class LayerBoardManager {
     }
 
     updateAllGridsOutput() {
-        this.layerBoards.forEach(grid => grid.updateGridOutput());
+        this.layerBoards.forEach(gridBoard => GridLayerBoard.updateDOM(gridBoard));
     }
 
     drawAllGrids() {
-        this.layerBoards.forEach(grid => grid.draw());
+        this.layerBoards.forEach(gridBoard => gridBoard.draw());
     }
 
 

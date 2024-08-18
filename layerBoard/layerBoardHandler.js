@@ -174,8 +174,9 @@ function handleAddRowCol() {
     currentGrid.draw();
     this.layerManager.updateLayerList(currentGrid);
     //currentGrid.layerManager.updateLayerList();
-    currentGrid.updateGridOutput();
-    updateGridSizeInputs(currentGrid);
+    //currentGrid.updateGridOutput();
+    GridLayerBoard.updateDOM(currentGrid);
+    //updateGridSizeInputs(currentGrid);
 }
 
 function handleAnchorResizeGrid() {

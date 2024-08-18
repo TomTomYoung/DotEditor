@@ -9,9 +9,10 @@ class LayerBoardFactory {
     }
 
     createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {
-        const { layerBoard: grid, window } = this.layerBoardManager.createLayerBoardWithWindow('grid', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
-        grid.updateGridOutput();
-        return { grid, window };
+        const { layerBoard: gridBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('grid', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
+        //gridBoard.updateGridOutput();
+        GridLayerBoard.updateDOM(gridBoard);
+        return { gridBoard, window };
     }
 
     // Palette
