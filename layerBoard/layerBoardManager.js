@@ -118,23 +118,23 @@ class LayerBoardManager {
 
 
 
-    // createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {
-    //     const grid = this.createLayerBoard('grid', rowCount, colCount, canvasWidth, canvasHeight, id);
-    //     return grid;
-    // }
-
-
-    createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
-        const grid = new GridLayerBoard(rowCount, colCount, canvasWidth, canvasHeight, id);
-        // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
-        // grid.canvas.id = 'canvas_'+grid.id;
-
-        this.grids.set(grid.id, grid);
-        if (!this.currentLayerBoardId) {
-            this.currentLayerBoardId = grid.id;
-        }
+    createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {
+        const grid = this.createLayerBoard('grid', rowCount, colCount, canvasWidth, canvasHeight, id);
         return grid;
     }
+
+
+    // createGrid(rowCount, colCount, canvasWidth, canvasHeight, id) {                
+    //     const grid = new GridLayerBoard(rowCount, colCount, canvasWidth, canvasHeight, id);
+    //     // grid.canvasContainer.id = 'canvasContainer_'+grid.id;
+    //     // grid.canvas.id = 'canvas_'+grid.id;
+
+    //     this.grids.set(grid.id, grid);
+    //     if (!this.currentLayerBoardId) {
+    //         this.currentLayerBoardId = grid.id;
+    //     }
+    //     return grid;
+    // }
 
     createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {        
         const grid = this.createGrid(rowCount, colCount, canvasWidth, canvasHeight, id);

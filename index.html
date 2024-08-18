@@ -193,8 +193,8 @@ function init(){
     gridWindow.id='initialGridContainer';
     initialGrid.draw();
 
-    layerBoardManager.updateGridSizeInputs(initialGrid);
-    layerBoardManager.updateGridSelector();
+    LayerBoardManager.updateGridSizeInputs(initialGrid);
+    LayerBoardManager.updateGridSelector();
 
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
