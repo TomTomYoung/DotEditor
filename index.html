@@ -197,6 +197,23 @@ function init(){
     initialCanvas.draw();
     LayerBoardManager.updateDOM(initialCanvas);
 
+
+    const  {vector: initialVector, window: vectorWindow} = 
+        layerBoardManager.layerBoardFactory.createVectorWithWindow(
+            x,y,canvasWidth,canvasHeight, 'initialVectorContainer'); 
+    vectorWindow.id='initialVectorContainer';
+    initialVector.draw();
+    LayerBoardManager.updateDOM(initialVector);
+
+    // const  {threeD: initial3d, window: threeDWindow} = 
+    //     layerBoardManager.layerBoardFactory.createThreeDWithWindow(
+    //         x,y,canvasWidth,canvasHeight, 'initial3dContainer'); 
+    // threeDWindow.id='initial3dContainer';
+    // initial3d.draw();
+    // LayerBoardManager.updateDOM(initial3d);
+
+
+
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);
     paletteManager.updatePaletteDisplay();  
