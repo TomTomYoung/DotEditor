@@ -152,8 +152,70 @@ class GridLayer extends BaseLayer{
 
 }
 
+
+
+class RasterLayer extends BaseLayer {
+    constructor(width, height, name) {
+        super(name);
+        this.layerType = 'raster';
+        this.classIdentifier = 'layer';
+
+        //独自のcanvasを持つ（gridやpaletteはデータのみでcanvasを持たない）
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');        
+    }
+
+    draw(ctx, layerBoard) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        ctx.drawImage(this.canvas, 0, 0);
+
+        console.log('raster');
+    }
+
+    clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    resize(width, height) {
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.putImageData(imageData, 0, 0);
+    }
+}
+
+class VectorLayer extends BaseLayer {
+    constructor(name) {
+        super(name);
+        this.layerType = 'vector';
+        this.classIdentifier = 'layer';
+        this.shapes = [];
+    }
+
+    draw(ctx, layerBoar) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        this.shapes.forEach(shape => shape.draw(ctx));
+    }
+
+    clear() {
+        this.shapes = [];
+    }
+
+    resize(width, height) {
+        // 必要に応じてベクター形状のスケーリング
+    }
+
+    addShape(shape) {
+        this.shapes.push(shape);
+    }
+}
+
 class PaletteLayer extends BaseLayer {
-    constructor(name, width, height, colors = []) {
+    constructor(width, height, colors = [], name) {
         super(name);
         this.layerType = 'palette';
         this.classIdentifier = 'layer';
@@ -196,65 +258,6 @@ class PaletteLayer extends BaseLayer {
 
     selectColor(index) {
         this.selectedColor = this.colors[index];
-    }
-}
-
-class RasterLayer extends BaseLayer {
-    constructor(width, height, name) {
-        super(name);
-        this.layerType = 'raster';
-        this.classIdentifier = 'layer';
-        //独自のcanvasを持つ（gridやpaletteはデータのみでcanvasを持たない）
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d');
-
-        
-    }
-
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        ctx.drawImage(this.canvas, 0, 0);
-    }
-
-    clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
-
-    resize(width, height) {
-        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx.putImageData(imageData, 0, 0);
-    }
-}
-
-class VectorLayer extends BaseLayer {
-    constructor(name) {
-        super(name);
-        this.layerType = 'vector';
-        this.classIdentifier = 'layer';
-        this.shapes = [];
-    }
-
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        this.shapes.forEach(shape => shape.draw(ctx));
-    }
-
-    clear() {
-        this.shapes = [];
-    }
-
-    resize(width, height) {
-        // 必要に応じてベクター形状のスケーリング
-    }
-
-    addShape(shape) {
-        this.shapes.push(shape);
     }
 }
 

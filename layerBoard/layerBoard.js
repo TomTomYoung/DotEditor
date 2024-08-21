@@ -32,6 +32,8 @@ class LayerBoard {
         //#endregion DOM
     }
 
+    get width() { return this.canvas.width; }
+    get height() { return this.canvas.height; }    
 
     //#region Layer
 
@@ -238,8 +240,8 @@ class GridLayerBoard extends LayerBoard{
 
     //#region get/set
 
-    get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }
+    // get width() { return this.canvas.width; }
+    // get height() { return this.canvas.height; }
 
     get lowerEdge() {
         const cw = this.width / this.colCount;
@@ -725,7 +727,7 @@ class RasterLayerBoard extends LayerBoard {
         this.boardType = 'raster';
         this.classIdentifier = 'layerBoard';
 
-        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Raster Layer");
+        this.layerManager.layerFactory.createRasterLayer(this, "Raster Layer");
     }
 
     draw() {
@@ -748,7 +750,7 @@ class VectorLayerBoard extends LayerBoard {
         this.classIdentifier = 'layerBoard';
 
         this.shapes = [];
-        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Vector Layer");
+        this.layerManager.layerFactory.createVectorLayer(this, "Vector Layer");
     }
 
     addShape(shape) {

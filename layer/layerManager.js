@@ -239,10 +239,11 @@ class LayerManager {
                 );
                 break;
             case 'raster':
-                layer = new RasterLayer(
-                    args.name || `Raster Layer ${args.layerCount}`,
+                console.log('raster :', args);
+                layer = new RasterLayer(                    
                     args.layerBoard.width,
-                    args.layerBoard.height
+                    args.layerBoard.height,
+                    args.name || `Raster Layer ${args.layerCount}`
                 );
                 break;
             case 'vector':
@@ -251,11 +252,11 @@ class LayerManager {
                 );
                 break;
             case 'palette':
-                layer = new PaletteLayer(
-                    args.name || `Palette ${args.layerCount}`,
+                layer = new PaletteLayer(                    
                     args.layerBoard.width,
                     args.layerBoard.height,
-                    args.colors
+                    args.colors,
+                    args.name || `Palette ${args.layerCount}`
                 );
                 break;
             case 'threeD':

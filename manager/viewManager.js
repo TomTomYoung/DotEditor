@@ -195,10 +195,10 @@ class ViewManager {
         ctx.restore();
     }
 
-    screenToGridCoordinate(grid, screenX, screenY) {
-        const viewport = this.getViewport(grid);
-        const centerX = grid.width / 2;
-        const centerY = grid.height / 2;
+    screenToGridCoordinate(gridLayerBoard, screenX, screenY) {
+        const viewport = this.getViewport(gridLayerBoard);
+        const centerX = gridLayerBoard.width / 2;
+        const centerY = gridLayerBoard.height / 2;
         
         let x = screenX - centerX;
         let y = screenY - centerY;
@@ -212,8 +212,8 @@ class ViewManager {
         y = rotatedY / viewport.scale + viewport.y + centerY;
         
         return {
-            col: Math.floor(x / grid.cellWidth),
-            row: Math.floor(y / grid.cellHeight)
+            col: Math.floor(x / gridLayerBoard.cellWidth),
+            row: Math.floor(y / gridLayerBoard.cellHeight)
         };
     }
 

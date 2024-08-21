@@ -169,10 +169,7 @@ class InputManager {
         }
     }
 
-    handleMouseMove(e, targetDomId) {
-
-        //console.log("inputManager.handleMouseMove");
-        
+    handleMouseMove(e, targetDomId) {        
         const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
         this.updateModifiers(e, inputState);
@@ -200,9 +197,6 @@ class InputManager {
         //color pickerがGridに被ってる時など、
         //そのpickerを消去するためにクリックするとupイベントだけ発火する
         if(!this.mouseDownPosition){return;}
-
-        console.log("inputManager.handleMouseUp");
-
         const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
         const currentTime = new Date().getTime();
         const timeDiff = currentTime - this.mouseDownTime;
@@ -225,11 +219,11 @@ class InputManager {
                 const timeSinceLastClick = currentTime - this.lastClickTime;
                 
                 if (timeSinceLastClick < this.doubleClickDelay) {
-                    console.log("inputManager.doubleclick");
+                    //console.log("inputManager.doubleclick");
                     this.dispatchToolAction(`${modifier}LeftDoubleClick`, e, coordinate, targetDomId);
                     this.lastClickTime = 0; // ダブルクリック後はリセット
                 } else {
-                    console.log("inputManager.click");
+                    //console.log("inputManager.click");
                     this.dispatchToolAction(`${modifier}LeftClick`, e, coordinate, targetDomId);
                     this.lastClickTime = currentTime;
                 }

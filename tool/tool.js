@@ -263,10 +263,18 @@ class PenTool extends BaseColorTool {
 
     penStart(e, layerBoard, cell) {     
 
+        //currentLayerBoardの切り替えは
+        //createLayerBoardWithWindowにてハンドラを設定している
         if(!(layerBoard instanceof LayerBoard)){
-            console.log('layerBoard is not LayerBoard');
+            console.log('penStart : layerBoard is not LayerBoard');
             console.log(LayerBoard);
         }
+        // if(layerBoard instanceof RasterLayerBoard){
+        //     console.log('penStart : borad is raster' )
+        //     return;
+        // }
+
+        //console.log('penStart : cell : ', cell);
 
         const currentLayer = layerBoard.getCurrentLayer();
         if(currentLayer instanceof GridLayer){
@@ -274,39 +282,57 @@ class PenTool extends BaseColorTool {
             this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
             this.lastCell = cell; 
             layerBoard.draw();
+        }else if(currentLayer instanceof RasterLayer){
+            this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
+            this.lastCell = cell; 
+            //layerBoard.draw();
         }
     }
 
     penDraw(e, layerBoard, cell) {
 
-        console.log(layerBoard);
+        //console.log(layerBoard);
+
         if(!(layerBoard instanceof LayerBoard)){
-            console.log('layerBoard is not LayerBoard');
+            console.log('penDraw : layerBoard is not LayerBoard');
             console.log(layerBoard);
         }
 
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {
-            console.log('PenTool:penDraw');
-            if (this.isDrawing && this.lastCell) {
+        if(currentLayer instanceof GridLayer) {            
+            if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-                    this.drawLine(currentLayer, layerBoard, this.lastCell, cell);
-                    this.lastCell = cell;                
+                    this.drawGridLine(currentLayer, this.lastCell, cell);
+                    this.lastCell = cell;    
+                    layerBoard.draw();            
                 }
             }
         }
-
-
+        if(currentLayer instanceof RasterLayer) {
+            currentLayer.ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a})`;
+            //currentLayer.ctx.lineWidth = 2;             
+            currentLayer.ctx.beginPath(); // 新しいパスを開始
+            currentLayer.ctx.moveTo(this.lastCell.x, this.lastCell.y); // ペンを (30, 50) へ移動
+            currentLayer.ctx.lineTo(cell.x, cell.y); // 直線を (150, 100) へ描く
+            currentLayer.ctx.stroke(); // パスを描画            
+            this.lastCell = cell;        
+            layerBoard.draw();
+        }
     }
 
-    drawLine(currentLayer, layerBoard, startCell, endCell) {
-         const dx = Math.abs(endCell.col - startCell.col);
+    //ブレセンハム使う時点でグリッド確定
+    //ラスターならctx.drawLine()
+    drawGridLine(currentLayer, startCell, endCell) {
+        const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
         const sy = startCell.row < endCell.row ? 1 : -1;
         let err = dx - dy;
 
         let currentCell = {...startCell};
+
+
+        //layerBoard.toolManager.getCurrentColor()
 
         while (true) {
             currentLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);            
@@ -321,12 +347,12 @@ class PenTool extends BaseColorTool {
                 currentCell.row += sy;
             }            
         }
-        layerBoard.draw();
+        
     }
 
     penEnd(e, layerBoard, cell) {
 
-        console.log('penEnd', layerBoard);
+        //console.log('penEnd', layerBoard);
         
         this.isDrawing = false;
         this.lastCell = null;
@@ -379,13 +405,13 @@ class LineTool extends BaseColorTool {
             layerBoard.draw();//Surface系はdrawしないからすれ
         } else {
             layerBoard.clearSurface();
-            this.drawLine(currentLayer, layerBoard, this.startCell, cell);
+            this.drawLine(currentLayer, this.startCell, cell);
             this.startCell = null;         
-                         
+            layerBoard.draw();
         }
     }
 
-    drawLine(currentLayer, layerBoard, startCell, endCell) {
+    drawLine(currentLayer, startCell, endCell) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
@@ -393,7 +419,7 @@ class LineTool extends BaseColorTool {
         let err = dx - dy;
         let currentCell = {...startCell};
         while (true) {
-            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, layerBoard.toolManager.getCurrentColor());
+            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
@@ -405,7 +431,7 @@ class LineTool extends BaseColorTool {
                 currentCell.row += sy;
             }
         }
-        layerBoard.draw();  
+        //layerBoard.draw();  
     }
 
     drawSurfaceLine(layerBoard, startCell, endCell, color) {

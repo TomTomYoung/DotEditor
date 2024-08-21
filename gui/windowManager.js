@@ -142,67 +142,6 @@ class WindowManager {
 
     //#region ハンドラ
 
-    // onMouseDown(e) {                
-    //     if (!e || !e.target) {
-    //         console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
-    //         return;
-    //     }        
-    //     const windowElement = e.target.closest('.window');
-    //     if (!windowElement) return;
-
-    //     const win = this.windows.find(w => w.element === windowElement);
-    //     if (!win) return;
-
-    //     this.activeWindow = win;
-    //     this.bringToFront(win);
-
-    //     if (e.target.classList.contains('window-bar')) {
-    //         this.isDragging = true;
-    //         this.offsetX = e.clientX - win.left;
-    //         this.offsetY = e.clientY - win.top;
-    //     } else if (e.target.classList.contains('resize-bar')) {       
-    //         this.isResizing = true;
-    //         this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
-    //         this.offsetX = e.clientX;
-    //         this.offsetY = e.clientY;
-    //     }  else {
-    //        // ウィンドウ内部でのクリックの場合、何もしない
-    //        return;
-    //     }
-    // }
-
-    // onMouseDown(e) {
-    //     if (!e || !e.target) {
-    //         console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
-    //         return;
-    //     }
-    //     const windowElement = e.target.closest('.window');
-    //     if (!windowElement) return;
-
-    //     const win = this.windows.find(w => w.element === windowElement);
-    //     if (!win) return;
-
-    //     this.activeWindow = win;
-    //     this.bringToFront(win);
-
-    //     if (e.target.classList.contains('window-bar')) {
-    //         this.isDragging = true;
-    //         this.offsetX = e.clientX - win.left;
-    //         this.offsetY = e.clientY - win.top;
-            
-    //         // ドラッグ開始時にz-indexを引き上げる
-    //         this.raiseZIndex(win);
-    //     } else if (e.target.classList.contains('resize-bar')) {
-    //         this.isResizing = true;
-    //         this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';
-    //         this.offsetX = e.clientX;
-    //         this.offsetY = e.clientY;
-    //     } else {
-    //         // ウィンドウ内部でのクリックの場合、何もしない
-    //         return;
-    //     }
-    // }
-
     onMouseDown(e) {
         if (!e || !e.target) {
             console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
@@ -259,8 +198,6 @@ class WindowManager {
         return dockedWindows;
     }
 
-
-
     onMouseMove(e) {
         if (!e || !e.target) {
             console.error('WindowManager.onMouseMove : イベントオブジェクトまたはターゲットが無効です');
@@ -282,49 +219,9 @@ class WindowManager {
         this.activeWindow = null;
     }
 
-    // onMouseUp(e) {
-    //     if (this.isDragging) {
-    //         // ドラッグ終了時に全てのウィンドウのz-indexを元に戻す
-    //         this.originalZIndices.forEach((zIndex, id) => {
-    //             const win = this.windows.find(w => w.id === id);
-    //             if (win) {
-    //                 win.element.style.zIndex = zIndex;
-    //             }
-    //         });
-    //         this.originalZIndices.clear();
-    //     }
-        
-    //     this.isDragging = false;
-    //     this.isResizing = false;
-    //     this.activeWindow = null;
-    // }
-
     //#endregion ハンドラ
 
     //#region Dragger
-
-    // dragWindow(e) {
-    //     const win = this.activeWindow;
-    //     const newX = e.clientX - this.offsetX;
-    //     const newY = e.clientY - this.offsetY;
-
-    //     win.left = newX;
-    //     win.top = newY;
-
-    //     this.checkDocking(win);
-    // }
-
-    // dragWindow(e) {
-    //     const win = this.activeWindow;
-    //     const newX = e.clientX - this.offsetX;
-    //     const newY = e.clientY - this.offsetY;
-
-    //     win.left = newX;
-    //     win.top = newY;
-
-    //     this.checkDocking(win);
-    //     this.updateDockedWindows(win);
-    // }
 
     dragWindow(e) {
         const win = this.activeWindow;
@@ -365,22 +262,6 @@ class WindowManager {
         const newGroup = this.getDockedGroup(win);
         newGroup.forEach(w => this.dockedGroups.set(w.id, newGroup));
     }    
-
-    // updateDockedWindows(win) {
-    //     const updatePosition = (w) => {
-    //         if (w.rightDock) {
-    //             w.rightDock.left = w.right;
-    //             w.rightDock.top = w.top;
-    //             updatePosition(w.rightDock);
-    //         }
-    //         if (w.bottomDock) {
-    //             w.bottomDock.left = w.left;
-    //             w.bottomDock.top = w.bottom;
-    //             updatePosition(w.bottomDock);
-    //         }
-    //     };
-    //     updatePosition(win);
-    // }    
 
     updateDockedWindows(win) {
         const group = this.getDockedGroup(win);
@@ -501,8 +382,6 @@ class WindowManager {
         return null;
     }
 
-
-
     updateWindowState() {
         this.windows.forEach(window => {
             const rightResizeBar = window.element.querySelector('.right-resize');
@@ -534,7 +413,6 @@ class WindowManager {
             window.element.style.borderColor = window.borderColor;
         });
     }
-
 
     //#region Align
 
