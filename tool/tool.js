@@ -262,6 +262,12 @@ class PenTool extends BaseColorTool {
     }   
 
     penStart(e, layerBoard, cell) {     
+
+        if(!(layerBoard instanceof LayerBoard)){
+            console.log('layerBoard is not LayerBoard');
+            console.log(LayerBoard);
+        }
+
         const currentLayer = layerBoard.getCurrentLayer();
         if(currentLayer instanceof GridLayer){
             currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
@@ -272,15 +278,25 @@ class PenTool extends BaseColorTool {
     }
 
     penDraw(e, layerBoard, cell) {
-        const currentLayer = layerBoard.getCurrentLayer();
-        if(!(currentLayer instanceof GridLayer)){return;}
 
-        if (this.isDrawing && this.lastCell) {
-            if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
-                this.drawLine(currentLayer, layerBoard, this.lastCell, cell);
-                this.lastCell = cell;                
+        console.log(layerBoard);
+        if(!(layerBoard instanceof LayerBoard)){
+            console.log('layerBoard is not LayerBoard');
+            console.log(layerBoard);
+        }
+
+        const currentLayer = layerBoard.getCurrentLayer();
+        if(currentLayer instanceof GridLayer) {
+            console.log('PenTool:penDraw');
+            if (this.isDrawing && this.lastCell) {
+                if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+                    this.drawLine(currentLayer, layerBoard, this.lastCell, cell);
+                    this.lastCell = cell;                
+                }
             }
         }
+
+
     }
 
     drawLine(currentLayer, layerBoard, startCell, endCell) {
@@ -293,7 +309,7 @@ class PenTool extends BaseColorTool {
         let currentCell = {...startCell};
 
         while (true) {
-            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, layerBoard.toolManager.getCurrentColor());            
+            currentLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);            
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {

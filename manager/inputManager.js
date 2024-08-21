@@ -50,21 +50,23 @@ class InputManager {
         }
     }
 
+    //基本はLayerBoardを返す。
+    //原理的にはDOMでもLayerBoardでもなんでも返せる
     getTargetObject(targetDomId) {
         const target = this.targetDomElementsMap.get(targetDomId);
         if (!target) return null;
     
         switch (target.type) {
-            case 'grid':
-                return LayerBoardManager.getInstance().getCurrentGrid();
+            case 'grid':                
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'palette':
                 return PaletteManager.getInstance().getPalette(targetDomId);
             case 'raster':
-                return target.element;
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'vector':
-                return VectorLayerManager.getInstance().getLayer(targetDomId);
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'selection':
-                return SelectionManager.getInstance().getSelection(LayerBoardManager.getInstance().getCurrentLayerBoard());
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
             default:
                 return target.element;
         }
@@ -333,9 +335,9 @@ class InputManager {
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[fullAction]) {
             
-            // console.log('dispatchToolAction');
-            // console.log(currentTool.actionMethods[fullAction]);
 
+            //getTargetObjectは基本的にはLayerBoardを返すが
+            //原理的にはDOMでもなんでも返せる
             currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetDomId), coordinate);
         }
     }

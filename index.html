@@ -103,13 +103,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadCSS('style.css');
         await loadHTML('masterContent', 'htmlContent.html');
 
-        
         await loadScript('manager/inputManager.js');
         await loadScript('manager/viewManager.js');  
         await loadScript('manager/transformManager.js');
         await loadScript('manager/selectionManager.js');
         await loadScript('manager/ioManager.js');
-
         
         await loadScript('kmean.js');
         await loadScript('color.js');
@@ -131,9 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('convolution.js');
         await loadScript('shift.js');
 
-
-
-        await loadScript('layerBoard/grid.js');
+        await loadScript('layerBoard/layerBoard.js');
         await loadScript('layerBoard/layerBoardManager.js');
         await loadScript('layerBoard/layerBoardHandler.js');
         await loadScript('layerBoard/layerBoardFactory.js');
@@ -185,7 +181,6 @@ function init(){
     const rouCount = 20;
     const colCount = 20;
 
-
     const  {gridBoard: initialGrid, window: gridWindow} = 
         layerBoardManager.layerBoardFactory.createGridWithWindow(
             x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');            
@@ -202,8 +197,6 @@ function init(){
     initialCanvas.draw();
     LayerBoardManager.updateDOM(initialCanvas);
 
-    
-
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);
     paletteManager.updatePaletteDisplay();  
@@ -212,7 +205,6 @@ function init(){
     initHandler();
     toolManager.updateToolButtonStates();
 
-
     //ToolInfo
     //ViewInfo
     //LayerList
@@ -220,7 +212,6 @@ function init(){
     //InputManagerにDOMを登録
     //Grid.draw()
     //Palete.updatePaletteDisplay
-
 
     const stampPalette = new StampPalette(4, 4, 50, 50);
     stampPalette.appendTo(document.getElementById('paletteContainer'));

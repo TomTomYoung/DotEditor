@@ -32,6 +32,34 @@ class LayerBoard {
         //#endregion DOM
     }
 
+
+    //#region Layer
+
+    //#region Current Layer
+
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    get currentLayer(){
+        return this.getCurrentLayer();
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    //#endregion Current Layer
+
+
+    
+    //#endregion Layer
+
+
     handleContextMenu(e) {
         e.preventDefault();
         return false;
@@ -89,9 +117,6 @@ class GridLayerBoard extends LayerBoard{
         // this.toolManager = ToolManager.getInstance();
         // this.layerManager = LayerManager.getInstance();
 
-
-
-
         //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
 
         //Grid単位
@@ -125,7 +150,6 @@ class GridLayerBoard extends LayerBoard{
 
         //#endregion DOM
 
-
         this.rowCount = rowCount;
         this.colCount = colCount;
         this._cellWidth = canvasWidth / this.colCount;
@@ -142,7 +166,6 @@ class GridLayerBoard extends LayerBoard{
 
         this.history = [];
         this.historyIndex = -1;
-
         
         //this.layerManager = new LayerManager(this);
         //this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
@@ -239,21 +262,7 @@ class GridLayerBoard extends LayerBoard{
 
 
 
-    get layers(){
-        return this.layerManager.getLayers(this);
-    }
 
-    get currentLayer(){
-        return this.getCurrentLayer();
-    }
-
-    get currentLayerId(){
-        return this.currentLayer.id;
-    }
-
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
 
 
     //#region add / insert/ remove
