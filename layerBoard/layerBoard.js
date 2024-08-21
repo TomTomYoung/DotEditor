@@ -783,7 +783,7 @@ class ThreeDLayerBoard extends LayerBoard {
         this.camera = new THREE.PerspectiveCamera(75, canvasWidth / canvasHeight, 0.1, 1000);
         
         // オフスクリーンレンダリング用のWebGLRenderer
-        this.renderer = new THREE.WebGLRenderer({ antialias: true });
+        this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         this.renderer.setSize(canvasWidth, canvasHeight);
 
         this.objects = [];
@@ -792,6 +792,8 @@ class ThreeDLayerBoard extends LayerBoard {
 
         // アニメーションループ
         this.animationId = null;
+
+        this.sample();
     }
 
     addObject(object) {
@@ -836,6 +838,8 @@ class ThreeDLayerBoard extends LayerBoard {
         }
     }
 
+ 
+
     resize(newWidth, newHeight) {
         super.resize(newWidth, newHeight);
         this.camera.aspect = newWidth / newHeight;
@@ -870,6 +874,98 @@ class ThreeDLayerBoard extends LayerBoard {
 
     removeLight(light) {
         this.scene.remove(light);
+    }
+
+
+    sample(){
+        // 箱を作成
+        const geometry = new THREE.BoxGeometry();
+        const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+        const cube = new THREE.Mesh(geometry, material);
+
+        // キューブのエッジ（黒い線）
+        const edges = new THREE.EdgesGeometry(geometry);
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x000000 });
+        const wireframe = new THREE.LineSegments(edges, lineMaterial);
+
+        // 回転を加えるための更新メソッド
+        cube.update = () => {
+            cube.rotation.x += 0.01;
+            cube.rotation.y += 0.01;
+            wireframe.rotation.x += 0.01;
+            wireframe.rotation.y += 0.01;
+        };
+
+        // シーンにオブジェクトを追加
+        this.addObject(cube);
+        this.addObject(wireframe);
+
+        // アニメーション開始
+        this.startAnimation();
+    }
+}
+
+class TextLayerBoard extends LayerBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = 'text_' + this.id;
+        this.boardType = 'text';
+        this.classIdentifier = 'layerBoard';
+
+        this.textElements = [];
+        this.selectedTextElement = null;
+        this.font = '16px Arial';
+        this.fillColor = '#000000';
+        this.textAlign = 'left';
+        this.textBaseline = 'top';
+    }
+
+    addTextElement(text, x, y) {
+        const newTextElement = {
+            text: text,
+            x: x,
+            y: y,
+            font: this.font,
+            fillColor: this.fillColor,
+            textAlign: this.textAlign,
+            textBaseline: this.textBaseline,
+        };
+        this.textElements.push(newTextElement);
+        this.draw();
+        return newTextElement;
+    }
+
+    removeTextElement(index) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements.splice(index, 1);
+            this.draw();
+        }
+    }
+
+    editTextElement(index, newText) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements[index].text = newText;
+            this.draw();
+        }
+    }
+
+    setFont(font) {
+        this.font = font;
+    }
+
+    setFillColor(color) {
+        this.fillColor = color;
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.textElements.forEach(textElement => {
+            this.ctx.font = textElement.font;
+            this.ctx.fillStyle = textElement.fillColor;
+            this.ctx.textAlign = textElement.textAlign;
+            this.ctx.textBaseline = textElement.textBaseline;
+            this.ctx.fillText(textElement.text, textElement.x, textElement.y);
+        });
     }
 }
 

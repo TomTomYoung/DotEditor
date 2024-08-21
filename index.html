@@ -8,6 +8,7 @@
     <style>
 
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
     <div id="masterContent">
@@ -205,12 +206,12 @@ function init(){
     initialVector.draw();
     LayerBoardManager.updateDOM(initialVector);
 
-    // const  {threeD: initial3d, window: threeDWindow} = 
-    //     layerBoardManager.layerBoardFactory.createThreeDWithWindow(
-    //         x,y,canvasWidth,canvasHeight, 'initial3dContainer'); 
-    // threeDWindow.id='initial3dContainer';
-    // initial3d.draw();
-    // LayerBoardManager.updateDOM(initial3d);
+    const  {threeD: initial3d, window: threeDWindow} = 
+        layerBoardManager.layerBoardFactory.createThreeDWithWindow(
+            x,y,canvasWidth,canvasHeight, 'initial3dContainer'); 
+    threeDWindow.id='initial3dContainer';
+    initial3d.draw();
+    LayerBoardManager.updateDOM(initial3d);
 
 
 

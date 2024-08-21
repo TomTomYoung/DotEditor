@@ -193,24 +193,56 @@ class VectorLayer extends BaseLayer {
         this.layerType = 'vector';
         this.classIdentifier = 'layer';
         this.shapes = [];
+
+        //独自のcanvasを持つ
+        //描画が重たい場合、やれるときにレンダリングして転写するだけにしておく。
+        //データのみもち、Boardで一斉に計算した時の負荷を想定すべき。
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d'); 
+
+        // 初期描画
+        this.renderToCanvas();
     }
 
     draw(ctx, layerBoar) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
-        this.shapes.forEach(shape => shape.draw(ctx));
+        //this.shapes.forEach(shape => shape.draw(ctx));
+
+        // Canvasに描画済みの内容を転写
+        ctx.drawImage(this.canvas, 0, 0);
     }
+
+    //this.canvasにthis.shapesを描画
+    renderToCanvas() {
+        // キャンバスをクリア
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        // ベクターシェイプをキャンバスに描画
+        this.shapes.forEach(shape => shape.draw(this.ctx));
+    }    
 
     clear() {
         this.shapes = [];
+        this.renderToCanvas(); // キャンバスもクリア
     }
 
     resize(width, height) {
+        // Canvasのサイズ変更と再描画
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.putImageData(imageData, 0, 0);
+        
         // 必要に応じてベクター形状のスケーリング
+        // スケーリング処理を追加する場合はここに記述
+        this.renderToCanvas(); // サイズ変更後に再描画
     }
 
     addShape(shape) {
         this.shapes.push(shape);
+        this.renderToCanvas(); // シェイプ追加後に再描画
     }
 }
 
@@ -273,6 +305,8 @@ class ThreeDLayer extends BaseLayer {
         this.height = height;
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+
+        //レンダラはキャンバス相当のオブジェクト
         this.renderer = new THREE.WebGLRenderer({ alpha: true });
         this.renderer.setSize(width, height);
     }
@@ -304,6 +338,38 @@ class ThreeDLayer extends BaseLayer {
 
     removeObject(object) {
         this.scene.remove(object);
+    }
+
+    addSampleCube() {
+        // キューブのジオメトリを作成
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+        
+        // マテリアルを作成（ここでは単色の青を使用）
+        const material = new THREE.MeshBasicMaterial({ color: 0x0000ff });
+        
+        // メッシュを作成（ジオメトリとマテリアルを組み合わせる）
+        const cube = new THREE.Mesh(geometry, material);
+        
+        // シーンにキューブを追加
+        this.scene.add(cube);
+        
+        // カメラの位置を設定
+        this.camera.position.z = 5;
+        
+        // アニメーション関数
+        const animate = () => {
+            requestAnimationFrame(animate);
+            
+            // キューブを回転
+            cube.rotation.x += 0.01;
+            cube.rotation.y += 0.01;
+            
+            // シーンをレンダリング
+            this.renderer.render(this.scene, this.camera);
+        };
+        
+        // アニメーションを開始
+        animate();
     }
 }
 
@@ -377,6 +443,89 @@ class AnimationLayer extends BaseLayer {
         this.fps = fps;
     }
 }
+
+class TextLayer extends BaseLayer {
+    constructor(name = "") {
+        super(name);
+        this.layerType = 'text';
+        this.classIdentifier = 'layer';
+
+        // テキスト要素のデータを保持する
+        this.textElements = [];
+        this.font = '16px Arial';
+        this.fillColor = '#000000';
+        this.textAlign = 'left';
+        this.textBaseline = 'top';
+    }
+
+    // テキスト要素を追加
+    addTextElement(text, x, y) {
+        const newTextElement = {
+            text: text,
+            x: x,
+            y: y,
+            font: this.font,
+            fillColor: this.fillColor,
+            textAlign: this.textAlign,
+            textBaseline: this.textBaseline,
+        };
+        this.textElements.push(newTextElement);
+        return newTextElement;
+    }
+
+    // テキスト要素を削除
+    removeTextElement(index) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements.splice(index, 1);
+        }
+    }
+
+    // テキスト要素を編集
+    editTextElement(index, newText) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements[index].text = newText;
+        }
+    }
+
+    // レイヤーの描画処理 (LayerBoardから呼び出される)
+    draw(ctx, layerBoard) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        this.textElements.forEach(textElement => {
+            ctx.font = textElement.font;
+            ctx.fillStyle = textElement.fillColor;
+            ctx.textAlign = textElement.textAlign;
+            ctx.textBaseline = textElement.textBaseline;
+            ctx.fillText(textElement.text, textElement.x, textElement.y);
+        });
+    }
+
+    // レイヤーのクリア
+    clear() {
+        this.textElements = [];
+    }
+
+    // レイヤーのリサイズ (リサイズが必要な場合)
+    resize(width, height) {
+        // TextLayerの場合、基本的にはリサイズは不要だが、
+        // 必要に応じてテキスト要素の位置を調整する場合はここで処理を行う
+    }
+
+    // レイヤーを複製
+    copy() {
+        const newLayer = new TextLayer(`${this.name} (Copy)`);
+        newLayer.textElements = JSON.parse(JSON.stringify(this.textElements));
+        newLayer.font = this.font;
+        newLayer.fillColor = this.fillColor;
+        newLayer.textAlign = this.textAlign;
+        newLayer.textBaseline = this.textBaseline;
+        newLayer.blendMode = this.blendMode;
+        newLayer.visible = this.visible;
+        newLayer.opacity = this.opacity;
+        return newLayer;
+    }
+}
+
 
 
 class LayerGroup {
