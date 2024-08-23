@@ -128,7 +128,7 @@ class BaseColorTool extends BaseTool{
 
     putCurrentColor(e, layerBoard, cellCoordinate){
         const currentLayer = layerBoard.getCurrentLayer();    
-        if(currentLayer instanceof GridLayer) {    
+        if(currentLayer instanceof GridDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
             layerBoard.draw();
         }
@@ -136,7 +136,7 @@ class BaseColorTool extends BaseTool{
 
     putBlack(e, layerBoard, cellCoordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {    
+        if(currentLayer instanceof GridDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
             layerBoard.draw();
         }
@@ -144,7 +144,7 @@ class BaseColorTool extends BaseTool{
 
     putWhite(e, layerBoard, cellCoordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {    
+        if(currentLayer instanceof GridDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
             layerBoard.draw();
         }
@@ -152,7 +152,7 @@ class BaseColorTool extends BaseTool{
 
     putTransparent(e, layerBoard, cellCoordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {    
+        if(currentLayer instanceof GridDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
             layerBoard.draw();
         }
@@ -160,7 +160,7 @@ class BaseColorTool extends BaseTool{
 
     pickColor(e, layerBoard, cellCoordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {            
+        if(currentLayer instanceof GridDataLayer) {            
             const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
             this.currentColor = color;
             this.updateColorPicker(color);
@@ -277,12 +277,12 @@ class PenTool extends BaseColorTool {
         //console.log('penStart : cell : ', cell);
 
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer){
+        if(currentLayer instanceof GridDataLayer){
             currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
             this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
             this.lastCell = cell; 
             layerBoard.draw();
-        }else if(currentLayer instanceof RasterLayer){
+        }else if(currentLayer instanceof RasterCanvasLayer){
             this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
             this.lastCell = cell; 
             //layerBoard.draw();
@@ -299,7 +299,7 @@ class PenTool extends BaseColorTool {
         }
 
         const currentLayer = layerBoard.getCurrentLayer();
-        if(currentLayer instanceof GridLayer) {            
+        if(currentLayer instanceof GridDataLayer) {            
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                     this.drawGridLine(currentLayer, this.lastCell, cell);
@@ -308,7 +308,7 @@ class PenTool extends BaseColorTool {
                 }
             }
         }
-        if(currentLayer instanceof RasterLayer) {
+        if(currentLayer instanceof RasterCanvasLayer) {
             currentLayer.ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a})`;
             //currentLayer.ctx.lineWidth = 2;             
             currentLayer.ctx.beginPath(); // 新しいパスを開始
@@ -397,7 +397,7 @@ class LineTool extends BaseColorTool {
 
     lineStart(e, layerBoard, cell) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if(!(currentLayer instanceof GridLayer)){return;}
+        if(!(currentLayer instanceof GridDataLayer)){return;}
 
         if (!this.startCell) {
             this.startCell = cell;

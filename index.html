@@ -119,6 +119,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('tool/toolManager.js');
 
         await loadScript('layer/layer.js');        
+        await loadScript('layer/gridLayer.js');   
+        await loadScript('layer/paletteLayer.js');   
+             
+        await loadScript('layer/vectorLayer.js');        
+        await loadScript('layer/threeDLayer.js');        
+        
+        await loadScript('layer/textLayer.js');        
+        
         await loadScript('layer/layerManager.js');
         await loadScript('layer/layerFactory.js');
 
@@ -191,7 +199,16 @@ function init(){
     // LayerBoardManager.updateGridSizeInputs(initialGrid);
     // LayerBoardManager.updateGridSelector();
 
-    const  {raster: initialCanvas, window: canvasWindow} = 
+    const  {paletteBoard: initialPaletteBoard, window: paletteWindow} = 
+        layerBoardManager.layerBoardFactory.createPaletteWithWindow(
+            x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialPaletteContainer');            
+    paletteWindow.id='initialPaletteContainer';
+    initialPaletteBoard.draw();
+    LayerBoardManager.updateDOM(initialPaletteBoard);
+
+
+
+    const  {rasterBoard: initialCanvas, window: canvasWindow} = 
         layerBoardManager.layerBoardFactory.createRasterWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialCanvasContainer'); 
     canvasWindow.id='initialCanvasContainer';
@@ -199,14 +216,14 @@ function init(){
     LayerBoardManager.updateDOM(initialCanvas);
 
 
-    const  {vector: initialVector, window: vectorWindow} = 
+    const  {vectorBoard: initialVector, window: vectorWindow} = 
         layerBoardManager.layerBoardFactory.createVectorWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialVectorContainer'); 
     vectorWindow.id='initialVectorContainer';
     initialVector.draw();
     LayerBoardManager.updateDOM(initialVector);
 
-    const  {threeD: initial3d, window: threeDWindow} = 
+    const  {threeDBoard: initial3d, window: threeDWindow} = 
         layerBoardManager.layerBoardFactory.createThreeDWithWindow(
             x,y,canvasWidth,canvasHeight, 'initial3dContainer'); 
     threeDWindow.id='initial3dContainer';
@@ -214,6 +231,13 @@ function init(){
     LayerBoardManager.updateDOM(initial3d);
 
 
+
+    const  {textBoard: initialText, window: textWindow} = 
+        layerBoardManager.layerBoardFactory.createTextWithWindow(
+            x,y,canvasWidth,canvasHeight, 'initialTextContainer'); 
+    textWindow.id='initialTextContainer';
+    initialText.draw();
+    LayerBoardManager.updateDOM(initialText);    
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);

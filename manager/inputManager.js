@@ -45,6 +45,12 @@ class InputManager {
                 return { x, y };
             case 'vector':
                 return { x, y };
+            case 'animation':
+                return { x, y };
+            case '3d':
+                return { x, y };
+            case 'text':
+                return { x, y };             
             default:
                 return { x, y };
         }
@@ -65,10 +71,19 @@ class InputManager {
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'vector':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
+            case 'animation':
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+            case '3d':
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+            case 'text':
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+            
+
             case 'selection':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
             default:
-                return target.element;
+                console.warn(`target.type : ${target.type} lost in InputManager.`);
+                //return target.element;
         }
     }    
 
@@ -76,7 +91,7 @@ class InputManager {
 
     //domID : canvas.id
     //domElement : canvas
-    //type : 'grid'
+    //type : 'grid'など
     addTargetElement(domID, domElement, type) {
         if (this.targetDomElementsMap.has(domID)) {
             console.warn(`Element with id ${domID} already exists in InputManager.`);

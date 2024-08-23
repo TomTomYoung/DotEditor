@@ -21,20 +21,9 @@ class LayerBoardFactory {
     }
 
     createPaletteWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, id) {
-        const { layerBoard: palette, window } = this.layerBoardManager.createLayerBoardWithWindow('palette', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
+        const { layerBoard: paletteBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('palette', x, y, canvasWidth, canvasHeight, rowCount, colCount, id);
         // パレット特有の初期化処理があればここで行う
-        return { palette, window };
-    }
-
-    // Animation
-    createAnimation(canvasWidth, canvasHeight, frameCount, id) {
-        return this.layerBoardManager.createLayerBoard('animation', canvasWidth, canvasHeight, frameCount, id);
-    }
-
-    createAnimationWithWindow(x, y, canvasWidth, canvasHeight, frameCount, id) {
-        const { layerBoard: animation, window } = this.layerBoardManager.createLayerBoardWithWindow('animation', x, y, canvasWidth, canvasHeight, frameCount, id);
-        // アニメーション特有の初期化処理があればここで行う
-        return { animation, window };
+        return { paletteBoard, window };
     }
 
     // Raster
@@ -43,9 +32,9 @@ class LayerBoardFactory {
     }
 
     createRasterWithWindow(x, y, canvasWidth, canvasHeight, id) {
-        const { layerBoard: raster, window } = this.layerBoardManager.createLayerBoardWithWindow('raster', x, y, canvasWidth, canvasHeight, id);
+        const { layerBoard: rasterBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('raster', x, y, canvasWidth, canvasHeight, id);
         // ラスター特有の初期化処理があればここで行う
-        return { raster, window };
+        return { rasterBoard, window };
     }
 
     // Vector
@@ -54,9 +43,23 @@ class LayerBoardFactory {
     }
 
     createVectorWithWindow(x, y, canvasWidth, canvasHeight, id) {
-        const { layerBoard: vector, window } = this.layerBoardManager.createLayerBoardWithWindow('vector', x, y, canvasWidth, canvasHeight, id);
+        const { layerBoard: vectorBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('vector', x, y, canvasWidth, canvasHeight, id);
         // ベクター特有の初期化処理があればここで行う
-        return { vector, window };
+        return { vectorBoard, window };
+    }
+    
+    
+
+
+    // Animation
+    createAnimation(canvasWidth, canvasHeight, frameCount, id) {
+        return this.layerBoardManager.createLayerBoard('animation', canvasWidth, canvasHeight, frameCount, id);
+    }
+
+    createAnimationWithWindow(x, y, canvasWidth, canvasHeight, frameCount, id) {
+        const { layerBoard: animationBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('animation', x, y, canvasWidth, canvasHeight, frameCount, id);
+        // アニメーション特有の初期化処理があればここで行う
+        return { animationBoard, window };
     }
 
     // ThreeD
@@ -65,8 +68,19 @@ class LayerBoardFactory {
     }
 
     createThreeDWithWindow(x, y, canvasWidth, canvasHeight, id) {
-        const { layerBoard: threeD, window } = this.layerBoardManager.createLayerBoardWithWindow('3d', x, y, canvasWidth, canvasHeight, id);
+        const { layerBoard: threeDBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('3d', x, y, canvasWidth, canvasHeight, id);
         // 3D特有の初期化処理があればここで行う
-        return { threeD, window };
+        return { threeDBoard, window };
     }
+
+
+    createText(canvasWidth, canvasHeight, id) {
+        return this.layerBoardManager.createLayerBoard('text', canvasWidth, canvasHeight, id);
+    }
+
+    createTextWithWindow(x, y, canvasWidth, canvasHeight, id) {
+        const { layerBoard: textBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('text', x, y, canvasWidth, canvasHeight, id);
+        // 3D特有の初期化処理があればここで行う
+        return { textBoard, window };
+    }    
 }

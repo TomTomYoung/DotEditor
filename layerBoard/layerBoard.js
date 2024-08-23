@@ -169,11 +169,9 @@ class GridLayerBoard extends LayerBoard{
         this.history = [];
         this.historyIndex = -1;
         
-        //this.layerManager = new LayerManager(this);
-        //this.layerManager.createGridLayer(this, rowCount, colCount, "Background");
-        this.layerManager.layerFactory.createGridLayer(this, rowCount, colCount, "Background");
+        this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new GridLayer(this.width, this.height, rowCount, colCount, "Surface Layer");
+        this.surfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
 
 
     }
@@ -270,14 +268,14 @@ class GridLayerBoard extends LayerBoard{
     //#region add / insert/ remove
 
     addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridLayer(this, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridDataLayer(this, this.rowCount, this.colCount, name);
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
     }
 
     insertLayer(index, name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridLayerAt(this, index, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridDataLayerAt(this, index, this.rowCount, this.colCount, name);
         this.draw();
         return { newLayer, newLayerId };
     }
@@ -520,7 +518,7 @@ class GridLayerBoard extends LayerBoard{
         this._cellHeight = newHeight / newRowCount;
 
         // surfaceLayerのリサイズ
-        const newSurfaceLayer = new GridLayer(this.width, this.height, newRowCount, newColCount, "Surface Layer");
+        const newSurfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, newRowCount, newColCount);
         for (let r = 0; r < Math.min(oldRowCount, newRowCount); r++) {
             for (let c = 0; c < Math.min(oldColCount, newColCount); c++) {
                 newSurfaceLayer.cells[r][c] = this.surfaceLayer.cells[r][c];
@@ -534,7 +532,7 @@ class GridLayerBoard extends LayerBoard{
         const minColCount = Math.min(oldColCount, newColCount);
 
         oldLayers.forEach(oldLayer => {
-            const {newLayer, newLayerId} = this.layerManager.layerFactory.createGridLayer(this, newRowCount, newColCount, oldLayer.name);
+            const {newLayer, newLayerId} = this.layerManager.layerFactory.createGridDataLayer(this, newRowCount, newColCount, oldLayer.name);
             newLayer.blendMode = oldLayer.blendMode;
             newLayer.visible = oldLayer.visible;
 
@@ -632,7 +630,7 @@ class PaletteLayerBoard extends LayerBoard {
 
         this.colors = Array(rowCount * colCount).fill(new Color(255, 255, 255, 255));
 
-        this.layerManager.layerFactory.createGridLayer(this, rowCount, colCount, "Palette Layer");
+        this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Palette Layer");
     }
 
     setColor(index, color) {
@@ -670,15 +668,15 @@ class AnimationLayerBoard extends LayerBoard {
 
         this.frameCount = frameCount;
         this.currentFrame = 0;
-        this.frames = Array(frameCount).fill().map(() => new GridLayer(canvasWidth, canvasHeight, 1, 1, "Frame Layer"));
+        this.frames = Array(frameCount).fill().map(() => new GridDataLayer("Frame Layer", canvasWidth, canvasHeight, 1, 1));
         this.isPlaying = false;
         this.fps = 24;
 
-        this.layerManager.layerFactory.createGridLayer(this, 1, 1, "Animation Layer");
+        this.layerManager.layerFactory.createGridDataLayer(this, 1, 1, "Animation Layer");
     }
 
     addFrame(index) {
-        const newFrame = new GridLayer(this.canvas.width, this.canvas.height, 1, 1, `Frame ${this.frames.length}`);
+        const newFrame = new GridDataLayer(`Frame ${this.frames.length}`, this.canvas.width, this.canvas.height, 1, 1);
         if (index !== undefined && index >= 0 && index <= this.frames.length) {
             this.frames.splice(index, 0, newFrame);
         } else {
@@ -727,7 +725,7 @@ class RasterLayerBoard extends LayerBoard {
         this.boardType = 'raster';
         this.classIdentifier = 'layerBoard';
 
-        this.layerManager.layerFactory.createRasterLayer(this, "Raster Layer");
+        this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
     }
 
     draw() {
@@ -750,7 +748,7 @@ class VectorLayerBoard extends LayerBoard {
         this.classIdentifier = 'layerBoard';
 
         this.shapes = [];
-        this.layerManager.layerFactory.createVectorLayer(this, "Vector Layer");
+        this.layerManager.layerFactory.createVectorCanvasLayer(this, "Vector Layer");
     }
 
     addShape(shape) {

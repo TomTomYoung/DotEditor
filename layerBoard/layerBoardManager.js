@@ -43,6 +43,8 @@ class LayerBoardManager {
                 return new VectorLayerBoard(...args);
             case '3d':
                 return new ThreeDLayerBoard(...args);
+            case 'text':
+                return new TextLayerBoard(...args);                
             default:
                 throw new Error('Unknown LayerBoard type');
         }
@@ -293,7 +295,7 @@ class LayerBoardManager {
         
         // Copy layers
         sourceLayerBoard.layers.forEach(layer => {
-            const newLayer = targetLayerBoard.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, layer.name);
+            const newLayer = targetLayerBoard.layerManager.createGridDataLayer(layer.cells.length, layer.cells[0].length, layer.name);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
@@ -324,7 +326,7 @@ class LayerBoardManager {
 
         // Merge layers from source to target
         sourceGrid.layers.forEach(layer => {
-            const newLayer = targetGrid.layerManager.createGridLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
+            const newLayer = targetGrid.layerManager.createGridDataLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;

@@ -1,10 +1,11 @@
 
 
 class BaseLayer {
-    constructor(name) {
+    constructor(name = "") {
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
         this.layerType = '';
+
         this.visible = true;
         this.opacity = 1;
         this.blendMode = 'normal';
@@ -15,147 +16,10 @@ class BaseLayer {
     resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
 }
 
-class GridLayer extends BaseLayer{
-    constructor(width, height, rowCount, colCount, name = "") {
-        super(name);
-
-        this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.layerType = 'grid';
-        this.classIdentifier = 'layer';
-
-        this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
-        this.name = name;
-
-        this.blendMode = 'normal';
-        this.visible = true;
-        this.opacity = 1;
-        this.locked = false;
-
-        this.isSquareCell = true;
-        this._width = width;
-        this._height = height;
-        this.rowCount = rowCount;
-        this.colCount = colCount;
-        this._cellWidth = width/colCount;  // 初期値、後で調整可能
-        this._cellHeight = height/rowCount; // 初期値、後で調整可能        
-    }
-
-    //#region get / set
-
-    get width(){
-        return this._width;
-    }
-    get height(){
-        return this._height;
-    }
-
-    get lowerEdge() {
-        const cw = this.width / this.colCount;
-        const ch = this.height / this.rowCount;
-        return Math.min(cw, ch);
-    }
-
-    get cellWidth() {
-        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
-    }
-
-    get cellHeight() {
-        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
-    }    
-
-    get gridWidth() { return this.cellWidth * this.colCount; }
-    get gridHeight() { return this.cellHeight * this.rowCount; }    
-
-    //#endregion get / set
-
-    isValidIndex(row, col) {
-        return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
-    }
-
-    setColorAtIndex(row, col, color) {
-        if (!this.isValidIndex(row, col)) return false;   
-        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
-            this.cells[row][col] = color;
-        }
-    }
-
-    getColorAtIndex(row, col) {
-        if (!this.isValidIndex(row, col)) return null;
-        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
-            return this.cells[row][col];
-        }
-        return null;
-    }
 
 
-    drawCell(row, col, color) {
-        this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-        this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    }
-
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        const cellWidth = this.cellWidth;
-        const cellHeight = this.cellHeight;
-
-        for (let row = 0; row < this.rowCount; row++) {
-            for (let col = 0; col < this.colCount; col++) {
-                const color = this.cells[row][col];                        
-                if (color.a > 0) {
-                    ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-                    ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
-                }
-            }
-        }        
-    }
-    
-
-    clear() {
-        this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
-    }
-
-    rename(newName) {
-        this.name = newName;
-    }
-
-    copy() {
-        const newLayer = new GridLayer(this.width, this.height, this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
-        newLayer.cells = JSON.parse(JSON.stringify(this.cells));
-        newLayer.blendMode = this.blendMode;
-        newLayer.visible = this.visible;
-        newLayer.opacity = this.opacity;
-        return newLayer;
-    }
-
-    resize(newRowCount, newColCount) {
-        const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
-        for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
-            for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
-                newCells[row][col] = this.cells[row][col];
-            }
-        }
-        this.cells = newCells;
-        this.rowCount = newRowCount;
-        this.colCount = newColCount;
-    }
-
-    toggleVisibility() {
-        this.visible = !this.visible;
-    }
-
-    setOpacity(opacity) {
-        this.opacity = Math.max(0, Math.min(1, opacity));
-    }
-
-
-}
-
-
-
-class RasterLayer extends BaseLayer {
-    constructor(width, height, name) {
+class RasterCanvasLayer extends BaseLayer {
+    constructor(width, height, name) {        
         super(name);
         this.layerType = 'raster';
         this.classIdentifier = 'layer';
@@ -187,193 +51,16 @@ class RasterLayer extends BaseLayer {
     }
 }
 
-class VectorLayer extends BaseLayer {
-    constructor(name) {
-        super(name);
-        this.layerType = 'vector';
-        this.classIdentifier = 'layer';
-        this.shapes = [];
-
-        //独自のcanvasを持つ
-        //描画が重たい場合、やれるときにレンダリングして転写するだけにしておく。
-        //データのみもち、Boardで一斉に計算した時の負荷を想定すべき。
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d'); 
-
-        // 初期描画
-        this.renderToCanvas();
-    }
-
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        //this.shapes.forEach(shape => shape.draw(ctx));
-
-        // Canvasに描画済みの内容を転写
-        ctx.drawImage(this.canvas, 0, 0);
-    }
-
-    //this.canvasにthis.shapesを描画
-    renderToCanvas() {
-        // キャンバスをクリア
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        // ベクターシェイプをキャンバスに描画
-        this.shapes.forEach(shape => shape.draw(this.ctx));
-    }    
-
-    clear() {
-        this.shapes = [];
-        this.renderToCanvas(); // キャンバスもクリア
-    }
-
-    resize(width, height) {
-        // Canvasのサイズ変更と再描画
-        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx.putImageData(imageData, 0, 0);
-        
-        // 必要に応じてベクター形状のスケーリング
-        // スケーリング処理を追加する場合はここに記述
-        this.renderToCanvas(); // サイズ変更後に再描画
-    }
-
-    addShape(shape) {
-        this.shapes.push(shape);
-        this.renderToCanvas(); // シェイプ追加後に再描画
-    }
-}
-
-class PaletteLayer extends BaseLayer {
-    constructor(width, height, colors = [], name) {
-        super(name);
-        this.layerType = 'palette';
-        this.classIdentifier = 'layer';
-        this.width = width;
-        this.height = height;
-        this.colors = colors;
-        this.selectedColor = null;
-    }
-
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        const cellWidth = this.width / Math.ceil(Math.sqrt(this.colors.length));
-        const cellHeight = this.height / Math.ceil(Math.sqrt(this.colors.length));
-
-        this.colors.forEach((color, index) => {
-            const x = (index % Math.ceil(Math.sqrt(this.colors.length))) * cellWidth;
-            const y = Math.floor(index / Math.ceil(Math.sqrt(this.colors.length))) * cellHeight;
-            ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-            ctx.fillRect(x, y, cellWidth, cellHeight);
-        });
-    }
-
-    clear() {
-        this.colors = [];
-    }
-
-    resize(width, height) {
-        this.width = width;
-        this.height = height;
-    }
-
-    addColor(color) {
-        this.colors.push(color);
-    }
-
-    removeColor(index) {
-        this.colors.splice(index, 1);
-    }
-
-    selectColor(index) {
-        this.selectedColor = this.colors[index];
-    }
-}
 
 
 
-class ThreeDLayer extends BaseLayer {
-    constructor(name, width, height) {
-        super(name);
-        this.layerType = '3d';
-        this.classIdentifier = 'layer';
 
-        this.width = width;
-        this.height = height;
-        this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
 
-        //レンダラはキャンバス相当のオブジェクト
-        this.renderer = new THREE.WebGLRenderer({ alpha: true });
-        this.renderer.setSize(width, height);
-    }
 
-    draw(ctx, layerBoar) {
-        ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        this.renderer.render(this.scene, this.camera);
-        ctx.drawImage(this.renderer.domElement, 0, 0);
-    }
 
-    clear() {
-        while(this.scene.children.length > 0){ 
-            this.scene.remove(this.scene.children[0]); 
-        }
-    }
 
-    resize(width, height) {
-        this.width = width;
-        this.height = height;
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(width, height);
-    }
 
-    addObject(object) {
-        this.scene.add(object);
-    }
-
-    removeObject(object) {
-        this.scene.remove(object);
-    }
-
-    addSampleCube() {
-        // キューブのジオメトリを作成
-        const geometry = new THREE.BoxGeometry(1, 1, 1);
-        
-        // マテリアルを作成（ここでは単色の青を使用）
-        const material = new THREE.MeshBasicMaterial({ color: 0x0000ff });
-        
-        // メッシュを作成（ジオメトリとマテリアルを組み合わせる）
-        const cube = new THREE.Mesh(geometry, material);
-        
-        // シーンにキューブを追加
-        this.scene.add(cube);
-        
-        // カメラの位置を設定
-        this.camera.position.z = 5;
-        
-        // アニメーション関数
-        const animate = () => {
-            requestAnimationFrame(animate);
-            
-            // キューブを回転
-            cube.rotation.x += 0.01;
-            cube.rotation.y += 0.01;
-            
-            // シーンをレンダリング
-            this.renderer.render(this.scene, this.camera);
-        };
-        
-        // アニメーションを開始
-        animate();
-    }
-}
-
-class AnimationLayer extends BaseLayer {
+class AnimationDataLayer extends BaseLayer {
     constructor(name, width, height, fps = 24) {
         super(name);
         this.layerType = 'animation';
@@ -444,87 +131,60 @@ class AnimationLayer extends BaseLayer {
     }
 }
 
-class TextLayer extends BaseLayer {
-    constructor(name = "") {
+class AnimationCanvasLayer extends BaseLayer {
+    constructor(name, width, height, fps = 24) {
         super(name);
-        this.layerType = 'text';
+        this.layerType = 'animation';
         this.classIdentifier = 'layer';
-
-        // テキスト要素のデータを保持する
-        this.textElements = [];
-        this.font = '16px Arial';
-        this.fillColor = '#000000';
-        this.textAlign = 'left';
-        this.textBaseline = 'top';
+        this.width = width;
+        this.height = height;
+        this.fps = fps;
+        this.frames = [];
+        this.currentFrame = 0;
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');
     }
 
-    // テキスト要素を追加
-    addTextElement(text, x, y) {
-        const newTextElement = {
-            text: text,
-            x: x,
-            y: y,
-            font: this.font,
-            fillColor: this.fillColor,
-            textAlign: this.textAlign,
-            textBaseline: this.textBaseline,
-        };
-        this.textElements.push(newTextElement);
-        return newTextElement;
-    }
-
-    // テキスト要素を削除
-    removeTextElement(index) {
-        if (index >= 0 && index < this.textElements.length) {
-            this.textElements.splice(index, 1);
-        }
-    }
-
-    // テキスト要素を編集
-    editTextElement(index, newText) {
-        if (index >= 0 && index < this.textElements.length) {
-            this.textElements[index].text = newText;
-        }
-    }
-
-    // レイヤーの描画処理 (LayerBoardから呼び出される)
     draw(ctx, layerBoard) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
-        this.textElements.forEach(textElement => {
-            ctx.font = textElement.font;
-            ctx.fillStyle = textElement.fillColor;
-            ctx.textAlign = textElement.textAlign;
-            ctx.textBaseline = textElement.textBaseline;
-            ctx.fillText(textElement.text, textElement.x, textElement.y);
-        });
+        ctx.drawImage(this.canvas, 0, 0);
     }
 
-    // レイヤーのクリア
+    redraw() {
+        if (this.frames.length > 0) {
+            this.ctx.globalAlpha = this.opacity;
+            this.ctx.globalCompositeOperation = this.blendMode;
+            this.ctx.drawImage(this.frames[this.currentFrame], 0, 0);
+        }
+    }
+
     clear() {
-        this.textElements = [];
+        this.frames = [];
+        this.currentFrame = 0;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    // レイヤーのリサイズ (リサイズが必要な場合)
-    resize(width, height) {
-        // TextLayerの場合、基本的にはリサイズは不要だが、
-        // 必要に応じてテキスト要素の位置を調整する場合はここで処理を行う
-    }
-
-    // レイヤーを複製
     copy() {
-        const newLayer = new TextLayer(`${this.name} (Copy)`);
-        newLayer.textElements = JSON.parse(JSON.stringify(this.textElements));
-        newLayer.font = this.font;
-        newLayer.fillColor = this.fillColor;
-        newLayer.textAlign = this.textAlign;
-        newLayer.textBaseline = this.textBaseline;
+        const newLayer = new AnimationCanvasLayer(`${this.name} (Copy)`, this.width, this.height, this.fps);
+        newLayer.frames = this.frames.map(frame => {
+            const newCanvas = document.createElement('canvas');
+            newCanvas.width = this.width;
+            newCanvas.height = this.height;
+            newCanvas.getContext('2d').drawImage(frame, 0, 0);
+            return newCanvas;
+        });
+        newLayer.currentFrame = this.currentFrame;
+        newLayer.opacity = this.opacity;
         newLayer.blendMode = this.blendMode;
         newLayer.visible = this.visible;
-        newLayer.opacity = this.opacity;
         return newLayer;
     }
 }
+
+
 
 
 

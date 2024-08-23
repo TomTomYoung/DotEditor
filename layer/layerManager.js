@@ -224,63 +224,169 @@ class LayerManager {
 
     //#region create / createAt / remove
 
-    //Group考慮
+    
+    // newLayer(layerType, args) {
+    //     let layer = null;
+    
+    //     switch (layerType) {
+    //         case 'grid':
+    //             layer = new GridDataLayer(
+    //                 args.layerBoard.width,
+    //                 args.layerBoard.height,
+    //                 args.rowCount,
+    //                 args.colCount,
+    //                 args.name || `Grid Layer ${args.layerCount}`
+    //             );
+    //             break;
+    //         case 'raster':
+    //             console.log('raster :', args);
+    //             layer = new RasterLayer(                    
+    //                 args.layerBoard.width,
+    //                 args.layerBoard.height,
+    //                 args.name || `Raster Layer ${args.layerCount}`
+    //             );
+    //             break;
+    //         case 'vector':
+    //             layer = new VectorLayer(
+    //                 args.name || `Vector Layer ${args.layerCount}`
+    //             );
+    //             break;
+    //         case 'palette':
+    //             layer = new PaletteLayer(                    
+    //                 args.layerBoard.width,
+    //                 args.layerBoard.height,
+    //                 args.colors,
+    //                 args.name || `Palette ${args.layerCount}`
+    //             );
+    //             break;
+    //         case 'threeD':
+    //             layer = new ThreeDLayer(
+    //                 args.name || `3D Layer ${args.layerCount}`,
+    //                 args.layerBoard.width,
+    //                 args.layerBoard.height
+    //             );
+    //             break;
+    //         case 'animation':
+    //             layer = new AnimationLayer(
+    //                 args.name || `Animation ${args.layerCount}`,
+    //                 args.layerBoard.width,
+    //                 args.layerBoard.height,
+    //                 args.fps
+    //             );
+    //             break;
+    //         default:
+    //             throw new Error(`Unknown layer type: ${layerType}`);
+    //     }
+    
+    //     return layer;
+    // }
+
+
+    //layerTypeは'grid_data'や'grid_canvas'のように格納される
     newLayer(layerType, args) {
         let layer = null;
     
-        switch (layerType) {
+        const [baseType, variant] = layerType.split('_');
+        const isCanvas = variant === 'canvas';
+
+        switch (baseType) {
             case 'grid':
-                layer = new GridLayer(
-                    args.layerBoard.width,
-                    args.layerBoard.height,
-                    args.rowCount,
-                    args.colCount,
-                    args.name || `Grid Layer ${args.layerCount}`
-                );
+                layer = isCanvas 
+                    ? new GridCanvasLayer(
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.rowCount,
+                        args.colCount,
+                        args.name || `Grid Layer ${args.layerCount}`
+                    )
+                    : new GridDataLayer(
+                        args.name || `Grid Layer ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.rowCount,
+                        args.colCount,                        
+                    );
                 break;
             case 'raster':
-                console.log('raster :', args);
-                layer = new RasterLayer(                    
+                layer = new RasterCanvasLayer(
                     args.layerBoard.width,
                     args.layerBoard.height,
                     args.name || `Raster Layer ${args.layerCount}`
-                );
+                )
                 break;
             case 'vector':
-                layer = new VectorLayer(
-                    args.name || `Vector Layer ${args.layerCount}`
-                );
+                layer = isCanvas
+                    ? new VectorCanvasLayer(
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.name || `Vector Layer ${args.layerCount}`
+                    )
+                    : new VectorDataLayer(
+                        args.name || `Vector Layer ${args.layerCount}`
+                    );
                 break;
             case 'palette':
-                layer = new PaletteLayer(                    
-                    args.layerBoard.width,
-                    args.layerBoard.height,
-                    args.colors,
-                    args.name || `Palette ${args.layerCount}`
-                );
+                layer = isCanvas
+                    ? new PaletteCanvasLayer(
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.colors,
+                        args.name || `Palette ${args.layerCount}`
+                    )
+                    : new PaletteDataLayer(
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.colors,
+                        args.name || `Palette ${args.layerCount}`
+                    );
                 break;
             case 'threeD':
-                layer = new ThreeDLayer(
-                    args.name || `3D Layer ${args.layerCount}`,
-                    args.layerBoard.width,
-                    args.layerBoard.height
-                );
+                layer = isCanvas
+                    ? new ThreeDCanvasLayer(
+                        args.name || `3D Layer ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height
+                    )
+                    : new ThreeDDataLayer(
+                        args.name || `3D Layer ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height
+                    );
                 break;
             case 'animation':
-                layer = new AnimationLayer(
-                    args.name || `Animation ${args.layerCount}`,
-                    args.layerBoard.width,
-                    args.layerBoard.height,
-                    args.fps
-                );
+                layer = isCanvas
+                    ? new AnimationCanvasLayer(
+                        args.name || `Animation ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.fps
+                    )
+                    : new AnimationDataLayer(
+                        args.name || `Animation ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height,
+                        args.fps
+                    );
+                break;
+            case 'text':
+                layer = isCanvas
+                    ? new TextCanvasLayer(
+                        args.name || `Text Layer ${args.layerCount}`,
+                        args.layerBoard.width,
+                        args.layerBoard.height
+                    )
+                    : new TextDataLayer(
+                        args.name || `Text Layer ${args.layerCount}`
+                    );
                 break;
             default:
                 throw new Error(`Unknown layer type: ${layerType}`);
         }
     
         return layer;
-    }
+    }    
     
+    //Group考慮
     createLayer(layerBoard, layerType, args) {
         const layerCount = this.incrementLayerCount(layerBoard);
         const layer = this.newLayer(layerType, {
@@ -289,6 +395,7 @@ class LayerManager {
             layerCount: layerCount
         });
     
+
         if (args.parentId) {
             const parent = this.findLayer(layerBoard, args.parentId);
             if (parent instanceof LayerGroup) {

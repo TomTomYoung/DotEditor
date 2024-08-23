@@ -5,59 +5,101 @@ class LayerFactory {
         this.layerManager = layerManager;
     }
 
-    createGridLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
+    createGridDataLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,
             colCount: colCount,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(gridBoard, 'grid', args);
+        return this.layerManager.createLayer(gridBoard, 'grid_data', args);
     }
 
-    createRasterLayer(layerBoard, name = "", parentId = null) {
+    createGridCanvasLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
+        const args = {
+            rowCount: rowCount,
+            colCount: colCount,
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(gridBoard, 'grid_canvas', args);
+    }    
+
+    createRasterCanvasLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'raster', args);
+        return this.layerManager.createLayer(layerBoard, 'raster_canvas', args);
     }
 
-    createVectorLayer(layerBoard, name = "", parentId = null) {
+    createVectorDataLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'vector', args);
+        return this.layerManager.createLayer(layerBoard, 'vector_data', args);
     }
 
-    createPaletteLayer(layerBoard, colors = [], name = "", parentId = null) {
+    createVectorCanvasLayer(layerBoard, name = "", parentId = null) {
+        const args = {
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'vector_canvas', args);
+    }
+
+    createPaletteDataLayer(layerBoard, colors = [], name = "", parentId = null) {
         const args = {
             colors: colors,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'palette', args);
+        return this.layerManager.createLayer(layerBoard, 'palette_data', args);
     }
 
-    createThreeDLayer(layerBoard, name = "", parentId = null) {
+    createPaletteCanvasLayer(layerBoard, colors = [], name = "", parentId = null) {
+        const args = {
+            colors: colors,
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'palette_canvas', args);
+    }
+
+    createThreeDataDLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'threeD', args);
+        return this.layerManager.createLayer(layerBoard, 'threeD_data', args);
     }
 
-    createAnimationLayer(layerBoard, fps = 24, name = "", parentId = null) {
+    createThreeDCanvasLayer(layerBoard, name = "", parentId = null) {
+        const args = {
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'threeD_canvas', args);
+    }
+
+    createAnimationDataLayer(layerBoard, fps = 24, name = "", parentId = null) {
         const args = {
             fps: fps,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'animation', args);
+        return this.layerManager.createLayer(layerBoard, 'animation_data', args);
     }
 
-
+    createAnimationCanvasLayer(layerBoard, fps = 24, name = "", parentId = null) {
+        const args = {
+            fps: fps,
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'animation_canvas', args);
+    }
 
 
 

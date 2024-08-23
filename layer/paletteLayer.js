@@ -1,0 +1,100 @@
+class PaletteDataLayer extends BaseLayer {
+    constructor(width, height, colors = [], name) {
+        super(name);
+        this.layerType = 'palette';
+        this.classIdentifier = 'layer';
+        this.width = width;
+        this.height = height;
+        this.colors = colors;
+        this.selectedColor = null;
+    }
+
+    draw(ctx, layerBoar) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        const cellWidth = this.width / Math.ceil(Math.sqrt(this.colors.length));
+        const cellHeight = this.height / Math.ceil(Math.sqrt(this.colors.length));
+
+        this.colors.forEach((color, index) => {
+            const x = (index % Math.ceil(Math.sqrt(this.colors.length))) * cellWidth;
+            const y = Math.floor(index / Math.ceil(Math.sqrt(this.colors.length))) * cellHeight;
+            ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+            ctx.fillRect(x, y, cellWidth, cellHeight);
+        });
+    }
+
+    clear() {
+        this.colors = [];
+    }
+
+    resize(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    addColor(color) {
+        this.colors.push(color);
+    }
+
+    removeColor(index) {
+        this.colors.splice(index, 1);
+    }
+
+    selectColor(index) {
+        this.selectedColor = this.colors[index];
+    }
+
+    copy() {
+        const newLayer = new PaletteDataLayer(this.width, this.height, [...this.colors], `${this.name} (Copy)`);
+        newLayer.opacity = this.opacity;
+        newLayer.blendMode = this.blendMode;
+        newLayer.visible = this.visible;
+        return newLayer;
+    }    
+}
+
+class PaletteCanvasLayer extends BaseLayer {
+    constructor(width, height, colors = [], name = "") {
+        super(name);
+        this.layerType = 'palette';
+        this.classIdentifier = 'layer';
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');
+        this.colors = colors;
+        this.redraw();
+    }
+
+    draw(ctx, layerBoard) {
+        ctx.globalAlpha = this.opacity;
+        ctx.globalCompositeOperation = this.blendMode;
+        ctx.drawImage(this.canvas, 0, 0);
+    }
+
+    redraw() {
+        const cellWidth = this.canvas.width / Math.ceil(Math.sqrt(this.colors.length));
+        const cellHeight = this.canvas.height / Math.ceil(Math.sqrt(this.colors.length));
+
+        this.colors.forEach((color, index) => {
+            const x = (index % Math.ceil(Math.sqrt(this.colors.length))) * cellWidth;
+            const y = Math.floor(index / Math.ceil(Math.sqrt(this.colors.length))) * cellHeight;
+            this.ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+            this.ctx.fillRect(x, y, cellWidth, cellHeight);
+        });
+    }
+
+    clear() {
+        this.colors = [];
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    copy() {
+        const newLayer = new PaletteCanvasLayer(this.canvas.width, this.canvas.height, [...this.colors], `${this.name} (Copy)`);
+        newLayer.ctx.drawImage(this.canvas, 0, 0);
+        newLayer.opacity = this.opacity;
+        newLayer.blendMode = this.blendMode;
+        newLayer.visible = this.visible;
+        return newLayer;
+    }
+}
