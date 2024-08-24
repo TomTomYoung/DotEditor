@@ -294,6 +294,7 @@ class InputManager {
     }
 
     handleGlobalKeyDown(e) {
+        //(値, key)=({ inputState }, targetId)
         this.targetDomElementsMap.forEach(({ inputState }, targetId) => {
             inputState.keys.add(e.code);
             this.updateModifiers(e, inputState);
@@ -343,8 +344,6 @@ class InputManager {
         const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[fullAction]) {
-            
-
             //getTargetObjectは基本的にはLayerBoardを返すが
             //原理的にはDOMでもなんでも返せる
             currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetDomId), coordinate);

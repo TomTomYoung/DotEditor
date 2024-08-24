@@ -37,7 +37,11 @@ class ToolManager {
             pan: new PanTool(),
             rotate: new RotationTool(),
 
-            domPicker: new DOMPickerTool()
+            domPicker: new DOMPickerTool(),
+
+            textTool: new TextTool(),
+            textLayerTool: new TextLayerTool()
+
         };
         this.currentTool = this.tools.pen;
         this.currentTool.init();

@@ -27,6 +27,18 @@
         <div id="mainContainer">
 
 
+
+
+            <!-- toolの場合 -->
+            <!-- toolをつくる->tool managerでnew -->
+            <!-- Controlsをつくる->ボタンを作る(ハンドラは不要) -->
+            <!-- ControlsをWindowに格納する(guimanager)->align, dockする -->
+            <!-- ボタンのカスタム属性とツールマネージャーの登録名は一致する必要がある。handler.jsで勝手に作る -->
+            <!-- できたらtool.nameも一致すべき -->
+            <!-- //カスタムデータ属性
+            const toolName = clickedButton.dataset.tool;
+            toolManager.setCurrentTool(toolName); -->
+
             <div id="guiControls" class="controlsBasisStyle">
 
                 <div>
@@ -818,6 +830,14 @@
                         <input type="number" id="flipY2" value="0" style="width: 50px; margin: 0;">
                     </div>
                     <button id="flipBtn">Flip</button>
+                </div>
+            </div>
+
+
+            <div id="textControls" class="controlsBasisStyle">
+                <div>
+                    <button id="textToolBtn" class="toolSelectButton" data-tool="textTool">Text Tool</button>
+                    <button id="textLayerToolBtn" class="toolSelectButton" data-tool="textLayerTool">Text Layer Tool</button>                    
                 </div>
             </div>
 
