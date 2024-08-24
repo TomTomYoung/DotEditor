@@ -1339,6 +1339,91 @@ class RotationTool extends BaseTool {
 
 
 
+// class TextTool extends BaseTool {
+//     constructor() {
+//         super('textTool');
+//         this.actionTypes = ['LeftClick', 'Move', 'KeyDown'];
+//         this.isEditing = false;
+//         this.text = '';
+//         this.position = { x: 0, y: 0 };
+//         this.caretPosition = 0;
+//         this.selectedRange = null;
+
+//         //functions[]への登録
+//         this.addFunction('startEditing', this.startEditing.bind(this), 'startEditing');
+//         this.addFunction('moveText', this.moveText.bind(this), 'moveText');
+//         this.addFunction('handleKeyInput', this.handleKeyInput.bind(this), 'handleKeyInput');        
+//     }
+
+//     init() {
+//         this.setActionMethod('LeftClick', 'startEditing');
+//         this.setActionMethod('Move', 'moveText');
+//         this.setActionMethod('KeyDown', 'handleKeyInput');
+//     }
+
+//     startEditing(e, layerBoard, coordinate) {
+
+//         console.log("startEditing");
+
+//         this.isEditing = true;
+//         this.position = { x: coordinate.x, y: coordinate.y };
+//         this.caretPosition = this.text.length;
+//         layerBoard.draw();
+//         this.drawTextOnLayer(layerBoard);
+//     }
+
+//     moveText(e, layerBoard, coordinate) {
+//         if (this.isEditing) {
+//             this.position = { x: coordinate.x, y: coordinate.y };
+//             layerBoard.draw();
+//             this.drawTextOnLayer(layerBoard);
+//         }
+//     }
+
+//     handleKeyInput(e, layerBoard) {
+//         if (this.isEditing) {
+//             if (e.key === 'Enter') {
+//                 this.isEditing = false;
+//                 this.applyTextToLayer(layerBoard);
+//             } else if (e.key === 'Backspace') {
+//                 this.text = this.text.slice(0, -1);
+//                 this.caretPosition = Math.max(0, this.caretPosition - 1);
+//             } else if (e.key.length === 1) {
+//                 this.text += e.key;
+//                 this.caretPosition++;
+//             }
+//             layerBoard.draw();
+//             this.drawTextOnLayer(layerBoard);
+//         }
+//     }
+
+//     drawTextOnLayer(layerBoard) {
+
+//         console.log("drawTextOnLayer");
+
+//         const ctx = layerBoard.ctx;
+//         ctx.font = '16px Arial';
+//         ctx.fillStyle = 'black';
+//         ctx.fillText(this.text, this.position.x, this.position.y);
+        
+//         // キャレットの描画
+//         const textWidth = ctx.measureText(this.text.substring(0, this.caretPosition)).width;
+//         ctx.beginPath();
+//         ctx.moveTo(this.position.x + textWidth, this.position.y - 16);
+//         ctx.lineTo(this.position.x + textWidth, this.position.y);
+//         ctx.stroke();
+//     }
+
+//     applyTextToLayer(layerBoard) {
+//         const currentLayer = layerBoard.getCurrentLayer();
+//         if (currentLayer && typeof currentLayer.addText === 'function') {
+//             currentLayer.addText(this.text, this.position.x, this.position.y);
+//         }
+//         this.text = '';
+//         layerBoard.draw();
+//     }
+// }
+
 class TextTool extends BaseTool {
     constructor() {
         super('textTool');
