@@ -375,6 +375,11 @@ class TextCanvasLayer extends BaseTextLayer {
     }
 
     draw(ctx, layerBoard) {
+
+        console.log('textCanvasLayer.draw');
+        console.log(ctx);
+        
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);

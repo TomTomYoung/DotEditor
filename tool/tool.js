@@ -1289,9 +1289,9 @@ class TextTool extends BaseTool {
         const currentLayer = layerBoard.getCurrentLayer();
         if (currentLayer instanceof BaseTextLayer) {
 
-            console.log("handleClick");
+            //console.log("handleClick");
 
-            // this.isEditing = true;
+            this.isEditing = true;
             // this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
 
             // console.log(this.caretPosition);
@@ -1338,10 +1338,15 @@ class TextTool extends BaseTool {
     }
 
     handleKeyDown(e, layerBoard) {
+
+        // console.log("handleKeyDown");
+        // console.log(this.isEditing);
+        
+
         const currentLayer = layerBoard.getCurrentLayer();
         if (this.isEditing && currentLayer instanceof BaseTextLayer) {
 
-            console.log("handleKeyDown");
+            //console.log("handleKeyDown");
 
             if (e.key === 'Shift') {
                 this.isShiftPressed = true;
@@ -1368,6 +1373,7 @@ class TextTool extends BaseTool {
                 this.moveCaretVertically(layerBoard, e.key === 'ArrowUp' ? -1 : 1);
             } else if (e.key === 'Enter') {
                 this.insertText(currentLayer, '\n');
+                currentLayer.redraw();
             } else if (e.key.length === 1) {
                 if (this.selectionStart && this.selectionEnd) {
                     this.deleteSelection(currentLayer);
@@ -1377,6 +1383,7 @@ class TextTool extends BaseTool {
                 console.log(currentLayer);
 
                 this.insertText(currentLayer, e.key);
+                currentLayer.redraw();
             } else if (e.key === 'z' && e.ctrlKey) {
                 // Undo functionality should be implemented in the layer
             } else if (e.key === 'y' && e.ctrlKey) {
@@ -1407,10 +1414,10 @@ class TextTool extends BaseTool {
 
     insertText(layer, text) {
 
-        console.log('insertText:layer');
-        console.log(layer);
-        console.log('insertText:this.caretPosition');
-        console.log(this.caretPosition);
+        // console.log('insertText:layer');
+        // console.log(layer);
+        // console.log('insertText:this.caretPosition');
+        // console.log(this.caretPosition);
 
         const textObject = layer.textObjects[this.caretPosition.textObjectIndex];
         if (textObject) {
@@ -1536,6 +1543,8 @@ class TextTool extends BaseTool {
         if (currentLayer instanceof BaseTextLayer && this.caretPosition && this.caretPosition.textObjectIndex !== -1) {
             const textObject = currentLayer.textObjects[this.caretPosition.textObjectIndex];
             if (!textObject) return;
+
+            console.log(textObject);
 
             ctx.save();
             ctx.beginPath();

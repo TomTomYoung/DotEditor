@@ -921,8 +921,8 @@ class TextLayerBoard extends LayerBoard {
         this.boardType = 'text';
         this.classIdentifier = 'layerBoard';
 
-        this.textElements = [];
-        this.selectedTextElement = null;
+        //this.textElements = [];
+        //this.selectedTextElement = null;
         this.font = '16px Arial';
         this.fillColor = '#000000';
         this.textAlign = 'left';
@@ -933,34 +933,34 @@ class TextLayerBoard extends LayerBoard {
         this.surfaceLayer = new TextCanvasLayer("Surface Layer", this.width, this.height);             
     }
 
-    addTextElement(text, x, y) {
-        const newTextElement = {
-            text: text,
-            x: x,
-            y: y,
-            font: this.font,
-            fillColor: this.fillColor,
-            textAlign: this.textAlign,
-            textBaseline: this.textBaseline,
-        };
-        this.textElements.push(newTextElement);
-        this.draw();
-        return newTextElement;
-    }
+    // addTextElement(text, x, y) {
+    //     const newTextElement = {
+    //         text: text,
+    //         x: x,
+    //         y: y,
+    //         font: this.font,
+    //         fillColor: this.fillColor,
+    //         textAlign: this.textAlign,
+    //         textBaseline: this.textBaseline,
+    //     };
+    //     this.textElements.push(newTextElement);
+    //     this.draw();
+    //     return newTextElement;
+    // }
 
-    removeTextElement(index) {
-        if (index >= 0 && index < this.textElements.length) {
-            this.textElements.splice(index, 1);
-            this.draw();
-        }
-    }
+    // removeTextElement(index) {
+    //     if (index >= 0 && index < this.textElements.length) {
+    //         this.textElements.splice(index, 1);
+    //         this.draw();
+    //     }
+    // }
 
-    editTextElement(index, newText) {
-        if (index >= 0 && index < this.textElements.length) {
-            this.textElements[index].text = newText;
-            this.draw();
-        }
-    }
+    // editTextElement(index, newText) {
+    //     if (index >= 0 && index < this.textElements.length) {
+    //         this.textElements[index].text = newText;
+    //         this.draw();
+    //     }
+    // }
 
     setFont(font) {
         this.font = font;
@@ -972,14 +972,19 @@ class TextLayerBoard extends LayerBoard {
 
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.textElements.forEach(textElement => {
-            this.ctx.font = textElement.font;
-            this.ctx.fillStyle = textElement.fillColor;
-            this.ctx.textAlign = textElement.textAlign;
-            this.ctx.textBaseline = textElement.textBaseline;
-            this.ctx.fillText(textElement.text, textElement.x, textElement.y);
-        });
+        this.layerManager.drawLayers(this, this.ctx);
     }
+
+    // forcedraw() {
+    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    //     this.layers.forEach(layer => {
+    //         this.ctx.font = layer.font;
+    //         this.ctx.fillStyle = layer.fillColor;
+    //         this.ctx.textAlign = layer.textAlign;
+    //         this.ctx.textBaseline = layer.textBaseline;
+    //         this.ctx.fillText(layer.text, layer.x, layer.y);
+    //     });
+    // }
 }
 
 
