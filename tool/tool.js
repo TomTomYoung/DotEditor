@@ -1139,10 +1139,14 @@ class TextTool extends BaseTool {
 
         this.actionTypes = ['LeftClick', 'Move', 'KeyDown', 'KeyUp'];
         this.isEditing = false;
-        this.caretPosition = { row: 0, col: 0 };
+        this.isShiftPressed = false;
+        this.caretPosition = { textObjectIndex: -1, caretIndex: 0 };
         this.selectionStart = null;
         this.selectionEnd = null;
-        this.isShiftPressed = false;
+
+        // this.caretPosition = { row: 0, col: 0 };
+        // this.selectionStart = null;
+        // this.selectionEnd = null;
         this.lastActionTime = 0; // DoS対策のため、最後のアクション時間を記録
         this.actionInterval = 50; // ミリ秒単位でのアクション間隔
 
@@ -1188,14 +1192,124 @@ class TextTool extends BaseTool {
     //     }
     // }
 
+    // handleClick(e, layerBoard, coordinate) {
+    //     const currentLayer = layerBoard.getCurrentLayer();
+    //     if (currentLayer instanceof TextCanvasLayer) {
+
+    //         console.log("handleClick");
+
+    //         this.isEditing = true;
+    //         this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+    //         if (!this.isShiftPressed) {
+    //             this.selectionStart = null;
+    //             this.selectionEnd = null;
+    //         } else if (!this.selectionStart) {
+    //             this.selectionStart = { ...this.caretPosition };
+    //         }
+    //         layerBoard.draw();
+    //         this.drawCaret(layerBoard);
+    //     }
+    // }
+
+    // handleMove(e, layerBoard, coordinate) {
+    //     if (this.isEditing && e.buttons === 1) {
+    //         const currentLayer = layerBoard.getCurrentLayer();
+    //         if (currentLayer instanceof TextCanvasLayer) {
+    //             this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+    //             if (!this.selectionStart) {
+    //                 this.selectionStart = { ...this.caretPosition };
+    //             }
+    //             this.selectionEnd = { ...this.caretPosition };
+    //             layerBoard.draw();
+    //             this.drawSelection(layerBoard);
+    //             this.drawCaret(layerBoard);
+    //         }
+    //     }
+    // }    
+
+    // handleKeyDown(e, layerBoard) {
+    //     const currentLayer = layerBoard.getCurrentLayer();
+    //     if (this.isEditing && currentLayer instanceof TextCanvasLayer) {
+
+    //         console.log("handleKeyDown");
+
+    //         if (e.key === 'Shift') {
+    //             this.isShiftPressed = true;
+    //             if (!this.selectionStart) {
+    //                 this.selectionStart = { ...this.caretPosition };
+    //             }
+    //         } else if (e.key === 'Backspace') {
+    //             if (this.selectionStart && this.selectionEnd) {
+    //                 this.deleteSelection(currentLayer);
+    //             } else {
+    //                 currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col);
+    //                 this.moveCaret(layerBoard, 0, -1);
+    //             }
+    //         } else if (e.key === 'Delete') {
+    //             if (this.selectionStart && this.selectionEnd) {
+    //                 this.deleteSelection(currentLayer);
+    //             } else {
+    //                 currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col + 1);
+    //             }
+    //         } else if (e.key === 'ArrowLeft') {
+    //             this.moveCaret(layerBoard, 0, -1);
+    //         } else if (e.key === 'ArrowRight') {
+    //             this.moveCaret(layerBoard, 0, 1);
+    //         } else if (e.key === 'ArrowUp') {
+    //             this.moveCaret(layerBoard, -1, 0);
+    //         } else if (e.key === 'ArrowDown') {
+    //             this.moveCaret(layerBoard, 1, 0);
+    //         } else if (e.key === 'Enter') {
+    //             currentLayer.insertCharAtCaret('\n', this.caretPosition.row, this.caretPosition.col);
+    //             this.moveCaret(layerBoard, 1, -this.caretPosition.col);
+    //         } else if (e.key.length === 1) {
+    //             if (this.selectionStart && this.selectionEnd) {
+    //                 this.deleteSelection(currentLayer);
+    //             }
+    //             currentLayer.insertCharAtCaret(e.key, this.caretPosition.row, this.caretPosition.col);
+    //             this.moveCaret(layerBoard, 0, 1);
+    //         } else if (e.key === 'z' && e.ctrlKey) {
+    //             currentLayer.undo();
+    //         } else if (e.key === 'y' && e.ctrlKey) {
+    //             currentLayer.redo();
+    //         }
+    //         layerBoard.draw();
+    //         this.drawSelection(layerBoard);
+    //         this.drawCaret(layerBoard);
+    //     }
+    // }
+
+    // handleKeyUp(e, layerBoard) {
+    //     if (e.key === 'Shift') {
+    //         this.isShiftPressed = false;
+    //     }
+    // }
+
     handleClick(e, layerBoard, coordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof TextCanvasLayer) {
+        if (currentLayer instanceof BaseTextLayer) {
 
             console.log("handleClick");
 
-            this.isEditing = true;
-            this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+            // this.isEditing = true;
+            // this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+
+            // console.log(this.caretPosition);
+
+            const clickResult = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+            
+            if (clickResult === null) {
+                // テキストオブジェクトが存在しない場合、新しいテキストオブジェクトを作成
+                const newTextObjectIndex = currentLayer.addTextObject('', coordinate.x, coordinate.y);
+                this.caretPosition = {
+                    textObjectIndex: newTextObjectIndex,
+                    caretIndex: 0
+                };
+            } else {
+                this.caretPosition = clickResult;
+            }
+
+
             if (!this.isShiftPressed) {
                 this.selectionStart = null;
                 this.selectionEnd = null;
@@ -1210,7 +1324,7 @@ class TextTool extends BaseTool {
     handleMove(e, layerBoard, coordinate) {
         if (this.isEditing && e.buttons === 1) {
             const currentLayer = layerBoard.getCurrentLayer();
-            if (currentLayer instanceof TextCanvasLayer) {
+            if (currentLayer instanceof BaseTextLayer) {
                 this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
                 if (!this.selectionStart) {
                     this.selectionStart = { ...this.caretPosition };
@@ -1221,11 +1335,11 @@ class TextTool extends BaseTool {
                 this.drawCaret(layerBoard);
             }
         }
-    }    
+    }
 
     handleKeyDown(e, layerBoard) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (this.isEditing && currentLayer instanceof TextCanvasLayer) {
+        if (this.isEditing && currentLayer instanceof BaseTextLayer) {
 
             console.log("handleKeyDown");
 
@@ -1238,36 +1352,35 @@ class TextTool extends BaseTool {
                 if (this.selectionStart && this.selectionEnd) {
                     this.deleteSelection(currentLayer);
                 } else {
-                    currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col);
-                    this.moveCaret(layerBoard, 0, -1);
+                    this.deleteChar(currentLayer, -1);
                 }
             } else if (e.key === 'Delete') {
                 if (this.selectionStart && this.selectionEnd) {
                     this.deleteSelection(currentLayer);
                 } else {
-                    currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col + 1);
+                    this.deleteChar(currentLayer, 0);
                 }
             } else if (e.key === 'ArrowLeft') {
-                this.moveCaret(layerBoard, 0, -1);
+                this.moveCaret(layerBoard, -1);
             } else if (e.key === 'ArrowRight') {
-                this.moveCaret(layerBoard, 0, 1);
-            } else if (e.key === 'ArrowUp') {
-                this.moveCaret(layerBoard, -1, 0);
-            } else if (e.key === 'ArrowDown') {
-                this.moveCaret(layerBoard, 1, 0);
+                this.moveCaret(layerBoard, 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                this.moveCaretVertically(layerBoard, e.key === 'ArrowUp' ? -1 : 1);
             } else if (e.key === 'Enter') {
-                currentLayer.insertCharAtCaret('\n', this.caretPosition.row, this.caretPosition.col);
-                this.moveCaret(layerBoard, 1, -this.caretPosition.col);
+                this.insertText(currentLayer, '\n');
             } else if (e.key.length === 1) {
                 if (this.selectionStart && this.selectionEnd) {
                     this.deleteSelection(currentLayer);
                 }
-                currentLayer.insertCharAtCaret(e.key, this.caretPosition.row, this.caretPosition.col);
-                this.moveCaret(layerBoard, 0, 1);
+
+                console.log('handleKeyDown');
+                console.log(currentLayer);
+
+                this.insertText(currentLayer, e.key);
             } else if (e.key === 'z' && e.ctrlKey) {
-                currentLayer.undo();
+                // Undo functionality should be implemented in the layer
             } else if (e.key === 'y' && e.ctrlKey) {
-                currentLayer.redo();
+                // Redo functionality should be implemented in the layer
             }
             layerBoard.draw();
             this.drawSelection(layerBoard);
@@ -1279,29 +1392,61 @@ class TextTool extends BaseTool {
         if (e.key === 'Shift') {
             this.isShiftPressed = false;
         }
-    }
+    }    
 
-    moveCaret(layerBoard, rowDelta, colDelta) {
-        const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof TextCanvasLayer) {
-            let newRow = this.caretPosition.row + rowDelta;
-            let newCol = this.caretPosition.col + colDelta;
-
-            newRow = Math.max(0, Math.min(newRow, currentLayer.lines.length - 1));
-            newCol = Math.max(0, Math.min(newCol, currentLayer.lines[newRow].length));
-
-            this.caretPosition = { row: newRow, col: newCol };
-
-            if (!this.isShiftPressed) {
-                this.selectionStart = null;
-                this.selectionEnd = null;
-            } else if (!this.selectionStart) {
-                this.selectionStart = { ...this.caretPosition };
-            } else {
-                this.selectionEnd = { ...this.caretPosition };
-            }
+    deleteChar(layer, offset) {
+        const textObject = layer.textObjects[this.caretPosition.textObjectIndex];
+        if (textObject) {
+            const newIndex = this.caretPosition.caretIndex + offset;
+            const startIndex = Math.min(this.caretPosition.caretIndex, newIndex);
+            const endIndex = Math.max(this.caretPosition.caretIndex, newIndex);
+            layer.deleteText(this.caretPosition.textObjectIndex, startIndex, endIndex);
+            this.moveCaret(layer, offset);
         }
     }
+
+    insertText(layer, text) {
+
+        console.log('insertText:layer');
+        console.log(layer);
+        console.log('insertText:this.caretPosition');
+        console.log(this.caretPosition);
+
+        const textObject = layer.textObjects[this.caretPosition.textObjectIndex];
+        if (textObject) {
+            layer.insertText(this.caretPosition.textObjectIndex, this.caretPosition.caretIndex, text);
+            this.moveCaret(layer, text.length);
+        }
+    }
+
+    moveCaret(layer, offset) {
+        const textObject = layer.textObjects[this.caretPosition.textObjectIndex];
+        if (textObject) {
+            this.caretPosition.caretIndex = Math.max(0, Math.min(textObject.text.length, this.caretPosition.caretIndex + offset));
+        }
+    }
+
+    // moveCaret(layerBoard, rowDelta, colDelta) {
+    //     const currentLayer = layerBoard.getCurrentLayer();
+    //     if (currentLayer instanceof TextCanvasLayer) {
+    //         let newRow = this.caretPosition.row + rowDelta;
+    //         let newCol = this.caretPosition.col + colDelta;
+
+    //         newRow = Math.max(0, Math.min(newRow, currentLayer.lines.length - 1));
+    //         newCol = Math.max(0, Math.min(newCol, currentLayer.lines[newRow].length));
+
+    //         this.caretPosition = { row: newRow, col: newCol };
+
+    //         if (!this.isShiftPressed) {
+    //             this.selectionStart = null;
+    //             this.selectionEnd = null;
+    //         } else if (!this.selectionStart) {
+    //             this.selectionStart = { ...this.caretPosition };
+    //         } else {
+    //             this.selectionEnd = { ...this.caretPosition };
+    //         }
+    //     }
+    // }
 
     deleteSelection(layer) {
         if (this.selectionStart && this.selectionEnd) {
@@ -1331,16 +1476,88 @@ class TextTool extends BaseTool {
         }
     }
 
+    moveCaretVertically(layerBoard, direction) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (currentLayer instanceof BaseTextLayer) {
+            const textObject = currentLayer.textObjects[this.caretPosition.textObjectIndex];
+            if (textObject) {
+                const lines = textObject.text.split('\n');
+                let currentLine = 0;
+                let currentIndex = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    if (currentIndex + lines[i].length >= this.caretPosition.caretIndex) {
+                        currentLine = i;
+                        break;
+                    }
+                    currentIndex += lines[i].length + 1;
+                }
+                const targetLine = Math.max(0, Math.min(lines.length - 1, currentLine + direction));
+                const xOffset = this.caretPosition.caretIndex - currentIndex;
+                currentIndex = lines.slice(0, targetLine).reduce((sum, line) => sum + line.length + 1, 0);
+                this.caretPosition.caretIndex = Math.min(currentIndex + Math.min(xOffset, lines[targetLine].length), textObject.text.length);
+            }
+        }
+    }
+
+    deleteSelection(layer) {
+        if (this.selectionStart && this.selectionEnd) {
+            const startIndex = Math.min(this.selectionStart.caretIndex, this.selectionEnd.caretIndex);
+            const endIndex = Math.max(this.selectionStart.caretIndex, this.selectionEnd.caretIndex);
+            layer.deleteText(this.caretPosition.textObjectIndex, startIndex, endIndex);
+            this.caretPosition.caretIndex = startIndex;
+            this.selectionStart = null;
+            this.selectionEnd = null;
+        }
+    }
+    drawSelection(layerBoard) {
+        // Implementation for drawing the selection
+    }
+
+
+    // drawCaret(layerBoard) {
+    //     const ctx = layerBoard.ctx;
+    //     const currentLayer = layerBoard.getCurrentLayer();
+    //     if (currentLayer instanceof TextCanvasLayer) {
+    //         ctx.save();
+    //         ctx.beginPath();
+    //         const x = currentLayer.position.x + ctx.measureText(currentLayer.lines[this.caretPosition.row].slice(0, this.caretPosition.col)).width;
+    //         const y = currentLayer.position.y + this.caretPosition.row * currentLayer.lineHeight;
+    //         ctx.moveTo(x, y);
+    //         ctx.lineTo(x, y + currentLayer.lineHeight);
+    //         ctx.strokeStyle = 'black';
+    //         ctx.stroke();
+    //         ctx.restore();
+    //     }
+    // }
+
     drawCaret(layerBoard) {
         const ctx = layerBoard.ctx;
         const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof AdvancedTextLayer) {
+        if (currentLayer instanceof BaseTextLayer && this.caretPosition && this.caretPosition.textObjectIndex !== -1) {
+            const textObject = currentLayer.textObjects[this.caretPosition.textObjectIndex];
+            if (!textObject) return;
+
             ctx.save();
             ctx.beginPath();
-            const x = currentLayer.position.x + ctx.measureText(currentLayer.lines[this.caretPosition.row].slice(0, this.caretPosition.col)).width;
-            const y = currentLayer.position.y + this.caretPosition.row * currentLayer.lineHeight;
+
+            const lines = textObject.text.split('\n');
+            let currentIndex = 0;
+            let x = textObject.x;
+            let y = textObject.y;
+
+            for (let i = 0; i < lines.length; i++) {
+                if (currentIndex + lines[i].length >= this.caretPosition.caretIndex) {
+                    const preCaretText = lines[i].slice(0, this.caretPosition.caretIndex - currentIndex);
+                    ctx.font = this.getStyleAtIndex(textObject, this.caretPosition.caretIndex).font || '16px Arial';
+                    x += ctx.measureText(preCaretText).width;
+                    break;
+                }
+                currentIndex += lines[i].length + 1; // +1 for newline character
+                y += this.getLineHeight(ctx);
+            }
+
             ctx.moveTo(x, y);
-            ctx.lineTo(x, y + currentLayer.lineHeight);
+            ctx.lineTo(x, y + this.getLineHeight(ctx));
             ctx.strokeStyle = 'black';
             ctx.stroke();
             ctx.restore();
@@ -1377,6 +1594,33 @@ class TextTool extends BaseTool {
 
             ctx.restore();
         }
+    }
+
+    getStyleAtIndex(textObject, index) {
+        const styles = textObject.getStyleAt(index);
+        return styles.reduce((acc, style) => ({ ...acc, ...style }), {});
+    }
+
+    getLineHeight(ctx) {
+        // フォントサイズを取得（デフォルトは16px）
+        const fontSize = parseInt(ctx.font) || 16;
+        // 行の高さは通常、フォントサイズの約1.2〜1.5倍
+        return fontSize * 1.2;
+    }
+
+    getDefaultStyle() {
+        return {
+            font: '16px Arial',
+            fillStyle: 'black',
+            textBaseline: 'alphabetic'
+        };
+    }
+
+    applyStyle(ctx, style) {
+        const defaultStyle = this.getDefaultStyle();
+        ctx.font = style.font || defaultStyle.font;
+        ctx.fillStyle = style.fillStyle || defaultStyle.fillStyle;
+        ctx.textBaseline = style.textBaseline || defaultStyle.textBaseline;
     }
 }
 

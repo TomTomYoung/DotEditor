@@ -1,16 +1,90 @@
 
+class TextObject {
+    constructor(text = '', x = 0, y = 0) {
+        this.text = text;
+        this.x = x;
+        this.y = y;
+        this.styles = [];
+    }
 
+    addStyle(startIndex, endIndex, style) {
+        this.styles.push({ start: startIndex, end: endIndex, ...style });
+    }
 
+    insertText(index, newText) {
+        this.text = this.text.slice(0, index) + newText + this.text.slice(index);
+        this.adjustStyles(index, newText.length);
+    }
 
+    deleteText(startIndex, endIndex) {
+        const deleteLength = endIndex - startIndex;
+        this.text = this.text.slice(0, startIndex) + this.text.slice(endIndex);
+        this.adjustStyles(startIndex, -deleteLength);
+    }
 
+    adjustStyles(index, changeLength) {
+        this.styles = this.styles.filter(style => !(style.start >= index && style.end <= index + changeLength));
+        this.styles.forEach(style => {
+            if (style.start > index) {
+                style.start += changeLength;
+            }
+            if (style.end > index) {
+                style.end = Math.max(style.end + changeLength, index);
+            }
+        });
+    }
 
+    getStyleAt(index) {
+        return this.styles.filter(style => style.start <= index && style.end > index);
+    }
+}
 
-
-class TextDataLayer extends BaseLayer {
+class BaseTextLayer extends BaseLayer {
     constructor(name) {
         super(name);
         this.layerType = 'text';
         this.classIdentifier = 'layer';
+        this.textObjects = [];
+    }
+
+    addTextObject(text, x, y) {
+        const textObject = new TextObject(text, x, y);
+        this.textObjects.push(textObject);
+        return this.textObjects.length - 1;  // 新しいテキストオブジェクトのインデックスを返す
+    }
+
+    setText(index, text) {
+        if (this.textObjects[index]) {
+            this.textObjects[index].text = text;
+        }
+    }
+
+    addStyle(textIndex, startIndex, endIndex, style) {
+        if (this.textObjects[textIndex]) {
+            this.textObjects[textIndex].addStyle(startIndex, endIndex, style);
+        }
+    }
+
+    insertText(textIndex, index, newText) {
+        if (this.textObjects[textIndex]) {
+            this.textObjects[textIndex].insertText(index, newText);
+        }
+    }
+
+    deleteText(textIndex, startIndex, endIndex) {
+        if (this.textObjects[textIndex]) {
+            this.textObjects[textIndex].deleteText(startIndex, endIndex);
+        }
+    }
+}
+
+
+
+class TextDataLayer extends BaseTextLayer {
+    constructor(name) {
+        super(name);
+        // this.layerType = 'text';
+        // this.classIdentifier = 'layer'; 
 
         //テキスト要素のデータを保持する
         // this.textElements = [];
@@ -19,25 +93,80 @@ class TextDataLayer extends BaseLayer {
         // this.textAlign = 'left';
         // this.textBaseline = 'top';
 
-
-        this.lines = [''];//行ごとに保持
-        this.font = '16px Arial';
-        this.color = 'black';
-        this.position = { x: 0, y: 0 };
-        this.lineHeight = 20;
-        this.history = [];
-        this.historyIndex = -1;        
-
+        // this.lines = [''];//行ごとに保持
+        // this.font = '16px Arial';
+        // this.color = 'black';
+        // this.position = { x: 0, y: 0 };
+        // this.lineHeight = 20;
+        // this.history = [];
+        // this.historyIndex = -1;        
     }
 
-
-    draw(ctx) {
-        ctx.font = this.font;
-        ctx.fillStyle = this.color;
-        this.lines.forEach((line, index) => {
-            ctx.fillText(line, this.position.x, this.position.y + index * this.lineHeight);
+    draw(ctx, layerBoard) {
+        this.textObjects.forEach(textObject => {
+            this.renderTextObject(ctx, textObject);
         });
     }
+    
+    renderTextObject(ctx, textObject) {
+        let currentIndex = 0;
+        const lines = textObject.text.split('\n');
+        let y = textObject.y;
+
+        lines.forEach(line => {
+            let x = textObject.x;
+            for (let i = 0; i < line.length; i++) {
+                const styles = textObject.getStyleAt(currentIndex);
+                this.applyStyles(ctx, styles);
+                ctx.fillText(line[i], x, y);
+                x += ctx.measureText(line[i]).width;
+                currentIndex++;
+            }
+            y += parseInt(ctx.font); // 行の高さとして使用
+            currentIndex++; // 改行文字のインデックスを考慮
+        });
+    }
+
+    // renderText(ctx) {
+    //     let currentIndex = 0;
+    //     const lines = this.textObject.text.split('\n');
+    //     let y = 0;
+
+    //     lines.forEach(line => {
+    //         let x = 0;
+    //         for (let i = 0; i < line.length; i++) {
+    //             const styles = this.textObject.getStyleAt(currentIndex);
+    //             this.applyStyles(ctx, styles);
+    //             ctx.fillText(line[i], x, y);
+    //             x += ctx.measureText(line[i]).width;
+    //             currentIndex++;
+    //         }
+    //         y += parseInt(ctx.font); // 行の高さとして使用
+    //         currentIndex++; // 改行文字のインデックスを考慮
+    //     });
+    // }
+
+    // draw(ctx) {
+    //     ctx.font = this.font;
+    //     ctx.fillStyle = this.color;
+    //     this.lines.forEach((line, index) => {
+    //         ctx.fillText(line, this.position.x, this.position.y + index * this.lineHeight);
+    //     });
+    // }
+
+    applyStyles(ctx, styles) {
+        // デフォルトスタイルをセット
+        ctx.font = '16px Arial';
+        ctx.fillStyle = 'black';
+        ctx.textBaseline = 'alphabetic';
+
+        styles.forEach(style => {
+            if (style.font) ctx.font = style.font;
+            if (style.color) ctx.fillStyle = style.color;
+            if (style.baseline) ctx.textBaseline = style.baseline;
+            // その他のスタイル（下線、斜体など）も適用可能
+        });
+    }    
 
     setText(text) {
         this.addToHistory();
@@ -232,12 +361,12 @@ class TextDataLayer extends BaseLayer {
     // }
 }
 
-class TextCanvasLayer extends BaseLayer {
+class TextCanvasLayer extends BaseTextLayer {
     constructor(name, width, height) {
         super(name);
-        this.layerType = 'text';
-        this.classIdentifier = 'layer';
-        this.textElements = [];
+        // this.layerType = 'text';
+        // this.classIdentifier = 'layer';
+        // this.textElements = [];
 
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
@@ -253,15 +382,99 @@ class TextCanvasLayer extends BaseLayer {
 
     redraw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.textElements.forEach(textElement => {
-            this.ctx.font = textElement.font;
-            this.ctx.fillStyle = textElement.fillColor;
-            this.ctx.textAlign = textElement.textAlign;
-            this.ctx.textBaseline = textElement.textBaseline;
-            this.ctx.fillText(textElement.text, textElement.x, textElement.y);
+        this.textObjects.forEach(textObject => {
+            this.renderTextObject(this.ctx, textObject);
+        });
+    }    
+
+    renderTextObject(ctx, textObject) {
+        let currentIndex = 0;
+        const lines = textObject.text.split('\n');
+        let y = textObject.y;
+
+        lines.forEach(line => {
+            let x = textObject.x;
+            for (let i = 0; i < line.length; i++) {
+                const styles = textObject.getStyleAt(currentIndex);
+                this.applyStyles(ctx, styles);
+                ctx.fillText(line[i], x, y);
+                x += ctx.measureText(line[i]).width;
+                currentIndex++;
+            }
+            y += parseInt(ctx.font); // 行の高さとして使用
+            currentIndex++; // 改行文字のインデックスを考慮
         });
     }
 
+    // renderText(ctx) {
+    //     let currentIndex = 0;
+    //     const lines = this.textObject.text.split('\n');
+    //     let y = 0;
+
+    //     lines.forEach(line => {
+    //         let x = 0;
+    //         for (let i = 0; i < line.length; i++) {
+    //             const styles = this.textObject.getStyleAt(currentIndex);
+    //             this.applyStyles(ctx, styles);
+    //             ctx.fillText(line[i], x, y);
+    //             x += ctx.measureText(line[i]).width;
+    //             currentIndex++;
+    //         }
+    //         y += parseInt(ctx.font); // 行の高さとして使用
+    //         currentIndex++; // 改行文字のインデックスを考慮
+    //     });
+    // }    
+
+    applyStyles(ctx, styles) {
+        // デフォルトスタイルをセット
+        ctx.font = '16px Arial';
+        ctx.fillStyle = 'black';
+        ctx.textBaseline = 'alphabetic';
+
+        styles.forEach(style => {
+            if (style.font) ctx.font = style.font;
+            if (style.color) ctx.fillStyle = style.color;
+            if (style.baseline) ctx.textBaseline = style.baseline;
+            // その他のスタイル（下線、斜体など）も適用可能
+        });
+    }    
+
+    // redraw() {
+    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    //     this.textElements.forEach(textElement => {
+    //         this.ctx.font = textElement.font;
+    //         this.ctx.fillStyle = textElement.fillColor;
+    //         this.ctx.textAlign = textElement.textAlign;
+    //         this.ctx.textBaseline = textElement.textBaseline;
+    //         this.ctx.fillText(textElement.text, textElement.x, textElement.y);
+    //     });
+    // }
+
+    addTextObject(text, x, y) {
+        const index = super.addTextObject(text, x, y);
+        this.redraw();
+        return index;
+    }
+
+    setText(index, text) {
+        super.setText(index, text);
+        this.redraw();
+    }
+
+    addStyle(textIndex, startIndex, endIndex, style) {
+        super.addStyle(textIndex, startIndex, endIndex, style);
+        this.redraw();
+    }
+
+    insertText(textIndex, index, newText) {
+        super.insertText(textIndex, index, newText);
+        this.redraw();
+    }
+
+    deleteText(textIndex, startIndex, endIndex) {
+        super.deleteText(textIndex, startIndex, endIndex);
+        this.redraw();
+    }
     clear() {
         this.textElements = [];
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -276,4 +489,171 @@ class TextCanvasLayer extends BaseLayer {
         newLayer.visible = this.visible;
         return newLayer;
     }
+
+    resize(width, height) {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = width;
+        tempCanvas.height = height;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.drawImage(this.canvas, 0, 0, width, height);
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx.drawImage(tempCanvas, 0, 0);
+    }
+
+    addText(text, x, y, font, color) {
+        this.textElements.push({ text, x, y, font, color });
+        this.redraw();
+    }
+    
+    editText(index, newText) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements[index].text = newText;
+            this.redraw();
+        }
+    }
+    
+    removeText(index) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements.splice(index, 1);
+            this.redraw();
+        }
+    }
+    
+    setFont(index, font) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements[index].font = font;
+            this.redraw();
+        }
+    }
+    
+    setColor(index, color) {
+        if (index >= 0 && index < this.textElements.length) {
+            this.textElements[index].color = color;
+            this.redraw();
+        }
+    }    
+
+    getCaretPositionFromCoordinate(x, y) {
+        // クリックされた位置に最も近いテキストオブジェクトを見つける
+        let closestObject = null;
+        let minDistance = Infinity;
+        let closestObjectIndex = -1;
+
+        this.textObjects.forEach((textObject, index) => {
+            const distance = Math.sqrt(Math.pow(x - textObject.x, 2) + Math.pow(y - textObject.y, 2));
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestObject = textObject;
+                closestObjectIndex = index;
+            }
+        });
+
+        if (!closestObject) {
+            return null; // テキストオブジェクトが見つからない場合
+        }
+
+        // 選択されたテキストオブジェクト内でのキャレット位置を計算
+        const ctx = this instanceof TextCanvasLayer ? this.ctx : document.createElement('canvas').getContext('2d');
+        ctx.font = this.getDefaultFont(); // デフォルトのフォントを設定
+
+        const lines = closestObject.text.split('\n');
+        let totalHeight = 0;
+        let caretLine = lines.length - 1;
+        let caretIndex = closestObject.text.length;
+
+        for (let i = 0; i < lines.length; i++) {
+            const lineHeight = parseInt(ctx.font); // 簡略化のため、行の高さをフォントサイズとして使用
+            if (totalHeight + lineHeight > y - closestObject.y) {
+                caretLine = i;
+                break;
+            }
+            totalHeight += lineHeight;
+        }
+
+        const line = lines[caretLine];
+        let totalWidth = 0;
+
+        for (let i = 0; i < line.length; i++) {
+            const styles = closestObject.getStyleAt(caretIndex - (line.length - i));
+            this.applyStyles(ctx, styles);
+            const charWidth = ctx.measureText(line[i]).width;
+            if (totalWidth + charWidth / 2 > x - closestObject.x) {
+                caretIndex -= line.length - i;
+                break;
+            }
+            totalWidth += charWidth;
+        }
+
+        return {
+            textObjectIndex: closestObjectIndex,
+            caretIndex: caretIndex
+        };
+    }
+
+    getDefaultFont() {
+        return '16px Arial'; // デフォルトのフォントを定義
+    }
+
+    // getCaretPositionFromCoordinate(x, y) {
+    //     // クリックされた位置に最も近いテキスト要素を見つける
+    //     let closestElement = null;
+    //     let minDistance = Infinity;
+    //     for (let element of this.textElements) {
+    //         const distance = Math.sqrt(Math.pow(x - element.x, 2) + Math.pow(y - element.y, 2));
+    //         if (distance < minDistance) {
+    //             minDistance = distance;
+    //             closestElement = element;
+    //         }
+    //     }
+
+    //     if (!closestElement) {
+    //         return null; // テキスト要素が見つからない場合
+    //     }
+
+    //     // 選択されたテキスト要素内でのキャレット位置を計算
+    //     this.ctx.font = closestElement.font;
+    //     const text = closestElement.text;
+    //     let totalWidth = 0;
+    //     let caretIndex = text.length;
+
+    //     for (let i = 0; i < text.length; i++) {
+    //         const charWidth = this.ctx.measureText(text[i]).width;
+    //         if (totalWidth + charWidth / 2 > x - closestElement.x) {
+    //             caretIndex = i;
+    //             break;
+    //         }
+    //         totalWidth += charWidth;
+    //     }
+
+    //     return {
+    //         elementIndex: this.textElements.indexOf(closestElement),
+    //         caretIndex: caretIndex
+    //     };
+    // }
+
+    // キャレット位置に基づいてテキストを挿入するメソッド
+    insertTextAtCaret(elementIndex, caretIndex, newText) {
+        if (elementIndex >= 0 && elementIndex < this.textElements.length) {
+            const element = this.textElements[elementIndex];
+            const before = element.text.slice(0, caretIndex);
+            const after = element.text.slice(caretIndex);
+            element.text = before + newText + after;
+            this.redraw();
+        }
+    }
+
+    // キャレット位置の文字を削除するメソッド
+    deleteCharAtCaret(elementIndex, caretIndex) {
+        if (elementIndex >= 0 && elementIndex < this.textElements.length) {
+            const element = this.textElements[elementIndex];
+            if (caretIndex > 0) {
+                const before = element.text.slice(0, caretIndex - 1);
+                const after = element.text.slice(caretIndex);
+                element.text = before + after;
+                this.redraw();
+            }
+        }
+    }
 }
+
