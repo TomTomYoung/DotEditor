@@ -114,9 +114,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('color.js');
 
         await loadScript('tool/tool.js');
+        await loadScript('tool/selectionTool.js');
+        await loadScript('tool/viewTool.js');
         await loadScript('tool/toolDragGeometory.js');
         await loadScript('tool/toolFunctions.js');    
         await loadScript('tool/toolManager.js');
+
+        
 
         await loadScript('layer/layer.js');        
         await loadScript('layer/gridLayer.js');   
@@ -206,15 +210,12 @@ function init(){
     initialPaletteBoard.draw();
     LayerBoardManager.updateDOM(initialPaletteBoard);
 
-
-
     const  {rasterBoard: initialCanvas, window: canvasWindow} = 
         layerBoardManager.layerBoardFactory.createRasterWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialCanvasContainer'); 
     canvasWindow.id='initialCanvasContainer';
     initialCanvas.draw();
     LayerBoardManager.updateDOM(initialCanvas);
-
 
     const  {vectorBoard: initialVector, window: vectorWindow} = 
         layerBoardManager.layerBoardFactory.createVectorWithWindow(
@@ -230,14 +231,13 @@ function init(){
     initial3d.draw();
     LayerBoardManager.updateDOM(initial3d);
 
-
-
     const  {textBoard: initialText, window: textWindow} = 
         layerBoardManager.layerBoardFactory.createTextWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialTextContainer'); 
     textWindow.id='initialTextContainer';
     initialText.draw();
     LayerBoardManager.updateDOM(initialText);    
+
 
     const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
     paletteManager.setCurrentPalette(initialPaletteId);

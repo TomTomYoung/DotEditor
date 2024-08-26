@@ -74,6 +74,7 @@ class LayerBoardFactory {
     }
 
 
+    //Text
     createText(canvasWidth, canvasHeight, id) {
         return this.layerBoardManager.createLayerBoard('text', canvasWidth, canvasHeight, id);
     }

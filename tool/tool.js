@@ -530,96 +530,6 @@ class EyedropperTool extends BaseColorTool {
 
 //#endregion スポイト
 
-//#region 選択ツール
-
-// 矩形選択ツール
-
-class RectangleSelectionTool extends BaseTool {
-    constructor() {
-        super('rectangleSelection');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
-
-        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');
-        this.addFunction('updateSelection', this.updateSelection.bind(this), 'update selection');
-        this.addFunction('endSelection', this.endSelection.bind(this), 'end selection');        
-    }
-
-    //Tool交換時setCurrentTool時に動く
-    init(){
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする           
-        this.setActionMethod('LeftDown', 'startSelection');
-        this.setActionMethod('LeftDrag', 'updateSelection');
-        this.setActionMethod('LeftUp', 'endSelection');
-    }   
-
-    startSelection(e, layerBoard, cell) {
-        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    }
-
-    updateSelection(e, layerBoard, cell) {
-        SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
-    }
-
-    endSelection(e, layerBoard, cell) {
-        SelectionManager.getInstance().endSelection(layerBoard);
-    }
-}
-
-// 個別セル選択ツール
-class IndividualSelectionTool extends BaseTool {
-    constructor() {
-        super('individualSelection');
-        this.actionTypes = ['LeftDown'];
-
-        this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');      
-    }
-
-    //Tool交換時setCurrentTool時に動く
-    init(){
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする           
-        this.setActionMethod('LeftDown', 'startSelection');
-    }   
-
-    startSelection(e, layerBoard, cell) {
-        SelectionManager.getInstance().setSelectionMode('individual');
-        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    }
-}
-
-// 投げ縄選択ツール
-class LassoSelectionTool extends BaseTool {
-    constructor() {
-        super('lassoSelection');
-    }
-
-    handleMouseDown(e, layerBoard, cell) {
-        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    }
-
-    handleMouseMove(e, layerBoard, cell) {
-        SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
-    }
-
-    handleMouseUp(e, layerBoard, cell) {
-        SelectionManager.getInstance().endSelection(layerBoard);
-    }
-}
-
-// 塗りつぶし選択ツール
-class FillSelectionTool extends BaseColorTool {
-    constructor() {
-        super('fillSelection');
-    }
-
-    handleMouseDown(e, layerBoard, cell) {
-        SelectionManager.getInstance().startSelection(layerBoard,cell.row, cell.col);
-        SelectionManager.getInstance().endSelection(layerBoard);
-    }
-}
-
-//#endregion 選択ツール
 
 //#region スタンプ
 class StampTool extends BaseTool {
@@ -1128,214 +1038,6 @@ class FilterPen extends BaseTool {
     }
 }
 
-//#region View
-
-// class MagnifierTool extends BaseTool {
-//     constructor() {
-//         super('magnifier');
-//         this.isZoomingIn = true;
-//         this.zoomFactor = 1.2;
-//     }
-
-//     handleMouseDown(e, grid, cell) {
-//         const viewManager = ViewManager.getInstance(grid);
-//         const rect = grid.canvas.getBoundingClientRect();
-
-//         // マウスの位置をキャンバス上の座標に変換
-//         const canvasX = e.clientX - rect.left;
-//         const canvasY = e.clientY - rect.top;
-
-//         // キャンバス座標をグリッド座標に変換
-//         const gridX = canvasX / viewManager.viewport.scale + viewManager.viewport.x;
-//         const gridY = canvasY / viewManager.viewport.scale + viewManager.viewport.y;
-
-//         const factor = this.isZoomingIn ? this.zoomFactor : 1 / this.zoomFactor;
-//         viewManager.zoom(factor, gridX, gridY);
-//         viewManager.updateViewportInfo();
-
-//         // grid.draw(); // グリッドを再描画
-//     }
-
-//     handleMouseMove(e, grid, cell) {
-//         // マウスの移動中は特に何もしない
-//     }
-
-//     handleMouseUp(e, grid, cell) {
-//         // マウスを離した時も特に何もしない
-//     }
-
-//     toggleZoomMode() {
-//         this.isZoomingIn = !this.isZoomingIn;
-//     }
-
-//     setZoomFactor(factor) {
-//         if (factor > 1) {
-//             this.zoomFactor = factor;
-//         }
-//     }
-// }
-
-class ZoomTool extends BaseTool {
-    constructor() {
-        super('zoom');
-        this.zoomFactor = 1.1;
-        this.actionTypes = ['LeftClick','RightClick','WheelScrollUp','WheelScrollDown'];
-        // this.addFunction('zoomIn', ToolFunctions.zoomIn.bind(this), 'Zoom in');
-        // this.addFunction('zoomOut', ToolFunctions.zoomOut.bind(this), 'Zoom out');
-    }
-
-    init() {
-        this.initFunctions();
-    }
-
-    initFunctions(){
-
-        //1.ToolManagerにGlobalFunctionとして関数を登録する
-        //2.actionTypes ツールに可能なアクション・操作を設定する
-        //3.アクションと関数を接続する
-        this.setActionMethod('LeftClick', 'zoomIn');
-        this.setActionMethod('RightClick', 'zoomOut');
-        this.setActionMethod('WheelScrollUp', 'zoomIn');
-        this.setActionMethod('WheelScrollDown', 'zoomOut');        
-    }
-
-    // zoomIn(e, grid, cell) {
-    //     const viewManager = ViewManager.getInstance(grid);
-    //     const rect = grid.canvas.getBoundingClientRect();
-    //     const mouseX = e.clientX - rect.left;
-    //     const mouseY = e.clientY - rect.top;
-    //     viewManager.zoom(this.zoomFactor, mouseX, mouseY);
-    //     viewManager.updateViewportInfo();
-    // }
-
-    // zoomOut(e, grid, cell) {
-    //     const viewManager = ViewManager.getInstance(grid);
-    //     const rect = grid.canvas.getBoundingClientRect();
-    //     const mouseX = e.clientX - rect.left;
-    //     const mouseY = e.clientY - rect.top;
-    //     viewManager.zoom(1 / this.zoomFactor, mouseX, mouseY);
-    //     viewManager.updateViewportInfo();
-    // }
-
-    setZoomFactor(factor) {
-        if (factor > 1) {
-            ToolFunctions.zoomFactor = factor;
-        }
-    }    
-
-    initZoomFactor(){
-        ToolFunctions.zoomFactor = 1.1;
-    }
-}
-
-class PanTool extends BaseTool {
-    constructor() {
-        super('pan');
-        this.actionTypes = ['LeftDown','LeftDrag','LeftUp','WheelDragStart', 'WheelDrag', 'WheelDragEnd'];
-    }
-
-    init() {
-        this.setActionMethod('LeftDown', 'startPan');
-        this.setActionMethod('LeftDrag', 'pan');
-        this.setActionMethod('LeftUp', 'endPan');
-        this.setActionMethod('WheelDragStart', 'startPan');
-        this.setActionMethod('WheelDrag', 'pan');
-        this.setActionMethod('WheelDragEnd', 'endPan');
-    }
-}
-
-class RotationTool extends BaseTool {
-    constructor() {
-        super('rotation');
-        this.actionTypes = ['WheelScrollUp', 'LeftDragStart', 'LeftDrag', 'LeftDragEnd'];
-    }
-
-    init() {
-        this.setActionMethod('LeftDragStart', 'startRotate');
-        this.setActionMethod('LeftDrag', 'rotate');
-        this.setActionMethod('LeftDragEnd', 'endRotate');
-        this.setActionMethod('WheelScrollUp', 'wheelUpRotate')
-        this.setActionMethod('WheelScrollDown', 'wheelDownRotate')
-    }
-}
-
-
-// class PanTool extends BaseTool {
-//     constructor() {
-//         super('pan');
-//         this.isPanning = false;
-//         this.lastClientX = null;
-//         this.lastClientY = null;
-//     }
-
-//     handleMouseDown(e, grid, cell) {
-//         this.isPanning = true;
-//         this.lastClientX = e.clientX;
-//         this.lastClientY = e.clientY;
-//     }
-
-//     handleMouseMove(e, grid, cell) {
-//         if (!this.isPanning) return;
-
-//         const viewManager = ViewManager.getInstance(grid);
-//         const dx = e.clientX - this.lastClientX;
-//         const dy = e.clientY - this.lastClientY;
-
-//         // ViewManager のスケールを考慮してパン量を調整
-//         const scaledDx = dx / viewManager.viewport.scale;
-//         const scaledDy = dy / viewManager.viewport.scale;
-
-//         viewManager.pan(-scaledDx, -scaledDy);
-//         viewManager.updateViewportInfo();
-
-//         this.lastClientX = e.clientX;
-//         this.lastClientY = e.clientY;
-
-//         // grid.draw(); // グリッドを再描画
-//     }
-
-//     handleMouseUp(e, grid, cell) {
-//         this.isPanning = false;
-//         this.lastClientX = null;
-//         this.lastClientY = null;
-//     }
-// }
-
-// class RotationTool extends BaseTool {
-//     constructor() {
-//         super('rotation');
-//         this.startAngle = 0;
-//     }
-
-//     handleMouseDown(e, grid, cell) {
-//         const rect = grid.canvas.getBoundingClientRect();
-//         const centerX = rect.left + rect.width / 2;
-//         const centerY = rect.top + rect.height / 2;
-//         this.startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-//     }
-
-//     handleMouseMove(e, grid, cell) {
-//         if (grid.isDrawing) {
-//             const rect = grid.canvas.getBoundingClientRect();
-//             const centerX = rect.left + rect.width / 2;
-//             const centerY = rect.top + rect.height / 2;
-//             const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-//             const rotationAngle = currentAngle - this.startAngle;
-            
-//             viewManager.rotate(rotationAngle);
-//             viewManager.updateViewportInfo();
-            
-//             this.startAngle = currentAngle;
-//         }
-//     }
-
-//     handleMouseUp(e, grid, cell) {
-//         grid.isDrawing = false;
-//     }
-// }
-
-//#endregion View
-
 
 
 
@@ -1427,87 +1129,259 @@ class RotationTool extends BaseTool {
 class TextTool extends BaseTool {
     constructor() {
         super('textTool');
-        this.actionTypes = ['LeftClick', 'Move', 'KeyDown'];
+        // this.actionTypes = ['LeftClick', 'Move', 'KeyDown'];
+        // this.isEditing = false;
+        // this.text = '';
+        // this.position = { x: 0, y: 0 };
+        // this.caretPosition = 0;
+        // this.selectedRange = null;
+
+
+        this.actionTypes = ['LeftClick', 'Move', 'KeyDown', 'KeyUp'];
         this.isEditing = false;
-        this.text = '';
-        this.position = { x: 0, y: 0 };
-        this.caretPosition = 0;
-        this.selectedRange = null;
+        this.caretPosition = { row: 0, col: 0 };
+        this.selectionStart = null;
+        this.selectionEnd = null;
+        this.isShiftPressed = false;
+        this.lastActionTime = 0; // DoS対策のため、最後のアクション時間を記録
+        this.actionInterval = 50; // ミリ秒単位でのアクション間隔
+
 
         //functions[]への登録
-        this.addFunction('startEditing', this.startEditing.bind(this), 'startEditing');
-        this.addFunction('moveText', this.moveText.bind(this), 'moveText');
-        this.addFunction('handleKeyInput', this.handleKeyInput.bind(this), 'handleKeyInput');        
+        this.addFunction('handleClick', this.handleClick.bind(this), 'handleClick');
+        this.addFunction('handleMove', this.handleMove.bind(this), 'handleMove');
+        this.addFunction('handleKeyDown', this.handleKeyDown.bind(this), 'handleKeyDown');
+        this.addFunction('handleKeyUp', this.handleKeyUp.bind(this), 'handleKeyUp');
+            
+        //this.addFunction('handlePaste', this.handlePaste.bind(this), 'handlePaste');        
     }
+
+    // init() {
+    //     this.setActionMethod('LeftClick', 'startEditing');
+    //     this.setActionMethod('Move', 'moveText');
+    //     this.setActionMethod('KeyDown', 'handleKeyInput');
+    // }
 
     init() {
-        this.setActionMethod('LeftClick', 'startEditing');
-        this.setActionMethod('Move', 'moveText');
-        this.setActionMethod('KeyDown', 'handleKeyInput');
-    }
+        this.setActionMethod('LeftClick', 'handleClick');
+        this.setActionMethod('Move', 'handleMove');
+        this.setActionMethod('KeyDown', 'handleKeyDown');
+        this.setActionMethod('KeyUp', 'handleKeyUp');
+    }    
 
-    startEditing(e, layerBoard, coordinate) {
+    // startEditing(e, layerBoard, coordinate) {
 
-        console.log("startEditing");
+    //     console.log("startEditing");
 
-        this.isEditing = true;
-        this.position = { x: coordinate.x, y: coordinate.y };
-        this.caretPosition = this.text.length;
-        layerBoard.draw();
-        this.drawTextOnLayer(layerBoard);
-    }
+    //     this.isEditing = true;
+    //     this.position = { x: coordinate.x, y: coordinate.y };
+    //     this.caretPosition = this.text.length;
+    //     layerBoard.draw();
+    //     this.drawTextOnLayer(layerBoard);
+    // }
 
-    moveText(e, layerBoard, coordinate) {
-        if (this.isEditing) {
-            this.position = { x: coordinate.x, y: coordinate.y };
-            layerBoard.draw();
-            this.drawTextOnLayer(layerBoard);
-        }
-    }
+    // moveText(e, layerBoard, coordinate) {
+    //     if (this.isEditing) {
+    //         this.position = { x: coordinate.x, y: coordinate.y };
+    //         layerBoard.draw();
+    //         this.drawTextOnLayer(layerBoard);
+    //     }
+    // }
 
-    handleKeyInput(e, layerBoard) {
-        if (this.isEditing) {
-            if (e.key === 'Enter') {
-                this.isEditing = false;
-                this.applyTextToLayer(layerBoard);
-            } else if (e.key === 'Backspace') {
-                this.text = this.text.slice(0, -1);
-                this.caretPosition = Math.max(0, this.caretPosition - 1);
-            } else if (e.key.length === 1) {
-                this.text += e.key;
-                this.caretPosition++;
+    handleClick(e, layerBoard, coordinate) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (currentLayer instanceof TextDataLayer) {
+
+            console.log("handleClick");
+
+            this.isEditing = true;
+            this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+            if (!this.isShiftPressed) {
+                this.selectionStart = null;
+                this.selectionEnd = null;
+            } else if (!this.selectionStart) {
+                this.selectionStart = { ...this.caretPosition };
             }
             layerBoard.draw();
-            this.drawTextOnLayer(layerBoard);
+            this.drawCaret(layerBoard);
         }
     }
 
-    drawTextOnLayer(layerBoard) {
+    handleMove(e, layerBoard, coordinate) {
+        if (this.isEditing && e.buttons === 1) {
+            const currentLayer = layerBoard.getCurrentLayer();
+            if (currentLayer instanceof TextDataLayer) {
+                this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+                if (!this.selectionStart) {
+                    this.selectionStart = { ...this.caretPosition };
+                }
+                this.selectionEnd = { ...this.caretPosition };
+                layerBoard.draw();
+                this.drawSelection(layerBoard);
+                this.drawCaret(layerBoard);
+            }
+        }
+    }    
 
-        console.log("drawTextOnLayer");
+    handleKeyDown(e, layerBoard) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (this.isEditing && currentLayer instanceof TextDataLayer) {
+
+            console.log("handleKeyDown");
+
+            if (e.key === 'Shift') {
+                this.isShiftPressed = true;
+                if (!this.selectionStart) {
+                    this.selectionStart = { ...this.caretPosition };
+                }
+            } else if (e.key === 'Backspace') {
+                if (this.selectionStart && this.selectionEnd) {
+                    this.deleteSelection(currentLayer);
+                } else {
+                    currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col);
+                    this.moveCaret(layerBoard, 0, -1);
+                }
+            } else if (e.key === 'Delete') {
+                if (this.selectionStart && this.selectionEnd) {
+                    this.deleteSelection(currentLayer);
+                } else {
+                    currentLayer.removeCharAtCaret(this.caretPosition.row, this.caretPosition.col + 1);
+                }
+            } else if (e.key === 'ArrowLeft') {
+                this.moveCaret(layerBoard, 0, -1);
+            } else if (e.key === 'ArrowRight') {
+                this.moveCaret(layerBoard, 0, 1);
+            } else if (e.key === 'ArrowUp') {
+                this.moveCaret(layerBoard, -1, 0);
+            } else if (e.key === 'ArrowDown') {
+                this.moveCaret(layerBoard, 1, 0);
+            } else if (e.key === 'Enter') {
+                currentLayer.insertCharAtCaret('\n', this.caretPosition.row, this.caretPosition.col);
+                this.moveCaret(layerBoard, 1, -this.caretPosition.col);
+            } else if (e.key.length === 1) {
+                if (this.selectionStart && this.selectionEnd) {
+                    this.deleteSelection(currentLayer);
+                }
+                currentLayer.insertCharAtCaret(e.key, this.caretPosition.row, this.caretPosition.col);
+                this.moveCaret(layerBoard, 0, 1);
+            } else if (e.key === 'z' && e.ctrlKey) {
+                currentLayer.undo();
+            } else if (e.key === 'y' && e.ctrlKey) {
+                currentLayer.redo();
+            }
+            layerBoard.draw();
+            this.drawSelection(layerBoard);
+            this.drawCaret(layerBoard);
+        }
+    }
+
+    handleKeyUp(e, layerBoard) {
+        if (e.key === 'Shift') {
+            this.isShiftPressed = false;
+        }
+    }
+
+    moveCaret(layerBoard, rowDelta, colDelta) {
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (currentLayer instanceof TextDataLayer) {
+            let newRow = this.caretPosition.row + rowDelta;
+            let newCol = this.caretPosition.col + colDelta;
+
+            newRow = Math.max(0, Math.min(newRow, currentLayer.lines.length - 1));
+            newCol = Math.max(0, Math.min(newCol, currentLayer.lines[newRow].length));
+
+            this.caretPosition = { row: newRow, col: newCol };
+
+            if (!this.isShiftPressed) {
+                this.selectionStart = null;
+                this.selectionEnd = null;
+            } else if (!this.selectionStart) {
+                this.selectionStart = { ...this.caretPosition };
+            } else {
+                this.selectionEnd = { ...this.caretPosition };
+            }
+        }
+    }
+
+    deleteSelection(layer) {
+        if (this.selectionStart && this.selectionEnd) {
+            const start = this.getOrderedSelection().start;
+            const end = this.getOrderedSelection().end;
+
+            if (start.row === end.row) {
+                layer.lines[start.row] = layer.lines[start.row].slice(0, start.col) + layer.lines[start.row].slice(end.col);
+            } else {
+                layer.lines[start.row] = layer.lines[start.row].slice(0, start.col) + layer.lines[end.row].slice(end.col);
+                layer.lines.splice(start.row + 1, end.row - start.row);
+            }
+
+            this.caretPosition = { ...start };
+            this.selectionStart = null;
+            this.selectionEnd = null;
+        }
+    }
+
+    getOrderedSelection() {
+        if (!this.selectionStart || !this.selectionEnd) return null;
+        if (this.selectionStart.row < this.selectionEnd.row ||
+            (this.selectionStart.row === this.selectionEnd.row && this.selectionStart.col <= this.selectionEnd.col)) {
+            return { start: this.selectionStart, end: this.selectionEnd };
+        } else {
+            return { start: this.selectionEnd, end: this.selectionStart };
+        }
+    }
+
+    drawCaret(layerBoard) {
+        const ctx = layerBoard.ctx;
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (currentLayer instanceof AdvancedTextLayer) {
+            ctx.save();
+            ctx.beginPath();
+            const x = currentLayer.position.x + ctx.measureText(currentLayer.lines[this.caretPosition.row].slice(0, this.caretPosition.col)).width;
+            const y = currentLayer.position.y + this.caretPosition.row * currentLayer.lineHeight;
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + currentLayer.lineHeight);
+            ctx.strokeStyle = 'black';
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    drawSelection(layerBoard) {
+        if (!this.selectionStart || !this.selectionEnd) return;
 
         const ctx = layerBoard.ctx;
-        ctx.font = '16px Arial';
-        ctx.fillStyle = 'black';
-        ctx.fillText(this.text, this.position.x, this.position.y);
-        
-        // キャレットの描画
-        const textWidth = ctx.measureText(this.text.substring(0, this.caretPosition)).width;
-        ctx.beginPath();
-        ctx.moveTo(this.position.x + textWidth, this.position.y - 16);
-        ctx.lineTo(this.position.x + textWidth, this.position.y);
-        ctx.stroke();
-    }
-
-    applyTextToLayer(layerBoard) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer && typeof currentLayer.addText === 'function') {
-            currentLayer.addText(this.text, this.position.x, this.position.y);
+        if (currentLayer instanceof AdvancedTextLayer) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 255, 0.2)';
+
+            const orderedSelection = this.getOrderedSelection();
+            const start = orderedSelection.start;
+            const end = orderedSelection.end;
+
+            for (let row = start.row; row <= end.row; row++) {
+                let startX = currentLayer.position.x;
+                let endX = currentLayer.position.x + ctx.measureText(currentLayer.lines[row]).width;
+
+                if (row === start.row) {
+                    startX += ctx.measureText(currentLayer.lines[row].slice(0, start.col)).width;
+                }
+                if (row === end.row) {
+                    endX = currentLayer.position.x + ctx.measureText(currentLayer.lines[row].slice(0, end.col)).width;
+                }
+
+                const y = currentLayer.position.y + row * currentLayer.lineHeight;
+                ctx.fillRect(startX, y, endX - startX, currentLayer.lineHeight);
+            }
+
+            ctx.restore();
         }
-        this.text = '';
-        layerBoard.draw();
     }
 }
+
+
+
 
 class TextLayerTool extends BaseTool {
     constructor() {
@@ -1549,11 +1423,6 @@ class TextLayerTool extends BaseTool {
         }
     }
 }
-
-
-
-
-
 
 //#endregion Tool
 

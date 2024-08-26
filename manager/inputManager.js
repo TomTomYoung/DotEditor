@@ -39,7 +39,7 @@ class InputManager {
             case 'grid':
                 const grid = LayerBoardManager.getInstance().getCurrentLayerBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
-            case 'palette':
+            case 'palette':                    
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             case 'raster':
                 return { x, y };
@@ -66,7 +66,7 @@ class InputManager {
             case 'grid':                
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'palette':
-                return PaletteManager.getInstance().getPalette(targetDomId);
+                return LayerBoardManager.getInstance().getCurrentLayerBoard();            
             case 'raster':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'vector':
@@ -233,12 +233,10 @@ class InputManager {
             if (isClick) {
                 const timeSinceLastClick = currentTime - this.lastClickTime;
                 
-                if (timeSinceLastClick < this.doubleClickDelay) {
-                    //console.log("inputManager.doubleclick");
+                if (timeSinceLastClick < this.doubleClickDelay) {                    
                     this.dispatchToolAction(`${modifier}LeftDoubleClick`, e, coordinate, targetDomId);
                     this.lastClickTime = 0; // ダブルクリック後はリセット
                 } else {
-                    //console.log("inputManager.click");
                     this.dispatchToolAction(`${modifier}LeftClick`, e, coordinate, targetDomId);
                     this.lastClickTime = currentTime;
                 }
@@ -352,14 +350,42 @@ class InputManager {
 
 
 
+
     dispatchKeyAction(action, e, targetId) {
-        const modifier = this.getModifierPrefix(targetId);
-        const fullAction = `${modifier}${action}`;
-        const currentTool = this.toolManager.getCurrentTool();
-        if (currentTool && currentTool.actionMethods[fullAction]) {
-            currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetId));
+        try {
+            // targetIdが無効でないかチェック
+            if (!this.targetDomElementsMap.has(targetId)) {
+                throw new Error(`Invalid targetId: ${targetId}`);
+            }
+            const target = this.getTargetObject(targetId);
+            if (!target) {
+                const etarget = this.targetDomElementsMap.get(targetId);
+                console.log('no taget');
+                console.log(etarget);
+                //throw new Error(`No target: ${targetId},: ${etarget}`);
+                
+            }
+    
+            const modifier = this.getModifierPrefix(targetId);
+            const fullAction = `${modifier}${action}`;
+            const currentTool = this.toolManager.getCurrentTool();
+    
+            // currentToolが存在し、fullActionに対応するメソッドが存在するかチェック
+            if (!currentTool) {
+                throw new Error("No current tool is selected.");
+            }
+            if (!currentTool.actionMethods[fullAction]) {
+                throw new Error(`No method found for action: ${fullAction}`);
+            }
+    
+            // メソッドが正しく実行されるかチェック
+            currentTool.actionMethods[fullAction].execute(e, target);
+        } catch (error) {
+            console.error(`Error in dispatchKeyAction: ${error.message}`);
+            // 必要に応じて追加のエラー処理（ログの送信やユーザー通知など）をここに追加
         }
-    }    
+    }
+    
 
     //#endregion Dispatch
 

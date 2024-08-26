@@ -22,6 +22,10 @@ class LayerBoardManager {
 
     createLayerBoard(type, ...args) {
         const layerBoard = this.newBoard(type, ...args);
+        if(!layerBoard){
+            throw new Error("layerBoardManager.createLayerBoard: layerBoard lost");
+        }
+
         this.layerBoards.set(layerBoard.id, layerBoard);
         if (!this.currentLayerBoardId) {
             this.currentLayerBoardId = layerBoard.id;
@@ -50,33 +54,28 @@ class LayerBoardManager {
         }
     }
 
-    // createLayerBoardWithWindow(type, x, y, ...args) {
-    //     const newLayerBoard = this.createLayerBoard(type, ...args);
-    //     InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, type);
-    //     // layerBoard.updateOutput();
-    //     LayerBoard.updateDOM(newLayerBoard);
-    //     const window = GUIManager.getInstance().createWindowForElement(newLayerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
-        
-    //     newLayerBoard.canvas.addEventListener('mousedown', () => this.setCurrentLayerBoard(newLayerBoard.id));
-    //     window.element.addEventListener('mousedown', () => this.setCurrentLayerBoard(newLayerBoard.id));
-    //     this.windows.set(newLayerBoard.id, window);
-    //     return { layerBoard: newLayerBoard, window };
-    // }
-
-    //currentの切り替えをしたら以降のイベントを
-    //toolのmousedownまで到達させないようにする
-    //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
-    //リスナの実行順は保証されていないため、一回たたっきる。
     createLayerBoardWithWindow(type, x, y, ...args) {
         const newLayerBoard = this.createLayerBoard(type, ...args);
+        if(!newLayerBoard){
+            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard lost");
+        }
+        if(!newLayerBoard.canvasContainer){
+            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard.canvasContainer lost");
+        }        
+        if(!newLayerBoard.canvas){
+            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard.canvas lost");
+        }
+          
         InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, type);        
         LayerBoard.updateDOM(newLayerBoard);
         const window = GUIManager.getInstance().createWindowForElement(newLayerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
         
-        // Define the handler to set the current layer board and stop propagation
+        //currentの切り替えをしたら以降のイベントを
+        //toolのmousedownまで到達させないようにする
+        //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
+        //リスナの実行順は保証されていないため、一回たたっきる。
         const setCurrentLayerBoardHandler = (event) => {
-            if(newLayerBoard!==this.getCurrentLayerBoard()){
-                console.log('propagation');
+            if(newLayerBoard!==this.getCurrentLayerBoard()){                
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentLayerBoard(newLayerBoard.id);
             }
