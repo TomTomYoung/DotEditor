@@ -1,3 +1,7 @@
+
+
+
+
 class VectorDataLayer extends BaseLayer {
     constructor(name) {
         super(name);
@@ -89,7 +93,7 @@ class VectorCanvasLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new VectorCanvasLayer(this.canvas.width, this.canvas.height, `${this.name} (Copy)`);
+        const newLayer = new VectorCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height);
         newLayer.shapes = this.shapes.map(shape => shape.copy());
         newLayer.ctx.drawImage(this.canvas, 0, 0);
         newLayer.opacity = this.opacity;

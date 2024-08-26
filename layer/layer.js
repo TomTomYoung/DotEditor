@@ -19,7 +19,7 @@ class BaseLayer {
 
 
 class RasterCanvasLayer extends BaseLayer {
-    constructor(width, height, name) {        
+    constructor(name, width, height) {        
         super(name);
         this.layerType = 'raster';
         this.classIdentifier = 'layer';
@@ -50,14 +50,6 @@ class RasterCanvasLayer extends BaseLayer {
         this.ctx.putImageData(imageData, 0, 0);
     }
 }
-
-
-
-
-
-
-
-
 
 
 class AnimationDataLayer extends BaseLayer {

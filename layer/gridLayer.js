@@ -130,7 +130,7 @@ class GridDataLayer extends BaseLayer{
 }
 
 class GridCanvasLayer extends BaseLayer{
-    constructor(width, height, rowCount, colCount, name) {
+    constructor(name, width, height, rowCount, colCount) {
         super(name);
 
         //ID
@@ -243,7 +243,7 @@ class GridCanvasLayer extends BaseLayer{
     // }
 
     copy() {
-        const newLayer = new GridCanvasLayer(this.canvas.width, this.canvas.height, this.rowCount, this.colCount, `${this.name} (Copy)`);
+        const newLayer = new GridCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height, this.rowCount, this.colCount);
         
         // Canvasの内容をコピー
         newLayer.ctx.drawImage(this.canvas, 0, 0);        

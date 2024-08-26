@@ -1129,13 +1129,13 @@ class FilterPen extends BaseTool {
 class TextTool extends BaseTool {
     constructor() {
         super('textTool');
+
         // this.actionTypes = ['LeftClick', 'Move', 'KeyDown'];
         // this.isEditing = false;
         // this.text = '';
         // this.position = { x: 0, y: 0 };
         // this.caretPosition = 0;
         // this.selectedRange = null;
-
 
         this.actionTypes = ['LeftClick', 'Move', 'KeyDown', 'KeyUp'];
         this.isEditing = false;
@@ -1190,7 +1190,7 @@ class TextTool extends BaseTool {
 
     handleClick(e, layerBoard, coordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof TextDataLayer) {
+        if (currentLayer instanceof TextCanvasLayer) {
 
             console.log("handleClick");
 
@@ -1210,7 +1210,7 @@ class TextTool extends BaseTool {
     handleMove(e, layerBoard, coordinate) {
         if (this.isEditing && e.buttons === 1) {
             const currentLayer = layerBoard.getCurrentLayer();
-            if (currentLayer instanceof TextDataLayer) {
+            if (currentLayer instanceof TextCanvasLayer) {
                 this.caretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
                 if (!this.selectionStart) {
                     this.selectionStart = { ...this.caretPosition };
@@ -1225,7 +1225,7 @@ class TextTool extends BaseTool {
 
     handleKeyDown(e, layerBoard) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (this.isEditing && currentLayer instanceof TextDataLayer) {
+        if (this.isEditing && currentLayer instanceof TextCanvasLayer) {
 
             console.log("handleKeyDown");
 
@@ -1283,7 +1283,7 @@ class TextTool extends BaseTool {
 
     moveCaret(layerBoard, rowDelta, colDelta) {
         const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof TextDataLayer) {
+        if (currentLayer instanceof TextCanvasLayer) {
             let newRow = this.caretPosition.row + rowDelta;
             let newCol = this.caretPosition.col + colDelta;
 

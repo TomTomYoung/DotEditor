@@ -1,5 +1,5 @@
 class PaletteDataLayer extends BaseLayer {
-    constructor(width, height, colors = [], name) {
+    constructor(name, width, height, colors = []) {
         super(name);
         this.layerType = 'palette';
         this.classIdentifier = 'layer';
@@ -45,7 +45,7 @@ class PaletteDataLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new PaletteDataLayer(this.width, this.height, [...this.colors], `${this.name} (Copy)`);
+        const newLayer = new PaletteDataLayer(`${this.name} (Copy)`, this.width, this.height, [...this.colors]);
         newLayer.opacity = this.opacity;
         newLayer.blendMode = this.blendMode;
         newLayer.visible = this.visible;
@@ -54,7 +54,7 @@ class PaletteDataLayer extends BaseLayer {
 }
 
 class PaletteCanvasLayer extends BaseLayer {
-    constructor(width, height, colors = [], name = "") {
+    constructor(name, width, height, colors = []) {
         super(name);
         this.layerType = 'palette';
         this.classIdentifier = 'layer';
@@ -90,7 +90,7 @@ class PaletteCanvasLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new PaletteCanvasLayer(this.canvas.width, this.canvas.height, [...this.colors], `${this.name} (Copy)`);
+        const newLayer = new PaletteCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height, [...this.colors]);
         newLayer.ctx.drawImage(this.canvas, 0, 0);
         newLayer.opacity = this.opacity;
         newLayer.blendMode = this.blendMode;

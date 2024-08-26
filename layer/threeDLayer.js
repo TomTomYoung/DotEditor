@@ -34,8 +34,7 @@ class ThreeDDataLayer extends BaseLayer {
     }
 }
 
-
-class ThreeCanvasDLayer extends BaseLayer {
+class ThreeDCanvasLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
         this.layerType = '3d';
@@ -125,7 +124,7 @@ class ThreeCanvasDLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new ThreeCanvasDLayer(`${this.name} (Copy)`, this.width, this.height);
+        const newLayer = new ThreeDCanvasLayer(`${this.name} (Copy)`, this.width, this.height);
         newLayer.scene = this.scene.clone();
         newLayer.camera = this.camera.clone();
         newLayer.opacity = this.opacity;

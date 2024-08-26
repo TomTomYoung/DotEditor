@@ -293,11 +293,11 @@ class LayerManager {
             case 'grid':
                 layer = isCanvas 
                     ? new GridCanvasLayer(
+                        args.name || `Grid Layer ${args.layerCount}`,
                         args.layerBoard.width,
                         args.layerBoard.height,
                         args.rowCount,
-                        args.colCount,
-                        args.name || `Grid Layer ${args.layerCount}`
+                        args.colCount                        
                     )
                     : new GridDataLayer(
                         args.name || `Grid Layer ${args.layerCount}`,
@@ -309,17 +309,17 @@ class LayerManager {
                 break;
             case 'raster':
                 layer = new RasterCanvasLayer(
+                    args.name || `Raster Layer ${args.layerCount}`,
                     args.layerBoard.width,
-                    args.layerBoard.height,
-                    args.name || `Raster Layer ${args.layerCount}`
+                    args.layerBoard.height,                    
                 )
                 break;
             case 'vector':
                 layer = isCanvas
                     ? new VectorCanvasLayer(
+                        args.name || `Vector Layer ${args.layerCount}`,
                         args.layerBoard.width,
-                        args.layerBoard.height,
-                        args.name || `Vector Layer ${args.layerCount}`
+                        args.layerBoard.height                        
                     )
                     : new VectorDataLayer(
                         args.name || `Vector Layer ${args.layerCount}`
@@ -328,16 +328,16 @@ class LayerManager {
             case 'palette':
                 layer = isCanvas
                     ? new PaletteCanvasLayer(
+                        args.name || `Palette ${args.layerCount}`,
                         args.layerBoard.width,
                         args.layerBoard.height,
-                        args.colors,
-                        args.name || `Palette ${args.layerCount}`
+                        args.colors,                        
                     )
                     : new PaletteDataLayer(
+                        args.name || `Palette ${args.layerCount}`,
                         args.layerBoard.width,
                         args.layerBoard.height,
-                        args.colors,
-                        args.name || `Palette ${args.layerCount}`
+                        args.colors,                        
                     );
                 break;
             case 'threeD':

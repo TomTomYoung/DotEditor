@@ -352,6 +352,10 @@ class InputManager {
 
 
     dispatchKeyAction(action, e, targetId) {
+
+        console.log('dispatchKeyAction');
+
+        
         try {
             // targetIdが無効でないかチェック
             if (!this.targetDomElementsMap.has(targetId)) {

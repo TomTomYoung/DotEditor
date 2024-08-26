@@ -7,7 +7,7 @@
 
 
 class TextDataLayer extends BaseLayer {
-    constructor(name = "") {
+    constructor(name) {
         super(name);
         this.layerType = 'text';
         this.classIdentifier = 'layer';
@@ -233,7 +233,7 @@ class TextDataLayer extends BaseLayer {
 }
 
 class TextCanvasLayer extends BaseLayer {
-    constructor(name = "", width, height) {
+    constructor(name, width, height) {
         super(name);
         this.layerType = 'text';
         this.classIdentifier = 'layer';

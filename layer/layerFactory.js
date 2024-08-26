@@ -101,8 +101,25 @@ class LayerFactory {
         return this.layerManager.createLayer(layerBoard, 'animation_canvas', args);
     }
 
+    createTextDataLayer(layerBoard, name = "", parentId = null) {
+        const args = {            
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'text_data', args);
+    }
+
+    createTextCanvasLayer(layerBoard, name = "", parentId = null) {
+        const args = {        
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'text_canvas', args);
+    }
 
 
+
+    
     // At methods
     createGridLayerAt(gridBoard, index, rowCount, colCount, name = "", parentId = null) {
         const args = {

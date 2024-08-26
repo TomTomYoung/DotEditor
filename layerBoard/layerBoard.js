@@ -106,9 +106,7 @@ class GridLayerBoard extends LayerBoard{
 
         this.indexId = `grid${GridLayerBoard.indexCount}`;  
         GridLayerBoard.indexCount++;
-
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
         this.id = 'grid_' + this.id;
 
         this.boardType = 'grid';
@@ -172,8 +170,6 @@ class GridLayerBoard extends LayerBoard{
         this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
-
-
     }
 
     destroy() {
@@ -259,11 +255,6 @@ class GridLayerBoard extends LayerBoard{
     get gridHeight() { return this.cellHeight * this.rowCount; }
 
     //#endregion get/set
-
-
-
-
-
 
     //#region add / insert/ remove
 
@@ -630,7 +621,10 @@ class PaletteLayerBoard extends LayerBoard {
 
         this.colors = Array(rowCount * colCount).fill(new Color(255, 255, 255, 255));
 
-        this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Palette Layer");
+
+        this.layerManager.layerFactory.createPaletteDataLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height);        
     }
 
     setColor(index, color) {
@@ -672,7 +666,10 @@ class AnimationLayerBoard extends LayerBoard {
         this.isPlaying = false;
         this.fps = 24;
 
-        this.layerManager.layerFactory.createGridDataLayer(this, 1, 1, "Animation Layer");
+
+        this.layerManager.layerFactory.createAnimationDataLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new AnimationDataLayer("Surface Layer", this.width, this.height);         
     }
 
     addFrame(index) {
@@ -725,7 +722,11 @@ class RasterLayerBoard extends LayerBoard {
         this.boardType = 'raster';
         this.classIdentifier = 'layerBoard';
 
-        this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
+        //this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
+
+        this.layerManager.layerFactory.createRasterCanvasLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new RasterCanvasLayer("Surface Layer", this.width, this.height);         
     }
 
     draw() {
@@ -748,7 +749,11 @@ class VectorLayerBoard extends LayerBoard {
         this.classIdentifier = 'layerBoard';
 
         this.shapes = [];
-        this.layerManager.layerFactory.createVectorCanvasLayer(this, "Vector Layer");
+        //this.layerManager.layerFactory.createVectorCanvasLayer(this, "Vector Layer");
+
+        this.layerManager.layerFactory.createVectorCanvasLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new VectorCanvasLayer("Surface Layer", this.width, this.height); 
     }
 
     addShape(shape) {
@@ -791,7 +796,13 @@ class ThreeDLayerBoard extends LayerBoard {
         // アニメーションループ
         this.animationId = null;
 
+        this.layerManager.layerFactory.createThreeDCanvasLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new ThreeDCanvasLayer("Surface Layer", this.width, this.height);         
+
         this.sample();
+
+
     }
 
     addObject(object) {
@@ -916,6 +927,10 @@ class TextLayerBoard extends LayerBoard {
         this.fillColor = '#000000';
         this.textAlign = 'left';
         this.textBaseline = 'top';
+
+        this.layerManager.layerFactory.createTextCanvasLayer(this, "Background");
+        this.layerManager.updateLayerList(this);
+        this.surfaceLayer = new TextCanvasLayer("Surface Layer", this.width, this.height);             
     }
 
     addTextElement(text, x, y) {
