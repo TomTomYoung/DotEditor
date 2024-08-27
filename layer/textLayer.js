@@ -636,6 +636,12 @@ class TextCanvasLayer extends BaseTextLayer {
         this.render();
     }
 
+    //ctxのみ
+    clearRect(){
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    //オブジェクト全てについて
     clear() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         const textManager = TextManager.getInstance();

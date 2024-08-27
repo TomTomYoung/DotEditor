@@ -847,6 +847,7 @@ class TextTool extends BaseTool {
         this.caretPosition = Math.max(0, Math.min(this.caretPosition, textObject.text.length));
 
         if (currentLayer instanceof TextCanvasLayer) {
+            currentLayer.clearRect();
             currentLayer.render();
         }
 
