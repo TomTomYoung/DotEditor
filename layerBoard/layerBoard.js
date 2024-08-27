@@ -914,78 +914,7 @@ class ThreeDLayerBoard extends LayerBoard {
     }
 }
 
-class TextLayerBoard extends LayerBoard {
-    constructor(canvasWidth, canvasHeight, id) {
-        super(canvasWidth, canvasHeight, id);
-        this.id = 'text_' + this.id;
-        this.boardType = 'text';
-        this.classIdentifier = 'layerBoard';
 
-        //this.textElements = [];
-        //this.selectedTextElement = null;
-        this.font = '16px Arial';
-        this.fillColor = '#000000';
-        this.textAlign = 'left';
-        this.textBaseline = 'top';
-
-        this.layerManager.layerFactory.createTextCanvasLayer(this, "Background");
-        this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new TextCanvasLayer("Surface Layer", this.width, this.height);             
-    }
-
-    // addTextElement(text, x, y) {
-    //     const newTextElement = {
-    //         text: text,
-    //         x: x,
-    //         y: y,
-    //         font: this.font,
-    //         fillColor: this.fillColor,
-    //         textAlign: this.textAlign,
-    //         textBaseline: this.textBaseline,
-    //     };
-    //     this.textElements.push(newTextElement);
-    //     this.draw();
-    //     return newTextElement;
-    // }
-
-    // removeTextElement(index) {
-    //     if (index >= 0 && index < this.textElements.length) {
-    //         this.textElements.splice(index, 1);
-    //         this.draw();
-    //     }
-    // }
-
-    // editTextElement(index, newText) {
-    //     if (index >= 0 && index < this.textElements.length) {
-    //         this.textElements[index].text = newText;
-    //         this.draw();
-    //     }
-    // }
-
-    setFont(font) {
-        this.font = font;
-    }
-
-    setFillColor(color) {
-        this.fillColor = color;
-    }
-
-    draw() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.layerManager.drawLayers(this, this.ctx);
-    }
-
-    // forcedraw() {
-    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    //     this.layers.forEach(layer => {
-    //         this.ctx.font = layer.font;
-    //         this.ctx.fillStyle = layer.fillColor;
-    //         this.ctx.textAlign = layer.textAlign;
-    //         this.ctx.textBaseline = layer.textBaseline;
-    //         this.ctx.fillText(layer.text, layer.x, layer.y);
-    //     });
-    // }
-}
 
 
 

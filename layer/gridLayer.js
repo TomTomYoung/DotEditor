@@ -203,7 +203,7 @@ class GridCanvasLayer extends BaseLayer{
         this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
     }
 
-    redraw() {
+    render() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.globalAlpha = this.opacity;
         this.ctx.globalCompositeOperation = this.blendMode;

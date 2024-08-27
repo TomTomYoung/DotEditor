@@ -36,7 +36,7 @@ class RasterCanvasLayer extends BaseLayer {
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
 
-        console.log('raster');
+        //console.log('raster');
     }
 
     clear() {
@@ -145,7 +145,7 @@ class AnimationCanvasLayer extends BaseLayer {
         ctx.drawImage(this.canvas, 0, 0);
     }
 
-    redraw() {
+    render() {
         if (this.frames.length > 0) {
             this.ctx.globalAlpha = this.opacity;
             this.ctx.globalCompositeOperation = this.blendMode;

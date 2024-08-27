@@ -51,12 +51,12 @@ class VectorCanvasLayer extends BaseLayer {
         this.ctx = this.canvas.getContext('2d'); 
 
         // 初期描画
-        this.redraw();
+        this.render();
     }
 
     addShape(shape) {
         this.shapes.push(shape);
-        this.redraw(); // シェイプ追加後に再描画
+        this.render(); // シェイプ追加後に再描画
     }
 
     draw(ctx, layerBoar) {
@@ -69,7 +69,7 @@ class VectorCanvasLayer extends BaseLayer {
     }
     
     //this.canvasにthis.shapesを描画
-    redraw() {
+    render() {
         // キャンバスをクリア
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         // ベクターシェイプをキャンバスに描画
@@ -89,7 +89,7 @@ class VectorCanvasLayer extends BaseLayer {
         // 必要に応じてベクター形状のスケーリング
         // スケーリング処理を追加する場合はここに記述
 
-        this.redraw(); // サイズ変更後に再描画
+        this.render(); // サイズ変更後に再描画
     }
 
     copy() {

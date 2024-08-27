@@ -63,7 +63,7 @@ class PaletteCanvasLayer extends BaseLayer {
         this.canvas.height = height;
         this.ctx = this.canvas.getContext('2d');
         this.colors = colors;
-        this.redraw();
+        this.render();
     }
 
     draw(ctx, layerBoard) {
@@ -72,7 +72,7 @@ class PaletteCanvasLayer extends BaseLayer {
         ctx.drawImage(this.canvas, 0, 0);
     }
 
-    redraw() {
+    render() {
         const cellWidth = this.canvas.width / Math.ceil(Math.sqrt(this.colors.length));
         const cellHeight = this.canvas.height / Math.ceil(Math.sqrt(this.colors.length));
 

@@ -62,7 +62,7 @@ class ThreeDCanvasLayer extends BaseLayer {
         ctx.drawImage(this.canvas, 0, 0);
     }
 
-    redraw(ctx, layerBoar) {
+    render(ctx, layerBoar) {
         this.ctx.globalAlpha = this.opacity;
         this.ctx.globalCompositeOperation = this.blendMode;
         this.renderer.render(this.scene, this.camera);
