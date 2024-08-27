@@ -786,13 +786,14 @@ class TextTool extends BaseTool {
                 textManager.delChar(this.currentTextObjectId, this.caretPosition);
                 caretPositionChange = -1;
             }
-        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const textObject = textManager.textObjects.get(this.currentTextObjectId);
             const lines = textObject.text.split('\n');
             const currentLineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
             const currentLineStart = textObject.text.substr(0, this.caretPosition).lastIndexOf('\n') + 1;
             const currentLineOffset = this.caretPosition - currentLineStart;
     
-            if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {
+            if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {                
                 const nextLineStart = textObject.text.indexOf('\n', this.caretPosition) + 1;
                 const nextLineEnd = textObject.text.indexOf('\n', nextLineStart);
                 const nextLineLength = nextLineEnd === -1 ? textObject.text.length - nextLineStart : nextLineEnd - nextLineStart;
@@ -803,7 +804,7 @@ class TextTool extends BaseTool {
                 const prevLineLength = prevLineEnd - prevLineStart;
                 this.caretPosition = Math.min(prevLineStart + currentLineOffset, prevLineEnd);
             }
-        }            
+         
         // } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
         //     const lines = textObject.text.split('\n');
