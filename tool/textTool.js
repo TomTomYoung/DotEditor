@@ -502,33 +502,33 @@ class TextTool extends BaseTool {
     //     }
     // }
 
-    handleMove(e, layerBoard, coordinate) {
-        const currentLayer = layerBoard.getCurrentLayer();
-        if (currentLayer instanceof BaseTextLayer) {
-            if (this.isDragging && this.currentTextObject) {
-                // テキストオブジェクトのドラッグ移動
-                const dx = coordinate.x - this.dragStartPosition.x;
-                const dy = coordinate.y - this.dragStartPosition.y;
-                this.currentTextObject.x += dx;
-                this.currentTextObject.y += dy;
-                this.dragStartPosition = { x: coordinate.x, y: coordinate.y };
-                layerBoard.draw();
-            } else if (this.isEditing && e.buttons === 1) {
-                // テキスト選択
-                const newCaretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
-                if (newCaretPosition) {
-                    this.caretPosition = newCaretPosition;
-                    if (!this.selectionStart) {
-                        this.selectionStart = { ...this.caretPosition };
-                    }
-                    this.selectionEnd = { ...this.caretPosition };
-                    layerBoard.draw();
-                    this.drawSelection(layerBoard);
-                    this.drawCaret(layerBoard);
-                }
-            }
-        }
-    }
+    // handleMove(e, layerBoard, coordinate) {
+    //     const currentLayer = layerBoard.getCurrentLayer();
+    //     if (currentLayer instanceof BaseTextLayer) {
+    //         if (this.isDragging && this.currentTextObject) {
+    //             // テキストオブジェクトのドラッグ移動
+    //             const dx = coordinate.x - this.dragStartPosition.x;
+    //             const dy = coordinate.y - this.dragStartPosition.y;
+    //             this.currentTextObject.x += dx;
+    //             this.currentTextObject.y += dy;
+    //             this.dragStartPosition = { x: coordinate.x, y: coordinate.y };
+    //             layerBoard.draw();
+    //         } else if (this.isEditing && e.buttons === 1) {
+    //             // テキスト選択
+    //             const newCaretPosition = currentLayer.getCaretPositionFromCoordinate(coordinate.x, coordinate.y);
+    //             if (newCaretPosition) {
+    //                 this.caretPosition = newCaretPosition;
+    //                 if (!this.selectionStart) {
+    //                     this.selectionStart = { ...this.caretPosition };
+    //                 }
+    //                 this.selectionEnd = { ...this.caretPosition };
+    //                 layerBoard.draw();
+    //                 this.drawSelection(layerBoard);
+    //                 this.drawCaret(layerBoard);
+    //             }
+    //         }
+    //     }
+    // }
 
     handleKeyDown(e, layerBoard) {
 
@@ -578,11 +578,11 @@ class TextTool extends BaseTool {
     }
 
     handleMouseDown(e, layerBoard, cell) {
-        this.layerBoard = layerBoard;
+        //this.layerBoard = layerBoard;
         const currentLayer = layerBoard.getCurrentLayer();
         
-        if (!(currentLayer instanceof TextCanvasLayer)) {
-            console.warn("Current layer is not a TextCanvasLayer");
+        if (!(currentLayer instanceof BaseTextLayer)) {
+            console.warn("Current layer is not a TextLayer");
             return;
         }
 
@@ -590,7 +590,7 @@ class TextTool extends BaseTool {
         const mouseY = e.offsetY;
 
         // 既存のテキストオブジェクトをクリックしたかチェック
-        const clickedTextObject = this.getTextObjectAtPosition(mouseX, mouseY);
+        const clickedTextObject = this.getTextObjectAtPosition(layerBoard, mouseX, mouseY);
 
         if (clickedTextObject) {
             // 既存のテキストオブジェクトをクリックした場合
@@ -632,11 +632,11 @@ class TextTool extends BaseTool {
         layerBoard.draw();
 
         // テキストオブジェクトの枠を描画
-        this.drawTextObjectBorder();
+        this.drawTextObjectBorder(layerBoard);
 
         // エディットモードの場合、キャレットを描画
         if (this.isEditing) {
-            this.drawCaret();
+            this.drawCaret(layerBoard);
         }
 
         // マウスイベントリスナーを設定
@@ -644,7 +644,7 @@ class TextTool extends BaseTool {
         document.addEventListener('mouseup', this.handleMouseUp);
     }
 
-    handleMouseMove = (e) => {
+    handleMouseMove = (e, layerBoard) => {
         if (this.isObjectMode && this.currentTextObject && this.dragStartPosition) {
             const currentLayer = this.layerBoard.getCurrentLayer();
             if (!(currentLayer instanceof TextCanvasLayer)) return;
@@ -656,7 +656,7 @@ class TextTool extends BaseTool {
             this.currentTextObject.y = newY;
 
             this.layerBoard.draw();
-            this.drawTextObjectBorder();
+            this.drawTextObjectBorder(layerBoard);
         }
     }
 
@@ -677,7 +677,7 @@ class TextTool extends BaseTool {
     handleDoubleClick(e, layerBoard, coordinate) {
         const currentLayer = layerBoard.getCurrentLayer();
         if (currentLayer instanceof BaseTextLayer) {
-            const clickResult = currentLayer.getTextObjectAtPosition(coordinate.x, coordinate.y);
+            const clickResult = currentLayer.getTextObjectAtPosition(layerBoard, coordinate.x, coordinate.y);
             if (clickResult) {
                 this.currentTextObject = clickResult.textObject;
                 this.caretPosition = {
@@ -795,18 +795,23 @@ class TextTool extends BaseTool {
         // モード切り替え時に再描画
         if (this.currentTextObject) {
             this.layerBoard.draw();
-            this.drawTextObjectBorder();
+            this.drawTextObjectBorder(layerBoard);
             if (this.isEditing) {
-                this.drawCaret();
+                this.drawCaret(layerBoard);
             }
         }
     }
 
     // テキストオブジェクトの枠を描画
-    drawTextObjectBorder() {
+    drawTextObjectBorder(layerBoard) {
         if (!this.currentTextObject) return;
         
-        const ctx = this.layerBoard.ctx;
+        console.log('drawTextObjectBorder');
+        console.log(layerBoard);
+        console.log(layerBoard.surefaceLayer);
+        
+
+        const ctx = layerBoard.surefaceLayer.ctx;
         ctx.save();
         ctx.strokeStyle = 'black';
         ctx.lineWidth = 1;
@@ -824,10 +829,10 @@ class TextTool extends BaseTool {
     }    
 
     // キャレットを描画
-    drawCaret() {
+    drawCaret(layerBoard) {
         if (!this.isEditing || !this.currentTextObject) return;
 
-        const ctx = this.layerBoard.ctx;
+        const ctx = layerBoard.ctx;
         ctx.save();
         ctx.fillStyle = 'black';
 
@@ -947,28 +952,28 @@ class TextTool extends BaseTool {
         this.isEditing = false;
     }
 
-    getTextObjectAtPosition(x, y) {
-        const currentLayer = this.layerBoard.getCurrentLayer();
+    getTextObjectAtPosition(layerBoard, x, y) {
+        const currentLayer = layerBoard.getCurrentLayer();
         if (!(currentLayer instanceof TextCanvasLayer)) return null;
 
         for (let i = 0; i < currentLayer.textObjects.length; i++) {
             const textObject = currentLayer.textObjects[i];
-            const ctx = this.layerBoard.ctx;
+            const ctx = layerBoard.ctx;
             ctx.font = textObject.font;
             const textWidth = ctx.measureText(textObject.text).width;
             const textHeight = parseInt(textObject.font); // 簡易的な高さ計算
 
             if (x >= textObject.x && x <= textObject.x + textWidth &&
                 y >= textObject.y - textHeight && y <= textObject.y) {
-                const caretIndex = this.getCaretIndexFromPosition(textObject, x - textObject.x);
+                const caretIndex = this.getCaretIndexFromPosition(layerBoard, textObject, x - textObject.x);
                 return { textObject, index: i, caretIndex };
             }
         }
         return null;
     }
 
-    getCaretIndexFromPosition(textObject, x) {
-        const ctx = this.layerBoard.ctx;
+    getCaretIndexFromPosition(layerBoard, textObject, x) {
+        const ctx = layerBoard.ctx;
         ctx.font = textObject.font;
         let totalWidth = 0;
         for (let i = 0; i < textObject.text.length; i++) {
