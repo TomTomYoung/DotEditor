@@ -632,6 +632,12 @@ class TextTool extends BaseTool {
 
         this.lastKeyPressTime = 0;
         this.keyPressDelay = 50; // ミリ秒単位でのキー入力の遅延        
+
+        this.addFunction('handleMouseDown', this.handleMouseDown.bind(this));
+        this.addFunction('handleMouseMove', this.handleMouseMove.bind(this));
+        this.addFunction('handleKeyDown', this.handleKeyDown.bind(this));
+        this.addFunction('handleKeyUp', this.handleKeyUp.bind(this));
+        this.addFunction('handleDoubleClick', this.handleDoubleClick.bind(this));        
     }
 
     init() {
@@ -665,7 +671,7 @@ class TextTool extends BaseTool {
         }
 
         if (currentLayer instanceof TextCanvasLayer) {
-            currentLayer.renderText();
+            currentLayer.render();
         }
 
         this.drawCaret(layerBoard);
@@ -780,6 +786,38 @@ class TextTool extends BaseTool {
                 textManager.delChar(this.currentTextObjectId, this.caretPosition);
                 caretPositionChange = -1;
             }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const lines = textObject.text.split('\n');
+            const currentLineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
+            const currentLineStart = textObject.text.substr(0, this.caretPosition).lastIndexOf('\n') + 1;
+            const currentLineOffset = this.caretPosition - currentLineStart;
+    
+            if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {
+                const nextLineStart = textObject.text.indexOf('\n', this.caretPosition) + 1;
+                const nextLineEnd = textObject.text.indexOf('\n', nextLineStart);
+                const nextLineLength = nextLineEnd === -1 ? textObject.text.length - nextLineStart : nextLineEnd - nextLineStart;
+                this.caretPosition = Math.min(nextLineStart + currentLineOffset, nextLineStart + nextLineLength);
+            } else if (e.key === 'ArrowUp' && currentLineIndex > 0) {
+                const prevLineStart = textObject.text.substr(0, currentLineStart - 1).lastIndexOf('\n') + 1;
+                const prevLineEnd = currentLineStart - 1;
+                const prevLineLength = prevLineEnd - prevLineStart;
+                this.caretPosition = Math.min(prevLineStart + currentLineOffset, prevLineEnd);
+            }
+        }            
+        // } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
+        //     const lines = textObject.text.split('\n');
+        //     const currentLineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
+        //     const currentLineStart = textObject.text.substr(0, this.caretPosition).lastIndexOf('\n') + 1;
+        //     const currentLineOffset = this.caretPosition - currentLineStart;
+
+        //     if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {
+        //         const nextLineStart = textObject.text.indexOf('\n', this.caretPosition) + 1;
+        //         this.caretPosition = Math.min(nextLineStart + currentLineOffset, textObject.text.indexOf('\n', nextLineStart) === -1 ? textObject.text.length : textObject.text.indexOf('\n', nextLineStart));
+        //     } else if (e.key === 'ArrowUp' && currentLineIndex > 0) {
+        //         const prevLineStart = textObject.text.substr(0, currentLineStart - 1).lastIndexOf('\n') + 1;
+        //         this.caretPosition = Math.min(prevLineStart + currentLineOffset, currentLineStart - 1);
+        //     }            
         } else if (e.key === 'Delete') {
             textManager.delChar(this.currentTextObjectId, this.caretPosition + 1);
         } else if (e.key === 'ArrowLeft') {
@@ -797,7 +835,6 @@ class TextTool extends BaseTool {
             const textObject = textManager.textObjects.get(this.currentTextObjectId);
             this.caretPosition = textObject.text.length;
         } else if (e.key === 'Enter') {
-            //改行
             textManager.addChar(this.currentTextObjectId, this.caretPosition, '\n');
             caretPositionChange = 1;
         } else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -810,7 +847,7 @@ class TextTool extends BaseTool {
         this.caretPosition = Math.max(0, Math.min(this.caretPosition, textObject.text.length));
 
         if (currentLayer instanceof TextCanvasLayer) {
-            currentLayer.renderText();
+            currentLayer.render();
         }
 
         this.drawCaret(layerBoard);
@@ -827,55 +864,59 @@ class TextTool extends BaseTool {
         // 必要に応じて実装
     }
 
-    // getTextObjectAtPosition(layerBoard, x, y) {
+    handleDoubleClick(e, layerBoard){
+
+    }
+
+    // drawCaret(layerBoard) {
+    //     if (!this.isEditing || !this.currentTextObjectId) return;
+
     //     const textManager = TextManager.getInstance();
-    //     const currentLayer = layerBoard.getCurrentLayer();
-    //     const textObjects = textManager.getTextObjectsForLayer(currentLayer.id);
+    //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
+    //     const font = textManager.getFont(this.currentTextObjectId);
+        
+    //     layerBoard.surfaceLayer.clear();
+    //     const ctx = layerBoard.surfaceLayer.ctx;
+    //     //ctx.clearRect(0, 0, layerBoard.surfaceLayer.width, layerBoard.surfaceLayer.height);
 
-    //     for (const textObject of textObjects) {
-    //         if (x >= textObject.x && x <= textObject.x + layerBoard.ctx.measureText(textObject.text).width &&
-    //             y >= textObject.y - 20 && y <= textObject.y) {
-    //             return textObject;
-    //         }
-    //     }
-
-    //     return null;
-    // }
-
-    // getCaretIndexFromPosition(textObject, x) {
-    //     const textManager = TextManager.getInstance();
-    //     const font = textManager.getFont(textObject.id);
-    //     const ctx = document.createElement('canvas').getContext('2d');
+    //     ctx.save();
     //     ctx.font = font;
-
-    //     let totalWidth = 0;
-    //     for (let i = 0; i < textObject.text.length; i++) {
-    //         const charWidth = ctx.measureText(textObject.text[i]).width;
-    //         if (totalWidth + charWidth / 2 > x) {
-    //             return i;
-    //         }
-    //         totalWidth += charWidth;
-    //     }
-
-    //     return textObject.text.length;
+    //     const caretX = textObject.x + textManager.measureText(this.currentTextObjectId, textObject.text.substring(0, this.caretPosition)).width;
+    //     ctx.beginPath();
+    //     ctx.moveTo(caretX, textObject.y);
+    //     ctx.lineTo(caretX, textObject.y + 20);
+    //     ctx.strokeStyle = 'black';
+    //     ctx.stroke();
+    //     ctx.restore();
     // }
 
     drawCaret(layerBoard) {
         if (!this.isEditing || !this.currentTextObjectId) return;
-
+    
         const textManager = TextManager.getInstance();
         const textObject = textManager.textObjects.get(this.currentTextObjectId);
         const font = textManager.getFont(this.currentTextObjectId);
-
+        const lineHeight = parseInt(font);
+    
+        layerBoard.surfaceLayer.clear();
         const ctx = layerBoard.surfaceLayer.ctx;
+    
         ctx.save();
         ctx.font = font;
-        const caretX = textObject.x + textManager.measureText(this.currentTextObjectId, textObject.text.substring(0, this.caretPosition)).width;
+    
+        const lines = textObject.text.split('\n');
+        const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
+        const lineText = lines[lineIndex];
+    
+        const caretX = textObject.x + textManager.measureText(this.currentTextObjectId, lineText.substring(0, this.caretPosition - textObject.text.substr(0, textObject.text.indexOf(lineText)).length)).width;
+        const caretY = textObject.y + lineHeight * lineIndex;
+    
         ctx.beginPath();
-        ctx.moveTo(caretX, textObject.y);
-        ctx.lineTo(caretX, textObject.y - 20);
+        ctx.moveTo(caretX, caretY);
+        ctx.lineTo(caretX, caretY + lineHeight);
         ctx.strokeStyle = 'black';
         ctx.stroke();
         ctx.restore();
     }
+    
 }

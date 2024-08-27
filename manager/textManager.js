@@ -243,30 +243,136 @@ class TextManager {
         return null;
     }
 
-    getCaretIndexFromPosition(textObjectId, x) {
-        const textObject = this.textObjects.get(textObjectId);
-        const font = this.getFont(textObjectId);
-        const ctx = document.createElement('canvas').getContext('2d');
-        ctx.font = font;
+    // getCaretIndexFromPosition(textObjectId, x) {
+    //     const textObject = this.textObjects.get(textObjectId);
+    //     const font = this.getFont(textObjectId);
+    //     const ctx = document.createElement('canvas').getContext('2d');
+    //     ctx.font = font;
 
-        let totalWidth = 0;
-        for (let i = 0; i < textObject.text.length; i++) {
-            const charWidth = ctx.measureText(textObject.text[i]).width;
-            if (totalWidth + charWidth / 2 > x) {
-                return i;
-            }
-            totalWidth += charWidth;
-        }
+    //     let totalWidth = 0;
+    //     for (let i = 0; i < textObject.text.length; i++) {
+    //         const charWidth = ctx.measureText(textObject.text[i]).width;
+    //         if (totalWidth + charWidth / 2 > x) {
+    //             return i;
+    //         }
+    //         totalWidth += charWidth;
+    //     }
 
-        return textObject.text.length;
-    }
+    //     return textObject.text.length;
+    // }
 
-    // テキストの測定をTextManagerで行う新しいメソッド
+    // // テキストの測定をTextManagerで行う新しいメソッド
+    // measureText(textObjectId, text) {
+    //     const font = this.getFont(textObjectId);
+    //     const ctx = document.createElement('canvas').getContext('2d');
+    //     ctx.font = font;
+    //     return ctx.measureText(text);
+    // }   
+    
+    
+
+
+
+    // getCaretIndexFromPosition(textObjectId, x, y) {
+    //     const textObject = this.textObjects.get(textObjectId);
+    //     const font = this.getFont(textObjectId);
+    //     const ctx = document.createElement('canvas').getContext('2d');
+    //     ctx.font = font;
+
+    //     const lines = textObject.text.split('\n');
+    //     const lineHeight = parseInt(font);
+    //     const lineIndex = Math.floor(y / lineHeight);
+
+    //     if (lineIndex >= lines.length) {
+    //         return textObject.text.length;
+    //     }
+
+    //     const line = lines[lineIndex];
+    //     let totalWidth = 0;
+    //     for (let i = 0; i < line.length; i++) {
+    //         const charWidth = ctx.measureText(line[i]).width;
+    //         if (totalWidth + charWidth / 2 > x) {
+    //             return textObject.text.split('\n').slice(0, lineIndex).join('\n').length + lineIndex + i;
+    //         }
+    //         totalWidth += charWidth;
+    //     }
+
+    //     return textObject.text.split('\n').slice(0, lineIndex + 1).join('\n').length + lineIndex;
+    // }    
+
     measureText(textObjectId, text) {
         const font = this.getFont(textObjectId);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = font;
-        return ctx.measureText(text);
+        const lines = text.split('\n');
+        return {
+            width: Math.max(...lines.map(line => ctx.measureText(line).width)),
+            height: parseInt(font) * lines.length
+        };
+    }
+
+    getCaretIndexFromPosition(textObjectId, x, y) {
+        const textObject = this.textObjects.get(textObjectId);
+        const font = this.getFont(textObjectId);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = font;
+    
+        const lines = textObject.text.split('\n');
+        const lineHeight = parseInt(font);
+        
+        // y座標が負の場合やテキスト範囲外の場合を処理
+        if (y < 0) return 0;
+        const maxY = lines.length * lineHeight;
+        if (y >= maxY) return textObject.text.length;
+    
+        const lineIndex = Math.floor(y / lineHeight);
+    
+        if (lineIndex >= lines.length) {
+            return textObject.text.length;
+        }
+    
+        const line = lines[lineIndex];
+        let totalWidth = 0;
+        for (let i = 0; i < line.length; i++) {
+            const charWidth = ctx.measureText(line[i]).width;
+            if (totalWidth + charWidth / 2 > x) {
+                return textObject.text.split('\n').slice(0, lineIndex).join('\n').length + lineIndex + i;
+            }
+            totalWidth += charWidth;
+        }
+    
+        return textObject.text.split('\n').slice(0, lineIndex + 1).join('\n').length + lineIndex;
+    }
+    
+
+    applyStyles(ctx, styles) {
+        styles.forEach(style => {
+            if (style.color) ctx.fillStyle = style.color;
+            if (style.font) ctx.font = style.font;
+            // 他のスタイルプロパティも適用可能
+        });
+    }
+
+    getCaretPositionFromCoordinate(layerId, x, y) {
+        const textObject = this.getTextObjectAtPosition(layerId, x, y);
+        if (textObject) {
+            return this.getCaretIndexFromPosition(textObject.id, x - textObject.x);
+        }
+        return null;
+    }
+
+    isPointInTextObject(textObjectId, x, y) {
+        const textObject = this.textObjects.get(textObjectId);
+        if (!textObject) return false;
+
+        const font = this.getFont(textObjectId);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = font;
+        const textWidth = ctx.measureText(textObject.text).width;
+        const textHeight = parseInt(font); // 簡易的な高さ計算
+
+        return x >= textObject.x && x <= textObject.x + textWidth &&
+               y >= textObject.y - textHeight && y <= textObject.y;
     }    
 
 }

@@ -417,12 +417,16 @@ class BaseTextLayer extends BaseLayer {
         throw new Error('renderText method must be implemented in child class');
     }
 
-    clear() {
-        throw new Error('clear method must be implemented in child class');
+    copy() {
+        throw new Error('copy method must be implemented in child class');
     }
 
     resize(width, height) {
         throw new Error('resize method must be implemented in child class');
+    }
+
+    clear() {
+        throw new Error('clear method must be implemented in child class');
     }
 }
 
@@ -435,6 +439,32 @@ class TextDataLayer extends BaseTextLayer {
         this.render(ctx);
     }
 
+    // render(ctx) {
+    //     const textObjects = this.getTextObjectsForLayer();
+    //     const textManager = TextManager.getInstance();
+
+    //     textObjects.forEach(textObject => {
+    //         const font = textManager.getFont(textObject.id);
+    //         const styles = textManager.getStylesForTextObject(textObject.id);
+
+    //         ctx.font = font;
+    //         ctx.fillStyle = 'black'; // デフォルトの色
+
+    //         let currentIndex = 0;
+    //         for (let i = 0; i < textObject.text.length; i++) {
+    //             const char = textObject.text[i];
+    //             const activeStyles = styles.filter(style => 
+    //                 style.startIndex <= currentIndex && style.endIndex > currentIndex
+    //             );
+
+    //             this.applyStyles(ctx, activeStyles);
+    //             ctx.fillText(char, textObject.x + ctx.measureText(textObject.text.substring(0, i)).width, textObject.y);
+
+    //             currentIndex++;
+    //         }
+    //     });
+    // }
+
     render(ctx) {
         const textObjects = this.getTextObjectsForLayer();
         const textManager = TextManager.getInstance();
@@ -446,19 +476,47 @@ class TextDataLayer extends BaseTextLayer {
             ctx.font = font;
             ctx.fillStyle = 'black'; // デフォルトの色
 
-            let currentIndex = 0;
-            for (let i = 0; i < textObject.text.length; i++) {
-                const char = textObject.text[i];
-                const activeStyles = styles.filter(style => 
-                    style.startIndex <= currentIndex && style.endIndex > currentIndex
-                );
+            const lines = textObject.text.split('\n');
+            const lineHeight = parseInt(font);
 
-                this.applyStyles(ctx, activeStyles);
-                ctx.fillText(char, textObject.x + ctx.measureText(textObject.text.substring(0, i)).width, textObject.y);
+            lines.forEach((line, lineIndex) => {
+                let currentIndex = textObject.text.indexOf(line);
+                let x = textObject.x;
 
-                currentIndex++;
-            }
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    const activeStyles = styles.filter(style => 
+                        style.startIndex <= currentIndex && style.endIndex > currentIndex
+                    );
+
+                    textManager.applyStyles(ctx, activeStyles);
+                    ctx.fillText(char, x, textObject.y + lineHeight * (lineIndex + 1));
+
+                    x += ctx.measureText(char).width;
+                    currentIndex++;
+                }
+            });
         });
+    }
+
+    copy() {
+        const newLayer = new TextDataLayer(this.name + ' (Copy)');
+        const textManager = TextManager.getInstance();
+        const textObjects = this.getTextObjectsForLayer();
+        
+        textObjects.forEach(textObject => {
+            const newTextObjectId = textManager.createTextObject(textObject.text, textObject.x, textObject.y);
+            textManager.assignToLayer(newTextObjectId, newLayer.id);
+            textManager.setFont(newTextObjectId, textManager.getFont(textObject.id));
+            const styles = textManager.getStylesForTextObject(textObject.id);
+            styles.forEach(style => textManager.addStyle(newTextObjectId, style.startIndex, style.endIndex, style));
+        });
+
+        return newLayer;
+    }
+
+    resize(width, height) {
+        // TextDataLayerの場合、特に何もする必要がない
     }
 
     clear() {
@@ -467,10 +525,6 @@ class TextDataLayer extends BaseTextLayer {
         textObjects.forEach(textObject => {
             textManager.deleteTextObject(textObject.id);
         });
-    }
-
-    resize(width, height) {
-        // TextDataLayerの場合、特に何もする必要がない
     }
 }
 
@@ -489,11 +543,37 @@ class TextCanvasLayer extends BaseTextLayer {
         ctx.drawImage(this.canvas, 0, 0);
     }
 
+    // render() {
+    //     const textObjects = this.getTextObjectsForLayer();
+    //     const textManager = TextManager.getInstance();
+
+    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    //     textObjects.forEach(textObject => {
+    //         const font = textManager.getFont(textObject.id);
+    //         const styles = textManager.getStylesForTextObject(textObject.id);
+
+    //         this.ctx.font = font;
+    //         this.ctx.fillStyle = 'black'; // デフォルトの色
+
+    //         let currentIndex = 0;
+    //         for (let i = 0; i < textObject.text.length; i++) {
+    //             const char = textObject.text[i];
+    //             const activeStyles = styles.filter(style => 
+    //                 style.startIndex <= currentIndex && style.endIndex > currentIndex
+    //             );
+
+    //             this.applyStyles(this.ctx, activeStyles);
+    //             this.ctx.fillText(char, textObject.x + this.ctx.measureText(textObject.text.substring(0, i)).width, textObject.y);
+
+    //             currentIndex++;
+    //         }
+    //     });
+    // }
+
     render() {
         const textObjects = this.getTextObjectsForLayer();
         const textManager = TextManager.getInstance();
-
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         textObjects.forEach(textObject => {
             const font = textManager.getFont(textObject.id);
@@ -502,28 +582,44 @@ class TextCanvasLayer extends BaseTextLayer {
             this.ctx.font = font;
             this.ctx.fillStyle = 'black'; // デフォルトの色
 
-            let currentIndex = 0;
-            for (let i = 0; i < textObject.text.length; i++) {
-                const char = textObject.text[i];
-                const activeStyles = styles.filter(style => 
-                    style.startIndex <= currentIndex && style.endIndex > currentIndex
-                );
+            const lines = textObject.text.split('\n');
+            const lineHeight = parseInt(font);
 
-                this.applyStyles(this.ctx, activeStyles);
-                this.ctx.fillText(char, textObject.x + this.ctx.measureText(textObject.text.substring(0, i)).width, textObject.y);
+            lines.forEach((line, lineIndex) => {
+                let currentIndex = textObject.text.indexOf(line);
+                let x = textObject.x;
 
-                currentIndex++;
-            }
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    const activeStyles = styles.filter(style => 
+                        style.startIndex <= currentIndex && style.endIndex > currentIndex
+                    );
+
+                    textManager.applyStyles(this.ctx, activeStyles);
+                    this.ctx.fillText(char, x, textObject.y + lineHeight * (lineIndex + 1));
+
+                    x += this.ctx.measureText(char).width;
+                    currentIndex++;
+                }
+            });
         });
     }
 
-    clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    copy() {
+        const newLayer = new TextCanvasLayer(this.name + ' (Copy)', this.canvas.width, this.canvas.height);
         const textManager = TextManager.getInstance();
         const textObjects = this.getTextObjectsForLayer();
+        
         textObjects.forEach(textObject => {
-            textManager.deleteTextObject(textObject.id);
+            const newTextObjectId = textManager.createTextObject(textObject.text, textObject.x, textObject.y);
+            textManager.assignToLayer(newTextObjectId, newLayer.id);
+            textManager.setFont(newTextObjectId, textManager.getFont(textObject.id));
+            const styles = textManager.getStylesForTextObject(textObject.id);
+            styles.forEach(style => textManager.addStyle(newTextObjectId, style.startIndex, style.endIndex, style));
         });
+
+        newLayer.render();
+        return newLayer;
     }
 
     resize(width, height) {
@@ -537,6 +633,15 @@ class TextCanvasLayer extends BaseTextLayer {
         this.canvas.height = height;
         this.ctx.drawImage(tempCanvas, 0, 0);
 
-        this.render(); // リサイズ後にテキストを再描画
+        this.render();
+    }
+
+    clear() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        const textManager = TextManager.getInstance();
+        const textObjects = this.getTextObjectsForLayer();
+        textObjects.forEach(textObject => {
+            textManager.deleteTextObject(textObject.id);
+        });
     }
 }
