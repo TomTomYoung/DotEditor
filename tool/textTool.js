@@ -853,6 +853,7 @@ class TextTool extends BaseTool {
         }
 
         this.drawCaret(layerBoard);
+        this.drawTextObjectBorder(layerBoard.surfaceLayer);
         layerBoard.draw();
 
         e.preventDefault();
@@ -920,5 +921,34 @@ class TextTool extends BaseTool {
         ctx.stroke();
         ctx.restore();
     }
+
+    drawTextObjectBorder(surfaceLayer) {
+        const textManager = TextManager.getInstance();
+        const currentTextObject = textManager.textObjects.get(this.currentTextObjectId);
+
+        if (!currentTextObject) return;
+        
+        const ctx = surfaceLayer.ctx;
+        ctx.save();
+        ctx.strokeStyle = 'black';
+        ctx.lineWidth = 1;
+        
+        const {width:textWidth, height:textHeight} = textManager.measureText(this.currentTextObjectId);
+        // const textWidth = textManager.measureText(this.currentTextObjectId).width;
+        // const textHeight = parseInt(ctx.font); // 簡易的な高さ計算
+
+        console.log(currentTextObject);
+        console.log(currentTextObject.text);
+        console.log(textWidth);
+        console.log(textHeight);
+
+        ctx.strokeRect(
+            currentTextObject.x - 2,
+            currentTextObject.y - 2,
+            textWidth + 4,
+            textHeight + 4
+        );
+        ctx.restore();
+    }        
     
 }
