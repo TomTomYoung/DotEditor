@@ -243,73 +243,26 @@ class TextManager {
         return null;
     }
 
-    // getCaretIndexFromPosition(textObjectId, x) {
-    //     const textObject = this.textObjects.get(textObjectId);
-    //     const font = this.getFont(textObjectId);
-    //     const ctx = document.createElement('canvas').getContext('2d');
-    //     ctx.font = font;
-
-    //     let totalWidth = 0;
-    //     for (let i = 0; i < textObject.text.length; i++) {
-    //         const charWidth = ctx.measureText(textObject.text[i]).width;
-    //         if (totalWidth + charWidth / 2 > x) {
-    //             return i;
-    //         }
-    //         totalWidth += charWidth;
-    //     }
-
-    //     return textObject.text.length;
-    // }
-
-    // // テキストの測定をTextManagerで行う新しいメソッド
-    // measureText(textObjectId, text) {
-    //     const font = this.getFont(textObjectId);
-    //     const ctx = document.createElement('canvas').getContext('2d');
-    //     ctx.font = font;
-    //     return ctx.measureText(text);
-    // }   
-    
-    
-
-
-
-    // getCaretIndexFromPosition(textObjectId, x, y) {
-    //     const textObject = this.textObjects.get(textObjectId);
-    //     const font = this.getFont(textObjectId);
-    //     const ctx = document.createElement('canvas').getContext('2d');
-    //     ctx.font = font;
-
-    //     const lines = textObject.text.split('\n');
-    //     const lineHeight = parseInt(font);
-    //     const lineIndex = Math.floor(y / lineHeight);
-
-    //     if (lineIndex >= lines.length) {
-    //         return textObject.text.length;
-    //     }
-
-    //     const line = lines[lineIndex];
-    //     let totalWidth = 0;
-    //     for (let i = 0; i < line.length; i++) {
-    //         const charWidth = ctx.measureText(line[i]).width;
-    //         if (totalWidth + charWidth / 2 > x) {
-    //             return textObject.text.split('\n').slice(0, lineIndex).join('\n').length + lineIndex + i;
-    //         }
-    //         totalWidth += charWidth;
-    //     }
-
-    //     return textObject.text.split('\n').slice(0, lineIndex + 1).join('\n').length + lineIndex;
-    // }    
-
-    measureText(textObjectId, text) {
+    measureText(textObjectId) {
+        const textObject = this.textObjects.get(textObjectId);
+        const text = textObject.text;
         const font = this.getFont(textObjectId);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = font;
         const lines = text.split('\n');
+        
         return {
             width: Math.max(...lines.map(line => ctx.measureText(line).width)),
             height: parseInt(font) * lines.length
         };
-    }
+    }    
+
+    getLineHeight(ctx) {
+        // フォントサイズを取得（デフォルトは16px）
+        const fontSize = parseInt(ctx.font) || 16;
+        // 行の高さは通常、フォントサイズの約1.2〜1.5倍
+        return fontSize * 1.2;
+    }    
 
     getCaretIndexFromPosition(textObjectId, x, y) {
         const textObject = this.textObjects.get(textObjectId);
