@@ -1,46 +1,6 @@
 
 
-// class TextObject {
-//     constructor(text = '', x = 0, y = 0) {
-//         this.text = text;
 
-//         //ここでのx,yは文字列の左下座標
-//         this.x = x;
-//         this.y = y;
-//         this.styles = [];
-//     }
-
-//     addStyle(startIndex, endIndex, style) {
-//         this.styles.push({ start: startIndex, end: endIndex, ...style });
-//     }
-
-//     insertText(index, newText) {
-//         this.text = this.text.slice(0, index) + newText + this.text.slice(index);
-//         this.adjustStyles(index, newText.length);
-//     }
-
-//     deleteText(startIndex, endIndex) {
-//         const deleteLength = endIndex - startIndex;
-//         this.text = this.text.slice(0, startIndex) + this.text.slice(endIndex);
-//         this.adjustStyles(startIndex, -deleteLength);
-//     }
-
-//     adjustStyles(index, changeLength) {
-//         this.styles = this.styles.filter(style => !(style.start >= index && style.end <= index + changeLength));
-//         this.styles.forEach(style => {
-//             if (style.start > index) {
-//                 style.start += changeLength;
-//             }
-//             if (style.end > index) {
-//                 style.end = Math.max(style.end + changeLength, index);
-//             }
-//         });
-//     }
-
-//     getStyleAt(index) {
-//         return this.styles.filter(style => style.start <= index && style.end > index);
-//     }
-// }
 
 
 class TextObject {

@@ -485,6 +485,8 @@ class TextDataLayer extends BaseTextLayer {
 
                 for (let i = 0; i < line.length; i++) {
                     const char = line[i];
+
+                    //iが適用対象であるスタイルを抽出
                     const activeStyles = styles.filter(style => 
                         style.startIndex <= currentIndex && style.endIndex > currentIndex
                     );
@@ -582,8 +584,11 @@ class TextCanvasLayer extends BaseTextLayer {
             this.ctx.font = font;
             this.ctx.fillStyle = 'black'; // デフォルトの色
 
-            const lines = textObject.text.split('\n');
-            const lineHeight = parseInt(font);
+            const lines = textManager.getLines(textObject.id);
+            const lineHeight = textManager.getLineHeight(textObject.id);
+
+            //const lines = textObject.text.split('\n');
+            // const lineHeight = parseInt(font);
 
             lines.forEach((line, lineIndex) => {
                 let currentIndex = textObject.text.indexOf(line);

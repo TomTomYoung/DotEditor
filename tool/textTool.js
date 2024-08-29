@@ -862,6 +862,7 @@ class TextTool extends BaseTool {
             const currentLineOffset = this.caretPosition - currentLineStart;
     
             if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {                
+                //indexOfの第二引数から検索し、最初の改行\nのインデックス+1を次の行のインデックスとする。
                 const nextLineStart = textObject.text.indexOf('\n', this.caretPosition) + 1;
                 const nextLineEnd = textObject.text.indexOf('\n', nextLineStart);
                 const nextLineLength = nextLineEnd === -1 ? textObject.text.length - nextLineStart : nextLineEnd - nextLineStart;
@@ -965,13 +966,14 @@ class TextTool extends BaseTool {
         const font = textManager.getFont(this.currentTextObjectId);
         const lineHeight = parseInt(font);
     
-        layerBoard.surfaceLayer.clear();
+        //layerBoard.surfaceLayer.clear();
         const ctx = layerBoard.surfaceLayer.ctx;
     
         ctx.save();
         ctx.font = font;
     
-        const lines = textObject.text.split('\n');
+        const lines = this.getLines(textObject);
+        //0からthis.caretPositionの前までの文字を取得
         const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
         const lineText = lines[lineIndex];
     
