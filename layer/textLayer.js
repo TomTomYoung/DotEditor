@@ -396,13 +396,13 @@ class BaseTextLayer extends BaseLayer {
     }
 
     // 共通のメソッド
-    applyStyles(ctx, styles) {
-        styles.forEach(style => {
-            if (style.color) ctx.fillStyle = style.color;
-            if (style.font) ctx.font = style.font;
-            // 他のスタイルプロパティも適用可能
-        });
-    }
+    // applyStyles(ctx, styles) {
+    //     styles.forEach(style => {
+    //         if (style.color) ctx.fillStyle = style.color;
+    //         if (style.font) ctx.font = style.font;
+    //         // 他のスタイルプロパティも適用可能
+    //     });
+    // }
 
     getTextObjectsForLayer() {
         const textManager = TextManager.getInstance();

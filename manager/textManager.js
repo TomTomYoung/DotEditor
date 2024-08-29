@@ -51,6 +51,16 @@ class TextObject {
         this.y = y;
     }
 
+
+    get lines(){
+        return this.text.split('\n');
+    }
+
+    get linesCount(){
+        this.lines.length;
+    }
+
+    //#region text
     setText(newText) {
         this.text = newText;
     }    
@@ -82,6 +92,8 @@ class TextObject {
             this.text = this.text.slice(0, startIndex) + this.text.slice(endIndex);
         }
     }    
+
+    //#endregion text
 }
 
 //TextObjectを管理する
@@ -166,12 +178,18 @@ class TextManager {
 
     //#endregion text
 
+    generateUniqueId() {
+        return 'text_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    }
+
     createTextObject(text, x, y) {
         const id = this.generateUniqueId();
         const textObject = new TextObject(id, text, x, y);
         this.textObjects.set(id, textObject);
         return id;
     }
+
+    //#region map
 
     assignToLayer(textObjectId, layerId) {
         this.layerAssignments.set(textObjectId, layerId);
@@ -186,7 +204,18 @@ class TextManager {
     }
 
     getFont(textObjectId) {
+        //ctx.fontは文字列でスタイルが指定される。
         return this.fonts.get(textObjectId) || '16px Arial'; // デフォルトフォント
+    }
+
+    getFontSize(textObjectId){
+        const font = this.getFont(textObjectId);        
+        //正規表現でpx前の数値のみとる。第二引数は基数。
+        const fontSize = parseInt(font.match(/\d+px/)[0], 10); 
+        //実際にはparseIntが数値のみ抽出するし、
+        //fontにはサイズ以外に数字が無いと考えるならparseIntだけでも問題ない可能性がある。
+        //const fontSize = parseInt(font);
+        return fontSize;
     }
 
     addStyle(textObjectId, startIndex, endIndex, style) {
@@ -206,6 +235,16 @@ class TextManager {
             .map(([textObjectId]) => this.textObjects.get(textObjectId));
     }
 
+    //#endregion map
+
+    applyStyles(ctx, styles) {
+        styles.forEach(style => {
+            if (style.color) ctx.fillStyle = style.color;
+            if (style.font) ctx.font = style.font;
+            // 他のスタイルプロパティも適用可能
+        });
+    }
+
     updateTextObject(textObjectId, updates) {
         const textObject = this.textObjects.get(textObjectId);
         if (textObject) {
@@ -220,112 +259,151 @@ class TextManager {
         this.fonts.delete(textObjectId);
     }
 
-    generateUniqueId() {
-        return 'text_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+
+
+
+
+    getLines(textObjectId){
+        const textObject = this.textObjects.get(textObjectId);
+        const text = textObject.text;
+        const lines = text.split('\n');
+        return lines;
     }
 
+    getLinesCount(textObjectId){
+        const lines = this.getLines(textObjectId)
+        return lines.length;
+    }
 
-    getTextObjectAtPosition(layerId, x, y, ctx) {
-        const textObjects = this.getTextObjectsForLayer(layerId);
+    //#region measure
 
-        for (const textObject of textObjects) {
-            const font = this.getFont(textObject.id);
-            ctx.font = font;
-            const textWidth = ctx.measureText(textObject.text).width;
-            const textHeight = parseInt(font); // 簡易的な高さ計算
+    measureMaxWidth(textObjectId){
+        const lines = this.getLines(textObjectId)
+        const font = this.getFont(textObjectId);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = font;
+        return Math.max(...lines.map(line => ctx.measureText(line).width));
+    }
 
-            if (x >= textObject.x && x <= textObject.x + textWidth &&
-                y >= textObject.y - textHeight && y <= textObject.y) {
-                return textObject;
-            }
-        }
+    getLineHeight(textObjectId) {
+        const fontSize = this.getFontSize(textObjectId);
+        // 行の高さは通常、フォントサイズの約1.2〜1.5倍
+        return fontSize * 1.2;
+    }  
 
-        return null;
+    measureTotalHeight(textObjectId){
+        const linesCount = this.getLinesCount(textObjectId);
+        //const fontSize = this.getFontSize(textObjectId);
+        const lineHeight = this.getLineHeight(textObjectId);
+        return lineHeight * linesCount;
     }
 
     measureText(textObjectId) {
-        const textObject = this.textObjects.get(textObjectId);
-        const text = textObject.text;
+        const lines = this.getLines(textObjectId)
+        const linesCount = lines.length;
+
         const font = this.getFont(textObjectId);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = font;
-        const lines = text.split('\n');
-        
+
+        //const fontSize = this.getFontSize(textObjectId);
+        const lineHeight = this.getLineHeight(textObjectId);
+                
         return {
             width: Math.max(...lines.map(line => ctx.measureText(line).width)),
-            height: parseInt(font) * lines.length
+            height: lineHeight * linesCount
         };
     }    
 
-    getLineHeight(ctx) {
-        // フォントサイズを取得（デフォルトは16px）
-        const fontSize = parseInt(ctx.font) || 16;
-        // 行の高さは通常、フォントサイズの約1.2〜1.5倍
-        return fontSize * 1.2;
-    }    
+    //#endregion measure
 
-    getCaretIndexFromPosition(textObjectId, x, y) {
-        const textObject = this.textObjects.get(textObjectId);
-        const font = this.getFont(textObjectId);
-        const ctx = document.createElement('canvas').getContext('2d');
-        ctx.font = font;
-    
-        const lines = textObject.text.split('\n');
-        const lineHeight = parseInt(font);
-        
-        // y座標が負の場合やテキスト範囲外の場合を処理
-        if (y < 0) return 0;
-        const maxY = lines.length * lineHeight;
-        if (y >= maxY) return textObject.text.length;
-    
-        const lineIndex = Math.floor(y / lineHeight);
-    
-        if (lineIndex >= lines.length) {
-            return textObject.text.length;
+
+    getTextObjectAtPosition(layerId, x, y) {
+        const textObjects = this.getTextObjectsForLayer(layerId);
+        if(!textObjects){
+            console.warn(`layerID: ${layerId} was lost`);
         }
-    
-        const line = lines[lineIndex];
-        let totalWidth = 0;
-        for (let i = 0; i < line.length; i++) {
-            const charWidth = ctx.measureText(line[i]).width;
-            if (totalWidth + charWidth / 2 > x) {
-                return textObject.text.split('\n').slice(0, lineIndex).join('\n').length + lineIndex + i;
+
+        for (const textObject of textObjects) {
+            if(!textObject){
+                console.warn(`layerID:${layerId}, textObject was lost`);
+            }            
+            
+            if(this.hitTextObject(textObject.id, x, y)){
+                return textObject;
             }
-            totalWidth += charWidth;
-        }
-    
-        return textObject.text.split('\n').slice(0, lineIndex + 1).join('\n').length + lineIndex;
-    }
-    
-
-    applyStyles(ctx, styles) {
-        styles.forEach(style => {
-            if (style.color) ctx.fillStyle = style.color;
-            if (style.font) ctx.font = style.font;
-            // 他のスタイルプロパティも適用可能
-        });
-    }
-
-    getCaretPositionFromCoordinate(layerId, x, y) {
-        const textObject = this.getTextObjectAtPosition(layerId, x, y);
-        if (textObject) {
-            return this.getCaretIndexFromPosition(textObject.id, x - textObject.x);
         }
         return null;
     }
 
-    isPointInTextObject(textObjectId, x, y) {
+    hitTextObject(textObjectId, x, y){
         const textObject = this.textObjects.get(textObjectId);
-        if (!textObject) return false;
+        const measure = this.measureText(textObjectId);
+        const textWidth = measure.width;
+        const textHeight= measure.height;
+        
+        if (textObject.x <= x && x <= textObject.x + textWidth &&
+            textObject.y <= y && y <= textObject.y + textHeight) {
+            return true;
+        }
+        return false;
+    }
 
+
+    //caretIndex=文字列[]のindexを返す
+    //tx, ty : textObjectの左上が原点
+    getCaretIndexFromPosition(textObjectId, tx, ty) {
+        const textObject = this.textObjects.get(textObjectId);
         const font = this.getFont(textObjectId);
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.font = font;
-        const textWidth = ctx.measureText(textObject.text).width;
-        const textHeight = parseInt(font); // 簡易的な高さ計算
+    
+        const lines = this.getLines(textObjectId);
+        const linesCount = lines.length;
+        const maxLineIndex = linesCount-1;
+        const lineHeight = this.getLineHeight(textObjectId);
+        const totalHeight = this.measureTotalHeight(textObjectId);
+        
+        // y座標が負の場合やテキスト範囲外の場合を処理
+        if (ty < 0) return 0;        
+        if (ty >= totalHeight) return textObject.text.length;
+    
+        const lineIndex = Math.floor(ty / lineHeight);
+        if (lineIndex > maxLineIndex) {
+            return textObject.text.length;
+        }
+    
 
-        return x >= textObject.x && x <= textObject.x + textWidth &&
-               y >= textObject.y - textHeight && y <= textObject.y;
-    }    
+        //行ごと
+        const line = lines[lineIndex];
+        if(!line){
+            console.warn(`line is lost, line : ${lines} lineIndex : ${lineIndex}`)
+        }
+
+        let totalWidth = 0;
+        for (let i = 0; i < line.length; i++) {
+            const charWidth = ctx.measureText(line[i]).width;
+            //xがある文字より左である=見つけた
+            if (totalWidth + charWidth / 2 > tx) {
+                return lines.slice(0, lineIndex).join('\n').length + i;
+                //split('\n'):改行による分割
+                //slice: 0, lineIndexまで取り出す。
+                //join('\n'):改行による再結合
+                //join('\n').length:再結合文字列の長さ
+                //return textObject.text.split('\n').slice(0, lineIndex).join('\n').length + lineIndex + i;
+            }
+            totalWidth += charWidth;
+        }    
+        return lines.slice(0, lineIndex + 1).join('\n').length;
+        //return textObject.text.split('\n').slice(0, lineIndex + 1).join('\n').length + lineIndex;
+    }
+    
+    getCaretPositionFromCoordinate(layerId, x, y) {
+        const textObject = this.getTextObjectAtPosition(layerId, x, y);
+        if (textObject) {
+            return this.getCaretIndexFromPosition(textObject.id, x - textObject.x, y - textObject.y);
+        }
+        return null;
+    }
 
 }
