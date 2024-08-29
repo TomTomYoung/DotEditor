@@ -221,6 +221,35 @@ class TextManager {
 
 
 
+    //Caretが存在する行
+    getCaretLineIndex(textObjectId, caretIndex){
+        const textObject = this.textObjects.get(textObjectId);
+        if(!textObject){
+            console.warn(`getCaretLineIndex : textObject was lost, textObjectId : ${textObjectId}`);
+        }
+        const startIndex = 0;
+        const endIndex = Math.max(0, Math.min(caretIndex, textObject.text.length - 1));
+        const lineIndex = textObject.text.substr(startIndex, endIndex).split('\n').length - 1;
+    }
+
+    //Caret行における、Caretの位置X
+    getCaretLineX(textObjectId, caretIndex){
+        const textObject = this.textObjects.get(textObjectId);
+        if(!textObject){
+            console.warn(`getCaretLineX : textObject was lost, textObjectId : ${textObjectId}`);
+        }
+
+        //linesのindex
+        const lineIndex = this.getCaretLineIndex(textObject.id, caretIndex);        
+
+        //行のテキスト
+        const lineText = lines[lineIndex];      
+        //行のキャレットまでのテキスト
+        const lineTextToCaret = textObject.text.substr(0, textObject.text.indexOf(lineText)).length;
+
+
+    }
+
 
 
     getLines(textObjectId){

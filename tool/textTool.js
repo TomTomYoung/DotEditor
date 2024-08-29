@@ -974,10 +974,14 @@ class TextTool extends BaseTool {
     
         const lines = this.getLines(textObject);
         //0からthis.caretPositionの前までの文字を取得
-        const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
+        const lineIndex = textObject.getCaretLineIndex(textObject.id, this.caretPosition);
+        //const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
         const lineText = lines[lineIndex];
     
-        const caretX = textObject.x + textManager.measureText(this.currentTextObjectId, lineText.substring(0, this.caretPosition - textObject.text.substr(0, textObject.text.indexOf(lineText)).length)).width;
+        const caretX = textObject.x + ctx.measureText(
+            this.currentTextObjectId, lineText.substring(
+                0, this.caretPosition - textObject.text.substr(
+                    0, textObject.text.indexOf(lineText)).length)).width;
         const caretY = textObject.y + lineHeight * lineIndex;
     
         ctx.beginPath();
