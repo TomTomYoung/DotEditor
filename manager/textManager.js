@@ -230,6 +230,15 @@ class TextManager {
         const startIndex = 0;
         const endIndex = Math.max(0, Math.min(caretIndex, textObject.text.length - 1));
         const lineIndex = textObject.text.substr(startIndex, endIndex).split('\n').length - 1;
+        return lineIndex;
+    }
+
+    //Caret行のテキスト
+    getCaretLineText(textObjectId, caretIndex){
+        const lines = this.getLines(textObjectId);
+        const lineIndex = this.getCaretLineIndex(textObjectId, caretIndex);
+        const lineText = lines[lineIndex];
+        return lineText;
     }
 
     //Caret行における、Caretの位置X

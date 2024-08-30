@@ -714,6 +714,7 @@ class TextTool extends BaseTool {
             currentLayer.render();
         }
 
+        layerBoard.surfaceLayer.clearRect();
         this.drawCaret(layerBoard);
         this.drawTextObjectBorder(layerBoard);
         layerBoard.draw();
@@ -921,6 +922,7 @@ class TextTool extends BaseTool {
             currentLayer.render();
         }
 
+        layerBoard.surfaceLayer.clearRect();
         this.drawCaret(layerBoard);
         this.drawTextObjectBorder(layerBoard.surfaceLayer);
         layerBoard.draw();
@@ -963,8 +965,8 @@ class TextTool extends BaseTool {
     
         const textManager = TextManager.getInstance();
         const textObject = textManager.textObjects.get(this.currentTextObjectId);
-        const font = textManager.getFont(this.currentTextObjectId);
-        const lineHeight = parseInt(font);
+        const font = textManager.getFont(textObject.id);
+        const lineHeight = textManager.getLineHeight(textObject.id);
     
         //layerBoard.surfaceLayer.clear();
         const ctx = layerBoard.surfaceLayer.ctx;
@@ -972,15 +974,14 @@ class TextTool extends BaseTool {
         ctx.save();
         ctx.font = font;
     
-        const lines = this.getLines(textObject);
+        const lines = textManager.getLines(textObject.id);
         //0からthis.caretPositionの前までの文字を取得
-        const lineIndex = textObject.getCaretLineIndex(textObject.id, this.caretPosition);
+        const lineIndex = textManager.getCaretLineIndex(textObject.id, this.caretPosition);
         //const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
         const lineText = lines[lineIndex];
     
         const caretX = textObject.x + ctx.measureText(
-            this.currentTextObjectId, lineText.substring(
-                0, this.caretPosition - textObject.text.substr(
+            lineText.substring(0, this.caretPosition - textObject.text.substr(
                     0, textObject.text.indexOf(lineText)).length)).width;
         const caretY = textObject.y + lineHeight * lineIndex;
     

@@ -88,8 +88,12 @@ class GridDataLayer extends BaseLayer{
             }
         }        
     }
+
+    clear(){
+        this.clearCells();
+    }
     
-    clear() {
+    clearCells() {
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
@@ -223,10 +227,17 @@ class GridCanvasLayer extends BaseLayer{
         ctx.drawImage(this.canvas, 0, 0);
     }    
     
+    clear(){
+        this.clearCells();
+        this.clearRect();
+    }
 
-    clear() {
-        this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
+    clearRect(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    clearCells() {
+        this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
     rename(newName) {

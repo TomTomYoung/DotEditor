@@ -39,7 +39,11 @@ class RasterCanvasLayer extends BaseLayer {
         //console.log('raster');
     }
 
-    clear() {
+    clear(){
+        this.clearRect();
+    }
+
+    clearRect() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
@@ -153,11 +157,17 @@ class AnimationCanvasLayer extends BaseLayer {
         }
     }
 
+
     clear() {
         this.frames = [];
-        this.currentFrame = 0;
+        this.currentFrame = 0;        
+        this.clearRect()
+    }
+
+    clearRect(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
+
 
     copy() {
         const newLayer = new AnimationCanvasLayer(`${this.name} (Copy)`, this.width, this.height, this.fps);
@@ -199,7 +209,11 @@ class LayerGroup {
         }
     }
 
-    clear() {
+    clear(){
+        this.clearLayers();
+    }
+
+    clearLayers() {
         this.layers.forEach(layer => layer.clear());
     }    
 

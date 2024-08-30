@@ -20,7 +20,11 @@ class VectorDataLayer extends BaseLayer {
         this.shapes.push(shape);
     }
 
-    clear() {
+    clear(){
+        this.clearShapes();
+    }
+
+    clearShapes() {
         this.shapes = [];
     }
 
@@ -76,9 +80,17 @@ class VectorCanvasLayer extends BaseLayer {
         this.shapes.forEach(shape => shape.draw(this.ctx));
     }    
 
-    clear() {
-        this.shapes = [];
+    clear(){
+        this.clearShapes();
+        this.clearRect();
+    }
+
+    clearRect(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    clearShapes() {
+        this.shapes = [];        
         //this.redraw(); // キャンバスもクリア
     }
 

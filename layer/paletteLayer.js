@@ -23,9 +23,15 @@ class PaletteDataLayer extends BaseLayer {
         });
     }
 
-    clear() {
+    clear(){
+        this.clearColors();
+    }
+    
+    clearColors() {
         this.colors = [];
     }
+
+    
 
     resize(width, height) {
         this.width = width;
@@ -84,9 +90,17 @@ class PaletteCanvasLayer extends BaseLayer {
         });
     }
 
-    clear() {
-        this.colors = [];
+    clear(){
+        this.clearColors();
+        this.clearRect();
+    }
+
+    clearRect(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    clearColors() {
+        this.colors = [];        
     }
 
     copy() {

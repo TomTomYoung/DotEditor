@@ -521,7 +521,11 @@ class TextDataLayer extends BaseTextLayer {
         // TextDataLayerの場合、特に何もする必要がない
     }
 
-    clear() {
+    clear(){
+        this.clearObjects();
+    }
+
+    clearObjects() {
         const textManager = TextManager.getInstance();
         const textObjects = this.getTextObjectsForLayer();
         textObjects.forEach(textObject => {
@@ -641,14 +645,18 @@ class TextCanvasLayer extends BaseTextLayer {
         this.render();
     }
 
+    clear(){
+        this.clearObjects();
+        this.clearRect();
+    }
+
     //ctxのみ
     clearRect(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
     //オブジェクト全てについて
-    clear() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    clearObjects() {        
         const textManager = TextManager.getInstance();
         const textObjects = this.getTextObjectsForLayer();
         textObjects.forEach(textObject => {
