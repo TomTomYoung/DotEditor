@@ -221,23 +221,37 @@ class TextManager {
 
 
 
-    //Caretが存在する行
-    getCaretLineIndex(textObjectId, caretIndex){
+    //Caretが存在する行のlinesにおけるIndex
+    getCaretLinesIndex(textObjectId, caretIndex){
         const textObject = this.textObjects.get(textObjectId);
         if(!textObject){
-            console.warn(`getCaretLineIndex : textObject was lost, textObjectId : ${textObjectId}`);
+            console.warn(`getCaretLinesIndex : textObject was lost, textObjectId : ${textObjectId}`);
         }
         const startIndex = 0;
-        const endIndex = Math.max(0, Math.min(caretIndex, textObject.text.length - 1));
-        const lineIndex = textObject.text.substr(startIndex, endIndex).split('\n').length - 1;
-        return lineIndex;
+        const endIndex = Math.max(0, Math.min(caretIndex, textObject.text.length));
+
+        const linesIndex = textObject.text.substr(startIndex, endIndex).split('\n').length - 1;
+        return linesIndex;
     }
+
+    //Caretが存在する行の先頭のtextにおけるIndex
+    getCaretLinesStartIndex(textObjectId, caretIndex){
+        const textObject = this.textObjects.get(textObjectId);
+        if(!textObject){
+            console.warn(`getCaretLinesStartIndex : textObject was lost, textObjectId : ${textObjectId}`);
+        }        
+        const startIndex = 0;
+        const endIndex = Math.max(0, Math.min(caretIndex, textObject.text.length));
+
+        const currentLineStartIndex = textObject.text.substr(startIndex, endIndex).lastIndexOf('\n') + 1;
+        return currentLineStartIndex;
+    }   
 
     //Caret行のテキスト
     getCaretLineText(textObjectId, caretIndex){
         const lines = this.getLines(textObjectId);
-        const lineIndex = this.getCaretLineIndex(textObjectId, caretIndex);
-        const lineText = lines[lineIndex];
+        const linesIndex = this.getCaretLinesIndex(textObjectId, caretIndex);
+        const lineText = lines[linesIndex];
         return lineText;
     }
 
@@ -249,10 +263,10 @@ class TextManager {
         }
 
         //linesのindex
-        const lineIndex = this.getCaretLineIndex(textObject.id, caretIndex);        
+        const linesIndex = this.getCaretLinesIndex(textObject.id, caretIndex);        
 
         //行のテキスト
-        const lineText = lines[lineIndex];      
+        const lineText = lines[linesIndex];      
         //行のキャレットまでのテキスト
         const lineTextToCaret = textObject.text.substr(0, textObject.text.indexOf(lineText)).length;
 

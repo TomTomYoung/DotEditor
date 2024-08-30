@@ -975,16 +975,22 @@ class TextTool extends BaseTool {
         ctx.font = font;
     
         const lines = textManager.getLines(textObject.id);
-        //0からthis.caretPositionの前までの文字を取得
-        const lineIndex = textManager.getCaretLineIndex(textObject.id, this.caretPosition);
-        //const lineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
-        const lineText = lines[lineIndex];
-    
+        //caretlineのlinesにおけるindex
+        const linesIndex = textManager.getCaretLinesIndex(textObject.id, this.caretPosition);
+        //caretlineの先頭のtextにおけるindex
+        const lineStartIndex = textManager.getCaretLinesStartIndex(textObject.id, this.caretPosition);        
+        
+        const lineText = lines[linesIndex];
+
         const caretX = textObject.x + ctx.measureText(
-            lineText.substring(0, this.caretPosition - textObject.text.substr(
-                    0, textObject.text.indexOf(lineText)).length)).width;
-        const caretY = textObject.y + lineHeight * lineIndex;
-    
+            lineText.substring(0, this.caretPosition - lineStartIndex)).width;
+        const caretY = textObject.y + lineHeight * linesIndex;
+
+        console.log('linesIndex:', linesIndex);        
+        console.log('lineStartIndex:', lineStartIndex);        
+        console.log('caretPosition:', this.caretPosition);        
+        console.log('caretX:', caretX);
+
         ctx.beginPath();
         ctx.moveTo(caretX, caretY);
         ctx.lineTo(caretX, caretY + lineHeight);
