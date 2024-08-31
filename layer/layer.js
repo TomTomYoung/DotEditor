@@ -40,10 +40,10 @@ class RasterCanvasLayer extends BaseLayer {
     }
 
     clear(){
-        this.clearRect();
+        this.clearCanvas();
     }
 
-    clearRect() {
+    clearCanvas() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
@@ -161,10 +161,10 @@ class AnimationCanvasLayer extends BaseLayer {
     clear() {
         this.frames = [];
         this.currentFrame = 0;        
-        this.clearRect()
+        this.clearCanvas()
     }
 
-    clearRect(){
+    clearCanvas(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 

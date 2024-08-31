@@ -9,51 +9,6 @@ class ProcessingTarget {
     }
 }
 
-// //これは不要
-// function updateProcessTargetSelect() {
-//     const select = document.getElementById('processTargetSelect');
-//     select.innerHTML = '<option value="">Select target</option>';
-
-//     const options = [
-//         { value: 'grid_main', text: 'Main Grid' },
-//         { value: 'layer_current', text: 'Current Layer' },
-//         { value: 'palette_current', text: 'Current Palette' },
-//         { value: 'selection', text: 'Selection' },
-//         { value: 'layer', text: 'Specific Layer' },
-//         { value: 'palette', text: 'Specific Palette' }
-//     ];
-
-//     options.forEach(option => {
-//         const optionElement = document.createElement('option');
-//         optionElement.value = option.value;
-//         optionElement.textContent = option.text;
-//         select.appendChild(optionElement);
-//     });
-
-//     // デフォルト値を設定
-//     select.value = 'current_layer';  // 例として 'current_layer' を初期値に設定
-
-//     // レイヤーとパレットの選択用入力フィールドを追加
-//     const container = select.parentElement;
-//     const layerInput = document.createElement('input');
-//     layerInput.id = 'layerIdInput';
-//     layerInput.type = 'number';
-//     layerInput.placeholder = 'Layer ID';
-//     layerInput.style.display = 'none';
-//     container.appendChild(layerInput);
-
-//     const paletteInput = document.createElement('input');
-//     paletteInput.id = 'paletteIdInput';
-//     paletteInput.type = 'text';
-//     paletteInput.placeholder = 'Palette ID';
-//     paletteInput.style.display = 'none';
-//     container.appendChild(paletteInput);
-
-//     select.addEventListener('change', () => {
-//         layerInput.style.display = select.value === 'layer' ? 'inline' : 'none';
-//         paletteInput.style.display = select.value === 'palette' ? 'inline' : 'none';
-//     });
-// }
 
 function getProcessSelectedTarget() {
     const target = document.getElementById('processTargetSelect').value;
@@ -64,7 +19,7 @@ function getProcessSelectedTarget() {
         case 'layer_current':
             return { type: 'layer', target: grid.currentLayer };
         case 'palette_current':
-            return { type: 'palette', target: paletteManager.getCurrentPalette() };
+            return { type: 'palette', target: primitivePaletteManager.getCurrentPalette() };
         case 'selection':
             return { type: 'selection', target: grid.selectionManager.selection };
         // case 'layer':
@@ -113,7 +68,7 @@ function invertColors(targetObj) {
         case 'palette':
             if (targetObj.target) {
                 targetObj.target.setColors(targetObj.target.colors.map(invert));
-                paletteManager.updatePaletteDisplay();
+                primitivePaletteManager.updatePaletteDisplay();
             }
             break;
         case 'selection':
@@ -306,7 +261,7 @@ function applyColorAdjustment(targetObj) {
         case 'palette':
             if (targetObj.target) {
                 targetObj.target.setColors(targetObj.target.colors.map(adjustColor));
-                paletteManager.updatePaletteDisplay();
+                primitivePaletteManager.updatePaletteDisplay();
             }
             break;
         case 'selection':

@@ -170,17 +170,17 @@ function initHandler(){
             case 'palette':
                 if (mode === 'Current') {
                     // 現在のパレットに適用
-                    const currentPalette = paletteManager.getCurrentPalette();
+                    const currentPalette = primitivePaletteManager.getCurrentPalette();
                     if (currentPalette) {
                         currentPalette.setColors(colors);
-                        paletteManager.updatePaletteDisplay();
+                        primitivePaletteManager.updatePaletteDisplay();
                     }
                 } else if (mode === 'new') {
                     // 新しいパレットを作成して色を適用
                     const rowCount = Math.ceil(Math.sqrt(colors.length));
                     const colCount = Math.ceil(colors.length / rowCount);
-                    paletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
-                    paletteManager.updatePaletteDisplay();
+                    primitivePaletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
+                    primitivePaletteManager.updatePaletteDisplay();
                 }
                 break;
         }
@@ -379,31 +379,20 @@ function initHandler(){
         const sigma = Math.min(rows, cols) / 6; // この値を調整して濃淡の広がりを制御
 
         const colors = generateRGPlaneWithGaussianHistB2D(rows, cols, centerR, centerG, sigma);
-        const name = `Concentric Gaussian RG Plane Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `Concentric Gaussian RG Plane Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
-
-    // document.getElementById('addRGPlaneGaussianHistBPaletteBtn').addEventListener('click', () => {
-    //     const rows = parseInt(document.getElementById('paletteRows').value);
-    //     const cols = parseInt(document.getElementById('paletteCols').value);
-    //     const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
-    //     const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
-
-    //     const colors = generateRGPlaneWithGaussianHistB(rows, cols, bMean, bStdDev);
-    //     const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
-    //     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-    //     paletteManager.updatePaletteDisplay();
-    // });    
+ 
     document.getElementById('addRGPlaneGaussianHistBPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
         const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, false, false, true);
-        const name = `RG Plane with Gaussian Hist B Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `RG Plane with Gaussian Hist B Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });    
     document.getElementById('addGBPlaneGaussianHistRPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -411,9 +400,9 @@ function initHandler(){
         const mean = parseInt(document.getElementById('gaussianMean').value);
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
         const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, true, false, false);
-        const name = `GB Plane with Gaussian Hist R Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `GB Plane with Gaussian Hist R Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });   
     document.getElementById('addBRPlaneGaussianHistGPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -421,9 +410,9 @@ function initHandler(){
         const mean = parseInt(document.getElementById('gaussianMean').value);
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
         const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, false, true, false);
-        const name = `BR Plane with Gaussian Hist G Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `BR Plane with Gaussian Hist G Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });           
 
 
@@ -438,23 +427,11 @@ function initHandler(){
         const applyToB = document.getElementById('applyToB').checked;
     
         const colors = generateRGPlaneWithGaussianHist(rows, cols, mean, stdDev, applyToR, applyToG, applyToB);
-        const name = `Gaussian RGB Histogram Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `Gaussian RGB Histogram Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });    
 
-    //#region Gaussian Value
-    // document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
-    //     const rows = parseInt(document.getElementById('paletteRows').value);
-    //     const cols = parseInt(document.getElementById('paletteCols').value);
-    //     const bMean = 128; // Bチャンネルの平均値（0-255の範囲で調整可能）
-    //     const bStdDev = 50; // Bチャンネルの標準偏差（調整可能）
-
-    //     const colors = generateRGPlaneWithGaussianB(rows, cols, bMean, bStdDev);
-    //     const name = `RG Plane with Gaussian B Palette ${paletteManager.nextId}`;
-    //     paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-    //     paletteManager.updatePaletteDisplay();
-    // });
     document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
@@ -462,9 +439,9 @@ function initHandler(){
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
 
         const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, false, false, true);
-        const name = `RG Plane with Gaussian B Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `RG Plane with Gaussian B Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });    
     document.getElementById('addGBPlaneGaussianRPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -473,9 +450,9 @@ function initHandler(){
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
 
         const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, true, false, false);
-        const name = `GB Plane with Gaussian R Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `GB Plane with Gaussian R Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });        
     document.getElementById('addBRPlaneGaussianGPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
@@ -484,9 +461,9 @@ function initHandler(){
         const stdDev = parseInt(document.getElementById('gaussianStdDev').value);
 
         const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, false, true, false);
-        const name = `BR Plane with Gaussian G Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `BR Plane with Gaussian G Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });        
 
     document.getElementById('addGaussianRGBPaletteBtn').addEventListener('click', () => {
@@ -499,9 +476,9 @@ function initHandler(){
         const applyToB = document.getElementById('applyToB').checked;
     
         const colors = generateGaussianRGBPalette(rows, cols, mean, stdDev, applyToR, applyToG, applyToB);
-        const name = `Gaussian RGB Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `Gaussian RGB Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
     //#endregion Gaussian Value
 
@@ -514,9 +491,9 @@ function initHandler(){
             Math.floor(n * 255),
             Math.floor(n * 255)
         ));
-        const name = `1D Perlin Noise Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `1D Perlin Noise Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('add2DPerlinNoisePaletteBtn').addEventListener('click', () => {
@@ -528,9 +505,9 @@ function initHandler(){
             Math.floor(n * 255),
             Math.floor(n * 255)
         ));
-        const name = `2D Perlin Noise Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `2D Perlin Noise Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
 
@@ -544,9 +521,9 @@ function initHandler(){
 
         //const noisyColors = apply2DGaussianNoiseToColorArray(rows, cols, centerR, centerG, sigma);
         const noisyColors = applyGaussian2DNoiseToColorArray(rows, cols, centerR, centerG, sigma);
-        const name = `2D Gaussian Noise Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, noisyColors);
-        paletteManager.updatePaletteDisplay();
+        const name = `2D Gaussian Noise Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, noisyColors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
 
@@ -556,9 +533,9 @@ function initHandler(){
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateRandomColorArray(rows * cols);
-        const name = `Random Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `Random Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('add1DGaussianNoisePaletteBtn').addEventListener('click', () => {
@@ -566,42 +543,42 @@ function initHandler(){
         const cols = parseInt(document.getElementById('paletteCols').value);
         const baseColors = generateRGColorArray(rows, cols);
         const noisyColors = applyGaussianNoiseToColorArray(baseColors, 20);
-        const name = `1D Gaussian Noise Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, noisyColors);
-        paletteManager.updatePaletteDisplay();
+        const name = `1D Gaussian Noise Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, noisyColors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addRGPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateRGColorArray(rows, cols);
-        const name = `RG Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `RG Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('setRGPaletteBtn').addEventListener('click', () => {
         //row, colパレットから取得
-        const palette = paletteManager.getCurrentPalette();
+        const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
 
-        paletteManager.clearPalettes();
+        primitivePaletteManager.clearPalettes();
 
         const colors = generateRGColorArray(rows, cols);
-        const name = `RB Palette ${paletteManager.nextId}`;
+        const name = `RB Palette ${primitivePaletteManager.nextId}`;
 
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addGBPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateGBColorArray(rows, cols);
-        const name = `GB Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `GB Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('setGBPaletteBtn').addEventListener('click', () => {
@@ -611,43 +588,43 @@ function initHandler(){
         // const cols = parseInt(document.getElementById('paletteCols').value);
 
         //row, colパレットから取得
-        const palette = paletteManager.getCurrentPalette();
+        const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
 
-        paletteManager.clearPalettes();
+        primitivePaletteManager.clearPalettes();
 
         const colors = generateGBColorArray(rows, cols);
-        const name = `GB Palette ${paletteManager.nextId}`;
+        const name = `GB Palette ${primitivePaletteManager.nextId}`;
 
         //これでもいいがIDがごちゃる
         // paletteManager.replaceColors(colors);
 
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addBRPaletteBtn').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateBRColorArray(rows, cols);
-        const name = `BR Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `BR Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('setBRPaletteBtn').addEventListener('click', () => {
         //row, colパレットから取得
-        const palette = paletteManager.getCurrentPalette();
+        const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
 
-        paletteManager.clearPalettes();
+        primitivePaletteManager.clearPalettes();
 
         const colors = generateBRColorArray(rows, cols);
-        const name = `BR Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `BR Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addRGBSplitPaletteButton').addEventListener('click', () => {
@@ -658,24 +635,24 @@ function initHandler(){
             ...generateGBColorArray(rows, cols),
             ...generateBRColorArray(rows, cols)
         ];
-        const name = `RGB Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows * 3, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `RGB Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows * 3, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addRGBSetPaletteButton').addEventListener('click', () => {
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const rgcolors = generateRGColorArray(rows, cols);
-        const rgname = `RG Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, rgname, rgcolors);
+        const rgname = `RG Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, rgname, rgcolors);
         const gbcolors = generateGBColorArray(rows, cols);
-        const gbname = `GB Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, gbname, gbcolors);
+        const gbname = `GB Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, gbname, gbcolors);
         const brcolors = generateBRColorArray(rows, cols);
-        const brname = `BR Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, brname, brcolors);                
-        paletteManager.updatePaletteDisplay();        
+        const brname = `BR Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, brname, brcolors);                
+        primitivePaletteManager.updatePaletteDisplay();        
     
     });
 
@@ -683,9 +660,9 @@ function initHandler(){
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateHSBColorArray(rows, cols);
-        const name = `HSB Palette ${paletteManager.nextId}`;
-        paletteManager.addPalette(rows, cols, 200, 200, name, colors);
-        paletteManager.updatePaletteDisplay();
+        const name = `HSB Palette ${primitivePaletteManager.nextId}`;
+        primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('addBlankPaletteBtn').addEventListener('click', () => {
@@ -698,16 +675,16 @@ function initHandler(){
         }
 
         const blankColors = Array(rows * cols).fill(new Color(255, 255, 255, 255));
-        const name = `palette_${paletteManager.nextId}`;
-        const newPaletteId = paletteManager.addPalette(rows, cols, 200, 200, name, blankColors);
-        paletteManager.updatePaletteDisplay();
+        const name = `palette_${primitivePaletteManager.nextId}`;
+        const newPaletteId = primitivePaletteManager.addPalette(rows, cols, 200, 200, name, blankColors);
+        primitivePaletteManager.updatePaletteDisplay();
     });
 
     document.getElementById('paletteContainer').addEventListener('click', (e) => {
         if (e.target.classList.contains('remove-palette-btn')) {
             const id = e.target.dataset.id;
-            paletteManager.removePalette(id);
-            paletteManager.updatePaletteDisplay();
+            primitivePaletteManager.removePalette(id);
+            primitivePaletteManager.updatePaletteDisplay();
         }
     });
 
@@ -790,11 +767,10 @@ function initHandler(){
                 grid.draw();
             }
             else if (targetObj.type === 'palette') {
-                //const palette = paletteManager.getPalette(targetObj.id);
-                const palette = paletteManager.getCurrentPalette();
+                const palette = primitivePaletteManager.getCurrentPalette();
                 if (palette) {
                     palette.setColors(scaleColors(palette.colors, factor));
-                    paletteManager.updatePaletteDisplay();
+                    primitivePaletteManager.updatePaletteDisplay();
                 }
             }
             //scaleColors(targetObj, factor);
@@ -828,7 +804,7 @@ function initHandler(){
             return;
         }
 
-        const palette = paletteManager.getPalette(paletteId);
+        const palette = primitivePaletteManager.getPalette(paletteId);
         if (!palette) return;
 
         const includeWhite = document.getElementById('includeWhite').checked;
@@ -851,10 +827,10 @@ function initHandler(){
             // );
             grid.draw();
         } else if (target.type === 'palette') {
-            const targetPalette = paletteManager.getPalette(target.id);
+            const targetPalette = primitivePaletteManager.getPalette(target.id);
             if (targetPalette) {
                 targetPalette.setColors(reduceTopalette(targetPalette.colors, palette.colors, includeWhite));
-                paletteManager.updatePaletteDisplay();
+                primitivePaletteManager.updatePaletteDisplay();
             }
         }
     });
@@ -889,10 +865,10 @@ function initHandler(){
             );
             grid.draw();
         } else if (target.type === 'palette') {
-            const palette = paletteManager.getPalette(target.id);
+            const palette = primitivePaletteManager.getPalette(target.id);
             if (palette) {
                 palette.setColors(palette.colors.map(color => rotateColor(color, origin, angle1, angle2)));
-                paletteManager.updatePaletteDisplay();
+                primitivePaletteManager.updatePaletteDisplay();
             }
         }
     });
@@ -942,10 +918,10 @@ function initHandler(){
             );
             grid.draw();
         } else if (target.type === 'palette') {
-            const palette = paletteManager.getPalette(target.id);
+            const palette = primitivePaletteManager.getPalette(target.id);
             if (palette) {
                 palette.setColors(palette.colors.map(color => rotateFunction(color, origin, angle)));
-                paletteManager.updatePaletteDisplay();
+                primitivePaletteManager.updatePaletteDisplay();
             }
         }
     });

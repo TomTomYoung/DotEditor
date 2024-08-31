@@ -224,64 +224,6 @@ class LayerManager {
 
     //#region create / createAt / remove
 
-    
-    // newLayer(layerType, args) {
-    //     let layer = null;
-    
-    //     switch (layerType) {
-    //         case 'grid':
-    //             layer = new GridDataLayer(
-    //                 args.layerBoard.width,
-    //                 args.layerBoard.height,
-    //                 args.rowCount,
-    //                 args.colCount,
-    //                 args.name || `Grid Layer ${args.layerCount}`
-    //             );
-    //             break;
-    //         case 'raster':
-    //             console.log('raster :', args);
-    //             layer = new RasterLayer(                    
-    //                 args.layerBoard.width,
-    //                 args.layerBoard.height,
-    //                 args.name || `Raster Layer ${args.layerCount}`
-    //             );
-    //             break;
-    //         case 'vector':
-    //             layer = new VectorLayer(
-    //                 args.name || `Vector Layer ${args.layerCount}`
-    //             );
-    //             break;
-    //         case 'palette':
-    //             layer = new PaletteLayer(                    
-    //                 args.layerBoard.width,
-    //                 args.layerBoard.height,
-    //                 args.colors,
-    //                 args.name || `Palette ${args.layerCount}`
-    //             );
-    //             break;
-    //         case 'threeD':
-    //             layer = new ThreeDLayer(
-    //                 args.name || `3D Layer ${args.layerCount}`,
-    //                 args.layerBoard.width,
-    //                 args.layerBoard.height
-    //             );
-    //             break;
-    //         case 'animation':
-    //             layer = new AnimationLayer(
-    //                 args.name || `Animation ${args.layerCount}`,
-    //                 args.layerBoard.width,
-    //                 args.layerBoard.height,
-    //                 args.fps
-    //             );
-    //             break;
-    //         default:
-    //             throw new Error(`Unknown layer type: ${layerType}`);
-    //     }
-    
-    //     return layer;
-    // }
-
-
     //layerTypeは'grid_data'や'grid_canvas'のように格納される
     newLayer(layerType, args) {
         let layer = null;

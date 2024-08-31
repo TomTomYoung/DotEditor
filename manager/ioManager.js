@@ -176,87 +176,6 @@ class IOManager {
 
 }
 
-// class ImageProcessor {
-
-//     // 抽出方法に基づいて色を抽出する関数
-//     static extractColors(imageData, method, params) {
-//         const { width, height, data } = imageData;
-//         let colors = [];
-
-//         switch (method) {
-//             case 'simple':
-//                 colors = ExtractFunctions.extractColorsSimple(imageData);
-//                 break;
-//             case 'average':
-//                 colors = ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
-//                 break;            
-//             case 'dithering':
-//                 colors = ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
-//                 break;
-
-//             case 'frequency':
-//                 colors = ExtractFunctions.extractColorsFrequency(imageData, params.limit);
-//                 break;
-//             case 'skip':
-//                 colors = ExtractFunctions.extractColorsSkip(imageData, params.limit);
-//                 break;
-//             case 'kmeans':
-//                 colors = ExtractFunctions.extractColorsKmeans(imageData, params.k);
-//                 break;
-//             default:
-//                 console.error('Unknown extraction method');
-//                 return [];
-//         }
-
-//         return colors;
-//     }
-
-//     //ImageDataオブジェクトを返す
-//     static getImageData(img) {
-//         // 元の画像データをコピーするためのキャンバスを作成
-//         const canvas = document.createElement('canvas');
-//         const ctx = canvas.getContext('2d');
-    
-//         // キャンバスのサイズを画像のサイズに設定
-//         canvas.width = img.width;
-//         canvas.height = img.height;
-    
-//         // キャンバスに画像を描画
-//         ctx.drawImage(img, 0, 0, img.width, img.height);
-    
-//         // 描画された画像Pixelデータ(ImageDataオブジェクト)を取得して返す
-//         return ctx.getImageData(0, 0, img.width, img.height);
-//     }
-
-//     //リサイズされたImageDataオブジェクトを返す
-//     static resizeImage(img, gridWidth, gridHeight) {
-//         const canvas = document.createElement('canvas');
-//         const ctx = canvas.getContext('2d');
-//         const aspectRatio = img.width / img.height;
-//         const gridAspectRatio = gridWidth / gridHeight;
-    
-//         let srcWidth, srcHeight, destWidth, destHeight;
-    
-//         if (aspectRatio > gridAspectRatio) {
-//             destWidth = gridWidth;
-//             destHeight = Math.min(gridHeight, Math.floor(destWidth / aspectRatio));
-//         } else {
-//             destHeight = gridHeight;
-//             destWidth = Math.min(gridWidth, Math.floor(destHeight * aspectRatio));
-//         }
-    
-//         srcWidth = img.width;
-//         srcHeight = (srcWidth / destWidth) * destHeight;
-    
-//         canvas.width = destWidth;
-//         canvas.height = destHeight;
-    
-//         ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-    
-//         return ctx.getImageData(0, 0, destWidth, destHeight);
-//     }
-
-// }
 
 // GridProcessor.js
 class GridProcessor {
@@ -294,20 +213,20 @@ class PaletteProcessor {
         const colors = ImageProcessor.extractColors(imageData, method, params);
 
         if (mode === 'Current') {
-            const currentPalette = paletteManager.getCurrentPalette();
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
                 currentPalette.applyColorsFromImg(colors, imageData.width, imageData.height);
             } else {
                 throw new Error("No current palette available");
             }
         } else if (mode === 'new') {
-            const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+            const newPalette = new PrimitivePalette(paletteRowsValue, paletteColsValue, 200, 200);
             newPalette.applyColorsFromImg(colors, imageData.width, imageData.height);
-            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+            primitivePaletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
         } else {
             throw new Error("Invalid palette mode");
         }
-        paletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteDisplay();
     }
 }
 
@@ -427,7 +346,7 @@ class ExtractFunctions{
     static getDitheringPaletteColors(ditheringReference) {
 
         if(ditheringReference==="currentPalette"){        
-            return paletteManager.getCurrentPalette().colors;
+            return primitivePaletteManager.getCurrentPalette().colors;
         }
         
         const inputText = document.getElementById('stringInput').value;
@@ -559,7 +478,7 @@ function getTargetSize(selectedGrid) {
                 cols: selectedGrid.colCount
             };
         } else if (target === 'palette') {
-            const currentPalette = paletteManager.getCurrentPalette();
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
                 return {                         
                     rows: currentPalette ? currentPalette.colCount : 16,
@@ -602,7 +521,7 @@ function processInstant(img) {
         if (target === 'layer') {
             selectedGrid.resize(destGridHeight, destGridWidth, selectedGrid.width, selectedGrid.height);
         } else if (target === 'palette') {
-            const currentPalette = paletteManager.getCurrentPalette();
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
                 currentPalette.resizeGridCount(destGridHeight, destGridWidth);
             }
@@ -667,14 +586,14 @@ function processInstant(img) {
         selectedGrid.draw();
     } else if (target === 'palette') {
         if (mode === 'Current') {
-            const currentPalette = paletteManager.getCurrentPalette();
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
                 currentPalette.setColors(colors);
             }
         } else if (mode === 'new') {
-            paletteManager.addPalette(destGridHeight, destGridWidth, 200, 200, '新しいパレット', colors);
+            primitivePaletteManager.addPalette(destGridHeight, destGridWidth, 200, 200, '新しいパレット', colors);
         }
-        paletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteDisplay();
     }
 
     //#endregion 色データの適用
@@ -815,10 +734,10 @@ class ImageProcessor {
     }
 
     static applyToPalette(mode, colors, width, height) {
-        const paletteManager = PaletteManager.getInstance();
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         
         if (mode === 'Current') {
-            const currentPalette = paletteManager.getCurrentPalette();
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
                 currentPalette.applyColorsFromImg(colors, width, height);
             } else {
@@ -827,13 +746,13 @@ class ImageProcessor {
         } else if (mode === 'new') {
             const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
             const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
-            const newPalette = new Palette(paletteRowsValue, paletteColsValue, 200, 200);
+            const newPalette = new PrimitivePalette(paletteRowsValue, paletteColsValue, 200, 200);
             newPalette.applyColorsFromImg(colors, width, height);
-            paletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+            primitivePaletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
         } else {
             throw new Error("Invalid palette mode");
         }
-        paletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteDisplay();
     }
 
     // 各抽出メソッドの実装（extractColorsSimple, extractColorsAverage, etc.）
@@ -894,7 +813,7 @@ function getTargetDimensions(target, mode) {
             const selectedGrid = layerBoardManager.getCurrentLayerBoard();
             return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
         } else if (target === 'palette') {
-            const currentPalette = PaletteManager.getInstance().getCurrentPalette();
+            const currentPalette = PrimitivePaletteManager.getInstance().getCurrentPalette();
             if (currentPalette) {
                 return {
                     width: currentPalette.colCount,

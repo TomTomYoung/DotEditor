@@ -78,7 +78,7 @@ class StampPalette {
 }
 
 
-class Palette {
+class PrimitivePalette {
     constructor(rowCount, colCount, canvasWidth, canvasHeight) {
         this.id = `palette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.toolManager = ToolManager.getInstance();
@@ -385,10 +385,10 @@ function handleUpdatePaletteCountSize() {
     const newCols = parseInt(document.getElementById('paletteColInput').value);
 
     if (newRows > 0 && newCols > 0) {
-        const currentPalette = paletteManager.getCurrentPalette();
+        const currentPalette = primitivePaletteManager.getCurrentPalette();
         if (currentPalette) {
             currentPalette.resizeGridCount(newRows, newCols);                
-            paletteManager.updatePaletteDisplay();
+            primitivePaletteManager.updatePaletteDisplay();
         }
     } else {
         alert("Invalid palette size. Please enter positive numbers.");
@@ -396,7 +396,7 @@ function handleUpdatePaletteCountSize() {
 }
 
 function handleUpdatePaletteSize() {
-    const currentPalette = paletteManager.getCurrentPalette();
+    const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (!currentPalette) return;
 
     let newWidth = parseInt(document.getElementById('paletteWidth').value);
@@ -404,15 +404,15 @@ function handleUpdatePaletteSize() {
 
     if (newWidth > 0 && newHeight > 0) {
         currentPalette.resizePalette(currentPalette.rowCount, currentPalette.colCount, newWidth, newHeight);
-        paletteManager.updatePaletteDisplay();
-        paletteManager.updatePaletteSizeInputs(currentPalette);
+        primitivePaletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteSizeInputs(currentPalette);
     } else {
         alert("Invalid palette size. Please enter positive numbers.");
     }
 }
 
 function handleUpdatePaletteCellSize() {
-    const currentPalette = paletteManager.getCurrentPalette();
+    const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (!currentPalette) return;
 
     let cellWidth = parseFloat(document.getElementById('paletteCellWidth').value);
@@ -422,15 +422,15 @@ function handleUpdatePaletteCellSize() {
         const width = cellWidth * currentPalette.colCount;
         const height = cellHeight * currentPalette.rowCount;
         currentPalette.resizePalette(currentPalette.rowCount, currentPalette.colCount, width, height);
-        paletteManager.updatePaletteDisplay();
-        paletteManager.updatePaletteSizeInputs(currentPalette);
+        primitivePaletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteSizeInputs(currentPalette);
     } else {
         alert("Invalid cell size. Please enter positive numbers.");
     }
 }
 
 function togglePaletteGridLines() {
-    const currentPalette = paletteManager.getCurrentPalette();
+    const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (currentPalette) {
         currentPalette.onGridLine = document.getElementById('showPaletteGridLines').checked;
         currentPalette.draw();
@@ -438,7 +438,7 @@ function togglePaletteGridLines() {
 }
 
 function updatePaletteGridLineOpacity() {
-    const currentPalette = paletteManager.getCurrentPalette();
+    const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (currentPalette) {
         const opacity = parseFloat(document.getElementById('paletteGridLineOpacity').value);
         currentPalette.lineColor = `rgba(0, 0, 0, ${opacity})`;

@@ -24,10 +24,10 @@ class PaletteDataLayer extends BaseLayer {
     }
 
     clear(){
-        this.clearColors();
+        this.clearData();
     }
     
-    clearColors() {
+    clearData() {
         this.colors = [];
     }
 
@@ -64,10 +64,12 @@ class PaletteCanvasLayer extends BaseLayer {
         super(name);
         this.layerType = 'palette';
         this.classIdentifier = 'layer';
+
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
         this.canvas.height = height;
         this.ctx = this.canvas.getContext('2d');
+        
         this.colors = colors;
         this.render();
     }
@@ -91,15 +93,15 @@ class PaletteCanvasLayer extends BaseLayer {
     }
 
     clear(){
-        this.clearColors();
-        this.clearRect();
+        this.clearData();
+        this.clearCanvas();
     }
 
-    clearRect(){
+    clearCanvas(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    clearColors() {
+    clearData() {
         this.colors = [];        
     }
 

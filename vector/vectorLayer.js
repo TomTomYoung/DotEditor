@@ -81,15 +81,15 @@ class VectorCanvasLayer extends BaseLayer {
     }    
 
     clear(){
-        this.clearShapes();
-        this.clearRect();
+        this.clearData();
+        this.clearCanvas();
     }
 
-    clearRect(){
+    clearCanvas(){
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    clearShapes() {
+    clearData() {
         this.shapes = [];        
         //this.redraw(); // キャンバスもクリア
     }

@@ -24,7 +24,7 @@ let windowManager = null;
 let inputManager = null;
 let toolManager = null;
 let layerBoardManager = null;
-let paletteManager = null;
+let primitivePaletteManager = null;
 //let layerManager = null;
 
 let veiwManager = null;
@@ -105,19 +105,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadHTML('masterContent', 'htmlContent.html');
 
         await loadScript('manager/inputManager.js');
-        await loadScript('manager/viewManager.js');  
-        await loadScript('manager/transformManager.js');
-        await loadScript('manager/selectionManager.js');
         await loadScript('manager/ioManager.js');
-        await loadScript('manager/textManager.js');
+        await loadScript('manager/selectionManager.js');
+        await loadScript('manager/transformManager.js');
+        await loadScript('manager/viewManager.js');  
+
+        await loadScript('layer/layer.js');        
+        await loadScript('layerBoard/layerBoard.js'); 
         
-        
-        await loadScript('kmean.js');
-        await loadScript('color.js');
 
         await loadScript('tool/tool.js');
-        await loadScript('tool/selectionTool.js');
-        await loadScript('tool/textTool.js');
+        await loadScript('tool/selectionTool.js');        
         await loadScript('tool/viewTool.js');
         await loadScript('tool/toolDragGeometory.js');
         await loadScript('tool/toolFunctions.js');    
@@ -125,41 +123,55 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         
 
-        await loadScript('layer/layer.js');        
+
         await loadScript('layer/gridLayer.js');   
-        await loadScript('layer/paletteLayer.js');   
-        await loadScript('layer/vectorLayer.js');        
-        await loadScript('layer/threeDLayer.js');        
-        await loadScript('layer/textLayer.js');        
-        
+
         await loadScript('layer/layerManager.js');
         await loadScript('layer/layerFactory.js');
 
-        await loadScript('palette/palette.js');
-        await loadScript('palette/paletteManager.js');
-        await loadScript('palette/paletteGenerator.js');
 
-        await loadScript('process.js');
-        await loadScript('convolution.js');
-        await loadScript('shift.js');
+        await loadScript('palette/paletteLayer.js');           
+        await loadScript('palette/paletteLayerBoard.js');           
+        await loadScript('palette/paletteManager.js');           
 
-        await loadScript('layerBoard/layerBoard.js');
-        await loadScript('layerBoard/textLayerBoard.js');        
+        await loadScript('text/textLayer.js');        
+        await loadScript('text/textLayerBoard.js');     
+        await loadScript('text/textManager.js');     
+        await loadScript('text/textTool.js');                
+        
+        await loadScript('vector/vectorLayer.js');        
+        await loadScript('vector/vectorLayerBoard.js'); 
+        await loadScript('vector/vectorManager.js');         
+
+        await loadScript('threeD/threeDLayer.js');     
+        await loadScript('threeD/threeDLayerBoard.js');             
+        await loadScript('threeD/threeDManager.js');     
+
+
+        await loadScript('primitivePalette/primitivePalette.js');
+        await loadScript('primitivePalette/primitivePaletteManager.js');
+        await loadScript('primitivePalette/paletteGenerator.js');
+
+
+
+
         await loadScript('layerBoard/layerBoardManager.js');
         await loadScript('layerBoard/layerBoardHandler.js');
         await loadScript('layerBoard/layerBoardFactory.js');
-         
-        
-        await loadScript('blendMode.js');
-        await loadScript('handler.js');
 
         await loadScript('gui/zIndexManager.js');
         await loadScript('gui/gui.js');
         await loadScript('gui/window.js');
         await loadScript('gui/windowManager.js');
 
+        await loadScript('color.js');
+        await loadScript('blendMode.js');
+        await loadScript('handler.js');
 
-
+        await loadScript('process/process.js');
+        await loadScript('process/convolution.js');
+        await loadScript('process/shift.js');
+        await loadScript('process/kmean.js');
         
 
         await loadScript('tetris.js');
@@ -185,7 +197,7 @@ function init(){
     inputManager = InputManager.getInstance();
     toolManager = ToolManager.getInstance();
     layerBoardManager = LayerBoardManager.getInstance();    
-    paletteManager = PaletteManager.getInstance();
+    primitivePaletteManager = PrimitivePaletteManager.getInstance();
 
     viewManager = ViewManager.getInstance();
 
@@ -241,10 +253,10 @@ function init(){
     LayerBoardManager.updateDOM(initialText);    
 
 
-    const initialPaletteId = paletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
-    paletteManager.setCurrentPalette(initialPaletteId);
-    paletteManager.updatePaletteDisplay();  
-    const initialPalette = paletteManager.getCurrentPalette();
+    const initialPaletteId = primitivePaletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));
+    primitivePaletteManager.setCurrentPalette(initialPaletteId);
+    primitivePaletteManager.updatePaletteDisplay();  
+    const initialPalette = primitivePaletteManager.getCurrentPalette();
 
     initHandler();
     toolManager.updateToolButtonStates();

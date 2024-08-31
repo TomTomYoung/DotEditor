@@ -361,40 +361,6 @@ class InputManager {
         const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
         currentTool.actionMethods[fullAction].execute(e, target);
-
-        // console.log('dispatchKeyAction');
-
-        // try {
-        //     // targetIdが無効でないかチェック
-        //     if (!this.targetDomElementsMap.has(targetId)) {
-        //         throw new Error(`Invalid targetId: ${targetId}`);
-        //     }
-        //     const target = this.getTargetObject(targetId);
-        //     if (!target) {
-        //         const etarget = this.targetDomElementsMap.get(targetId);
-        //         console.log('no taget');
-        //         console.log(etarget);
-        //         //throw new Error(`No target: ${targetId},: ${etarget}`);            
-        //     }
-    
-        //     const modifier = this.getModifierPrefix(targetId);
-        //     const fullAction = `${modifier}${action}`;
-        //     const currentTool = this.toolManager.getCurrentTool();
-    
-        //     // currentToolが存在し、fullActionに対応するメソッドが存在するかチェック
-        //     if (!currentTool) {
-        //         throw new Error("No current tool is selected.");
-        //     }
-        //     if (!currentTool.actionMethods[fullAction]) {
-        //         throw new Error(`No method found for action: ${fullAction}`);
-        //     }
-    
-        //     // メソッドが正しく実行されるかチェック
-        //     currentTool.actionMethods[fullAction].execute(e, target);
-        // } catch (error) {
-        //     console.error(`Error in dispatchKeyAction: ${error.message}`);
-        //     // 必要に応じて追加のエラー処理（ログの送信やユーザー通知など）をここに追加
-        // }
     }
     
 
