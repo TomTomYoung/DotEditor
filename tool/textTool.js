@@ -625,10 +625,10 @@ class TextLayerTool extends BaseTool {
 class TextTool extends BaseTool {
     constructor() {
         super('textTool');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'Move', 'KeyDown', 'KeyUp'];
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'LeftDoubleClick', 'Move', 'KeyDown', 'KeyUp'];
         
         this.isObjectMode = true;
-        this.isEditing = false;
+        this.isEditMode = false;
         
         this.currentTextObjectId = null;
         this.caretPosition = 0;
@@ -641,19 +641,26 @@ class TextTool extends BaseTool {
         this.addFunction('handleMouseDown', this.handleMouseDown.bind(this));
         this.addFunction('handleMouseDrag', this.handleMouseDrag.bind(this));
         this.addFunction('handleMouseUp', this.handleMouseUp.bind(this));
+        this.addFunction('handleDoubleClick', this.handleDoubleClick.bind(this));                
         this.addFunction('handleMouseMove', this.handleMouseMove.bind(this));
         this.addFunction('handleKeyDown', this.handleKeyDown.bind(this));
         this.addFunction('handleKeyUp', this.handleKeyUp.bind(this));
-        //this.addFunction('handleDoubleClick', this.handleDoubleClick.bind(this));        
+        
     }
 
     init() {
         this.setActionMethod('LeftDown', 'handleMouseDown');
         this.setActionMethod('LeftDrag', 'handleMouseDrag');        
         this.setActionMethod('LeftUp', 'handleMouseUp');     
+        this.setActionMethod('LeftDoubleClick', 'handleDoubleClick');
         this.setActionMethod('Move', 'handleMouseMove');   
         this.setActionMethod('KeyDown', 'handleKeyDown');
         this.setActionMethod('KeyUp', 'handleKeyUp');
+    }
+
+    get currentTextObject(){
+        const textManager = TextManager.getInstance();
+        return textManager.textObjects.get(this.currentTextObjectId);
     }
 
     handleMouseDown(e, layerBoard, coordinate) {
@@ -666,18 +673,23 @@ class TextTool extends BaseTool {
 
         const clickedTextObject = textManager.getTextObjectAtPosition(currentLayer.id, coordinate.x, coordinate.y);
 
-        //Hit & Object mode
-        if(clickedTextObject && this.isObjectMode){
+        if(clickedTextObject && !this.isObjectMode && !this.isEditMode){
+            this.isObjectMode = true;
+            this.isEditMode = false;
+            this.currentTextObjectId = clickedTextObject.id;
+        //Hit & Object mode            
+        } else if(clickedTextObject && this.isObjectMode && !this.isEditMode){
 
             console.log("Hit & Object mode");
 
+            this.currentTextObjectId = clickedTextObject.id;
             this.dragStartPosition = {
                 x: coordinate.x - clickedTextObject.x,
                 y: coordinate.y - clickedTextObject.y
             };            
-        
+            
         //Hit & Edit mode
-        } else if (clickedTextObject && this.isEditing) {
+        } else if (clickedTextObject && !this.isObjectMode && this.isEditMode) {
 
             console.log("Hit & Edit mode");
             
@@ -685,48 +697,87 @@ class TextTool extends BaseTool {
             this.caretPosition = textManager.getCaretIndexFromPosition(
                 clickedTextObject.id, coordinate.x - clickedTextObject.x, coordinate.y - clickedTextObject.y);
             
-            // if(!this.isObjectMode){
-            //     this.isObjectMode = true;
-            //     this.isEditing = false;
-            // }
-        //Object mode中に外した->新規
-        } else if(!clickedTextObject && this.isObjectMode) {
-            
-            console.log("Object mode中に外した");
+        //なんのモードでもない時に外した->新規作成
+        } else if(!clickedTextObject && !this.isObjectMode && !this.isEditMode){
+
+            console.log("なんのモードでもない時に外した");
 
             const newTextObjectId = textManager.createTextObject('', coordinate.x, coordinate.y);
             textManager.assignToLayer(newTextObjectId, currentLayer.id);
             this.currentTextObjectId = newTextObjectId;
             this.caretPosition = 0;
-            this.isEditing = true;
+
+            this.isObjectMode =false;
+            this.isEditMode = true;
+        //Object mode中に外した
+        } else if(!clickedTextObject && this.isObjectMode && !this.isEditMode) {
+                
+            console.log("Object mode中に外した");
+
+            this.isObjectMode =false;
+            this.isEditMode = false;
+
         //Edit mode中に外した->Object modeに
-        } else if(!clickedTextObject && !this.isObjectMode && this.isEditing) {
+        } else if(!clickedTextObject && !this.isObjectMode && this.isEditMode) {
 
             console.log("Edit mode中に外した");
 
-            this.isObjectMode = true;
-            this.isEditing = false;
+            this.isObjectMode = false;
+            this.isEditMode = false;
+            this.currentTextObjectId = null;
         }
 
-
+        //currentLayer.ctxに描画
         if (currentLayer instanceof TextCanvasLayer) {
             currentLayer.clearRect();
             currentLayer.render();
         }
-
         layerBoard.surfaceLayer.clearRect();
-        this.drawCaret(layerBoard);
-        this.drawTextObjectBorder(layerBoard);
+        //layerBoard.surfaceLayerに描画
+        this.drawCaret(layerBoard.surfaceLayer);
+        this.drawTextObjectBorder(layerBoard.surfaceLayer);
+        //board.ctxに全部統合
         layerBoard.draw();
     }
 
+    handleDoubleClick(e, layerBoard, coordinate){
+        const textManager = TextManager.getInstance();
+        const currentLayer = layerBoard.getCurrentLayer();
+        if (!(currentLayer instanceof BaseTextLayer)) {
+            console.warn("Current layer is not a BaseTextLayer");
+            return;
+        }
+
+        const clickedTextObject = textManager.getTextObjectAtPosition(currentLayer.id, coordinate.x, coordinate.y);
+
+        if(clickedTextObject){
+            this.isObjectMode = false;
+            this.isEditMode = true;
+
+            this.currentTextObjectId = clickedTextObject.id;
+            this.caretPosition = textManager.getCaretIndexFromPosition(
+                clickedTextObject.id, coordinate.x - clickedTextObject.x, coordinate.y - clickedTextObject.y);     
+            layerBoard.surfaceLayer.clearRect();
+            //layerBoard.surfaceLayerに描画
+            this.drawCaret(layerBoard.surfaceLayer);
+            this.drawTextObjectBorder(layerBoard.surfaceLayer);
+            //board.ctxに全部統合
+            layerBoard.draw();                       
+        }        
+    }    
 
     handleMouseDrag = (e, layerBoard) => {
 
         console.log('handleMouseDrag');
+        console.log('isObjectMode :', this.isObjectMode);
+        console.log('currentTextObject :', this.currentTextObject);
+        console.log('dragStartPosition :', this.dragStartPosition);
 
         if (this.isObjectMode && this.currentTextObject && this.dragStartPosition) {
-            const currentLayer = this.layerBoard.getCurrentLayer();
+
+            console.log('if handleMouseDrag');
+
+            const currentLayer = layerBoard.getCurrentLayer();            
             if (!(currentLayer instanceof TextCanvasLayer)) return;
 
             const newX = e.offsetX - this.dragStartPosition.x;
@@ -735,8 +786,14 @@ class TextTool extends BaseTool {
             this.currentTextObject.x = newX;
             this.currentTextObject.y = newY;
 
-            this.layerBoard.draw();
+            if (currentLayer instanceof TextCanvasLayer) {
+                currentLayer.clearRect();
+                currentLayer.render();
+            }
+            layerBoard.surfaceLayer.clearRect();            
+            this.drawCaret(layerBoard.surfaceLayer);
             this.drawTextObjectBorder(layerBoard.surfaceLayer);
+            layerBoard.draw();
         }
     }    
 
@@ -748,93 +805,8 @@ class TextTool extends BaseTool {
         this.dragStartPosition = null;
     }
 
-    // handleKeyDown(e, layerBoard) {
-    //     if (!this.isEditing || !this.currentTextObjectId) return;
-
-    //     const textManager = TextManager.getInstance();
-    //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
-
-    //     if (e.key === 'Backspace') {
-    //         if (this.caretPosition > 0) {
-    //             const newText = textObject.text.slice(0, this.caretPosition - 1) + textObject.text.slice(this.caretPosition);
-    //             textManager.updateTextObject(this.currentTextObjectId, { text: newText });
-    //             this.caretPosition--;
-    //         }
-    //     } else if (e.key.length === 1) {
-    //         const newText = textObject.text.slice(0, this.caretPosition) + e.key + textObject.text.slice(this.caretPosition);
-    //         textManager.updateTextObject(this.currentTextObjectId, { text: newText });
-    //         this.caretPosition++;
-    //     }
-
-    //     layerBoard.draw();
-    //     this.drawCaret(layerBoard);
-    // }
-
-    // handleKeyDown(e, layerBoard) {
-    //     if (!this.isEditing || !this.currentTextObjectId) return;
-
-    //     const currentTime = Date.now();
-    //     if (currentTime - this.lastKeyPressTime < this.keyPressDelay) {
-    //         // 最後のキー入力からの経過時間が設定した遅延時間より短い場合、イベントを無視
-    //         e.preventDefault();
-    //         return;
-    //     }
-    //     this.lastKeyPressTime = currentTime;
-
-    //     const textManager = TextManager.getInstance();
-    //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
-    //     const currentLayer = layerBoard.getCurrentLayer();
-
-    //     let newText = textObject.text;
-    //     let caretPositionChange = 0;
-
-    //     if (e.key === 'Backspace') {
-    //         if (this.caretPosition > 0) {
-    //             newText = textObject.text.slice(0, this.caretPosition - 1) + textObject.text.slice(this.caretPosition);
-    //             caretPositionChange = -1;
-    //         }
-    //     } else if (e.key === 'Delete') {
-    //         if (this.caretPosition < textObject.text.length) {
-    //             newText = textObject.text.slice(0, this.caretPosition) + textObject.text.slice(this.caretPosition + 1);
-    //         }
-    //     } else if (e.key === 'ArrowLeft') {
-    //         if (this.caretPosition > 0) {
-    //             caretPositionChange = -1;
-    //         }
-    //     } else if (e.key === 'ArrowRight') {
-    //         if (this.caretPosition < textObject.text.length) {
-    //             caretPositionChange = 1;
-    //         }
-    //     } else if (e.key === 'Home') {
-    //         this.caretPosition = 0;
-    //     } else if (e.key === 'End') {
-    //         this.caretPosition = textObject.text.length;
-    //     } else if (e.key === 'Enter') {
-    //         newText = textObject.text.slice(0, this.caretPosition) + '\n' + textObject.text.slice(this.caretPosition);
-    //         caretPositionChange = 1;
-    //     } else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
-    //         newText = textObject.text.slice(0, this.caretPosition) + e.key + textObject.text.slice(this.caretPosition);
-    //         caretPositionChange = 1;
-    //     }
-
-    //     if (newText !== textObject.text) {
-    //         textManager.updateTextObject(this.currentTextObjectId, { text: newText });
-    //     }
-
-    //     this.caretPosition += caretPositionChange;
-    //     this.caretPosition = Math.max(0, Math.min(this.caretPosition, newText.length));
-
-    //     if (currentLayer instanceof TextCanvasLayer) {
-    //         currentLayer.renderText();
-    //     }
-    //     layerBoard.draw();
-    //     this.drawCaret(layerBoard);
-
-    //     e.preventDefault();
-    // }
-
     handleKeyDown(e, layerBoard) {
-        if (!this.isEditing || !this.currentTextObjectId) return;
+        if (!this.isEditMode || !this.currentTextObjectId) return;
 
         const currentTime = Date.now();
         if (currentTime - this.lastKeyPressTime < this.keyPressDelay) {
@@ -843,7 +815,6 @@ class TextTool extends BaseTool {
             return;
         }
         this.lastKeyPressTime = currentTime;
-        
         
         const textManager = TextManager.getInstance();
         const currentLayer = layerBoard.getCurrentLayer();
@@ -874,21 +845,7 @@ class TextTool extends BaseTool {
                 const prevLineLength = prevLineEnd - prevLineStart;
                 this.caretPosition = Math.min(prevLineStart + currentLineOffset, prevLineEnd);
             }
-         
-        // } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
-        //     const lines = textObject.text.split('\n');
-        //     const currentLineIndex = textObject.text.substr(0, this.caretPosition).split('\n').length - 1;
-        //     const currentLineStart = textObject.text.substr(0, this.caretPosition).lastIndexOf('\n') + 1;
-        //     const currentLineOffset = this.caretPosition - currentLineStart;
-
-        //     if (e.key === 'ArrowDown' && currentLineIndex < lines.length - 1) {
-        //         const nextLineStart = textObject.text.indexOf('\n', this.caretPosition) + 1;
-        //         this.caretPosition = Math.min(nextLineStart + currentLineOffset, textObject.text.indexOf('\n', nextLineStart) === -1 ? textObject.text.length : textObject.text.indexOf('\n', nextLineStart));
-        //     } else if (e.key === 'ArrowUp' && currentLineIndex > 0) {
-        //         const prevLineStart = textObject.text.substr(0, currentLineStart - 1).lastIndexOf('\n') + 1;
-        //         this.caretPosition = Math.min(prevLineStart + currentLineOffset, currentLineStart - 1);
-        //     }            
+                 
         } else if (e.key === 'Delete') {
             textManager.delChar(this.currentTextObjectId, this.caretPosition + 1);
         } else if (e.key === 'ArrowLeft') {
@@ -923,7 +880,7 @@ class TextTool extends BaseTool {
         }
 
         layerBoard.surfaceLayer.clearRect();
-        this.drawCaret(layerBoard);
+        this.drawCaret(layerBoard.surfaceLayer);
         this.drawTextObjectBorder(layerBoard.surfaceLayer);
         layerBoard.draw();
 
@@ -934,43 +891,17 @@ class TextTool extends BaseTool {
         // 必要に応じて実装
     }
 
-    handleDoubleClick(e, layerBoard){
 
-    }
 
-    // drawCaret(layerBoard) {
-    //     if (!this.isEditing || !this.currentTextObjectId) return;
-
-    //     const textManager = TextManager.getInstance();
-    //     const textObject = textManager.textObjects.get(this.currentTextObjectId);
-    //     const font = textManager.getFont(this.currentTextObjectId);
-        
-    //     layerBoard.surfaceLayer.clear();
-    //     const ctx = layerBoard.surfaceLayer.ctx;
-    //     //ctx.clearRect(0, 0, layerBoard.surfaceLayer.width, layerBoard.surfaceLayer.height);
-
-    //     ctx.save();
-    //     ctx.font = font;
-    //     const caretX = textObject.x + textManager.measureText(this.currentTextObjectId, textObject.text.substring(0, this.caretPosition)).width;
-    //     ctx.beginPath();
-    //     ctx.moveTo(caretX, textObject.y);
-    //     ctx.lineTo(caretX, textObject.y + 20);
-    //     ctx.strokeStyle = 'black';
-    //     ctx.stroke();
-    //     ctx.restore();
-    // }
-
-    drawCaret(layerBoard) {
-        if (!this.isEditing || !this.currentTextObjectId) return;
+    drawCaret(surfaceLayer) {
+        if (!this.isEditMode || !this.currentTextObjectId) return;
     
         const textManager = TextManager.getInstance();
         const textObject = textManager.textObjects.get(this.currentTextObjectId);
         const font = textManager.getFont(textObject.id);
         const lineHeight = textManager.getLineHeight(textObject.id);
     
-        //layerBoard.surfaceLayer.clear();
-        const ctx = layerBoard.surfaceLayer.ctx;
-    
+        const ctx = surfaceLayer.ctx;
         ctx.save();
         ctx.font = font;
     
@@ -985,11 +916,6 @@ class TextTool extends BaseTool {
         const caretX = textObject.x + ctx.measureText(
             lineText.substring(0, this.caretPosition - lineStartIndex)).width;
         const caretY = textObject.y + lineHeight * linesIndex;
-
-        console.log('linesIndex:', linesIndex);        
-        console.log('lineStartIndex:', lineStartIndex);        
-        console.log('caretPosition:', this.caretPosition);        
-        console.log('caretX:', caretX);
 
         ctx.beginPath();
         ctx.moveTo(caretX, caretY);
@@ -1010,7 +936,7 @@ class TextTool extends BaseTool {
         ctx.strokeStyle = 'black';
         ctx.lineWidth = 1;
         
-        const {width:textWidth, height:textHeight} = textManager.measureText(this.currentTextObjectId);
+        let {width:textWidth, height:textHeight} = textManager.measureText(this.currentTextObjectId);
 
         ctx.strokeRect(
             currentTextObject.x - 2,
