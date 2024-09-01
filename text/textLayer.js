@@ -17,6 +17,11 @@ class BaseTextLayer extends BaseLayer {
     //     });
     // }
 
+
+    get textObjects(){
+        return this.getTextObjectsForLayer();
+    }
+
     getTextObjectsForLayer() {
         const textManager = TextManager.getInstance();
         return textManager.getTextObjectsForLayer(this.id);

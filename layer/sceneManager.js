@@ -1,3 +1,6 @@
+
+
+
 class SceneManager {
     constructor() {
         if (SceneManager.instance) {
@@ -5,8 +8,20 @@ class SceneManager {
         }
         SceneManager.instance = this;
         this.scenes = new Map();
-        this.currentScene = null;
+        this.cameras = new Map();
+        this.lights = new Map();
+        this.materials = new Map();
+        this.textures = new Map();
+
+        this.activeSceneId = null;
+        this.activeCamera = null;
+
+        // this.currentScene = null;
         this.sceneCount = 0;
+    }
+
+    get activeScene(){
+        this.getScene(this.activeSceneId);
     }
 
     static getInstance() {
@@ -21,57 +36,78 @@ class SceneManager {
         return this.sceneCount;
     }
 
+    // createScene(name = "New Scene") {
+    //     const sceneCount = this.incrementSceneCount();
+    //     const scene = new THREE.Scene();
+    //     scene.name = name || `Scene ${sceneCount}`;
+    //     scene.id = `scene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+    //     this.scenes.set(scene.id, scene);
+    //     if (!this.currentScene) {
+    //         this.currentScene = scene;
+    //     }
+    //     return { newScene: scene, newSceneId: scene.id };
+    // }
+
     createScene(name = "New Scene") {
         const sceneCount = this.incrementSceneCount();
-        const scene = new THREE.Scene();
+        const scene = new Scene(name);
         scene.name = name || `Scene ${sceneCount}`;
         scene.id = `scene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.scenes.set(scene.id, scene);
-        if (!this.currentScene) {
-            this.currentScene = scene;
+        if (!this.activeSceneId) {
+            this.activeSceneId = scene.id;
         }
-        return { newScene: scene, newSceneId: scene.id };
+        return scene;
+    }    
+
+    getScene(sceneId) {
+        return this.scenes.get(sceneId);
     }
 
-    getScene(id) {
-        return this.scenes.get(id);
+    getActiveScene() {
+        return this.scenes.get(this.activeSceneId);
     }
 
-    getCurrentScene() {
-        return this.currentScene;
-    }
-
-    setCurrentScene(id) {
-        const scene = this.getScene(id);
-        if (scene) {
-            this.currentScene = scene;
-            return true;
+    setActiveScene(id) {
+        if (this.scenes.has(id)) {
+            this.activeSceneId = id;
         }
-        return false;
     }
 
-    removeScene(id) {
-        const scene = this.getScene(id);
+    removeScene(sceneId) {
+        const scene = this.scenes.get(sceneId);
         if (scene) {
-            // シーン内のオブジェクトを適切に解放
-            scene.traverse((object) => {
-                if (object.geometry) object.geometry.dispose();
-                if (object.material) {
-                    if (Array.isArray(object.material)) {
-                        object.material.forEach(material => material.dispose());
-                    } else {
-                        object.material.dispose();
-                    }
-                }
-            });
-            this.scenes.delete(id);
-            if (this.currentScene === scene) {
-                this.currentScene = this.scenes.values().next().value || null;
+            // Clean up resources
+            scene.dispose();
+            this.scenes.delete(sceneId);
+            if (this.activeSceneId === sceneId) {
+                this.activeSceneId = this.scenes.keys().next().value || null;
             }
-            return true;
         }
-        return false;
     }
+
+    // removeScene(id) {
+    //     const scene = this.getScene(id);
+    //     if (scene) {
+    //         // シーン内のオブジェクトを適切に解放
+    //         scene.traverse((object) => {
+    //             if (object.geometry) object.geometry.dispose();
+    //             if (object.material) {
+    //                 if (Array.isArray(object.material)) {
+    //                     object.material.forEach(material => material.dispose());
+    //                 } else {
+    //                     object.material.dispose();
+    //                 }
+    //             }
+    //         });
+    //         this.scenes.delete(id);
+    //         if (this.currentScene === scene) {
+    //             this.currentScene = this.scenes.values().next().value || null;
+    //         }
+    //         return true;
+    //     }
+    //     return false;
+    // }
 
     addObjectToScene(sceneId, object) {
         const scene = this.getScene(sceneId);
@@ -89,6 +125,105 @@ class SceneManager {
             return true;
         }
         return false;
+    }
+
+    //#region Camera management
+    addCamera(camera) {
+        this.cameras.set(camera.id, camera);
+        if (!this.activeCamera) {
+            this.activeCamera = camera;
+        }
+    }
+
+    getCamera(id) {
+        return this.cameras.get(id);
+    }
+
+    removeCamera(id) {
+        this.cameras.delete(id);
+        if (this.activeCamera && this.activeCamera.id === id) {
+            this.activeCamera = this.cameras.values().next().value || null;
+        }
+    }
+
+    setActiveCamera(id) {
+        const camera = this.cameras.get(id);
+        if (camera) {
+            this.activeCamera = camera;
+        }
+    }
+    //#endregion Camera management
+
+    //#region Light management
+    addLight(light) {
+        this.lights.set(light.id, light);
+    }
+
+    getLight(id) {
+        return this.lights.get(id);
+    }
+
+    removeLight(id) {
+        this.lights.delete(id);
+    }
+
+    //#endregion Light management
+
+    //#region Material management
+    addMaterial(material) {
+        this.materials.set(material.id, material);
+    }
+
+    getMaterial(id) {
+        return this.materials.get(id);
+    }
+
+    removeMaterial(id) {
+        this.materials.delete(id);
+    }
+    //#endregion Material management
+
+    //#region Texture management
+    addTexture(texture) {
+        this.textures.set(texture.id, texture);
+    }
+
+    getTexture(id) {
+        return this.textures.get(id);
+    }
+
+    removeTexture(id) {
+        this.textures.delete(id);
+    }
+    //#endregion Texture management
+
+
+    // Update method
+    update(deltaTime) {
+        const activeScene = this.getActiveScene();
+        if (activeScene) {
+            activeScene.update(deltaTime);
+        }
+    }
+
+    // Render method
+    render(renderer) {
+        const activeScene = this.getActiveScene();
+        if (activeScene && this.activeCamera) {
+            renderer.render(activeScene, this.activeCamera);
+        }
+    }
+
+    // Resource management
+    dispose() {
+        this.scenes.forEach(scene => scene.dispose());
+        this.scenes.clear();
+        this.cameras.clear();
+        this.lights.clear();
+        this.materials.forEach(material => material.dispose());
+        this.materials.clear();
+        this.textures.forEach(texture => texture.dispose());
+        this.textures.clear();
     }
 
     updateSceneList() {

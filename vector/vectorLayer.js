@@ -15,6 +15,15 @@ class VectorDataLayer extends BaseLayer {
         this.shapes = [];
     }
 
+    get shapes(){
+        return this.getTextObjectsForLayer();
+    }
+
+    getTextObjectsForLayer() {
+        const vectorManager = VectorManager.getInstance();
+        return vectorManager.getVectorObjectsForLayer(this.id);
+    }
+
     draw(ctx, layerBoard) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
@@ -26,10 +35,10 @@ class VectorDataLayer extends BaseLayer {
     }
 
     clear(){
-        this.clearShapes();
+        this.clearData();
     }
 
-    clearShapes() {
+    clearData(){
         this.shapes = [];
     }
 
@@ -62,6 +71,15 @@ class VectorCanvasLayer extends BaseLayer {
         // 初期描画
         this.render();
     }
+
+    get shapes(){
+        return this.getTextObjectsForLayer();
+    }
+
+    getTextObjectsForLayer() {
+        const vectorManager = VectorManager.getInstance();
+        return vectorManager.getVectorObjectsForLayer(this.id);
+    }    
 
     addShape(shape) {
         this.shapes.push(shape);
