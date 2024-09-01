@@ -30,13 +30,29 @@ class SVGPath {
         this.segments.push({ type: 'L', x, y });
     }
 
+    horizontalLineTo(x) {
+        this.segments.push({ type: 'H', x });
+    }
+
+    verticalLineTo(y) {
+        this.segments.push({ type: 'V', y });
+    }    
+
     curveTo(cx1, cy1, cx2, cy2, x, y) {
         this.segments.push({ type: 'C', cx1, cy1, cx2, cy2, x, y });
     }
 
+    smoothCurveTo(cx2, cy2, x, y) {
+        this.segments.push({ type: 'S', cx2, cy2, x, y });
+    }    
+
     quadraticCurveTo(cx, cy, x, y) {
         this.segments.push({ type: 'Q', cx, cy, x, y });
     }
+
+    smoothQuadraticCurveTo(x, y) {
+        this.segments.push({ type: 'T', x, y });
+    }    
 
     arcTo(rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y) {
         this.segments.push({ type: 'A', rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y });
@@ -55,10 +71,18 @@ class SVGPath {
                     return `M ${segment.x} ${segment.y}`;
                 case 'L':
                     return `L ${segment.x} ${segment.y}`;
+                case 'H':
+                    return `H ${segment.x}`;
+                case 'V':
+                    return `V ${segment.y}`;
                 case 'C':
                     return `C ${segment.cx1},${segment.cy1} ${segment.cx2},${segment.cy2} ${segment.x},${segment.y}`;
+                case 'S':
+                    return `S ${segment.cx2},${segment.cy2} ${segment.x},${segment.y}`;
                 case 'Q':
                     return `Q ${segment.cx},${segment.cy} ${segment.x},${segment.y}`;
+                case 'T':
+                    return `T ${segment.x} ${segment.y}`;
                 case 'A':
                     return `A ${segment.rx},${segment.ry} ${segment.xAxisRotation} ${segment.largeArcFlag},${segment.sweepFlag} ${segment.x},${segment.y}`;
                 case 'Z':
@@ -72,7 +96,7 @@ class SVGPath {
     // SVG文字列からSVGPathを生成
     static fromSVGString(svgString) {
         const path = new SVGPath();
-        const commands = svgString.match(/[MLCQAZ][^MLCQAZ]*/g);
+        const commands = svgString.match(/[MLHVCSQTAZ][^MLHVCSQTAZ]*/g);
 
         commands.forEach(command => {
             const type = command[0];
@@ -85,11 +109,23 @@ class SVGPath {
                 case 'L':
                     path.lineTo(args[0], args[1]);
                     break;
+                case 'H':
+                    path.horizontalLineTo(args[0]);
+                    break;
+                case 'V':
+                    path.verticalLineTo(args[0]);
+                    break;
                 case 'C':
                     path.curveTo(args[0], args[1], args[2], args[3], args[4], args[5]);
                     break;
+                case 'S':
+                    path.smoothCurveTo(args[0], args[1], args[2], args[3]);
+                    break;
                 case 'Q':
                     path.quadraticCurveTo(args[0], args[1], args[2], args[3]);
+                    break;
+                case 'T':
+                    path.smoothQuadraticCurveTo(args[0], args[1]);
                     break;
                 case 'A':
                     path.arcTo(args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
@@ -183,7 +219,7 @@ class SVGPath {
         newPath.class = this.class;
         newPath.dataAttributes = { ...this.dataAttributes };
         return newPath;
-    }    
+    }
 
     // パスのバウンディングボックスを取得
     getBoundingBox() {
