@@ -133,30 +133,4 @@ class ExtrudeTool extends ModelerTool {
 
 // 他のツール（Bevel, Subdivide, etc.）も同様に実装
 
-class HistoryManager {
-    constructor() {
-        this.undoStack = [];
-        this.redoStack = [];
-    }
 
-    pushAction(action) {
-        this.undoStack.push(action);
-        this.redoStack = [];
-    }
-
-    undo() {
-        if (this.undoStack.length > 0) {
-            const action = this.undoStack.pop();
-            action.undo();
-            this.redoStack.push(action);
-        }
-    }
-
-    redo() {
-        if (this.redoStack.length > 0) {
-            const action = this.redoStack.pop();
-            action.execute();
-            this.undoStack.push(action);
-        }
-    }
-}

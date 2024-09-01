@@ -138,10 +138,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('text/textLayerBoard.js');     
         await loadScript('text/textManager.js');     
         await loadScript('text/textTool.js');                
+
         
+        await loadScript('vector/vectorObject.js');        
+        await loadScript('vector/vectorFunctions.js');        
+
+        await loadScript('vector/alignmentManager.js');              
+        await loadScript('vector/symbolManager.js');        
+        await loadScript('vector/guideManager.js');        
+
         await loadScript('vector/vectorLayer.js');        
         await loadScript('vector/vectorLayerBoard.js'); 
+        await loadScript('vector/vectorRenderer.js');                 
         await loadScript('vector/vectorManager.js');         
+        await loadScript('vector/vectorTool.js');
+
+        
 
         await loadScript('threeD/threeDLayer.js');     
         await loadScript('threeD/threeDLayerBoard.js');             
