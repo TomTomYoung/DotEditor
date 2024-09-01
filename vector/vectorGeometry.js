@@ -1,541 +1,325 @@
-// VectorPath クラスの拡張
-class VectorPath {
-    constructor() {
-        this.segments = [];
-        this.closed = false;
+
+
+
+
+
+
+
+
+// メインの描画クラス
+class VectorEditor {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.paths = [];
+        this.selectedPaths = [];
+        this.currentPath = null;
+        this.symbolManager = new SymbolManager();
+        this.guideManager = new GuideManager();
+        this.currentTool = null;
+        this.isDrawing = false;
+        this.dragStartPoint = null;
+        this.lastMousePoint = null;
+
+        this.setupEventListeners();
     }
 
-    moveTo(x, y) {
-        this.segments.push({ type: 'M', x, y });
+    setupEventListeners() {
+        this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
+        this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
+        this.canvas.addEventListener('mouseup', this.handleMouseUp.bind(this));
+        this.canvas.addEventListener('dblclick', this.handleDoubleClick.bind(this));
     }
 
-    lineTo(x, y) {
-        this.segments.push({ type: 'L', x, y });
+    handleMouseDown(event) {
+        const point = this.getMousePosition(event);
+        this.dragStartPoint = point;
+        this.lastMousePoint = point;
+
+        switch (this.currentTool) {
+            case 'pen':
+                this.startDrawing(point);
+                break;
+            case 'select':
+                this.startSelection(point);
+                break;
+            case 'move':
+                this.startMoving(point);
+                break;
+        }
+
+        this.draw();
     }
 
-    curveTo(cx1, cy1, cx2, cy2, x, y) {
-        this.segments.push({ type: 'C', cx1, cy1, cx2, cy2, x, y });
+    handleMouseMove(event) {
+        const point = this.getMousePosition(event);
+
+        switch (this.currentTool) {
+            case 'pen':
+                this.continueDrawing(point);
+                break;
+            case 'select':
+                this.updateSelection(point);
+                break;
+            case 'move':
+                this.continueMoving(point);
+                break;
+        }
+
+        this.lastMousePoint = point;
+        this.draw();
     }
 
-    quadraticCurveTo(cx, cy, x, y) {
-        this.segments.push({ type: 'Q', cx, cy, x, y });
+    handleMouseUp(event) {
+        const point = this.getMousePosition(event);
+
+        switch (this.currentTool) {
+            case 'pen':
+                this.endDrawing(point);
+                break;
+            case 'select':
+                this.endSelection(point);
+                break;
+            case 'move':
+                this.endMoving(point);
+                break;
+        }
+
+        this.dragStartPoint = null;
+        this.draw();
     }
 
-    arcTo(rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y) {
-        this.segments.push({ type: 'A', rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y });
+    handleDoubleClick(event) {
+        const point = this.getMousePosition(event);
+
+        if (this.currentTool === 'pen') {
+            this.closePath();
+        } else if (this.currentTool === 'select') {
+            this.editPathAtPoint(point);
+        }
+
+        this.draw();
+    }
+
+    getMousePosition(event) {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top
+        };
+    }
+
+    startDrawing(point) {
+        this.isDrawing = true;
+        this.currentPath = new Path();
+        this.currentPath.addPoint(point.x, point.y, point.x, point.y, point.x, point.y);
+        this.paths.push(this.currentPath);
+    }
+
+    continueDrawing(point) {
+        if (!this.isDrawing || !this.currentPath) return;
+        
+        const lastIndex = this.currentPath.segments.length - 1;
+        const lastPoint = this.currentPath.segments[lastIndex].point;
+        const controlPoint = {
+            x: lastPoint.x + (point.x - lastPoint.x) * 0.5,
+            y: lastPoint.y + (point.y - lastPoint.y) * 0.5
+        };
+
+        this.currentPath.segments[lastIndex].handleOut = controlPoint;
+        this.currentPath.addPoint(point.x, point.y, controlPoint.x, controlPoint.y, point.x, point.y);
+    }
+
+    endDrawing(point) {
+        if (!this.isDrawing || !this.currentPath) return;
+        this.isDrawing = false;
+        this.currentPath = null;
     }
 
     closePath() {
-        this.segments.push({ type: 'Z' });
-        this.closed = true;
-    }
-
-    clone() {
-        const newPath = new VectorPath();
-        newPath.segments = JSON.parse(JSON.stringify(this.segments));
-        newPath.closed = this.closed;
-        return newPath;
-    }
-
-    getBounds() {
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        this.segments.forEach(segment => {
-            if (segment.x !== undefined) {
-                minX = Math.min(minX, segment.x);
-                maxX = Math.max(maxX, segment.x);
-                minY = Math.min(minY, segment.y);
-                maxY = Math.max(maxY, segment.y);
-            }
-        });
-        return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
-    }
-
-    transform(matrix) {
-        this.segments.forEach(segment => {
-            if (segment.x !== undefined) {
-                const point = matrix.transformPoint({ x: segment.x, y: segment.y });
-                segment.x = point.x;
-                segment.y = point.y;
-            }
-            if (segment.cx1 !== undefined) {
-                const control1 = matrix.transformPoint({ x: segment.cx1, y: segment.cy1 });
-                segment.cx1 = control1.x;
-                segment.cy1 = control1.y;
-            }
-            if (segment.cx2 !== undefined) {
-                const control2 = matrix.transformPoint({ x: segment.cx2, y: segment.cy2 });
-                segment.cx2 = control2.x;
-                segment.cy2 = control2.y;
-            }
-        });
-    }
-}
-
-// VectorShape クラスの拡張
-class VectorShape {
-    constructor(path, style) {
-        this.path = path;
-        this.style = style || { 
-            stroke: 'black', 
-            fill: 'none', 
-            strokeWidth: 1,
-            opacity: 1,
-            lineCap: 'butt',
-            lineJoin: 'miter',
-            miterLimit: 10,
-            dashArray: [],
-            dashOffset: 0
-        };
-        this.transform = new DOMMatrix();
-        this.id = Math.random().toString(36).substr(2, 9);
-    }
-
-    applyTransform(matrix) {
-        this.transform = matrix.multiply(this.transform);
-    }
-
-    clone() {
-        const newShape = new VectorShape(this.path.clone(), JSON.parse(JSON.stringify(this.style)));
-        newShape.transform = this.transform.clone();
-        return newShape;
-    }
-
-    getBounds() {
-        const pathBounds = this.path.getBounds();
-        const topLeft = this.transform.transformPoint({ x: pathBounds.x, y: pathBounds.y });
-        const bottomRight = this.transform.transformPoint({ x: pathBounds.x + pathBounds.width, y: pathBounds.y + pathBounds.height });
-        return {
-            x: topLeft.x,
-            y: topLeft.y,
-            width: bottomRight.x - topLeft.x,
-            height: bottomRight.y - topLeft.y
-        };
-    }
-}
-
-// VectorGroup クラス
-class VectorGroup {
-    constructor(shapes = []) {
-        this.shapes = shapes;
-        this.transform = new DOMMatrix();
-        this.id = Math.random().toString(36).substr(2, 9);
-    }
-
-    addShape(shape) {
-        this.shapes.push(shape);
-    }
-
-    removeShape(shape) {
-        const index = this.shapes.indexOf(shape);
-        if (index !== -1) {
-            this.shapes.splice(index, 1);
+        if (this.currentPath && this.currentPath.segments.length > 2) {
+            this.currentPath.closed = true;
+            this.isDrawing = false;
+            this.currentPath = null;
         }
     }
 
-    applyTransform(matrix) {
-        this.transform = matrix.multiply(this.transform);
+    startSelection(point) {
+        this.selectedPaths = this.paths.filter(path => path.isPointInside(point.x, point.y));
     }
 
-    clone() {
-        const newGroup = new VectorGroup(this.shapes.map(shape => shape.clone()));
-        newGroup.transform = this.transform.clone();
-        return newGroup;
+    updateSelection(point) {
+        // 選択範囲の更新ロジックを実装
     }
 
-    getBounds() {
-        if (this.shapes.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
+    endSelection(point) {
+        // 選択の確定
+    }
+
+    startMoving(point) {
+        this.movingPaths = this.selectedPaths.length > 0 ? this.selectedPaths : this.paths.filter(path => path.isPointInside(point.x, point.y));
+    }
+
+    continueMoving(point) {
+        if (!this.movingPaths || this.movingPaths.length === 0) return;
+        
+        const dx = point.x - this.lastMousePoint.x;
+        const dy = point.y - this.lastMousePoint.y;
+
+        this.movingPaths.forEach(path => {
+            path.translate(dx, dy);
+        });
+
+        this.guideManager.snapToGuides(this.movingPaths[0]);  // 最初のパスに対してスナップを適用
+    }
+
+    endMoving(point) {
+        this.movingPaths = null;
+    }
+
+    editPathAtPoint(point) {
+        const path = this.paths.find(p => p.isPointInside(point.x, point.y));
+        if (!path) return;
+
+        let minDistance = Infinity;
+        let closestSegmentIndex = -1;
+
+        path.segments.forEach((segment, index) => {
+            const distance = Math.hypot(segment.point.x - point.x, segment.point.y - point.y);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestSegmentIndex = index;
+            }
+        });
+        if (closestSegmentIndex !== -1) {
+            path.addAnchorPoint(closestSegmentIndex, point.x, point.y);
+        }
+    }
+
+    setTool(toolName) {
+        this.currentTool = toolName;
+    }
+
+    applyGradient(gradient) {
+        this.selectedPaths.forEach(path => {
+            const bounds = path.getBoundingBox();
+            path.fillColor = gradient.apply(this.ctx, bounds);
+        });
+    }
+
+    applyPattern(pattern) {
+        this.selectedPaths.forEach(path => {
+            path.fillColor = pattern.apply(this.ctx);
+        });
+    }
+
+    applyClippingPath(clippingPath) {
+        clippingPath.apply(this.ctx);
+        this.draw();
+        clippingPath.release(this.ctx);
+    }
+
+    applyMask(mask) {
+        const bounds = this.getSelectionBounds();
+        mask.apply(this.ctx, bounds);
+        this.draw();
+    }
+
+    applyFilter(filter) {
+        const bounds = this.getSelectionBounds();
+        filter.apply(this.ctx, bounds);
+    }
+
+    alignObjects(alignmentFunction) {
+        alignmentFunction(this.selectedPaths);
+        this.draw();
+    }
+
+    createSymbol(name) {
+        if (this.selectedPaths.length === 1) {
+            this.symbolManager.createSymbol(name, this.selectedPaths[0]);
+        }
+    }
+
+    createSymbolInstance(symbolName) {
+        const instance = this.symbolManager.createInstance(symbolName);
+        if (instance) {
+            this.paths.push(instance);
+            this.draw();
+        }
+    }
+
+    addGuide(x, y, orientation) {
+        this.guideManager.addGuide(x, y, orientation);
+        this.draw();
+    }
+
+    getSelectionBounds() {
+        if (this.selectedPaths.length === 0) return null;
 
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        this.shapes.forEach(shape => {
-            const bounds = shape.getBounds();
+
+        this.selectedPaths.forEach(path => {
+            const bounds = path.getBoundingBox();
             minX = Math.min(minX, bounds.x);
             minY = Math.min(minY, bounds.y);
             maxX = Math.max(maxX, bounds.x + bounds.width);
             maxY = Math.max(maxY, bounds.y + bounds.height);
         });
 
-        return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
-    }
-}
-
-// VectorScene クラスの拡張
-class VectorScene {
-    constructor() {
-        this.shapes = [];
-        this.selectedShapes = new Set();
-        this.activeLayer = new VectorGroup();
-        this.layers = [this.activeLayer];
+        return {
+            x: minX,
+            y: minY,
+            width: maxX - minX,
+            height: maxY - minY
+        };
     }
 
-    addShape(shape) {
-        this.activeLayer.addShape(shape);
-    }
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    removeShape(shape) {
-        this.activeLayer.removeShape(shape);
-        this.selectedShapes.delete(shape);
-    }
+        // ガイドラインを描画
+        this.guideManager.drawGuides(this.ctx);
 
-    selectShape(shape) {
-        this.selectedShapes.add(shape);
-    }
-
-    deselectShape(shape) {
-        this.selectedShapes.delete(shape);
-    }
-
-    clearSelection() {
-        this.selectedShapes.clear();
-    }
-
-    getShapeAt(x, y) {
-        for (let i = this.layers.length - 1; i >= 0; i--) {
-            const layer = this.layers[i];
-            for (let j = layer.shapes.length - 1; j >= 0; j--) {
-                const shape = layer.shapes[j];
-                if (this.isPointInShape(x, y, shape)) {
-                    return shape;
-                }
-            }
-        }
-        return null;
-    }
-
-    isPointInShape(x, y, shape) {
-        const bounds = shape.getBounds();
-        return x >= bounds.x && x <= bounds.x + bounds.width &&
-               y >= bounds.y && y <= bounds.y + bounds.height;
-    }
-
-    addLayer() {
-        const newLayer = new VectorGroup();
-        this.layers.push(newLayer);
-        this.activeLayer = newLayer;
-    }
-
-    removeLayer(layer) {
-        const index = this.layers.indexOf(layer);
-        if (index !== -1) {
-            this.layers.splice(index, 1);
-            if (this.activeLayer === layer) {
-                this.activeLayer = this.layers[this.layers.length - 1];
-            }
-        }
-    }
-
-    setActiveLayer(layer) {
-        if (this.layers.includes(layer)) {
-            this.activeLayer = layer;
-        }
-    }
-}
-
-// VectorTool クラスの拡張
-class VectorTool extends BaseTool {
-    constructor(name) {
-        super(name);
-        this.scene = null;
-    }
-
-    setScene(scene) {
-        this.scene = scene;
-    }
-
-    handleMouseDown(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseDown(e, coordinate);
-        }
-    }
-
-    handleMouseMove(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseMove(e, coordinate);
-        }
-    }
-
-    handleMouseUp(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseUp(e, coordinate);
-        }
-    }
-
-    onMouseDown(e, coordinate) {}
-    onMouseMove(e, coordinate) {}
-    onMouseUp(e, coordinate) {}
-}
-
-// VectorPenTool クラスの拡張
-class VectorPenTool extends VectorTool {
-    constructor() {
-        super('vectorPen');
-        this.currentPath = null;
-        this.isDrawing = false;
-    }
-
-    onMouseDown(e, coordinate) {
-        if (!this.isDrawing) {
-            this.isDrawing = true;
-            this.currentPath = new VectorPath();
-            this.currentPath.moveTo(coordinate.x, coordinate.y);
-        } else {
-            this.currentPath.lineTo(coordinate.x, coordinate.y);
-        }
-    }
-
-    onMouseMove(e, coordinate) {
-        if (this.isDrawing) {
-            // Preview the line
-            // Implementation depends on how you want to show the preview
-        }
-    }
-
-    onMouseUp(e, coordinate) {
-        if (this.isDrawing) {
-            this.currentPath.lineTo(coordinate.x, coordinate.y);
-            if (e.shiftKey) {
-                this.currentPath.closePath();
-            }
-            const newShape = new VectorShape(this.currentPath, { stroke: 'black', fill: 'none' });
-            this.scene.addShape(newShape);
-            this.isDrawing = false;
-            this.currentPath = null;
-        }
-    }
-}
-
-// VectorSelectTool クラスの拡張
-class VectorSelectTool extends VectorTool {
-    constructor() {
-        super('vectorSelect');
-        this.dragStart = null;
-        this.selectedShapes = new Set();
-    }
-
-    onMouseDown(e, coordinate) {
-        this.dragStart = coordinate;
-        const clickedShape = this.scene.getShapeAt(coordinate.x, coordinate.y);
-        if (clickedShape) {
-            if (!e.shiftKey) {
-                this.scene.clearSelection();
-            }
-            this.scene.selectShape(clickedShape);
-            this.selectedShapes.add(clickedShape);
-        } else {
-            this.scene.clearSelection();
-            this.selectedShapes.clear();
-        }
-    }
-
-    onMouseMove(e, coordinate) {
-        if (this.dragStart) {
-            const dx = coordinate.x - this.dragStart.x;
-            const dy = coordinate.y - this.dragStart.y;
-            this.selectedShapes.forEach(shape => {
-                const matrix = new DOMMatrix().translate(dx, dy);
-                shape.applyTransform(matrix);
-            });
-            this.dragStart = coordinate;
-        }
-    }
-
-    onMouseUp(e, coordinate) {
-        this.dragStart = null;
-    }
-}
-
-// VectorRectangleTool クラス
-class VectorRectangleTool extends VectorTool {
-    constructor() {
-        super('vectorRectangle');
-        this.startPoint = null;
-    }
-
-    onMouseDown(e, coordinate) {
-        this.startPoint = coordinate;
-    }
-
-    onMouseMove(e, coordinate) {
-        if (this.startPoint) {
-            // Preview rectangle
-            // Implementation depends on how you want to show the preview
-        }
-    }
-
-    onMouseUp(e, coordinate) {
-        if (this.startPoint) {
-            const path = new VectorPath();
-            path.moveTo(this.startPoint.x, this.startPoint.y);
-            path.lineTo(coordinate.x, this.startPoint.y);
-            path.lineTo(coordinate.x, coordinate.y);
-            path.lineTo(this.startPoint.x, coordinate.y);
-            path.closePath();
-            const shape = new VectorShape(path, { stroke: 'black', fill: 'none' });
-            this.scene.addShape(shape);
-            this.startPoint = null;
-        }
-    }
-}
-
-// VectorEllipseTool クラス
-class VectorEllipseTool extends VectorTool {
-    constructor() {
-        super('vectorEllipse');
-        this.startPoint = null;
-    }
-
-    onMouseDown(e, coordinate) {
-        this.startPoint = coordinate;
-    }
-
-    onMouseMove(e, coordinate) {
-        if (this.startPoint) {
-            // Preview ellipse
-            // Implementation depends on how you want to show the preview
-        }
-    }
-
-    onMouseUp(e, coordinate) {
-        if (this.startPoint) {
-            const rx = Math.abs(coordinate.x - this.startPoint.x) / 2;
-            const ry = Math.abs(coordinate.y - this.startPoint.y) / 2;
-            const cx = (this.startPoint.x + coordinate.x) / 2;
-            const cy = (this.startPoint.y + coordinate.y) / 2;
-
-            const path = new VectorPath();
-            path.moveTo(cx + rx, cy);
-            path.arcTo(rx, ry, 0, 1, 1, cx - rx, cy);
-            path.arcTo(rx, ry, 0, 1, 1, cx + rx, cy);
-            path.closePath();
-
-            const shape = new VectorShape(path, { stroke: 'black', fill: 'none' });
-            this.scene.addShape(shape);
-            this.startPoint = null;
-        }
-    }
-}
-
-// VectorTextTool クラス
-class VectorTextTool extends VectorTool {
-    constructor() {
-        super('vectorText');
-    }
-
-    onMouseDown(e, coordinate) {
-        const text = prompt("Enter text:");
-        if (text) {
-            const path = new VectorPath();
-            path.moveTo(coordinate.x, coordinate.y);
-            const shape = new VectorShape(path, { 
-                stroke: 'none', 
-                fill: 'black',
-                text: text,
-                fontSize: 16,
-                fontFamily: 'Arial'
-            });
-            this.scene.addShape(shape);
-        }
-    }
-}
-
-// VectorRenderer クラスの拡張
-class VectorRenderer {
-    constructor(canvas) {
-        this.ctx = canvas.getContext('2d');
-    }
-
-    render(scene) {
-        this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
-        scene.layers.forEach(layer => {
-            this.renderGroup(layer);
-        });
-        scene.selectedShapes.forEach(shape => this.renderSelectionOutline(shape));
-    }
-
-    renderGroup(group) {
-        this.ctx.save();
-        this.ctx.transform(
-            group.transform.a,
-            group.transform.b,
-            group.transform.c,
-            group.transform.d,
-            group.transform.e,
-            group.transform.f
-        );
-        group.shapes.forEach(shape => this.renderShape(shape));
-        this.ctx.restore();
-    }
-
-    renderShape(shape) {
-        this.ctx.save();
-        this.ctx.transform(
-            shape.transform.a,
-            shape.transform.b,
-            shape.transform.c,
-            shape.transform.d,
-            shape.transform.e,
-            shape.transform.f
-        );
-
-        this.ctx.beginPath();
-        shape.path.segments.forEach(segment => {
-            switch (segment.type) {
-                case 'M': this.ctx.moveTo(segment.x, segment.y); break;
-                case 'L': this.ctx.lineTo(segment.x, segment.y); break;
-                case 'C': this.ctx.bezierCurveTo(segment.cx1, segment.cy1, segment.cx2, segment.cy2, segment.x, segment.y); break;
-                case 'Q': this.ctx.quadraticCurveTo(segment.cx, segment.cy, segment.x, segment.y); break;
-                case 'A': 
-                    const prev = shape.path.segments[shape.path.segments.indexOf(segment) - 1];
-                    const [cx, cy] = this.arcToCenterParams(prev.x, prev.y, segment.x, segment.y, segment.rx, segment.ry, segment.xAxisRotation, segment.largeArcFlag, segment.sweepFlag);
-                    this.ctx.ellipse(cx, cy, segment.rx, segment.ry, segment.xAxisRotation, 0, 2 * Math.PI);
-                    break;
-                case 'Z': this.ctx.closePath(); break;
-            }
+        // パスを描画
+        this.paths.forEach(path => {
+            path.draw(this.ctx);
         });
 
-        if (shape.style.fill && shape.style.fill !== 'none') {
-            this.ctx.fillStyle = shape.style.fill;
-            this.ctx.fill();
-        }
-        if (shape.style.stroke && shape.style.stroke !== 'none') {
-            this.ctx.strokeStyle = shape.style.stroke;
-            this.ctx.lineWidth = shape.style.strokeWidth;
-            this.ctx.lineCap = shape.style.lineCap;
-            this.ctx.lineJoin = shape.style.lineJoin;
-            this.ctx.miterLimit = shape.style.miterLimit;
-            if (shape.style.dashArray.length > 0) {
-                this.ctx.setLineDash(shape.style.dashArray);
-                this.ctx.lineDashOffset = shape.style.dashOffset;
-            }
-            this.ctx.stroke();
-        }
+        // 選択されたパスのハイライト
+        this.drawSelection();
 
-        if (shape.style.text) {
-            this.ctx.font = `${shape.style.fontSize}px ${shape.style.fontFamily}`;
-            this.ctx.fillStyle = shape.style.fill;
-            this.ctx.fillText(shape.style.text, shape.path.segments[0].x, shape.path.segments[0].y);
+        // 現在描画中のパスのプレビュー
+        if (this.isDrawing && this.currentPath) {
+            this.drawPathPreview();
         }
-
-        this.ctx.restore();
     }
 
-    renderSelectionOutline(shape) {
-        const bounds = shape.getBounds();
+    drawSelection() {
         this.ctx.save();
         this.ctx.strokeStyle = 'blue';
-        this.ctx.lineWidth = 1;
+        this.ctx.lineWidth = 2;
         this.ctx.setLineDash([5, 5]);
-        this.ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+
+        this.selectedPaths.forEach(path => {
+            const bounds = path.getBoundingBox();
+            this.ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+        });
+
         this.ctx.restore();
     }
 
-    arcToCenterParams(x1, y1, x2, y2, rx, ry, angle, largeArcFlag, sweepFlag) {
-        // Implementation of conversion from endpoint to center parameterization
-        // This is a complex calculation, so for brevity, I'm leaving it as a placeholder
-        // In a real implementation, you'd include the full conversion here
-        return [0, 0]; // Placeholder
+    drawPathPreview() {
+        this.ctx.save();
+        this.ctx.strokeStyle = 'gray';
+        this.ctx.lineWidth = 1;
+        this.currentPath.draw(this.ctx);
+        this.ctx.restore();
     }
 }
 
+
+//#region history
 // VectorHistoryManager クラスの拡張
 class VectorHistoryManager {
     constructor(scene) {
@@ -607,6 +391,11 @@ class TransformShapesAction extends VectorAction {
         this.matrix = matrix;
     }
 }
+
+//#endregion history
+
+
+
 
 // VectorLayerBoard クラス（LayerBoard の拡張）
 class VectorLayerBoard extends LayerBoard {
@@ -721,47 +510,391 @@ ToolManager.prototype.initVectorTools = function() {
     this.registerTool(new VectorTextTool());
 };
 
+// // 使用例
+// const toolManager = ToolManager.getInstance();
+// toolManager.initVectorTools();
+
+// const vectorLayerBoard = new VectorLayerBoard(800, 600, 'vectorCanvas');
+// document.body.appendChild(vectorLayerBoard.canvas);
+
+// toolManager.setCurrentTool('vectorPen');
+
+// // UI コントロールの追加
+// const toolButtons = ['vectorPen', 'vectorSelect', 'vectorRectangle', 'vectorEllipse', 'vectorText'].map(toolName => {
+//     const button = document.createElement('button');
+//     button.textContent = toolName;
+//     button.onclick = () => toolManager.setCurrentTool(toolName);
+//     return button;
+// });
+
+// const undoButton = document.createElement('button');
+// undoButton.textContent = 'Undo';
+// undoButton.onclick = () => vectorLayerBoard.undo();
+
+// const redoButton = document.createElement('button');
+// redoButton.textContent = 'Redo';
+// redoButton.onclick = () => vectorLayerBoard.redo();
+
+// const toggleGridButton = document.createElement('button');
+// toggleGridButton.textContent = 'Toggle Grid';
+// toggleGridButton.onclick = () => vectorLayerBoard.toggleGrid();
+
+// const toggleSnapButton = document.createElement('button');
+// toggleSnapButton.textContent = 'Toggle Snap';
+// toggleSnapButton.onclick = () => vectorLayerBoard.toggleSnap();
+
+// const exportSVGButton = document.createElement('button');
+// exportSVGButton.textContent = 'Export SVG';
+// exportSVGButton.onclick = () => vectorLayerBoard.exportSVG();
+
+// const exportPNGButton = document.createElement('button');
+// exportPNGButton.textContent = 'Export PNG';
+// exportPNGButton.onclick = () => vectorLayerBoard.exportPNG();
+
+// const controls = document.createElement('div');
+// controls.append(...toolButtons, undoButton, redoButton, toggleGridButton, toggleSnapButton, exportSVGButton, exportPNGButton);
+// document.body.appendChild(controls);
+
+
+
+
+// ベクターパスを表現するクラス
+
+
+// ブール演算を行うクラス
+
+
+
+
+// アライメントとディストリビューションを管理するクラス
+// class AlignmentManager {
+//     static alignLeft(objects) {
+//         if (objects.length === 0) return;
+//         const leftMost = Math.min(...objects.map(obj => obj.getBoundingBox().x));
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(leftMost - bbox.x, 0);
+//         });
+//     }
+
+//     static alignCenter(objects) {
+//         if (objects.length === 0) return;
+//         const center = objects.reduce((sum, obj) => {
+//             const bbox = obj.getBoundingBox();
+//             return sum + (bbox.x + bbox.width / 2);
+//         }, 0) / objects.length;
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(center - (bbox.x + bbox.width / 2), 0);
+//         });
+//     }
+
+//     static alignRight(objects) {
+//         if (objects.length === 0) return;
+//         const rightMost = Math.max(...objects.map(obj => {
+//             const bbox = obj.getBoundingBox();
+//             return bbox.x + bbox.width;
+//         }));
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(rightMost - (bbox.x + bbox.width), 0);
+//         });
+//     }
+
+//     static alignTop(objects) {
+//         if (objects.length === 0) return;
+//         const topMost = Math.min(...objects.map(obj => obj.getBoundingBox().y));
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(0, topMost - bbox.y);
+//         });
+//     }
+
+//     static alignMiddle(objects) {
+//         if (objects.length === 0) return;
+//         const middle = objects.reduce((sum, obj) => {
+//             const bbox = obj.getBoundingBox();
+//             return sum + (bbox.y + bbox.height / 2);
+//         }, 0) / objects.length;
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(0, middle - (bbox.y + bbox.height / 2));
+//         });
+//     }
+
+//     static alignBottom(objects) {
+//         if (objects.length === 0) return;
+//         const bottomMost = Math.max(...objects.map(obj => {
+//             const bbox = obj.getBoundingBox();
+//             return bbox.y + bbox.height;
+//         }));
+//         objects.forEach(obj => {
+//             const bbox = obj.getBoundingBox();
+//             obj.translate(0, bottomMost - (bbox.y + bbox.height));
+//         });
+//     }
+
+//     static distributeHorizontally(objects) {
+//         if (objects.length < 3) return;
+//         objects.sort((a, b) => a.getBoundingBox().x - b.getBoundingBox().x);
+//         const first = objects[0].getBoundingBox();
+//         const last = objects[objects.length - 1].getBoundingBox();
+//         const totalWidth = last.x + last.width - first.x;
+//         const gap = totalWidth / (objects.length - 1);
+
+//         for (let i = 1; i < objects.length - 1; i++) {
+//             const bbox = objects[i].getBoundingBox();
+//             const targetX = first.x + i * gap;
+//             objects[i].translate(targetX - bbox.x, 0);
+//         }
+//     }
+
+//     static distributeVertically(objects) {
+//         if (objects.length < 3) return;
+//         objects.sort((a, b) => a.getBoundingBox().y - b.getBoundingBox().y);
+//         const first = objects[0].getBoundingBox();
+//         const last = objects[objects.length - 1].getBoundingBox();
+//         const totalHeight = last.y + last.height - first.y;
+//         const gap = totalHeight / (objects.length - 1);
+
+//         for (let i = 1; i < objects.length - 1; i++) {
+//             const bbox = objects[i].getBoundingBox();
+//             const targetY = first.y + i * gap;
+//             objects[i].translate(0, targetY - bbox.y);
+//         }
+//     }
+// }
+
+// // シンボルとインスタンスを管理するクラス
+// class SymbolManager {
+//     constructor() {
+//         this.symbols = new Map();
+//     }
+
+//     createSymbol(name, path) {
+//         this.symbols.set(name, path);
+//     }
+
+//     createInstance(symbolName) {
+//         const original = this.symbols.get(symbolName);
+//         if (!original) return null;
+
+//         const instance = new Path();
+//         instance.segments = JSON.parse(JSON.stringify(original.segments));
+//         instance.closed = original.closed;
+//         instance.fillColor = original.fillColor;
+//         instance.strokeColor = original.strokeColor;
+//         instance.strokeWidth = original.strokeWidth;
+
+//         return instance;
+//     }
+
+//     updateSymbol(name, newPath) {
+//         if (!this.symbols.has(name)) return;
+//         this.symbols.set(name, newPath);
+//     }
+
+//     deleteSymbol(name) {
+//         this.symbols.delete(name);
+//     }
+// }
+
+// // ガイドラインとスマートガイドを管理するクラス
+// class GuideManager {
+//     constructor() {
+//         this.guides = [];
+//         this.snapThreshold = 5;
+//     }
+
+//     addGuide(x, y, orientation) {
+//         this.guides.push({ x, y, orientation });
+//     }
+
+//     removeGuide(index) {
+//         if (index >= 0 && index < this.guides.length) {
+//             this.guides.splice(index, 1);
+//         }
+//     }
+
+//     snapToGuides(object) {
+//         const bbox = object.getBoundingBox();
+//         let dx = 0, dy = 0;
+
+//         this.guides.forEach(guide => {
+//             if (guide.orientation === 'vertical') {
+//                 if (Math.abs(bbox.x - guide.x) < this.snapThreshold) {
+//                     dx = guide.x - bbox.x;
+//                 } else if (Math.abs(bbox.x + bbox.width - guide.x) < this.snapThreshold) {
+//                     dx = guide.x - (bbox.x + bbox.width);
+//                 }
+//             } else if (guide.orientation === 'horizontal') {
+//                 if (Math.abs(bbox.y - guide.y) < this.snapThreshold) {
+//                     dy = guide.y - bbox.y;
+//                 } else if (Math.abs(bbox.y + bbox.height - guide.y) < this.snapThreshold) {
+//                     dy = guide.y - (bbox.y + bbox.height);
+//                 }
+//             }
+//         });
+
+//         if (dx !== 0 || dy !== 0) {
+//             object.translate(dx, dy);
+//         }
+//     }
+
+//     drawGuides(ctx) {
+//         ctx.save();
+//         ctx.strokeStyle = 'rgba(0, 0, 255, 0.5)';
+//         ctx.lineWidth = 1;
+
+//         this.guides.forEach(guide => {
+//             ctx.beginPath();
+//             if (guide.orientation === 'vertical') {
+//                 ctx.moveTo(guide.x, 0);
+//                 ctx.lineTo(guide.x, ctx.canvas.height);
+//             } else {
+//                 ctx.moveTo(0, guide.y);
+//                 ctx.lineTo(ctx.canvas.width, guide.y);
+//             }
+//             ctx.stroke();
+//         });
+
+//         ctx.restore();
+//     }
+// }
+
+
+
+
+// アンドゥ/リドゥを管理するクラス
+
+
+class HistoryManager {
+    constructor(editor) {
+        this.editor = editor;
+        this.undoStack = [];
+        this.redoStack = [];
+        this.maxStackSize = 50; // スタックの最大サイズ
+    }
+
+    saveState() {
+        const state = {
+            paths: this.editor.paths.map(path => this.clonePath(path)),
+            selectedPaths: this.editor.selectedPaths.map(path => this.editor.paths.indexOf(path))
+        };
+
+        this.undoStack.push(state);
+        this.redoStack = [];
+
+        // スタックサイズの管理
+        if (this.undoStack.length > this.maxStackSize) {
+            this.undoStack.shift();
+        }
+    }
+
+    undo() {
+        if (this.undoStack.length > 0) {
+            const currentState = {
+                paths: this.editor.paths.map(path => this.clonePath(path)),
+                selectedPaths: this.editor.selectedPaths.map(path => this.editor.paths.indexOf(path))
+            };
+            this.redoStack.push(currentState);
+
+            const previousState = this.undoStack.pop();
+            this.applyState(previousState);
+        }
+    }
+
+    redo() {
+        if (this.redoStack.length > 0) {
+            const currentState = {
+                paths: this.editor.paths.map(path => this.clonePath(path)),
+                selectedPaths: this.editor.selectedPaths.map(path => this.editor.paths.indexOf(path))
+            };
+            this.undoStack.push(currentState);
+
+            const nextState = this.redoStack.pop();
+            this.applyState(nextState);
+        }
+    }
+
+    applyState(state) {
+        this.editor.paths = state.paths.map(path => this.clonePath(path));
+        this.editor.selectedPaths = state.selectedPaths.map(index => this.editor.paths[index]);
+        this.editor.draw();
+    }
+
+    clonePath(path) {
+        const newPath = new Path();
+        newPath.segments = JSON.parse(JSON.stringify(path.segments));
+        newPath.closed = path.closed;
+        newPath.fillColor = path.fillColor;
+        newPath.strokeColor = path.strokeColor;
+        newPath.strokeWidth = path.strokeWidth;
+        return newPath;
+    }
+}
+
 // 使用例
-const toolManager = ToolManager.getInstance();
-toolManager.initVectorTools();
+const canvas = document.getElementById('canvas');
+const editor = new VectorEditor(canvas);
+const historyManager = new HistoryManager(editor);
 
-const vectorLayerBoard = new VectorLayerBoard(800, 600, 'vectorCanvas');
-document.body.appendChild(vectorLayerBoard.canvas);
+// ペンツールの使用
+editor.setTool('pen');
+// ユーザーがキャンバス上でクリックしてパスを描画
 
-toolManager.setCurrentTool('vectorPen');
+// 選択ツールの使用
+editor.setTool('select');
+// ユーザーがパスを選択して移動
 
-// UI コントロールの追加
-const toolButtons = ['vectorPen', 'vectorSelect', 'vectorRectangle', 'vectorEllipse', 'vectorText'].map(toolName => {
-    const button = document.createElement('button');
-    button.textContent = toolName;
-    button.onclick = () => toolManager.setCurrentTool(toolName);
-    return button;
-});
+// グラデーションの適用
+const gradient = new Gradient('linear');
+gradient.addColorStop(0, 'red');
+gradient.addColorStop(1, 'blue');
+editor.applyGradient(gradient);
 
-const undoButton = document.createElement('button');
-undoButton.textContent = 'Undo';
-undoButton.onclick = () => vectorLayerBoard.undo();
+// パターンの適用
+const patternImage = new Image();
+patternImage.src = 'pattern.png';
+patternImage.onload = () => {
+    const pattern = new Pattern(patternImage);
+    editor.applyPattern(pattern);
+};
 
-const redoButton = document.createElement('button');
-redoButton.textContent = 'Redo';
-redoButton.onclick = () => vectorLayerBoard.redo();
+// クリッピングパスの適用
+const clippingPathObject = new Path(); // クリッピングパスを定義
+const clippingPath = new ClippingPath(clippingPathObject);
+editor.applyClippingPath(clippingPath);
 
-const toggleGridButton = document.createElement('button');
-toggleGridButton.textContent = 'Toggle Grid';
-toggleGridButton.onclick = () => vectorLayerBoard.toggleGrid();
+// マスクの適用
+const maskPathObject = new Path(); // マスクパスを定義
+const mask = new Mask(maskPathObject);
+editor.applyMask(mask);
 
-const toggleSnapButton = document.createElement('button');
-toggleSnapButton.textContent = 'Toggle Snap';
-toggleSnapButton.onclick = () => vectorLayerBoard.toggleSnap();
+// フィルターの適用
+const blurFilter = new Filter('blur', { radius: 5 });
+editor.applyFilter(blurFilter);
 
-const exportSVGButton = document.createElement('button');
-exportSVGButton.textContent = 'Export SVG';
-exportSVGButton.onclick = () => vectorLayerBoard.exportSVG();
+// アライメント
+editor.alignObjects(AlignmentManager.alignLeft);
 
-const exportPNGButton = document.createElement('button');
-exportPNGButton.textContent = 'Export PNG';
-exportPNGButton.onclick = () => vectorLayerBoard.exportPNG();
+// シンボルの作成と使用
+editor.createSymbol('mySymbol');
+editor.createSymbolInstance('mySymbol');
 
-const controls = document.createElement('div');
-controls.append(...toolButtons, undoButton, redoButton, toggleGridButton, toggleSnapButton, exportSVGButton, exportPNGButton);
-document.body.appendChild(controls);
+// ガイドの追加
+editor.addGuide(100, 0, 'vertical');
+
+// 操作の取り消し
+historyManager.undo();
+
+// 操作のやり直し
+historyManager.redo();
+
+// イベントリスナーの設定例
+document.getElementById('penTool').addEventListener('click', () => editor.setTool('pen'));
+document.getElementById('selectTool').addEventListener('click', () => editor.setTool('select'));
+document.getElementById('moveTool').addEventListener('click', () => editor.setTool('move'));
+document.getElementById('undoButton').addEventListener('click', () => historyManager.undo());
+document.getElementById('redoButton').addEventListener('click', () => historyManager.redo());
+
