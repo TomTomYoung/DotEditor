@@ -46,7 +46,7 @@ class VectorPenTool extends VectorTool {
     onMouseDown(e, coordinate) {
         if (!this.isDrawing) {
             this.isDrawing = true;
-            this.currentPath = new VectorPath();
+            this.currentPath = new SVGPath();
             this.currentPath.moveTo(coordinate.x, coordinate.y);
         } else {
             this.currentPath.lineTo(coordinate.x, coordinate.y);
