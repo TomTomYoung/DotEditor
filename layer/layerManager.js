@@ -1,7 +1,6 @@
 
 
 
-
 class LayerManager {
     constructor() {
         if (LayerManager.instance) {
@@ -816,4 +815,3 @@ class LayerManager {
         this.layerCounts.set(layerHolder.id, 0);
     }
 }
-
