@@ -49,8 +49,8 @@ class VectorPenTool extends VectorTool {
         this.addFunction('handleMouseUp', this.handleMouseUp.bind(this), 'pen end');        
     }
 
-     //Tool交換時setCurrentTool時に動く
-     init(){
+    //Tool交換時setCurrentTool時に動く
+    init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftDown', 'handleMouseDown');
@@ -60,6 +60,9 @@ class VectorPenTool extends VectorTool {
     }       
 
     handleMouseDown(e, coordinate) {
+
+        console.log('VectorPenTool : handleMouseDown');
+        
         if (!this.isDrawing) {
             this.isDrawing = true;
             this.currentPath = new SVGPath();

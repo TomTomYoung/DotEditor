@@ -36,6 +36,7 @@ class GUIManager {
         this.createWindowForElementById('transformControls', 'Transform Controls');
 
         this.createWindowForElementById('textControls', 'Text Controls');
+        this.createWindowForElementById('vectorControls', 'Vector Controls');
 
         this.defaultAlign();
     }
@@ -43,14 +44,14 @@ class GUIManager {
     defaultAlign(){
         this.windowManager.arrangeWindowsVerticallyFolded(
             ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
-             'paletteControls','toolControls','processingControls','transformControls','textControls'  ],
+             'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'],
             0,0,250);
         this.windowManager.arrangeWindowsHorizontally(
             ['guiControls', 'initialGridContainer', 'paletteContainer']);
 
         this.windowManager.dockWindowsVertically(
             ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
-                'paletteControls','toolControls','processingControls','transformControls','textControls'  ])
+                'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'])
         // this.windowManager.dockWindowsHorizontally(
         //     ['inputControls', 'gridContainer', 'paletteContainer']);
     }
