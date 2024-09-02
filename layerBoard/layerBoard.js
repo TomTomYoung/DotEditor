@@ -246,7 +246,209 @@ class SceneBoard extends CanvasBoard {
 }//LayerBoard
 
 
+class WebGLLayerBoard extends WebGLBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = id || `webglLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+        this.toolManager = ToolManager.getInstance();
+        this.layerManager = LayerManager.getInstance();
+    }
+
+    //#region Current Layer
+
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    get currentLayer(){
+        return this.getCurrentLayer();
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    //#endregion Current Layer
+
+    draw() {
+        // WebGLを用いて描画処理を行う
+    }
+}
+
+class WebGLSceneBoard extends WebGLBoard {
+    constructor(canvasWidth, canvasHeight, id) {
+        super(canvasWidth, canvasHeight, id);
+        this.id = id || `webglSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+        this.sceneManager = SceneManager.getInstance();
+    }
+
+    //#region Current Scene
+
+    get scenes(){
+        return this.sceneManager.getScenes(this);
+    }
+
+    get currentScene(){
+        return this.getCurrentScene();
+    }
+
+    get currentSceneId(){
+        return this.currentScene.id;
+    }
+
+    getCurrentScene(){
+        return this.sceneManager.getCurrentScene(this);
+    }
+
+    //#endregion Current Scene
+
+    render() {
+        // WebGLを用いてシーンをレンダリングする
+    }
+}
+
+class SVGLayerBoard extends SVGBoard {
+    constructor(svgWidth, svgHeight, id) {
+        super(svgWidth, svgHeight, id);
+        this.id = id || `svgLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+        this.layerManager = LayerManager.getInstance();
+    }
+
+    //#region Current Layer
+
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    get currentLayer(){
+        return this.getCurrentLayer();
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    //#endregion Current Layer
+
+    draw() {
+        // SVGを用いて描画処理を行う
+    }
+}
+
+class SVGSceneBoard extends SVGBoard {
+    constructor(svgWidth, svgHeight, id) {
+        super(svgWidth, svgHeight, id);
+        this.id = id || `svgSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+        this.sceneManager = SceneManager.getInstance();
+    }
+
+    //#region Current Scene
+
+    get scenes(){
+        return this.sceneManager.getScenes(this);
+    }
+
+    get currentScene(){
+        return this.getCurrentScene();
+    }
+
+    get currentSceneId(){
+        return this.currentScene.id;
+    }
+
+    getCurrentScene(){
+        return this.sceneManager.getCurrentScene(this);
+    }
+
+    //#endregion Current Scene
+
+    render() {
+        // SVGを用いてシーンをレンダリングする
+    }
+}
+
+class AudioLayerBoard extends AudioBoard {
+    constructor(id) {
+        super(id);
+        this.id = id || `audioLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+        this.layerManager = LayerManager.getInstance();
+    }
+
+    //#region Current Layer
+
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    get currentLayer(){
+        return this.getCurrentLayer();
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    //#endregion Current Layer
+
+    playSound() {
+        // オーディオを再生する処理
+    }
+}
+
+class AudioSceneBoard extends AudioBoard {
+    constructor(id) {
+        super(id);
+        this.id = id || `audioSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+        this.sceneManager = SceneManager.getInstance();
+    }
+
+    //#region Current Scene
+
+    get scenes(){
+        return this.sceneManager.getScenes(this);
+    }
+
+    get currentScene(){
+        return this.getCurrentScene();
+    }
+
+    get currentSceneId(){
+        return this.currentScene.id;
+    }
+
+    getCurrentScene(){
+        return this.sceneManager.getCurrentScene(this);
+    }
+
+    //#endregion Current Scene
+
+    playSceneSound() {
+        // シーンに関連するオーディオを再生する処理
+    }
+}
 
 
 
