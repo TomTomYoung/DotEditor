@@ -8,42 +8,58 @@ class VectorTool extends BaseTool {
         this.scene = null;
     }
 
-    setScene(scene) {
-        this.scene = scene;
+    get targetScene(){
+        const sceneManager = new SceneManager();
+        return sceneManager.getActiveScene();
     }
 
-    handleMouseDown(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseDown(e, coordinate);
-        }
-    }
+    // handleMouseDown(e, layerBoard, coordinate) {
+    //     if (this.scene) {
+    //         this.onMouseDown(e, coordinate);
+    //     }
+    // }
 
-    handleMouseMove(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseMove(e, coordinate);
-        }
-    }
+    // handleMouseMove(e, layerBoard, coordinate) {
+    //     if (this.scene) {
+    //         this.onMouseMove(e, coordinate);
+    //     }
+    // }
 
-    handleMouseUp(e, layerBoard, coordinate) {
-        if (this.scene) {
-            this.onMouseUp(e, coordinate);
-        }
-    }
+    // handleMouseUp(e, layerBoard, coordinate) {
+    //     if (this.scene) {
+    //         this.onMouseUp(e, coordinate);
+    //     }
+    // }
 
-    onMouseDown(e, coordinate) {}
-    onMouseMove(e, coordinate) {}
-    onMouseUp(e, coordinate) {}
+    // onMouseDown(e, coordinate) {}
+    // onMouseMove(e, coordinate) {}
+    // onMouseUp(e, coordinate) {}
 }
 
 // VectorPenTool クラスの拡張
 class VectorPenTool extends VectorTool {
     constructor() {
         super('vectorPen');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];            
         this.currentPath = null;
         this.isDrawing = false;
+
+        this.addFunction('handleMouseDown', this.handleMouseDown.bind(this), 'pen start');
+        this.addFunction('handleMouseMove', this.handleMouseMove.bind(this), 'pen draw');
+        this.addFunction('handleMouseUp', this.handleMouseUp.bind(this), 'pen end');        
     }
 
-    onMouseDown(e, coordinate) {
+     //Tool交換時setCurrentTool時に動く
+     init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'handleMouseDown');
+        this.setActionMethod('LeftDrag', 'handleMouseMove');
+        this.setActionMethod('LeftUp', 'handleMouseUp');
+        
+    }       
+
+    handleMouseDown(e, coordinate) {
         if (!this.isDrawing) {
             this.isDrawing = true;
             this.currentPath = new SVGPath();
@@ -53,21 +69,21 @@ class VectorPenTool extends VectorTool {
         }
     }
 
-    onMouseMove(e, coordinate) {
+    handleMouseMove(e, coordinate) {
         if (this.isDrawing) {
             // Preview the line
             // Implementation depends on how you want to show the preview
         }
     }
 
-    onMouseUp(e, coordinate) {
+    handleMouseUp(e, coordinate) {
         if (this.isDrawing) {
             this.currentPath.lineTo(coordinate.x, coordinate.y);
             if (e.shiftKey) {
                 this.currentPath.closePath();
             }
             const newShape = new VectorShape(this.currentPath, { stroke: 'black', fill: 'none' });
-            this.scene.addShape(newShape);
+            this.scene.addObject(newShape);
             this.isDrawing = false;
             this.currentPath = null;
         }

@@ -40,7 +40,9 @@ class ToolManager {
             domPicker: new DOMPickerTool(),
 
             textTool: new TextTool(),
-            textLayerTool: new TextLayerTool()
+            textLayerTool: new TextLayerTool(),
+
+            vectorPen: new VectorPenTool()
 
         };
         this.currentTool = this.tools.pen;
