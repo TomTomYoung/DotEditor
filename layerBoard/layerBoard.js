@@ -147,11 +147,15 @@ class Board {
     }
 }
 
-class CanvasLayerBoard extends Board {
+class LayerBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
+    }
+    
+    get layerManager(){
+        return this.renderSource.manager;
     }
 
     draw() {
@@ -159,7 +163,7 @@ class CanvasLayerBoard extends Board {
     }
 }
 
-class CanvasSceneBoard extends Board {
+class SceneBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('scene');
