@@ -1,153 +1,56 @@
 
 
-//#region Primitive Context
 
-class CanvasBoard {
-    constructor(canvasWidth, canvasHeight, id){
-        this.id = id || `canvasBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        
-        //#region CanvasおよびDOMをもつ
 
+class Context {
+    constructor(type, width, height) {
+        this.type = type;
+        this.width = width;
+        this.height = height;
+    }
+
+    createContainer() {
+        this.container = document.createElement('div');
+        this.container.style.width = `${this.width}px`;
+        this.container.style.height = `${this.height}px`;
+        this.container.id = `${this.type}Container_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        return this.container;
+    }
+}
+
+class CanvasContext extends Context {
+    constructor(width, height) {
+        super('canvas', width, height);
         this.canvas = document.createElement('canvas');
-        this.canvas.width = canvasWidth;
-        this.canvas.height = canvasHeight;
-        this.canvas.id = 'canvas_'+this.id;
-        this.ctx = this.canvas.getContext("2d");
-
-        this.canvasContainer = document.createElement('div');
-        this.canvasContainer.style.width = '400px'; // 幅を指定
-        this.canvasContainer.style.height = '400px'; // 高さを指定
-        this.canvasContainer.appendChild(this.canvas);
-        this.canvasContainer.id = 'canvasContainer_'+this.id;
-
-        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
-
-        //#endregion DOM
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.context = this.canvas.getContext("2d");
+        this.container = this.createContainer();
+        this.container.appendChild(this.canvas);
     }
-
-    get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }  
-    
-    handleContextMenu(e) {
-        e.preventDefault();
-        return false;
-    }    
-
-    resize(newWidth, newHeight) {
-        this.canvas.width = newWidth;
-        this.canvas.height = newHeight;
-        this.canvasContainer.style.width = newWidth + 'px';
-        this.canvasContainer.style.height = newHeight + 'px';
-    }
-
-    destroy() {
-
-        //inputmanagerやwindowにも補足される
-
-        this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
-        this.canvas.remove();
-        if (this.canvasContainer.parentNode) {
-            this.canvasContainer.parentNode.removeChild(this.canvasContainer);
-        }
-        this.ctx = null;
-        this.canvas = null;
-        this.canvasContainer = null;
-    }    
-
-    //LayerBoardを捕捉してるDOMとかの更新
-    static updateDOM(layerBoard){
-    }    
 }
 
-class WebGLBoard {
-    constructor(canvasWidth, canvasHeight, id) {
-        this.id = id || `webglBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
+class WebGLContext extends Context {
+    constructor(width, height) {
+        super('webgl', width, height);
         this.canvas = document.createElement('canvas');
-        this.canvas.width = canvasWidth;
-        this.canvas.height = canvasHeight;
-        this.canvas.id = 'webgl_' + this.id;
-
-        this.gl = this.canvas.getContext('webgl');
-        if (!this.gl) {
-            console.error('WebGL not supported, falling back on experimental-webgl');
-            this.gl = this.canvas.getContext('experimental-webgl');
-        }
-
-        this.canvasContainer = document.createElement('div');
-        this.canvasContainer.style.width = `${canvasWidth}px`;
-        this.canvasContainer.style.height = `${canvasHeight}px`;
-        this.canvasContainer.appendChild(this.canvas);
-        this.canvasContainer.id = 'canvasContainer_' + this.id;
-    }
-
-    get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }  
-
-    resize(newWidth, newHeight) {
-        this.canvas.width = newWidth;
-        this.canvas.height = newHeight;
-        this.canvasContainer.style.width = newWidth + 'px';
-        this.canvasContainer.style.height = newHeight + 'px';
-    }
-
-    destroy() {
-        this.canvas.remove();
-        if (this.canvasContainer.parentNode) {
-            this.canvasContainer.parentNode.removeChild(this.canvasContainer);
-        }
-        this.gl = null;
-        this.canvas = null;
-        this.canvasContainer = null;
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.context = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
+        this.container = this.createContainer();
+        this.container.appendChild(this.canvas);
     }
 }
 
-class AudioBoard {
-    constructor(id) {
-        this.id = id || `audioBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-        this.audioContainer = document.createElement('div');
-        this.audioContainer.id = 'audioContainer_' + this.id;
-
-        // Audio nodes setup can go here
-        this.gainNode = this.audioContext.createGain();
-        this.gainNode.connect(this.audioContext.destination);
-    }
-
-    playTone(frequency, duration) {
-        const oscillator = this.audioContext.createOscillator();
-        oscillator.frequency.value = frequency;
-        oscillator.connect(this.gainNode);
-        oscillator.start();
-        oscillator.stop(this.audioContext.currentTime + duration);
-    }
-
-    destroy() {
-        this.audioContext.close();
-        if (this.audioContainer.parentNode) {
-            this.audioContainer.parentNode.removeChild(this.audioContainer);
-        }
-        this.audioContext = null;
-        this.audioContainer = null;
-    }
-}
-
-class SVGBoard {
-    constructor(svgWidth, svgHeight, id) {
-        this.id = id || `svgBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
+class SVGContext extends Context {
+    constructor(svgWidth, svgHeight) {
+        super('svg', svgWidth, svgHeight);
         this.svgNamespace = "http://www.w3.org/2000/svg";
         this.svg = document.createElementNS(this.svgNamespace, "svg");
         this.svg.setAttribute("width", svgWidth);
         this.svg.setAttribute("height", svgHeight);
-        this.svg.setAttribute("id", "svg_" + this.id);
-
-        this.svgContainer = document.createElement('div');
-        this.svgContainer.style.width = `${svgWidth}px`;
-        this.svgContainer.style.height = `${svgHeight}px`;
-        this.svgContainer.appendChild(this.svg);
-        this.svgContainer.id = 'svgContainer_' + this.id;
+        this.container = this.createContainer();
+        this.container.appendChild(this.svg);
     }
 
     createRectangle(x, y, width, height, color) {
@@ -160,295 +63,187 @@ class SVGBoard {
         this.svg.appendChild(rect);
     }
 
-    destroy() {
-        this.svg.remove();
-        if (this.svgContainer.parentNode) {
-            this.svgContainer.parentNode.removeChild(this.svgContainer);
+    clear() {
+        while (this.svg.firstChild) {
+            this.svg.removeChild(this.svg.firstChild);
         }
-        this.svg = null;
-        this.svgContainer = null;
     }
 }
 
-//#endregion Primitive Context
-
-
-//Layerを持つ
-class LayerBoard extends CanvasBoard {
-    constructor(canvasWidth, canvasHeight, id){
-        super(canvasWidth, canvasHeight, id);
-        this.id = id || `layerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-
-        //layersを持つことがLayerBoardの意味
-        this.layerManager = LayerManager.getInstance();
+class AudioContextWrapper extends Context {
+    constructor() {
+        super('audio', 0, 0); // サイズは不要なので0を設定しています
+        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        this.gainNode = this.audioContext.createGain();
+        this.gainNode.connect(this.audioContext.destination);
+        this.container = this.createContainer(); // オーディオ専用のコンテナ
     }
 
-    //#region Current Layer
-
-    get layers(){
-        return this.layerManager.getLayers(this);
+    playTone(frequency, duration) {
+        const oscillator = this.audioContext.createOscillator();
+        oscillator.frequency.value = frequency;
+        oscillator.connect(this.gainNode);
+        oscillator.start();
+        oscillator.stop(this.audioContext.currentTime + duration);
     }
 
-    get currentLayer(){
-        return this.getCurrentLayer();
+    clear() {
+        this.audioContext.close();
+        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        this.gainNode = this.audioContext.createGain();
+        this.gainNode.connect(this.audioContext.destination);
+    }
+}
+
+
+class RenderSource {
+    constructor(type) {
+        this.type = type;
+        this.manager = type === 'layer' ? LayerManager.getInstance() : SceneManager.getInstance();
     }
 
-    get currentLayerId(){
-        return this.currentLayer.id;
+    get sources() {
+        return this.manager.getSources(this);
     }
 
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
+    get currentSource() {
+        return this.manager.getCurrentSource(this);
     }
-
-    //#endregion Current Layer
-
-    draw(){}
-}//LayerBoard
-
-//Sceneを持つ
-//SceneはLayerも持てる
-class SceneBoard extends CanvasBoard {
-    constructor(canvasWidth, canvasHeight, id){
-        super(canvasWidth, canvasHeight, id);
-        this.id = id || `sceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-
-        //layersを持つことがLayerBoardの意味
-        this.sceneManager = SceneManager.getInstance();
-    }
-
-    //#region Current Scene
-
-    get Scenes(){
-        return this.sceneManager.getScenes(this);
-    }
-
-    get currentScene(){
-        return this.getCurrentScene();
-    }
-
-    get currentSceneId(){
-        return this.currentScene.id;
-    }
-
-    getCurrentScene(){
-        return this.sceneManager.getCurrentScene(this);
-    }
-
-    //#endregion Current Scene
-
-    render(){}
-
-}//LayerBoard
-
-
-class WebGLLayerBoard extends WebGLBoard {
-    constructor(canvasWidth, canvasHeight, id) {
-        super(canvasWidth, canvasHeight, id);
-        this.id = id || `webglLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.layerManager = LayerManager.getInstance();
-    }
-
-    //#region Current Layer
-
-    get layers(){
-        return this.layerManager.getLayers(this);
-    }
-
-    get currentLayer(){
-        return this.getCurrentLayer();
-    }
-
-    get currentLayerId(){
-        return this.currentLayer.id;
-    }
-
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
-
-    //#endregion Current Layer
 
     draw() {
-        // WebGLを用いて描画処理を行う
+        // typeに応じた描画処理を実装します
     }
-}
-
-class WebGLSceneBoard extends WebGLBoard {
-    constructor(canvasWidth, canvasHeight, id) {
-        super(canvasWidth, canvasHeight, id);
-        this.id = id || `webglSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.sceneManager = SceneManager.getInstance();
-    }
-
-    //#region Current Scene
-
-    get scenes(){
-        return this.sceneManager.getScenes(this);
-    }
-
-    get currentScene(){
-        return this.getCurrentScene();
-    }
-
-    get currentSceneId(){
-        return this.currentScene.id;
-    }
-
-    getCurrentScene(){
-        return this.sceneManager.getCurrentScene(this);
-    }
-
-    //#endregion Current Scene
 
     render() {
-        // WebGLを用いてシーンをレンダリングする
+        // typeに応じたレンダリング処理を実装します
     }
 }
 
-class SVGLayerBoard extends SVGBoard {
-    constructor(svgWidth, svgHeight, id) {
-        super(svgWidth, svgHeight, id);
-        this.id = id || `svgLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.layerManager = LayerManager.getInstance();
+class Board {
+    constructor(context, renderSource) {
+        this.context = context;
+        this.renderSource = renderSource;
     }
 
-    //#region Current Layer
-
-    get layers(){
-        return this.layerManager.getLayers(this);
+    resize(newWidth, newHeight) {
+        this.context.width = newWidth;
+        this.context.height = newHeight;
+        this.context.container.style.width = `${newWidth}px`;
+        this.context.container.style.height = `${newHeight}px`;
     }
 
-    get currentLayer(){
-        return this.getCurrentLayer();
+    destroy() {
+        this.context.container.remove();
+        this.context = null;
+        this.renderSource = null;
     }
-
-    get currentLayerId(){
-        return this.currentLayer.id;
-    }
-
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
-
-    //#endregion Current Layer
 
     draw() {
-        // SVGを用いて描画処理を行う
+        if (this.renderSource.type === 'layer') {
+            this.renderSource.draw();
+        } else if (this.renderSource.type === 'scene') {
+            this.renderSource.render();
+        }
     }
 }
 
-class SVGSceneBoard extends SVGBoard {
-    constructor(svgWidth, svgHeight, id) {
-        super(svgWidth, svgHeight, id);
-        this.id = id || `svgSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.sceneManager = SceneManager.getInstance();
+class CanvasLayerBoard extends Board {
+    constructor(canvasWidth, canvasHeight) {
+        const context = new CanvasContext(canvasWidth, canvasHeight);
+        const renderSource = new RenderSource('layer');
+        super(context, renderSource);
     }
 
-    //#region Current Scene
-
-    get scenes(){
-        return this.sceneManager.getScenes(this);
+    draw() {
+        this.renderSource.draw();
     }
+}
 
-    get currentScene(){
-        return this.getCurrentScene();
+class CanvasSceneBoard extends Board {
+    constructor(canvasWidth, canvasHeight) {
+        const context = new CanvasContext(canvasWidth, canvasHeight);
+        const renderSource = new RenderSource('scene');
+        super(context, renderSource);
     }
-
-    get currentSceneId(){
-        return this.currentScene.id;
-    }
-
-    getCurrentScene(){
-        return this.sceneManager.getCurrentScene(this);
-    }
-
-    //#endregion Current Scene
 
     render() {
-        // SVGを用いてシーンをレンダリングする
+        this.renderSource.render();
     }
 }
 
-class AudioLayerBoard extends AudioBoard {
-    constructor(id) {
-        super(id);
-        this.id = id || `audioLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.layerManager = LayerManager.getInstance();
+class WebGLLayerBoard extends Board {
+    constructor(canvasWidth, canvasHeight) {
+        const context = new WebGLContext(canvasWidth, canvasHeight);
+        const renderSource = new RenderSource('layer');
+        super(context, renderSource);
     }
 
-    //#region Current Layer
+    draw() {
+        this.renderSource.draw();
+    }
+}
 
-    get layers(){
-        return this.layerManager.getLayers(this);
+class WebGLSceneBoard extends Board {
+    constructor(canvasWidth, canvasHeight) {
+        const context = new WebGLContext(canvasWidth, canvasHeight);
+        const renderSource = new RenderSource('scene');
+        super(context, renderSource);
     }
 
-    get currentLayer(){
-        return this.getCurrentLayer();
+    render() {
+        this.renderSource.render();
+    }
+}
+
+class SVGLayerBoard extends Board {
+    constructor(svgWidth, svgHeight) {
+        const context = new SVGContext(svgWidth, svgHeight);
+        const renderSource = new RenderSource('layer');
+        super(context, renderSource);
     }
 
-    get currentLayerId(){
-        return this.currentLayer.id;
+    draw() {
+        this.renderSource.draw();
+    }
+}
+
+class SVGSceneBoard extends Board {
+    constructor(svgWidth, svgHeight) {
+        const context = new SVGContext(svgWidth, svgHeight);
+        const renderSource = new RenderSource('scene');
+        super(context, renderSource);
     }
 
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
+    render() {
+        this.renderSource.render();
     }
+}
 
-    //#endregion Current Layer
+class AudioLayerBoard extends Board {
+    constructor() {
+        const context = new AudioContextWrapper(); // AudioContextWrapperという名前にしています
+        const renderSource = new RenderSource('layer');
+        super(context, renderSource);
+    }
 
     playSound() {
-        // オーディオを再生する処理
+        // レイヤーごとの音声処理を実装する
     }
 }
 
-class AudioSceneBoard extends AudioBoard {
-    constructor(id) {
-        super(id);
-        this.id = id || `audioSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.sceneManager = SceneManager.getInstance();
+class AudioSceneBoard extends Board {
+    constructor() {
+        const context = new AudioContextWrapper(); // AudioContextWrapperという名前にしています
+        const renderSource = new RenderSource('scene');
+        super(context, renderSource);
     }
-
-    //#region Current Scene
-
-    get scenes(){
-        return this.sceneManager.getScenes(this);
-    }
-
-    get currentScene(){
-        return this.getCurrentScene();
-    }
-
-    get currentSceneId(){
-        return this.currentScene.id;
-    }
-
-    getCurrentScene(){
-        return this.sceneManager.getCurrentScene(this);
-    }
-
-    //#endregion Current Scene
 
     playSceneSound() {
-        // シーンに関連するオーディオを再生する処理
+        // シーンごとの音声処理を実装する
     }
 }
+
+
 
 
 
