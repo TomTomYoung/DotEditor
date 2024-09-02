@@ -1,18 +1,12 @@
 
 
 
+//他にRenderingBoardなどが考えられる
 
-
-
-class LayerBoard {
-
+class CanvasBoard {
     constructor(canvasWidth, canvasHeight, id){
-
-        this.id = id || `layerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.toolManager = ToolManager.getInstance();
-        this.layerManager = LayerManager.getInstance();
-
+        this.id = id || `canvasBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        
         //#region CanvasおよびDOMをもつ
 
         this.canvas = document.createElement('canvas');
@@ -33,41 +27,12 @@ class LayerBoard {
     }
 
     get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }    
-
-    //#region Layer
-
-    //#region Current Layer
-
-    get layers(){
-        return this.layerManager.getLayers(this);
-    }
-
-    get currentLayer(){
-        return this.getCurrentLayer();
-    }
-
-    get currentLayerId(){
-        return this.currentLayer.id;
-    }
-
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
-
-    //#endregion Current Layer
-
-
+    get height() { return this.canvas.height; }  
     
-    //#endregion Layer
-
-
     handleContextMenu(e) {
         e.preventDefault();
         return false;
-    }
-
-    draw(){}
+    }    
 
     resize(newWidth, newHeight) {
         this.canvas.width = newWidth;
@@ -90,17 +55,91 @@ class LayerBoard {
         this.canvasContainer = null;
     }    
 
-
     //LayerBoardを捕捉してるDOMとかの更新
     static updateDOM(layerBoard){
-
-    }
+    }    
 }
 
-class GridLayerBoard extends LayerBoard{
+//Layerを持つ
+class LayerBoard extends CanvasBoard {
+    constructor(canvasWidth, canvasHeight, id){
+        super(canvasWidth, canvasHeight, id);
+        this.id = id || `layerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+        this.toolManager = ToolManager.getInstance();
+
+        //layersを持つことがLayerBoardの意味
+        this.layerManager = LayerManager.getInstance();
+    }
+
+    //#region Current Layer
+
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
+    get currentLayer(){
+        return this.getCurrentLayer();
+    }
+
+    get currentLayerId(){
+        return this.currentLayer.id;
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    //#endregion Current Layer
+
+    draw(){}
+}//LayerBoard
+
+//Sceneを持つ
+//SceneはLayerも持てる
+class SceneBoard extends CanvasBoard {
+    constructor(canvasWidth, canvasHeight, id){
+        super(canvasWidth, canvasHeight, id);
+        this.id = id || `sceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.toolManager = ToolManager.getInstance();
+
+        //layersを持つことがLayerBoardの意味
+        this.sceneManager = SceneManager.getInstance();
+    }
+
+    //#region Active Scene
+
+    get Scenes(){
+        return this.sceneManager.getScenes(this);
+    }
+
+    get activeScene(){
+        return this.getActiveScene();
+    }
+
+    get activeSceneId(){
+        return this.activeScene.id;
+    }
+
+    getActiveScene(){
+        return this.sceneManager.getActiveScene(this);
+    }
+
+    //#endregion Active Scene
+
+    render(){}
+
+}//LayerBoard
+
+
+
+
+
+
+
+class GridLayerBoard extends LayerBoard{
     static indexCount = 0;
-    
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
 

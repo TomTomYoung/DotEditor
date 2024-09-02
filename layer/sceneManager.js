@@ -272,8 +272,8 @@ class SceneManager {
         }
         SceneManager.instance = this;
         this.scenes = new Map();
-        this.currentScene = null;
-        this.sceneCount = 0;
+        this.activeScenes = new Map();
+        this.sceneCount = new Map();
     }
 
     static getInstance() {
@@ -294,8 +294,8 @@ class SceneManager {
         scene.name = name || `Scene ${sceneCount}`;
         scene.id = `scene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.scenes.set(scene.id, scene);
-        if (!this.currentScene) {
-            this.currentScene = scene;
+        if (!this.activeScenes) {
+            this.activeScenes = scene;
         }
         return { newScene: scene, newSceneId: scene.id };
     }
@@ -304,14 +304,14 @@ class SceneManager {
         return this.scenes.get(id);
     }
 
-    getCurrentScene() {
-        return this.currentScene;
+    getActiveScene() {
+        return this.activeScenes;
     }
 
-    setCurrentScene(id) {
+    setActiveScene(id) {
         const scene = this.getScene(id);
         if (scene) {
-            this.currentScene = scene;
+            this.activeScenes = scene;
             return true;
         }
         return false;
@@ -332,8 +332,8 @@ class SceneManager {
                 }
             });
             this.scenes.delete(id);
-            if (this.currentScene === scene) {
-                this.currentScene = this.scenes.values().next().value || null;
+            if (this.activeScenes === scene) {
+                this.activeScenes = this.scenes.values().next().value || null;
             }
             return true;
         }
@@ -368,8 +368,8 @@ class SceneManager {
             const radio = document.createElement('input');
             radio.type = 'radio';
             radio.name = 'scene';
-            radio.checked = scene === this.currentScene;
-            radio.addEventListener('change', () => this.setCurrentScene(id));
+            radio.checked = scene === this.activeScenes;
+            radio.addEventListener('change', () => this.setActiveScene(id));
             
             const nameSpan = document.createElement('span');
             nameSpan.textContent = scene.name;
@@ -388,8 +388,8 @@ class SceneManager {
     }
 
     renderCurrentScene(renderer, camera) {
-        if (this.currentScene) {
-            renderer.render(this.currentScene, camera);
+        if (this.activeScenes) {
+            renderer.render(this.activeScenes, camera);
         }
     }
 }
