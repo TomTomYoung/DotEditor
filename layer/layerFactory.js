@@ -33,20 +33,20 @@ class LayerFactory {
         return this.layerManager.createLayer(layerBoard, 'raster_canvas', args);
     }
 
-    createVectorDataLayer(layerBoard, name = "", parentId = null) {
+    createVector2DDataLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'vector_data', args);
+        return this.layerManager.createLayer(layerBoard, 'vector2d_data', args);
     }
 
-    createVectorCanvasLayer(layerBoard, name = "", parentId = null) {
+    createVector2DCanvasLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(layerBoard, 'vector_canvas', args);
+        return this.layerManager.createLayer(layerBoard, 'vector2d_canvas', args);
     }
 
     createPaletteDataLayer(layerBoard, colors = [], name = "", parentId = null) {
@@ -139,12 +139,12 @@ class LayerFactory {
         return this.layerManager.createLayerAt(layerBoard, 'raster', index, args);
     }
 
-    createVectorLayerAt(layerBoard, index, name = "", parentId = null) {
+    createVector2DLayerAt(layerBoard, index, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAt(layerBoard, 'vector', index, args);
+        return this.layerManager.createLayerAt(layerBoard, 'vector2d', index, args);
     }
 
     createPaletteLayerAt(layerBoard, index, colors = [], name = "", parentId = null) {
@@ -193,12 +193,12 @@ class LayerFactory {
         return this.layerManager.createLayerAtNext(layerBoard, 'raster', currentLayerId, args);
     }
 
-    createVectorLayerAtNext(layerBoard, currentLayerId, name = "", parentId = null) {
+    createVector2DLayerAtNext(layerBoard, currentLayerId, name = "", parentId = null) {
         const args = {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAtNext(layerBoard, 'vector', currentLayerId, args);
+        return this.layerManager.createLayerAtNext(layerBoard, 'vector2d', currentLayerId, args);
     }
 
     createPaletteLayerAtNext(layerBoard, currentLayerId, colors = [], name = "", parentId = null) {

@@ -7,12 +7,12 @@
 //Canvasのdraw()は保持したImgの転写である。
 //Sceneはupdate()を持ち、t時のDataをt+1時に更新する能力を持つ。
 
-class VectorDataLayer extends BaseLayer {
+class Vector2DDataLayer extends BaseLayer {
     constructor(name) {
         super(name);
-        this.layerType = 'vector';
+        this.layerType = 'vector2d';
         this.classIdentifier = 'layer';
-        this.shapes = [];
+        //this.shapes = [];
     }
 
     get shapes(){
@@ -43,7 +43,7 @@ class VectorDataLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new VectorDataLayer(`${this.name} (Copy)`);
+        const newLayer = new Vector2DDataLayer(`${this.name} (Copy)`);
         newLayer.shapes = this.shapes.map(shape => shape.copy());
         newLayer.opacity = this.opacity;
         newLayer.blendMode = this.blendMode;
@@ -53,12 +53,12 @@ class VectorDataLayer extends BaseLayer {
 }
 
 //◎こっちメイン
-class VectorCanvasLayer extends BaseLayer {
+class Vector2DCanvasLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
-        this.layerType = 'vector';
+        this.layerType = 'vector2d';
         this.classIdentifier = 'layer';
-        this.shapes = [];
+        //this.shapes = [];
 
         //独自のcanvasを持つ
         //描画が重たい場合、やれるときにレンダリングして転写するだけにしておく。
@@ -128,7 +128,7 @@ class VectorCanvasLayer extends BaseLayer {
     }
 
     copy() {
-        const newLayer = new VectorCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height);
+        const newLayer = new Vector2DCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height);
         newLayer.shapes = this.shapes.map(shape => shape.copy());
         newLayer.ctx.drawImage(this.canvas, 0, 0);
         newLayer.opacity = this.opacity;
@@ -141,74 +141,3 @@ class VectorCanvasLayer extends BaseLayer {
 }
 
 
-// VectorScene クラスの拡張
-class VectorScene {
-    constructor() {
-        this.shapes = [];
-        this.selectedShapes = new Set();
-        this.activeLayer = new VectorGroup();
-        this.layers = [this.activeLayer];
-    }
-
-    addShape(shape) {
-        this.activeLayer.addShape(shape);
-    }
-
-    removeShape(shape) {
-        this.activeLayer.removeShape(shape);
-        this.selectedShapes.delete(shape);
-    }
-
-    selectShape(shape) {
-        this.selectedShapes.add(shape);
-    }
-
-    deselectShape(shape) {
-        this.selectedShapes.delete(shape);
-    }
-
-    clearSelection() {
-        this.selectedShapes.clear();
-    }
-
-    getShapeAt(x, y) {
-        for (let i = this.layers.length - 1; i >= 0; i--) {
-            const layer = this.layers[i];
-            for (let j = layer.shapes.length - 1; j >= 0; j--) {
-                const shape = layer.shapes[j];
-                if (this.isPointInShape(x, y, shape)) {
-                    return shape;
-                }
-            }
-        }
-        return null;
-    }
-
-    isPointInShape(x, y, shape) {
-        const bounds = shape.getBounds();
-        return x >= bounds.x && x <= bounds.x + bounds.width &&
-               y >= bounds.y && y <= bounds.y + bounds.height;
-    }
-
-    addLayer() {
-        const newLayer = new VectorGroup();
-        this.layers.push(newLayer);
-        this.activeLayer = newLayer;
-    }
-
-    removeLayer(layer) {
-        const index = this.layers.indexOf(layer);
-        if (index !== -1) {
-            this.layers.splice(index, 1);
-            if (this.activeLayer === layer) {
-                this.activeLayer = this.layers[this.layers.length - 1];
-            }
-        }
-    }
-
-    setActiveLayer(layer) {
-        if (this.layers.includes(layer)) {
-            this.activeLayer = layer;
-        }
-    }
-}

@@ -69,7 +69,7 @@ class InputManager {
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();            
             case 'raster':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
-            case 'vector':
+            case 'vector2d':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();
             case 'animation':
                 return LayerBoardManager.getInstance().getCurrentLayerBoard();

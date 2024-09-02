@@ -43,7 +43,7 @@ class LayerBoardManager {
                 return new AnimationLayerBoard(...args);
             case 'raster':
                 return new RasterLayerBoard(...args);
-            case 'vector':
+            case 'vector2d':
                 return new VectorLayerBoard(...args);
             case '3d':
                 return new ThreeDLayerBoard(...args);

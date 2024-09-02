@@ -38,12 +38,12 @@ class LayerBoardFactory {
     }
 
     // Vector
-    createVector(canvasWidth, canvasHeight, id) {
-        return this.layerBoardManager.createLayerBoard('vector', canvasWidth, canvasHeight, id);
+    createVector2D(canvasWidth, canvasHeight, id) {
+        return this.layerBoardManager.createLayerBoard('vector2D', canvasWidth, canvasHeight, id);
     }
 
-    createVectorWithWindow(x, y, canvasWidth, canvasHeight, id) {
-        const { layerBoard: vectorBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('vector', x, y, canvasWidth, canvasHeight, id);
+    createVector2DWithWindow(x, y, canvasWidth, canvasHeight, id) {
+        const { layerBoard: vectorBoard, window } = this.layerBoardManager.createLayerBoardWithWindow('vector2d', x, y, canvasWidth, canvasHeight, id);
         // ベクター特有の初期化処理があればここで行う
         return { vectorBoard, window };
     }

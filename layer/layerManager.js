@@ -256,15 +256,15 @@ class LayerManager {
                     args.layerBoard.height,                    
                 )
                 break;
-            case 'vector':
+            case 'vector2d':
                 layer = isCanvas
-                    ? new VectorCanvasLayer(
-                        args.name || `Vector Layer ${args.layerCount}`,
+                    ? new Vector2DCanvasLayer(
+                        args.name || `Vector2D Layer ${args.layerCount}`,
                         args.layerBoard.width,
                         args.layerBoard.height                        
                     )
-                    : new VectorDataLayer(
-                        args.name || `Vector Layer ${args.layerCount}`
+                    : new Vector2DDataLayer(
+                        args.name || `Vector2D Layer ${args.layerCount}`
                     );
                 break;
             case 'palette':

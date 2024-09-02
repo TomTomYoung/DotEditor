@@ -8,9 +8,9 @@ class VectorLayerBoard extends LayerBoard {
         this.shapes = [];
         //this.layerManager.layerFactory.createVectorCanvasLayer(this, "Vector Layer");
 
-        this.layerManager.layerFactory.createVectorCanvasLayer(this, "Background");
+        this.layerManager.layerFactory.createVector2DCanvasLayer(this, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new VectorCanvasLayer("Surface Layer", this.width, this.height); 
+        this.surfaceLayer = new Vector2DCanvasLayer("Surface Layer", this.width, this.height); 
     }
 
     addShape(shape) {
