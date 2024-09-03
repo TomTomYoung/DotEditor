@@ -1,6 +1,7 @@
 
 
 
+//#region Context
 
 class Context {
     constructor(type, width, height) {
@@ -95,6 +96,9 @@ class AudioContextWrapper extends Context {
     }
 }
 
+//#endregion Context
+
+//#region RenderSource
 
 class RenderSource {
     constructor(type) {
@@ -119,11 +123,23 @@ class RenderSource {
     }
 }
 
+//#endregion RenderSource
+
 class Board {
     constructor(context, renderSource) {
         this.context = context;
         this.renderSource = renderSource;
+    }    
+
+    get width(){
+        return this.context.width;
     }
+    
+    get height(){
+        return this.context.height;
+    }
+
+
 
     resize(newWidth, newHeight) {
         this.context.width = newWidth;
@@ -145,15 +161,29 @@ class Board {
             this.renderSource.render();
         }
     }
+
+
 }
 
-class LayerBoard extends Board {
+class CanvasLayerBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
     }
-    
+
+    get ctx(){
+        return this.context.context;
+    }
+
+    get canvas(){
+        return this.context.canvas;
+    }
+
+    get canvasContainer(){
+        return this.context.container;
+    }    
+
     get layerManager(){
         return this.renderSource.manager;
     }
@@ -161,9 +191,14 @@ class LayerBoard extends Board {
     draw() {
         this.renderSource.draw();
     }
+
+    static updateDOM(layerBoard){
+
+    }    
+
 }
 
-class SceneBoard extends Board {
+class CanvasSceneBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('scene');
@@ -252,7 +287,7 @@ class AudioSceneBoard extends Board {
 
 
 
-class GridLayerBoard extends LayerBoard{
+class GridLayerBoard extends CanvasLayerBoard{
     static indexCount = 0;
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
@@ -324,6 +359,7 @@ class GridLayerBoard extends LayerBoard{
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
+
 
     destroy() {
         // イベントリスナーの削除
@@ -762,7 +798,7 @@ class GridLayerBoard extends LayerBoard{
 
 
 
-class AnimationLayerBoard extends LayerBoard {
+class AnimationLayerBoard extends CanvasLayerBoard {
     constructor(frameCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'animation_' + this.id;
@@ -824,7 +860,7 @@ class AnimationLayerBoard extends LayerBoard {
     }
 }
 
-class RasterLayerBoard extends LayerBoard {
+class RasterLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'raster_' + this.id;

@@ -74,7 +74,7 @@ class PaletteCanvasLayer extends BaseLayer {
         this.render();
     }
 
-    draw(ctx, layerBoard) {
+    draw(ctx, layerHolder) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);

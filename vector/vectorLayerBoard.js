@@ -40,7 +40,7 @@
 
 
 
-class VectorLayerBoard extends LayerBoard {
+class VectorLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.scene = new VectorScene();

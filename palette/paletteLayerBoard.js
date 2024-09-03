@@ -1,4 +1,4 @@
-class PaletteLayerBoard extends LayerBoard {
+class PaletteLayerBoard extends CanvasLayerBoard {
     constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'palette_' + this.id;

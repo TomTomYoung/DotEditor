@@ -67,7 +67,7 @@ class LayerBoardManager {
         }
           
         InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, type);        
-        LayerBoard.updateDOM(newLayerBoard);
+        CanvasLayerBoard.updateDOM(newLayerBoard);
         const window = GUIManager.getInstance().createWindowForElement(newLayerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
         
         //currentの切り替えをしたら以降のイベントを
@@ -141,7 +141,7 @@ class LayerBoardManager {
     }
 
     updateAllLayerBoardsOutput() {
-        this.layerBoards.forEach(layerBoard => LayerBoard.updateDOM(layerBoard));
+        this.layerBoards.forEach(layerBoard => CanvasLayerBoard.updateDOM(layerBoard));
     }
 
     drawAllLayerBoards() {

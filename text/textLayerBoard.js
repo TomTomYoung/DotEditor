@@ -1,6 +1,6 @@
 
 
-class TextLayerBoard extends LayerBoard {
+class TextLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'text_' + this.id;

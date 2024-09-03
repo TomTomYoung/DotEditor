@@ -31,7 +31,7 @@ class RasterCanvasLayer extends BaseLayer {
         this.ctx = this.canvas.getContext('2d');        
     }
 
-    draw(ctx, layerBoard) {
+    draw(ctx, layerHolder) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
@@ -143,7 +143,7 @@ class AnimationCanvasLayer extends BaseLayer {
         this.ctx = this.canvas.getContext('2d');
     }
 
-    draw(ctx, layerBoard) {
+    draw(ctx, layerHolder) {
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
@@ -203,9 +203,9 @@ class LayerGroup {
         this.locked = false;
     }
 
-    draw(ctx, layerBoard) {
+    draw(ctx, layerHolder) {
         if (this.visible) {
-            this.layers.forEach(layer => layer.draw(ctx, layerBoard));
+            this.layers.forEach(layer => layer.draw(ctx, layerHolder));
         }
     }
 

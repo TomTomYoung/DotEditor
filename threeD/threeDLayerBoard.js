@@ -1,5 +1,5 @@
 
-class ThreeDLayerBoard extends LayerBoard {
+class ThreeDLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = '3d_' + this.id;
