@@ -216,56 +216,56 @@ function init(){
 
     viewManager = ViewManager.getInstance();
 
-    const x = 200;
-    const y = 20;
+    let x = 200;
+    let y = 20;
     const canvasWidth = 400;
     const canvasHeight = 400;
     const rouCount = 20;
     const colCount = 20;
 
-    const  {gridBoard: initialGrid, window: gridWindow} = 
-        layerBoardManager.layerBoardFactory.createGridWithWindow(
-            x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialGridContainer');
-    //gridWindow.name='initialGridContainer';
-    initialGrid.draw();
-    LayerBoardManager.updateDOM(initialGrid);
-    // LayerBoardManager.updateGridSizeInputs(initialGrid);
-    // LayerBoardManager.updateGridSelector();
+    const lbfactory = layerBoardManager.layerBoardFactory;
 
-    const  {paletteBoard: initialPaletteBoard, window: paletteWindow} = 
-        layerBoardManager.layerBoardFactory.createPaletteWithWindow(
-            x,y,canvasWidth,canvasHeight,rouCount,colCount, 'initialPaletteContainer');            
-    //paletteWindow.name='initialPaletteContainer';
-    initialPaletteBoard.draw();
-    LayerBoardManager.updateDOM(initialPaletteBoard);
+    const  {gridBoard, window: gridWindow} = lbfactory.createGridWithWindow(
+            x,y,canvasWidth,canvasHeight,rouCount,colCount,
+             'initialGridContainer');    
+    gridBoard.draw();
+    LayerBoardManager.updateDOM(gridBoard);
+    x+=20;y+=20;
 
-    const  {rasterBoard: initialCanvas, window: canvasWindow} = 
+    const  {paletteBoard, window: paletteWindow} = lbfactory.createPaletteWithWindow(
+            x,y,canvasWidth,canvasHeight,rouCount,colCount,
+             'initialPaletteContainer');                
+    paletteBoard.draw();
+    LayerBoardManager.updateDOM(paletteBoard);
+    x+=20;y+=20;
+
+    const  {rasterBoard, window: canvasWindow} = 
         layerBoardManager.layerBoardFactory.createRasterWithWindow(
-            x,y,canvasWidth,canvasHeight, 'initialCanvasContainer'); 
-    //canvasWindow.name='initialCanvasContainer';
-    initialCanvas.draw();
-    LayerBoardManager.updateDOM(initialCanvas);
+            x,y,canvasWidth,canvasHeight, 'initialCanvasContainer');     
+    rasterBoard.draw();
+    LayerBoardManager.updateDOM(rasterBoard);
+    x+=20;y+=20;
 
     const  {vectorBoard: initialVector, window: vectorWindow} = 
         layerBoardManager.layerBoardFactory.createVector2DWithWindow(
-            x,y,canvasWidth,canvasHeight, 'initialVectorContainer'); 
-    //vectorWindow.name='initialVectorContainer';
+            x,y,canvasWidth,canvasHeight, 'initialVectorContainer');     
     initialVector.draw();
     LayerBoardManager.updateDOM(initialVector);
+    x+=20;y+=20;
 
     const  {threeDBoard: initial3d, window: threeDWindow} = 
         layerBoardManager.layerBoardFactory.createThreeDWithWindow(
-            x,y,canvasWidth,canvasHeight, 'initial3dContainer'); 
-    //threeDWindow.name='initial3dContainer';
+            x,y,canvasWidth,canvasHeight, 'initial3dContainer');     
     initial3d.draw();
     LayerBoardManager.updateDOM(initial3d);
+    x+=20;y+=20;
 
     const  {textBoard: initialText, window: textWindow} = 
         layerBoardManager.layerBoardFactory.createTextWithWindow(
-            x,y,canvasWidth,canvasHeight, 'initialTextContainer'); 
-    //textWindow.name='initialTextContainer';
+            x,y,canvasWidth,canvasHeight, 'initialTextContainer');     
     initialText.draw();
     LayerBoardManager.updateDOM(initialText);    
+    x+=20;y+=20;
 
 
     const initialPaletteId = primitivePaletteManager.addPalette(32,32,200,200, "Initial Palette", generateRGColorArray(32,32));

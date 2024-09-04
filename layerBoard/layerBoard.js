@@ -17,9 +17,6 @@ class GridLayerBoard extends CanvasLayerBoard{
 
         //#region Manager
 
-        // this.toolManager = ToolManager.getInstance();
-        // this.layerManager = LayerManager.getInstance();
-
         //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
 
         //Grid単位
@@ -34,24 +31,6 @@ class GridLayerBoard extends CanvasLayerBoard{
         this.ioManager = new IOManager();   
 
         //#endregion Manager
-        
-        //#region CanvasおよびDOMをもつ
-
-        // this.canvas = document.createElement('canvas');
-        // this.canvas.width = canvasWidth;
-        // this.canvas.height = canvasHeight;
-        // this.canvas.id = 'canvas_'+this.id;
-        // this.ctx = this.canvas.getContext("2d");
-
-        // this.canvasContainer = document.createElement('div');
-        // this.canvasContainer.style.width = '400px'; // 幅を指定
-        // this.canvasContainer.style.height = '400px'; // 高さを指定
-        // this.canvasContainer.appendChild(this.canvas);
-        // this.canvasContainer.id = 'canvasContainer_'+this.id;
-
-        // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));
-
-        //#endregion DOM
 
         this.rowCount = rowCount;
         this.colCount = colCount;
@@ -204,6 +183,10 @@ class GridLayerBoard extends CanvasLayerBoard{
 
     getLayer(layerId) {
         return this.layerManager.findLayer(this, layerId);
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
     }
 
     setCurrentLayer(layerId) {

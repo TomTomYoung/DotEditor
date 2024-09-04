@@ -265,9 +265,9 @@ class PenTool extends BaseColorTool {
 
         //currentLayerBoardの切り替えは
         //createLayerBoardWithWindowにてハンドラを設定している
-        if(!(layerBoard instanceof LayerBoard)){
-            console.log('penStart : layerBoard is not LayerBoard');
-            console.log(LayerBoard);
+        if(!(layerBoard instanceof Board)){
+            console.log('penStart : layerBoard is not Board');
+            console.log(layerBoard);
         }
         // if(layerBoard instanceof RasterLayerBoard){
         //     console.log('penStart : borad is raster' )
@@ -293,8 +293,8 @@ class PenTool extends BaseColorTool {
 
         //console.log(layerBoard);
 
-        if(!(layerBoard instanceof LayerBoard)){
-            console.log('penDraw : layerBoard is not LayerBoard');
+        if(!(layerBoard instanceof Board)){
+            console.log('penDraw : layerBoard is not Board');
             console.log(layerBoard);
         }
 
