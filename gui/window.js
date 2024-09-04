@@ -4,7 +4,7 @@ class Window {
 
     static indexCount = 0;
 
-    constructor(x, y, width, height, id) {
+    constructor(x, y, width, height, name, id) {
         
         //現状windowにbarとinnerWindowを格納し、
         //innerWindowがスクロールを担当する
@@ -29,6 +29,7 @@ class Window {
         this.indexId = `grid${Window.indexCount}`;  
         Window.indexCount++;
         this.id = id || `window_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.name = name;
         this._x = x;
         this._y = y - this.barHeight;
         this._width = width;

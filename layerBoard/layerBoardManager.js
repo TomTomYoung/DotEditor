@@ -20,8 +20,8 @@ class LayerBoardManager {
         return new LayerBoardFactory(this);
     }
 
-    createLayerBoard(type, ...args) {
-        const layerBoard = this.newBoard(type, ...args);
+    createLayerBoard(boardType, ...args) {
+        const layerBoard = this.newBoard(boardType, ...args);
         if(!layerBoard){
             throw new Error("layerBoardManager.createLayerBoard: layerBoard lost");
         }
@@ -33,8 +33,8 @@ class LayerBoardManager {
         return layerBoard;
     }
 
-    newBoard(type, ...args) {
-        switch (type) {
+    newBoard(boardType, ...args) {
+        switch (boardType) {
             case 'grid':
                 return new GridLayerBoard(...args);
             case 'palette':
@@ -54,8 +54,8 @@ class LayerBoardManager {
         }
     }
 
-    createLayerBoardWithWindow(type, x, y, ...args) {
-        const newLayerBoard = this.createLayerBoard(type, ...args);
+    createLayerBoardWithWindow(boardType, title, x, y, ...args) {
+        const newLayerBoard = this.createLayerBoard(boardType, ...args);
         if(!newLayerBoard){
             throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard lost");
         }
@@ -66,10 +66,14 @@ class LayerBoardManager {
             throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard.canvas lost");
         }
           
-        InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, type);        
+        InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, boardType);        
         CanvasLayerBoard.updateDOM(newLayerBoard);
-        const window = GUIManager.getInstance().createWindowForElement(newLayerBoard.canvasContainer, `${type.charAt(0).toUpperCase() + type.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
-        
+        // const window = GUIManager.getInstance().createWindowForElement(
+        //     newLayerBoard.canvasContainer, `${boardType.charAt(0).toUpperCase() + boardType.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
+        const window = GUIManager.getInstance().createWindowForElement(
+            newLayerBoard.canvasContainer, args.name, title, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);        
+
+
         //currentの切り替えをしたら以降のイベントを
         //toolのmousedownまで到達させないようにする
         //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが

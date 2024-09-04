@@ -19,24 +19,24 @@ class GUIManager {
     initializeGUI() {
 
         //createWindowForElement(elementId, title)
-        this.createWindowForElementById('guiControls', 'GUI Controls');
-        this.createWindowForElementById('inputControls', 'Input Controls');
-        this.createWindowForElementById('outputControls', 'Output Controls');
+        this.createWindowForElementById('guiControls', 'guiControls', 'GUI Controls');
+        this.createWindowForElementById('inputControls', 'inputControls', 'Input Controls');
+        this.createWindowForElementById('outputControls', 'outputControls', 'Output Controls');
 
         //this.createWindowForElementById('initialGridContainer', 'Grid');
-        this.createWindowForElementById('paletteContainer', 'Palette');
+        this.createWindowForElementById('paletteContainer', 'paletteContainer', 'Palette');
         
-        this.createWindowForElementById('viewControls', 'View Controls');
-        this.createWindowForElementById('layerControls', 'Layer Controls');        
-        this.createWindowForElementById('gridControls', 'Grid Controls');
+        this.createWindowForElementById('viewControls', 'viewControls', 'View Controls');
+        this.createWindowForElementById('layerControls', 'layerControls', 'Layer Controls');        
+        this.createWindowForElementById('gridControls', 'gridControls', 'Grid Controls');
 
-        this.createWindowForElementById('paletteControls', 'Palette Controls');
-        this.createWindowForElementById('toolControls', 'Tool Controls');
-        this.createWindowForElementById('processingControls', 'Processing Controls');
-        this.createWindowForElementById('transformControls', 'Transform Controls');
+        this.createWindowForElementById('paletteControls', 'paletteControls', 'Palette Controls');
+        this.createWindowForElementById('toolControls', 'toolControls', 'Tool Controls');
+        this.createWindowForElementById('processingControls', 'processingControls', 'Processing Controls');
+        this.createWindowForElementById('transformControls', 'transformControls', 'Transform Controls');
 
-        this.createWindowForElementById('textControls', 'Text Controls');
-        this.createWindowForElementById('vectorControls', 'Vector Controls');
+        this.createWindowForElementById('textControls', 'textControls', 'Text Controls');
+        this.createWindowForElementById('vectorControls', 'vectorControls', 'Vector Controls');
 
         this.defaultAlign();
     }
@@ -56,7 +56,7 @@ class GUIManager {
         //     ['inputControls', 'gridContainer', 'paletteContainer']);
     }
 
-    createWindowForElementById(elementId, title, x = 0, y = 0, width = 400, height = 400) {
+    createWindowForElementById(elementId, windowName, title, x = 0, y = 0, width = 400, height = 400) {
 
         //elementは基本的にはcontainerのdiv要素
         //(DOM)container.id===(Class)window.idとなる。
@@ -71,7 +71,7 @@ class GUIManager {
             //     rect.height,
             //     elementId
             // );
-            const window = this.windowManager.createWindow(x, y, width, height, elementId);
+            const window = this.windowManager.createWindow(x, y, width, height, windowName);
             window.setTitle(title);
             window.setContent(element);
             return window;
@@ -82,7 +82,7 @@ class GUIManager {
     }
 
     //window-contentにelementを格納する。
-    createWindowForElement(element, title, x = 0, y = 0, width = 400, height = 400) {
+    createWindowForElement(element, windowName, title, x = 0, y = 0, width = 400, height = 400) {
         
         //レンダリングされてないと0をだす可能性がある。
         //const rect = element.getBoundingClientRect();
@@ -95,7 +95,7 @@ class GUIManager {
             y,  // top
             width,
             height,
-            element.id
+            windowName            
         );
         window.setTitle(title);
         window.setContent(element);

@@ -37,14 +37,14 @@ class WindowManager {
         return WindowManager.instance;
     }
 
-    createWindow(x, y, width, height, id) {
+    createWindow(x, y, width, height, name, id) {
         // const win = new Window(x, y, width, height, id);
         // this.windows.push(win);
         // this.container.appendChild(win.element);
         // return win;
 
         // 1. 新しい Window インスタンスを作成
-        const win = new Window(x, y, width, height, id);
+        const win = new Window(x, y, width, height, name, id);
         // 2. 作成したウィンドウを内部の配列に追加
         this.windows.push(win);
         // 3. ウィンドウの DOM 要素をコンテナに追加
@@ -57,7 +57,6 @@ class WindowManager {
         // 6. 作成したウィンドウオブジェクトを返す
         return win;        
     }
-
 
     //#region Style
 
@@ -419,12 +418,12 @@ class WindowManager {
     //#region window id による整列
 
     //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
-    arrangeWindowsHorizontally(windowIds, originX = undefined, originY = undefined, width, gap) {        
-        let currentX = originX !== undefined ? originX : this.windows.find(w => w.id === windowIds[0])?.left || 0;
-        const currentY = originY !== undefined ? originY : this.windows.find(w => w.id === windowIds[0])?.top || 0;
+    arrangeWindowsHorizontally(windowNames, originX = undefined, originY = undefined, width, gap) {        
+        let currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+        const currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
         
-        windowIds.forEach((id, index) => {
-            const window = this.windows.find(w => w.id === id);
+        windowNames.forEach((name, index) => {
+            const window = this.windows.find(w => w.name === name);
             if (window) {
                 window.left = currentX;
                 window.top = currentY;
@@ -434,7 +433,7 @@ class WindowManager {
                 }
            
                 currentX += window.width;
-                if (index < windowIds.length - 1) {
+                if (index < windowNames.length - 1) {
                     if (gap !== undefined) {
                         currentX += gap;
                     } else {
@@ -445,11 +444,11 @@ class WindowManager {
         });
     }
 
-    arrangeWindowsVertically(windowIds, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.id === windowIds[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.id === windowIds[0])?.top || 0;
-        windowIds.forEach((id, index) => {
-            const window = this.windows.find(w => w.id === id);
+    arrangeWindowsVertically(windowNames, originX = undefined, originY = undefined, width) {
+        const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+        let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
+        windowNames.forEach((name, index) => {
+            const window = this.windows.find(w => w.name === name);
             if (window) {
                 window.left = currentX;
                 window.top = currentY;
@@ -459,18 +458,18 @@ class WindowManager {
                 }
 
                 currentY += window.height;
-                if (index < windowIds.length - 1) {
+                if (index < windowNames.length - 1) {
                     currentY += 10;  // Add a 10px gap between windows
                 }
             }
         });
     }
     //畳んで並べる
-    arrangeWindowsVerticallyFolded(windowIds, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.id === windowIds[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.id === windowIds[0])?.top || 0;
-        windowIds.forEach((id, index) => {
-            const window = this.windows.find(w => w.id === id);
+    arrangeWindowsVerticallyFolded(windowNames, originX = undefined, originY = undefined, width) {
+        const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+        let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
+        windowNames.forEach((name, index) => {
+            const window = this.windows.find(w => w.name === name);
             if (window) {
                 window.left = currentX;
                 window.top = currentY;
@@ -479,17 +478,17 @@ class WindowManager {
                 window.fold();
 
                 currentY += window.barHeight
-                if (index < windowIds.length - 1) {
+                if (index < windowNames.length - 1) {
                     currentY += 5;  // Add a smaller gap (5px) between folded windows
                 }
             }
         });
     }
 
-    dockWindowsHorizontally(windowIds) {
-        for (let i = 0; i < windowIds.length - 1; i++) {
-          const leftWindow = this.windows.find(w => w.id === windowIds[i]);
-          const rightWindow = this.windows.find(w => w.id === windowIds[i + 1]);
+    dockWindowsHorizontally(windowNames) {
+        for (let i = 0; i < windowNames.length - 1; i++) {
+          const leftWindow = this.windows.find(w => w.name === windowNames[i]);
+          const rightWindow = this.windows.find(w => w.name === windowNames[i + 1]);
           
           if (leftWindow && rightWindow) {
             rightWindow.left = leftWindow.right;
@@ -501,10 +500,10 @@ class WindowManager {
         }
       }
     
-    dockWindowsVertically(windowIds) {
-    for (let i = 0; i < windowIds.length - 1; i++) {
-        const topWindow = this.windows.find(w => w.id === windowIds[i]);
-        const bottomWindow = this.windows.find(w => w.id === windowIds[i + 1]);
+    dockWindowsVertically(windowNames) {
+    for (let i = 0; i < windowNames.length - 1; i++) {
+        const topWindow = this.windows.find(w => w.name === windowNames[i]);
+        const bottomWindow = this.windows.find(w => w.name === windowNames[i + 1]);
         
         if (topWindow && bottomWindow) {
         bottomWindow.top = topWindow.bottom;
