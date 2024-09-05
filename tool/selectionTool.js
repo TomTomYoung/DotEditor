@@ -157,9 +157,7 @@ class IndividualSelectionTool extends BaseSelectionTool {
 
 // }
 
-
-
-class LassoSelectionTool extends BaseSelectionTool {
+class RasterLassoSelectionTool extends BaseSelectionTool {
     constructor() {
         super('lassoSelection');
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
@@ -206,7 +204,7 @@ class LassoSelectionTool extends BaseSelectionTool {
     drawLassoPath(layerHolder) {
         // レイヤーホルダーのサーフェスレイヤーにパスを描画
         const surfaceLayer = layerHolder.surfaceLayer;
-        surfaceLayer.clearRect();
+        surfaceLayer.clear();
         surfaceLayer.ctx.beginPath();
         surfaceLayer.ctx.moveTo(this.lassoPoints[0].col * layerHolder.cellWidth, this.lassoPoints[0].row * layerHolder.cellHeight);
         for (let i = 1; i < this.lassoPoints.length; i++) {
@@ -277,6 +275,159 @@ class LassoSelectionTool extends BaseSelectionTool {
         }
 
         selectionManager.drawSelectionOverlay(layerHolder);
+    }
+}
+
+class LassoSelectionTool extends BaseSelectionTool {
+    constructor() {
+        super('lassoSelection');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        this.lassoPoints = [];
+        this.strokeCells = new Set();
+        this.closeMode = 'endToStart'; // 'endToStart' or 'lastIntersection'
+
+        this.addFunction('startLasso', this.startLasso.bind(this), 'start lasso selection');
+        this.addFunction('updateLasso', this.updateLasso.bind(this), 'update lasso selection');
+        this.addFunction('endLasso', this.endLasso.bind(this), 'end lasso selection');
+    }
+
+    init() {
+        this.setActionMethod('LeftDown', 'startLasso');
+        this.setActionMethod('LeftDrag', 'updateLasso');
+        this.setActionMethod('LeftUp', 'endLasso');
+    }
+
+    startLasso(e, layerHolder, cellCoordinate) {
+        this.lassoPoints = [cellCoordinate];
+        this.strokeCells.clear();
+        this.strokeCells.add(`${cellCoordinate.row},${cellCoordinate.col}`);
+        this.isSelecting = true;
+        this.drawLassoPath(layerHolder);
+    }
+
+    updateLasso(e, layerHolder, cellCoordinate) {
+        if (this.isSelecting && !this.isSameAsLastPoint(cellCoordinate)) {
+            this.lassoPoints.push(cellCoordinate);
+            this.drawLassoPath(layerHolder);
+        }
+    }
+
+    endLasso(e, layerHolder, cellCoordinate) {
+        if (this.isSelecting) {
+            this.isSelecting = false;
+            let closedPath;
+            if (this.closeMode === 'endToStart') {
+                closedPath = this.closeLassoEndToStart();
+            } else {
+                closedPath = this.closeLassoLastIntersection();
+            }
+            this.fillLassoSelection(layerHolder, closedPath);
+            layerHolder.surfaceLayer.clear();
+            this.lassoPoints = [];
+            this.strokeCells.clear();
+        }
+    }
+
+    isSameAsLastPoint(cellCoordinate) {
+        const lastPoint = this.lassoPoints[this.lassoPoints.length - 1];
+        return lastPoint && lastPoint.row === cellCoordinate.row && lastPoint.col === cellCoordinate.col;
+    }
+
+    drawLassoPath(layerHolder) {
+        layerHolder.surfaceLayer.clear();
+        for (let i = 1; i < this.lassoPoints.length; i++) {
+            this.drawBresenhamLine(layerHolder, this.lassoPoints[i-1], this.lassoPoints[i]);
+        }
+        layerHolder.draw();
+    }
+
+    drawBresenhamLine(layerHolder, start, end) {
+        let x0 = start.col, y0 = start.row;
+        let x1 = end.col, y1 = end.row;
+        let dx = Math.abs(x1 - x0);
+        let dy = Math.abs(y1 - y0);
+        let sx = (x0 < x1) ? 1 : -1;
+        let sy = (y0 < y1) ? 1 : -1;
+        let err = dx - dy;
+
+        while(true) {
+            layerHolder.surfaceLayer.cells[y0][x0] = new Color(255, 0, 0, 128);
+            this.strokeCells.add(`${y0},${x0}`);
+
+            if ((x0 === x1) && (y0 === y1)) break;
+            let e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x0 += sx; }
+            if (e2 < dx) { err += dx; y0 += sy; }
+        }
+    }
+
+    closeLassoEndToStart() {
+        return [...this.lassoPoints, this.lassoPoints[0]];
+    }
+
+    closeLassoLastIntersection() {
+        const path = [...this.lassoPoints];
+        for (let i = path.length - 2; i >= 0; i--) {
+            if (this.lineIntersectsPath(path[path.length - 1], path[i], path.slice(0, i))) {
+                return path.slice(0, i + 1);
+            }
+        }
+        return this.closeLassoEndToStart();
+    }
+
+    lineIntersectsPath(p1, p2, path) {
+        for (let i = 0; i < path.length - 1; i++) {
+            if (this.linesIntersect(p1, p2, path[i], path[i + 1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    linesIntersect(p1, p2, p3, p4) {
+        const det = (p2.col - p1.col) * (p4.row - p3.row) - (p4.col - p3.col) * (p2.row - p1.row);
+        if (det === 0) return false;
+        const lambda = ((p4.row - p3.row) * (p4.col - p1.col) + (p3.col - p4.col) * (p4.row - p1.row)) / det;
+        const gamma = ((p1.row - p2.row) * (p4.col - p1.col) + (p2.col - p1.col) * (p4.row - p1.row)) / det;
+        return (0 < lambda && lambda < 1) && (0 < gamma && gamma < 1);
+    }
+
+    fillLassoSelection(layerHolder, closedPath) {
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        selection.clear();
+
+        // まずストロークのセルを選択に追加
+        this.strokeCells.forEach(cellKey => selection.add(cellKey));
+
+        const minRow = Math.min(...closedPath.map(p => p.row));
+        const maxRow = Math.max(...closedPath.map(p => p.row));
+        const minCol = Math.min(...closedPath.map(p => p.col));
+        const maxCol = Math.max(...closedPath.map(p => p.col));
+
+        for (let row = minRow; row <= maxRow; row++) {
+            for (let col = minCol; col <= maxCol; col++) {
+                const cellKey = `${row},${col}`;
+                if (!this.strokeCells.has(cellKey) && this.isPointInPolygon({row, col}, closedPath)) {
+                    selection.add(cellKey);
+                }
+            }
+        }
+
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    isPointInPolygon(point, polygon) {
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+            const xi = polygon[i].col, yi = polygon[i].row;
+            const xj = polygon[j].col, yj = polygon[j].row;
+            
+            const intersect = ((yi > point.row) !== (yj > point.row))
+                && (point.col < (xj - xi) * (point.row - yi) / (yj - yi) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
     }
 }
 
