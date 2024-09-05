@@ -58,6 +58,7 @@ class BaseColorTool extends BaseTool{
         this.subColor = subColor;
 
         //functions[]への登録
+        //addはしたがsetはしてない状態。setしないと使えない。
         this.addFunction('putCurrentColor', this.putCurrentColor.bind(this), 'Set cell color to Curren Color');
         this.addFunction('putBlack', this.putBlack.bind(this), 'Set cell color to black');
         this.addFunction('putWhite', this.putWhite.bind(this), 'Set cell color to white');
@@ -159,8 +160,6 @@ class PointTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 }
-
-
 
 // ペンツール
 class PenTool extends BaseColorTool {
@@ -395,25 +394,57 @@ class FillTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }         
 
+    // fill(e, layerHolder, cell) {
+    //     const row = cell.row;
+    //     const col = cell.col;
+    //     const targetColor = layerHolder.getColorAtIndex(row, col);
+    //     const newColor = layerHolder.toolManager.getCurrentColor();
+    //     const stack = [[row, col]];
+
+    //     while (stack.length > 0) {
+    //         const [r, c] = stack.pop();
+    //         if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
+    //         if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
+
+    //         layerHolder.setColorAtIndex(r, c, newColor);
+
+    //         stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+    //     }
+    // }    
+
     fill(e, layerHolder, cell) {
         const row = cell.row;
         const col = cell.col;
         const targetColor = layerHolder.getColorAtIndex(row, col);
         const newColor = layerHolder.toolManager.getCurrentColor();
+    
+        // targetColorとnewColorが同じ場合、何もする必要がないので終了
+        if (this.colorEquals(targetColor, newColor)) return;
+    
         const stack = [[row, col]];
-
+        const visited = new Set();  // 訪問済みセルを追跡
+    
         while (stack.length > 0) {
             const [r, c] = stack.pop();
-            if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
+            const key = `${r},${c}`;  // 行と列をキーとして使用
+    
+            // 範囲外や訪問済みのセルはスキップ
+            if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount || visited.has(key)) continue;
+    
+            // 訪問済みに追加
+            visited.add(key);
+    
+            // ターゲット色と異なる場合はスキップ
             if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
-
+    
+            // 色を新しい色に変更
             layerHolder.setColorAtIndex(r, c, newColor);
-
+    
+            // 隣接セルをスタックに追加
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
-
-        //grid.draw();
-    }    
+    }
+    
 
     colorEquals(color1, color2) {
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
