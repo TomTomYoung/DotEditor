@@ -130,7 +130,13 @@ class Board {
         this.id = `board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.context = context;
         this.renderSource = renderSource;
+
+        this._toolManager = new ToolManager();
     }    
+
+    get toolManager(){
+        return this._toolManager;
+    }
 
     get width(){
         return this.context.width;
@@ -175,6 +181,10 @@ class CanvasLayerBoard extends Board {
         this.sourceType = 'layer';
     }
 
+    get layerManager(){
+        return this.renderSource.manager;
+    }
+
     get ctx(){
         return this.context.context;
     }
@@ -210,6 +220,10 @@ class CanvasSceneBoard extends Board {
 
         this.contextType = 'canvas';
         this.sourceType = 'scene';        
+    }
+
+    get sceneManager(){
+        return this.renderSource.manager;
     }
 
     get ctx() {
@@ -249,6 +263,10 @@ class WebGLLayerBoard extends Board {
         this.sourceType = 'layer';  
     }
 
+    get layerManager(){
+        return this.renderSource.manager;
+    }
+
     get gl() {
         return this.context.context;
     }
@@ -284,6 +302,10 @@ class WebGLSceneBoard extends Board {
 
         this.contextType = 'webgl';
         this.sourceType = 'scene';  
+    }
+
+    get sceneManager(){
+        return this.renderSource.manager;
     }
 
     get gl() {
@@ -322,6 +344,10 @@ class SVGLayerBoard extends Board {
         this.sourceType = 'layer';  
     }
 
+    get layerManager(){
+        return this.renderSource.manager;
+    }
+
     get svg() {
         return this.context.svg;
     }
@@ -354,6 +380,10 @@ class SVGSceneBoard extends Board {
         this.sourceType = 'scene';  
     }
 
+    get sceneManager(){
+        return this.renderSource.manager;
+    }
+
     get svg() {
         return this.context.svg;
     }
@@ -384,6 +414,10 @@ class AudioLayerBoard extends Board {
 
         this.contextType = 'audio';
         this.sourceType = 'layer';  
+    }
+
+    get layerManager(){
+        return this.renderSource.manager;
     }
 
     get audioContext() {
@@ -421,6 +455,10 @@ class AudioSceneBoard extends Board {
 
         this.contextType = 'audio';
         this.sourceType = 'scene';  
+    }
+
+    get sceneManager(){
+        return this.renderSource.manager;
     }
 
     get audioContext() {

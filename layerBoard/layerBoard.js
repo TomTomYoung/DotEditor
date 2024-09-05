@@ -356,6 +356,9 @@ class GridLayerBoard extends CanvasLayerBoard{
     //#endregion draw
 
     setSurfaceAtIndex(row, col, color) {
+
+        //console.log('setSurfaceAtIndex');
+
         row = Math.floor(row);
         col = Math.floor(col);
     
