@@ -76,9 +76,6 @@ class GridDataLayer extends BaseLayer{
         ctx.globalCompositeOperation = this.blendMode;
         const cellWidth = this.cellWidth;
         const cellHeight = this.cellHeight;
-
-        console.log(this.cells);
-
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
                 const color = this.cells[row][col];                        
