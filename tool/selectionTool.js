@@ -392,30 +392,93 @@ class LassoSelectionTool extends BaseSelectionTool {
         return (0 < lambda && lambda < 1) && (0 < gamma && gamma < 1);
     }
 
+
+    //旧バージョン、これも動く
+    // fillLassoSelection(layerHolder, closedPath) {
+    //     const selectionManager = SelectionManager.getInstance();
+    //     const selection = selectionManager.getSelection(layerHolder);
+    //     selection.clear();
+
+    //     // まずストロークのセルを選択に追加
+    //     this.strokeCells.forEach(cellKey => selection.add(cellKey));
+
+    //     const minRow = Math.min(...closedPath.map(p => p.row));
+    //     const maxRow = Math.max(...closedPath.map(p => p.row));
+    //     const minCol = Math.min(...closedPath.map(p => p.col));
+    //     const maxCol = Math.max(...closedPath.map(p => p.col));
+
+    //     for (let row = minRow; row <= maxRow; row++) {
+    //         for (let col = minCol; col <= maxCol; col++) {
+    //             const cellKey = `${row},${col}`;
+    //             if (!this.strokeCells.has(cellKey) && this.isPointInPolygon({row, col}, closedPath)) {
+    //                 selection.add(cellKey);
+    //             }
+    //         }
+    //     }
+
+    //     selectionManager.drawSelectionOverlay(layerHolder);
+    // }
+
+
+    //改良バージョン
     fillLassoSelection(layerHolder, closedPath) {
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
         selection.clear();
-
-        // まずストロークのセルを選択に追加
+    
+        // ストロークのセルを選択に追加
         this.strokeCells.forEach(cellKey => selection.add(cellKey));
-
+    
         const minRow = Math.min(...closedPath.map(p => p.row));
         const maxRow = Math.max(...closedPath.map(p => p.row));
-        const minCol = Math.min(...closedPath.map(p => p.col));
-        const maxCol = Math.max(...closedPath.map(p => p.col));
-
+    
         for (let row = minRow; row <= maxRow; row++) {
-            for (let col = minCol; col <= maxCol; col++) {
-                const cellKey = `${row},${col}`;
-                if (!this.strokeCells.has(cellKey) && this.isPointInPolygon({row, col}, closedPath)) {
-                    selection.add(cellKey);
+            let intersections = [];
+            for (let i = 0, j = closedPath.length - 1; i < closedPath.length; j = i++) {
+                const yi = closedPath[i].row;
+                const yj = closedPath[j].row;
+    
+                // エッジが現在の行(row)を横切っているか、水平に存在するかチェック
+                if ((yi > row !== yj > row) || (yi === row && yj === row)) {
+                    const xi = closedPath[i].col;
+                    const xj = closedPath[j].col;
+    
+                    // 水平なエッジの場合、エッジ全体をスキップ
+                    if (yi === yj && xi === xj) continue;
+    
+                    // エッジが垂直の場合はスキップ
+                    if (yi === row && yj === row) {
+                        intersections.push(xi, xj); // 両方のxを追加
+                    } else {
+                        // 正確な交差位置の計算
+                        const intersectionX = xi + ((row - yi) / (yj - yi)) * (xj - xi);
+                        intersections.push(intersectionX);
+                    }
+                }
+            }
+    
+            // 交点をソート
+            intersections.sort((a, b) => a - b);
+    
+            // ペアの交点で範囲を選択
+            for (let i = 0; i < intersections.length; i += 2) {
+                if (i + 1 >= intersections.length) break; // 奇数の場合を無視
+                const start = Math.ceil(intersections[i]);
+                const end = Math.floor(intersections[i + 1]);
+    
+                for (let col = start; col <= end; col++) {
+                    const cellKey = `${row},${col}`;
+                    if (!this.strokeCells.has(cellKey)) {
+                        selection.add(cellKey);
+                    }
                 }
             }
         }
-
+    
         selectionManager.drawSelectionOverlay(layerHolder);
     }
+    
+    
 
     isPointInPolygon(point, polygon) {
         let inside = false;
