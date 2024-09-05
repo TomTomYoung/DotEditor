@@ -49,12 +49,13 @@ class BaseTool {
     }
 
 
-}
+}//BaseTool
 
 class BaseColorTool extends BaseTool{
-    constructor(name, color = new Color(0, 0, 0)) {
+    constructor(name, mainColor = new Color(0, 0, 0), subColor = new Color(255,255,255)) {
         super(name);
-        this.currentColor = color;
+        this.currentColor = mainColor;        
+        this.subColor = subColor;
 
         //functions[]への登録
         this.addFunction('putCurrentColor', this.putCurrentColor.bind(this), 'Set cell color to Curren Color');
@@ -71,6 +72,12 @@ class BaseColorTool extends BaseTool{
     getCurrentColor() {
         return this.currentColor;
     }    
+
+    switchColor(){
+        const temp = this.currentColor;
+        this.currentColor = this.subColor;
+        this.subColor = temp;
+    }
 
     putCurrentColor(e, layerHolder, cellCoordinate){
         if(!layerHolder.sourceType){return;}

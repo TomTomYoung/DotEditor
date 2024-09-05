@@ -45,6 +45,7 @@ class ToolManager {
             vectorPen: new VectorPenTool()
 
         };
+
         this.currentTool = this.tools.pen;
         this.currentTool.init();
         this.globalFunctions = {};
@@ -98,6 +99,7 @@ class ToolManager {
     }
     
     //#region get/set
+    
     setCurrentTool(toolName) {
         if (this.tools[toolName]) {
             this.currentTool.finalize();

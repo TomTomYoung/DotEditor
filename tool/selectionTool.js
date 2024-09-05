@@ -1,7 +1,7 @@
 //#region 選択ツール
 
 
-class BaseSelectionTool extends BaseTool{
+class BaseSelectionTool extends BaseColorTool{
     constructor(name){
         super(name);
 
@@ -47,34 +47,17 @@ class BaseSelectionTool extends BaseTool{
 
         const selectionManager = SelectionManager.getInstance();
         selectionManager.addCell(layerHolder, row, col);
-        
-        //const selection = selectionManager.getSelection(layerHolder);
-                
-        // if (this.selectionMode === 'individual') {
-        //     this.toggleCell(grid, row, col);
-        //     this.drawSelectionOverlay(grid);
-        // } else {
-        //     this.updateSelectionArea(grid);
-        // }
         selectionManager.drawSelectionOverlay(layerHolder);        
     }     
 
     endSelection(e, layerHolder, cellCoordinate) {
         this.isSelecting = false;
         const selectionManager = SelectionManager.getInstance();
-        //selectionManager.updateSelectionArea(layerHolder);
         selectionManager.drawSelectionOverlay(layerHolder);
     }
 
     updateRectangleSelection(e, layerHolder, cellCoordinate) {
-   
-        //console.log('updateRectangleSelection');
-        
-        // const row = cellCoordinate.row;
-        // const col = cellCoordinate.col;        
-        // this.endCell = { row, col };
         this.endCell = cellCoordinate;
-
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
         selection.clear();
@@ -109,9 +92,7 @@ class BaseSelectionTool extends BaseTool{
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
     }
-
-
-}
+}//BaseSelectionTool
 
 class PointSelectionTool extends BaseSelectionTool {
     constructor() {
@@ -128,17 +109,11 @@ class PointSelectionTool extends BaseSelectionTool {
     }
 }
 
-
 // 矩形選択ツール
-
 class RectangleSelectionTool extends BaseSelectionTool {
     constructor() {
         super('rectangleSelection');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
-
-        // this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');
-        // this.addFunction('updateSelection', this.updateSelection.bind(this), 'update selection');
-        // this.addFunction('endSelection', this.endSelection.bind(this), 'end selection');        
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];     
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -149,27 +124,13 @@ class RectangleSelectionTool extends BaseSelectionTool {
         this.setActionMethod('LeftDrag', 'updateRectangleSelection');
         this.setActionMethod('LeftUp', 'endSelection');
     }   
-
-    // startSelection(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    // }
-
-    // updateSelection(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
-    // }
-
-    // endSelection(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().endSelection(layerBoard);
-    // }
 }
 
 // 個別セル選択ツール
 class IndividualSelectionTool extends BaseSelectionTool {
     constructor() {
         super('individualSelection');
-        this.actionTypes = ['LeftDown'];
-
-        //this.addFunction('startSelection', this.startSelection.bind(this), 'start selection');      
+        this.actionTypes = ['LeftDown'];  
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -178,40 +139,147 @@ class IndividualSelectionTool extends BaseSelectionTool {
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'toggleSelection');
     }   
-
-    // startSelection(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().setSelectionMode('individual');
-    //     SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    // }
 }
 
 // 投げ縄選択ツール
+// class LassoSelectionTool extends BaseSelectionTool {
+//     constructor() {
+//         super('lassoSelection');
+//         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+//     }
+
+//     init(){
+//         //操作と関数の接続
+//         //コンストラクタでやるとnew ToolManagerでループする           
+//         this.setActionMethod('LeftDown', 'toggleSelection');
+//         this.setActionMethod('LeftDrag', 'toggleSelection');
+//     }       
+
+// }
+
+
+
 class LassoSelectionTool extends BaseSelectionTool {
     constructor() {
         super('lassoSelection');
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        this.lassoPoints = [];
+        this.closeMode = 'endToStart'; // 'endToStart' or 'lastIntersection'
+
+        this.addFunction('startLasso', this.startLasso.bind(this), 'start lasso selection');
+        this.addFunction('updateLasso', this.updateLasso.bind(this), 'update lasso selection');
+        this.addFunction('endLasso', this.endLasso.bind(this), 'end lasso selection');
     }
 
-    init(){
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする           
-        this.setActionMethod('LeftDown', 'toggleSelection');
-        this.setActionMethod('LeftDrag', 'toggleSelection');
-        //this.setActionMethod('LeftDown', 'toggleSelection');
-    }       
+    init() {
+        this.setActionMethod('LeftDown', 'startLasso');
+        this.setActionMethod('LeftDrag', 'updateLasso');
+        this.setActionMethod('LeftUp', 'endLasso');
+    }
 
-    // handleMouseDown(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    // }
+    startLasso(e, layerHolder, cellCoordinate) {
+        this.lassoPoints = [cellCoordinate];
+        this.isSelecting = true;
+    }
 
-    // handleMouseMove(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
-    // }
+    updateLasso(e, layerHolder, cellCoordinate) {
+        if (this.isSelecting) {
+            this.lassoPoints.push(cellCoordinate);
+            this.drawLassoPath(layerHolder);
+        }
+    }
 
-    // handleMouseUp(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().endSelection(layerBoard);
-    // }
+    endLasso(e, layerHolder, cellCoordinate) {
+        if (this.isSelecting) {
+            this.isSelecting = false;
+            let closedPath;
+            if (this.closeMode === 'endToStart') {
+                closedPath = this.closeLassoEndToStart();
+            } else {
+                closedPath = this.closeLassoLastIntersection();
+            }
+            this.fillLassoSelection(layerHolder, closedPath);
+            this.lassoPoints = [];
+        }
+    }
+
+    drawLassoPath(layerHolder) {
+        // レイヤーホルダーのサーフェスレイヤーにパスを描画
+        const surfaceLayer = layerHolder.surfaceLayer;
+        surfaceLayer.clearRect();
+        surfaceLayer.ctx.beginPath();
+        surfaceLayer.ctx.moveTo(this.lassoPoints[0].col * layerHolder.cellWidth, this.lassoPoints[0].row * layerHolder.cellHeight);
+        for (let i = 1; i < this.lassoPoints.length; i++) {
+            surfaceLayer.ctx.lineTo(this.lassoPoints[i].col * layerHolder.cellWidth, this.lassoPoints[i].row * layerHolder.cellHeight);
+        }
+        surfaceLayer.ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+        surfaceLayer.ctx.stroke();
+        layerHolder.draw();
+    }
+
+    closeLassoEndToStart() {
+        return [...this.lassoPoints, this.lassoPoints[0]];
+    }
+
+    closeLassoLastIntersection() {
+        const path = [...this.lassoPoints];
+        for (let i = path.length - 2; i >= 0; i--) {
+            if (this.lineIntersectsPath(path[path.length - 1], path[i], path.slice(0, i))) {
+                return path.slice(0, i + 1);
+            }
+        }
+        return this.closeLassoEndToStart();
+    }
+
+    lineIntersectsPath(p1, p2, path) {
+        for (let i = 0; i < path.length - 1; i++) {
+            if (this.linesIntersect(p1, p2, path[i], path[i + 1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    linesIntersect(p1, p2, p3, p4) {
+        const det = (p2.col - p1.col) * (p4.row - p3.row) - (p4.col - p3.col) * (p2.row - p1.row);
+        if (det === 0) return false;
+        const lambda = ((p4.row - p3.row) * (p4.col - p1.col) + (p3.col - p4.col) * (p4.row - p1.row)) / det;
+        const gamma = ((p1.row - p2.row) * (p4.col - p1.col) + (p2.col - p1.col) * (p4.row - p1.row)) / det;
+        return (0 < lambda && lambda < 1) && (0 < gamma && gamma < 1);
+    }
+
+    fillLassoSelection(layerHolder, closedPath) {
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        selection.clear();
+
+        // ポリゴン塗りつぶしアルゴリズム（スキャンライン法）を使用
+        const minRow = Math.min(...closedPath.map(p => p.row));
+        const maxRow = Math.max(...closedPath.map(p => p.row));
+
+        for (let row = minRow; row <= maxRow; row++) {
+            let intersections = [];
+            for (let i = 0, j = closedPath.length - 1; i < closedPath.length; j = i++) {
+                const p1 = closedPath[i], p2 = closedPath[j];
+                if ((p1.row > row !== p2.row > row) && (row - p1.row) * (p2.col - p1.col) / (p2.row - p1.row) + p1.col >= 0) {
+                    intersections.push((row - p1.row) * (p2.col - p1.col) / (p2.row - p1.row) + p1.col);
+                }
+            }
+            intersections.sort((a, b) => a - b);
+
+            for (let i = 0; i < intersections.length; i += 2) {
+                const start = Math.ceil(intersections[i]);
+                const end = Math.floor(intersections[i + 1]);
+                for (let col = start; col <= end; col++) {
+                    selection.add(`${row},${col}`);
+                }
+            }
+        }
+
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
 }
+
 
 // 塗りつぶし選択ツール
 class FillSelectionTool extends BaseSelectionTool {
