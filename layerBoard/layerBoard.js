@@ -54,7 +54,6 @@ class GridLayerBoard extends CanvasLayerBoard{
         this.surfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 
-
     destroy() {
         // イベントリスナーの削除
         this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
@@ -116,9 +115,6 @@ class GridLayerBoard extends CanvasLayerBoard{
     }
 
     //#region get/set
-
-    // get width() { return this.canvas.width; }
-    // get height() { return this.canvas.height; }
 
     get lowerEdge() {
         const cw = this.width / this.colCount;
@@ -332,23 +328,13 @@ class GridLayerBoard extends CanvasLayerBoard{
         this.viewManager.applyTransform(this, this.ctx);
 
         this.drawLayers();
-
+        // Surface layer drawing
+        this.surfaceLayer.draw(this.ctx, this);
+        // Grid
         if (this.onGridLine) {
             this.drawGridLines();
         }
-        
 
-        // Surface layer drawing
-        //this.surfaceLayer.draw(this.ctx, this);
-
-        // for (let row = 0; row < this.rowCount; row++) {
-        //     for (let col = 0; col < this.colCount; col++) {
-        //         const color = this.surfaceLayer.cells[row][col];
-        //         if (color.a > 0) {
-        //             this.drawCell(row, col, color);
-        //         }
-        //     }
-        // }
 
         this.viewManager.restoreTransform(this.ctx);
     }
