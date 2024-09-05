@@ -30,9 +30,9 @@ class SelectionManager {
         return this.selections.get(grid.id);
     }
 
-    setSelectionMode(mode) {
-        this.selectionMode = mode;
-    }
+    // setSelectionMode(mode) {
+    //     this.selectionMode = mode;
+    // }
 
     isSelected(grid, row, col) {
         return this.selections.has(`${row},${col}`);
@@ -83,23 +83,23 @@ class SelectionManager {
     //     this.updateSelectionArea(grid);
     // }
 
-    updateSelectionArea(grid) {
-        const selection = this.getSelection(grid);
-        switch (this.selectionMode) {
-            case 'rectangle':
-                this.updateRectangleSelection(grid);
-                break;
-            case 'individual':
-                break;
-            case 'lasso':
-                this.toggleCell(grid, this.endCell.row, this.endCell.col);
-                break;
-            case 'fill':
-                this.updateFillSelection(grid, this.startCell.row, this.startCell.col);
-                break;
-        }
-        this.drawSelectionOverlay(grid);
-    }
+    // updateSelectionArea(grid) {
+    //     const selection = this.getSelection(grid);
+    //     switch (this.selectionMode) {
+    //         case 'rectangle':
+    //             this.updateRectangleSelection(grid);
+    //             break;
+    //         case 'individual':
+    //             break;
+    //         case 'lasso':
+    //             this.toggleCell(grid, this.endCell.row, this.endCell.col);
+    //             break;
+    //         case 'fill':
+    //             this.updateFillSelection(grid, this.startCell.row, this.startCell.col);
+    //             break;
+    //     }
+    //     this.drawSelectionOverlay(grid);
+    // }
 
     // updateRectangleSelection(grid) {
     //     const selection = this.getSelection(grid);

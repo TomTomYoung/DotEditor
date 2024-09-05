@@ -189,19 +189,28 @@ class IndividualSelectionTool extends BaseSelectionTool {
 class LassoSelectionTool extends BaseSelectionTool {
     constructor() {
         super('lassoSelection');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
     }
 
-    handleMouseDown(e, layerBoard, cell) {
-        SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
-    }
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする           
+        this.setActionMethod('LeftDown', 'toggleSelection');
+        this.setActionMethod('LeftDrag', 'toggleSelection');
+        //this.setActionMethod('LeftDown', 'toggleSelection');
+    }       
 
-    handleMouseMove(e, layerBoard, cell) {
-        SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
-    }
+    // handleMouseDown(e, layerBoard, cell) {
+    //     SelectionManager.getInstance().startSelection(layerBoard, cell.row, cell.col);
+    // }
 
-    handleMouseUp(e, layerBoard, cell) {
-        SelectionManager.getInstance().endSelection(layerBoard);
-    }
+    // handleMouseMove(e, layerBoard, cell) {
+    //     SelectionManager.getInstance().updateSelection(layerBoard, cell.row, cell.col);
+    // }
+
+    // handleMouseUp(e, layerBoard, cell) {
+    //     SelectionManager.getInstance().endSelection(layerBoard);
+    // }
 }
 
 // 塗りつぶし選択ツール
