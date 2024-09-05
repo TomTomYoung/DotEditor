@@ -1,5 +1,53 @@
 //#region 選択ツール
 
+
+class BaseSelectionTool extends BaseTool{
+    constructor(name){
+        super(name);
+        //functions[]への登録
+        this.addFunction('addCell', this.addCell.bind(this), 'add cell to selection area');
+        this.addFunction('subCell', this.subCell.bind(this), 'sub cell from selection area');
+        this.addFunction('toggleCell', this.toggleCell.bind(this), 'toggle cell against selection area');        
+    }
+
+    addCell(e, layerHolder, cellCoordinate){    
+        const selectionManager = SelectionManager.getInstance();
+        selectionManager.addCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
+        selectionManager.drawSelectionOverlay(layerHolder);        
+    }
+
+    subCell(e, layerHolder, cellCoordinate){     
+        const selectionManager = SelectionManager.getInstance();
+        selectionManager.subCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    toggleCell(e, layerHolder, cellCoordinate){  
+        const selectionManager = SelectionManager.getInstance();
+        selectionManager.toggleCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+     
+
+}
+
+class PointSelectionTool extends BaseSelectionTool {
+    constructor() {
+        super('pointSelection');        
+        this.actionTypes = ['LeftClick', 'RightClick'];                  
+    }
+
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftClick', 'addCell');
+        this.setActionMethod('RightClick', 'subCell');
+    }
+}
+
+
 // 矩形選択ツール
 
 class RectangleSelectionTool extends BaseTool {

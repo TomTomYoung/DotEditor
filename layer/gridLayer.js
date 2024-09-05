@@ -77,10 +77,12 @@ class GridDataLayer extends BaseLayer{
         const cellWidth = this.cellWidth;
         const cellHeight = this.cellHeight;
 
+        console.log(this.cells);
+
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
                 const color = this.cells[row][col];                        
-                if (color.a > 0) {
+                if (color && color.a > 0) {
                     // ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
                     // ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
                     this.drawCell(ctx, row, col, color);

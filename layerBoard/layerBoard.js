@@ -189,6 +189,10 @@ class GridLayerBoard extends CanvasLayerBoard{
         this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
     }
 
+    getSurfaceLayer(){
+        return this.surfaceLayer;
+    }
+
     moveLayerUp(layerId) {
         this.layerManager.moveLayerUp(this, layerId);
         this.draw();
@@ -353,16 +357,16 @@ class GridLayerBoard extends CanvasLayerBoard{
         return true;
     }    
 
-    drawSelectionOverlay() {
-        this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
+    // drawSelectionOverlay() {
+    //     this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
 
-        this.selectionManager.getSelection(this).selection.forEach(cellKey => {
-            const [row, col] = cellKey.split(',').map(Number);
-            this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
-        });
+    //     this.selectionManager.getSelection(this).selection.forEach(cellKey => {
+    //         const [row, col] = cellKey.split(',').map(Number);
+    //         this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+    //     });
 
-        this.draw();
-    }       
+    //     this.draw();
+    // }       
 
     //Surface系はdrawしない
     clearSurface(){
@@ -461,7 +465,7 @@ class GridLayerBoard extends CanvasLayerBoard{
         gridSelector.innerHTML = '';
         
         // LayerBoardridManager = LayerBoardManager.getInstance();
-        const gridIds = layerBoardManager.getAllLayerBoardIds();
+        const gridIds = boardManager.getAllLayerBoardIds();
 
         // グリッドの選択肢を生成
         gridIds.forEach(id => {
@@ -472,7 +476,7 @@ class GridLayerBoard extends CanvasLayerBoard{
         });
 
         // 現在のグリッドを選択状態にする
-        const currentGridId = layerBoardManager.getCurrentLayerBoard().id;
+        const currentGridId = boardManager.getCurrentLayerBoard().id;
         gridSelector.value = currentGridId;
     }    
 
@@ -482,8 +486,6 @@ class GridLayerBoard extends CanvasLayerBoard{
         container.appendChild(this.canvas);
     }
 }//Grid
-
-
 
 class AnimationLayerBoard extends CanvasLayerBoard {
     constructor(frameCount, canvasWidth, canvasHeight, id) {

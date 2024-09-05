@@ -1,19 +1,19 @@
-class LayerBoardManager {
+class BoardManager {
     constructor() {
-        if (LayerBoardManager.instance) {
-            return LayerBoardManager.instance;
+        if (BoardManager.instance) {
+            return BoardManager.instance;
         }
-        LayerBoardManager.instance = this;
+        BoardManager.instance = this;
         this.layerBoards = new Map();
         this.windows = new Map(); // グリッドIDとウィンドウのマッピングを保持
         this.currentLayerBoardId = null;
     }
 
     static getInstance() {
-        if (!LayerBoardManager.instance) {
-            LayerBoardManager.instance = new LayerBoardManager();
+        if (!BoardManager.instance) {
+            BoardManager.instance = new BoardManager();
         }
-        return LayerBoardManager.instance;
+        return BoardManager.instance;
     }
 
     get layerBoardFactory(){
@@ -23,7 +23,7 @@ class LayerBoardManager {
     createLayerBoard(boardType, ...args) {
         const layerBoard = this.newBoard(boardType, ...args);
         if(!layerBoard){
-            throw new Error("layerBoardManager.createLayerBoard: layerBoard lost");
+            throw new Error("boardManager.createLayerBoard: layerBoard lost");
         }
 
         this.layerBoards.set(layerBoard.id, layerBoard);
@@ -57,13 +57,13 @@ class LayerBoardManager {
     createLayerBoardWithWindow(boardType, title, x, y, ...args) {
         const newLayerBoard = this.createLayerBoard(boardType, ...args);
         if(!newLayerBoard){
-            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard lost");
+            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard lost");
         }
         if(!newLayerBoard.canvasContainer){
-            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard.canvasContainer lost");
+            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard.canvasContainer lost");
         }        
         if(!newLayerBoard.canvas){
-            throw new Error("layerBoardManager.createLayerBoardWithWindow: layerBoard.canvas lost");
+            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard.canvas lost");
         }
           
         InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, boardType);        
@@ -186,7 +186,7 @@ class LayerBoardManager {
             }
         }
 
-        console.log(`LayerBoard and Window ${id} have been destroyed and removed from LayerBoardManager.`);
+        console.log(`LayerBoard and Window ${id} have been destroyed and removed from BoardManager.`);
         return true;
     }
 

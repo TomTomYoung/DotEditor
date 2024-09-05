@@ -63,7 +63,7 @@ function initHandler(){
         if (this.value.includes('layer')) {
             document.getElementById('gridSelectorContainer').style.display = 'block';
 
-            LayerBoardManager.updateGridSelector();
+            BoardManager.updateGridSelector();
         } else {
             document.getElementById('gridSelectorContainer').style.display = 'none';
         }
@@ -109,9 +109,9 @@ function initHandler(){
         const targetOption = document.getElementById('inputTargetSelect').value;
 
         // グリッドセレクターから選択されたグリッドを取得
-        const layerBoardManager = LayerBoardManager.getInstance();
+        const boardManager = BoardManager.getInstance();
         const selectedGridId = document.getElementById('gridSelector').value;
-        const selectedGrid = layerBoardManager.getLayerBoard(selectedGridId);
+        const selectedGrid = boardManager.getLayerBoard(selectedGridId);
 
         let colors;
         try {
@@ -282,14 +282,14 @@ function initHandler(){
     //#region View Controls
 
     document.getElementById('rotateClockwise').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
         viewManager.rotate(grid, angle);
         viewManager.updateViewportInfo();
     });
     
     document.getElementById('rotateCounterClockwise').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         const angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
         viewManager.rotate(grid, -angle);
         viewManager.updateViewportInfo();
@@ -303,13 +303,13 @@ function initHandler(){
         ToolFunctions.zoomFactor = zoomFactor;
     });
     document.getElementById('zoomIn').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);        
         viewManager.zoom(grid, zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
     });
     document.getElementById('zoomOut').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         const zoomFactor = parseFloat(document.getElementById('zoomFactor').value);
         viewManager.zoom(grid, 1 / zoomFactor, grid.width / 2, grid.height / 2);
         viewManager.updateViewportInfo();
@@ -325,32 +325,32 @@ function initHandler(){
     //const panDistance = () => parseInt(document.getElementById('panDistance').value);
 
     document.getElementById('panLeft').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         viewManager.pan(grid, -ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panRight').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         viewManager.pan(grid, ToolFunctions.panDistance, 0);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panUp').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         viewManager.pan(grid, 0, -ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
 
     document.getElementById('panDown').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         viewManager.pan(grid, 0, ToolFunctions.panDistance);
         viewManager.updateViewportInfo();
     });
     //#endregion pan
 
     document.getElementById('resetView').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         viewManager.reset(grid);
         viewManager.updateViewportInfo();
     });
@@ -971,7 +971,7 @@ function initHandler(){
     });
 
     document.getElementById('rotateBtn').addEventListener('click', () => {
-        const grid = layerBoardManager.getCurrentLayerBoard();
+        const grid = boardManager.getCurrentLayerBoard();
         const originX = parseInt(document.getElementById('rotateOriginX').value);
         const originY = parseInt(document.getElementById('rotateOriginY').value);
         const angle = parseFloat(document.getElementById('rotateAngle').value) * Math.PI / 180;
@@ -1025,8 +1025,9 @@ function initHandler(){
     });
 
     document.getElementById('clearSelectionBtn').addEventListener('click', () => {
-        grid.selectionManager.clearSelection();
-        grid.draw();        
+        const currentBoard = BoardManager.getCurrentLayerBoard();
+        currentBoard.selectionManager.clearSelection(currentBoard);
+        currentBoard.draw();        
     });    
 
 }//initHandler

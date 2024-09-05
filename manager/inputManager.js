@@ -37,7 +37,7 @@ class InputManager {
     
         switch (type) {
             case 'grid':
-                const grid = LayerBoardManager.getInstance().getCurrentLayerBoard();                
+                const grid = BoardManager.getInstance().getCurrentLayerBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
             case 'palette':                    
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
@@ -64,23 +64,23 @@ class InputManager {
     
         switch (target.type) {
             case 'grid':                
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             case 'palette':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();            
+                return BoardManager.getInstance().getCurrentLayerBoard();            
             case 'raster':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             case 'vector2d':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             case 'animation':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             case '3d':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             case 'text':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             
 
             case 'selection':
-                return LayerBoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentLayerBoard();
             default:
                 console.warn(`target.type : ${target.type} lost in InputManager.`);
                 //return target.element;

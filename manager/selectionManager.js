@@ -34,29 +34,8 @@ class SelectionManager {
         this.selectionMode = mode;
     }
 
-    isSelected(gridLayer, row, col) {
-        return this.selection.has(`${row},${col}`);
-    }
-
-    addToSelection(gridLayer, row, col) {
-        if (gridLayer.isValidIndex(row, col)) {
-            this.selection.add(`${row},${col}`);
-        }
-    }
-
-    removeFromSelection(gridLayer, row, col) {
-        this.selection.delete(`${row},${col}`);
-    }
-
-    clearSelection(gridLayer) {
-        this.selection.clear();
-    }
-
-    getSelectedCells(gridLayer) {
-        return Array.from(this.selection).map(coord => {
-            const [row, col] = coord.split(',').map(Number);
-            return { row, col, color: gridLayer.getColorAtIndex(row, col) };
-        });
+    isSelected(grid, row, col) {
+        return this.selections.has(`${row},${col}`);
     }
 
     getSelectedPixels(rasterLayer) {
@@ -86,7 +65,7 @@ class SelectionManager {
         this.endCell = { row, col };
         if (this.selectionMode === 'individual') {
             this.toggleCell(grid, row, col);
-            grid.drawSelectionOverlay();
+            this.drawSelectionOverlay(grid);
         } else {
             this.updateSelectionArea(grid);
         }
@@ -119,7 +98,7 @@ class SelectionManager {
                 this.updateFillSelection(grid, this.startCell.row, this.startCell.col);
                 break;
         }
-        grid.drawSelectionOverlay();
+        this.drawSelectionOverlay(grid);
     }
 
     updateRectangleSelection(grid) {
@@ -136,17 +115,17 @@ class SelectionManager {
         }
     }
 
-    updateFillSelection(gridLayer, row, col) {
-        const selection = this.getSelection(gridLayer);
+    updateFillSelection(grid, row, col) {
+        const selection = this.getSelection(grid);
         selection.clear();
-        const targetColor = gridLayer.getColorAtIndex(row, col);
+        const targetColor = grid.getColorAtIndex(row, col);
         const stack = [[row, col]];
 
         while (stack.length > 0) {
             const [r, c] = stack.pop();
-            if (r < 0 || r >= gridLayer.rowCount || c < 0 || c >= gridLayer.colCount) continue;
+            if (r < 0 || r >= grid.rowCount || c < 0 || c >= grid.colCount) continue;
             if (selection.has(`${r},${c}`)) continue;
-            if (!gridLayer.colorEquals(gridLayer.getColorAtIndex(r, c), targetColor)) continue;
+            if (!grid.colorEquals(grid.getColorAtIndex(r, c), targetColor)) continue;
 
             selection.add(`${r},${c}`);
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
@@ -182,10 +161,26 @@ class SelectionManager {
         return selection.has(`${row},${col}`);
     }
 
-    clearSelection(grid) {
-        const selection = this.getSelection(grid);
+    clearSelection(selectTarget) {
+        const selection = this.getSelection(selectTarget);
         selection.clear();
-        grid.drawSelectionOverlay();
+        this.drawSelectionOverlay(selectTarget);
     }
+
+    drawSelectionOverlay(layerHolder) {
+        if(!layerHolder.sourceType){return;}
+        if(!layerHolder.sourceType==='layer'){return;}
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+
+        surfaceLayer.cells = Array(layerHolder.rowCount).fill().map(() => Array(layerHolder.colCount).fill(new Color(255, 255, 255, 0)));
+        
+        this.getSelection(layerHolder).forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+        });
+
+        layerHolder.draw();
+    }    
+
 }
 

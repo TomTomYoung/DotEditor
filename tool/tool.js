@@ -133,31 +133,7 @@ class BaseColorTool extends BaseTool{
     }
 }//BaseColorTool
 
-class BaseSelectionTool extends BaseTool{
-    constructor(name){
-        super(name);
-        //functions[]への登録
-        this.addFunction('addCell', this.addCell.bind(this), 'add cell to selection area');
-        this.addFunction('subCell', this.subCell.bind(this), 'sub cell from selection area');
-        this.addFunction('toggleCell', this.toggleCell.bind(this), 'toggle cell against selection area');        
-    }
 
-    addCell(e, layerHolder, cellCoordinate){    
-        SelectionManager.getInstance().addCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
-        layerHolder.drawSelectionOverlay();        
-    }
-
-    subCell(e, layerHolder, cellCoordinate){     
-        SelectionManager.getInstance().subCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
-        layerHolder.drawSelectionOverlay();
-    }
-
-    toggleCell(e, layerHolder, cellCoordinate){     
-        SelectionManager.getInstance().toggleCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
-        layerHolder.drawSelectionOverlay();
-    }
-
-}
 
 //#region Color
 
@@ -177,20 +153,7 @@ class PointTool extends BaseColorTool {
     }
 }
 
-class PointSelectionTool extends BaseSelectionTool {
-    constructor() {
-        super('pointSelection');        
-        this.actionTypes = ['LeftClick', 'RightClick'];                  
-    }
 
-    //Tool交換時setCurrentTool時に動く
-    init(){
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftClick', 'addCell');
-        this.setActionMethod('RightClick', 'subCell');
-    }
-}
 
 // ペンツール
 class PenTool extends BaseColorTool {

@@ -3,8 +3,8 @@
 
 
 function handleTargetChange(e) {
-    const layerBoardManager = LayerBoardManager.getInstance();
-    LayerBoardManager.updateDOM(layerBoardManager.getCurrentLayerBoard());
+    const boardManager = BoardManager.getInstance();
+    BoardManager.updateDOM(boardManager.getCurrentLayerBoard());
     updateCommonControlsUI();
 }
 
@@ -20,15 +20,15 @@ function handleNewGrid() {
         return;
     }
 
-    const layerBoardManager = LayerBoardManager.getInstance();
-    const {grid: newGrid, window: newWindow} = layerBoardManager.layerBoardFactory.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
+    const boardManager = BoardManager.getInstance();
+    const {grid: newGrid, window: newWindow} = boardManager.layerBoardFactory.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
     newGrid.draw();
-    LayerBoardManager.updateDOM(newGrid);
+    BoardManager.updateDOM(newGrid);
 }
 
 function handleDeleteGrid() {
-    const layerBoardManager = LayerBoardManager.getInstance();
-    const currentLayerBoard = layerBoardManager.getCurrentLayerBoard();
+    const boardManager = BoardManager.getInstance();
+    const currentLayerBoard = boardManager.getCurrentLayerBoard();
     
     if (!currentLayerBoard) {
         console.warn('No current grid to delete.');
@@ -39,13 +39,13 @@ function handleDeleteGrid() {
 
     if (confirm('Are you sure you want to delete this grid?')) {
         // グリッドとそのウィンドウを破棄
-        layerBoardManager.destroyLayerBoardAndWindow(currentLayerBoardId);
+        boardManager.destroyLayerBoardAndWindow(currentLayerBoardId);
 
-        const remainingLayerBoardIds = layerBoardManager.getAllLayerBoardIds();
+        const remainingLayerBoardIds = boardManager.getAllLayerBoardIds();
         if (remainingLayerBoardIds.length > 0) {
             // 残りのグリッドの中から新しい現在のグリッドを設定
             const newCurrentLayerBoardId = remainingLayerBoardIds[0];
-            layerBoardManager.setCurrentLayerBoard(newCurrentLayerBoardId);            
+            boardManager.setCurrentLayerBoard(newCurrentLayerBoardId);            
         } else {
             // グリッドが残っていない場合、UIをクリア
             //clearGridUI();
@@ -53,7 +53,7 @@ function handleDeleteGrid() {
 
         // グリッド一覧の更新など、必要に応じて追加の UI 更新を行う
         //updateGridList();
-        LayerBoardManager.updateDOM(layerBoardManager.getCurrentLayerBoard());
+        BoardManager.updateDOM(boardManager.getCurrentLayerBoard());
     }
 }
 
@@ -62,7 +62,7 @@ function handleUpdateGridCountSize() {
     const newCols = parseInt(document.getElementById('colInput').value);
 
     if (newRows > 0 && newCols > 0) {
-        const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+        const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
         currentLayerBoard.resize(currentLayerBoard.width, currentLayerBoard.height, newRows, newCols);
     } else {
         alert("Invalid grid size. Please enter positive numbers.");
@@ -70,7 +70,7 @@ function handleUpdateGridCountSize() {
 }
 
 function handleUpdateGridSize() {
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
 
     let newWidth = parseInt(document.getElementById('gridWidth').value);
     let newHeight = parseInt(document.getElementById('gridHeight').value);
@@ -97,7 +97,7 @@ function handleUpdateGridSize() {
 }
 
 function handleUpdateCellSize() {
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
 
     let cellWidth = parseFloat(document.getElementById('cellWidth').value);
     let cellHeight = parseFloat(document.getElementById('cellHeight').value);
@@ -120,7 +120,7 @@ function handleUpdateCellSize() {
 }
 
 function toggleGridLines() {
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
     const showGridLines = document.getElementById('showGridLines').checked;
 
     currentLayerBoard.onGridLine = showGridLines;
@@ -128,7 +128,7 @@ function toggleGridLines() {
 }
 
 function updateGridLineOpacity() {
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
     const opacity = parseFloat(document.getElementById('gridLineOpacity').value);
 
     currentLayerBoard.lineColor = `rgba(0, 0, 0, ${opacity})`;
@@ -142,7 +142,7 @@ function handleAddRowCol() {
     const addLeft = document.getElementById('addLeft').checked;
     const addRight = document.getElementById('addRight').checked;
 
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
 
     let newRowCount = currentLayerBoard.rowCount;
     let newColCount = currentLayerBoard.colCount;
@@ -180,7 +180,7 @@ function handleAnchorResizeGrid() {
     const newRowCount = parseInt(document.getElementById('rowInput').value);
     const newColCount = parseInt(document.getElementById('colInput').value);
 
-    const currentLayerBoard = LayerBoardManager.getInstance().getCurrentLayerBoard();
+    const currentLayerBoard = BoardManager.getInstance().getCurrentLayerBoard();
 
     if (newRowCount <= 0 || newColCount <= 0) {
         alert("無効なグリッドサイズです。正の数を入力してください。");
