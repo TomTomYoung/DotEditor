@@ -92,6 +92,200 @@ class BaseSelectionTool extends BaseColorTool{
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
     }
+
+    //塗る
+    fillSelection(e, layerHolder, cellCoordinate) {
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        
+        selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            layerHolder.setColorAtIndex(row, col, this.currentColor);
+        });
+
+        layerHolder.draw();
+    }
+
+    erodeSelection(e, layerHolder, cellCoordinate) {
+        const erosionLevel = 1;
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set();
+
+        selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            let keepCell = true;
+
+            for (let i = -erosionLevel; i <= erosionLevel; i++) {
+                for (let j = -erosionLevel; j <= erosionLevel; j++) {
+                    if (i === 0 && j === 0) continue;
+                    const neighborKey = `${row + i},${col + j}`;
+                    if (!selection.has(neighborKey)) {
+                        keepCell = false;
+                        break;
+                    }
+                }
+                if (!keepCell) break;
+            }
+
+            if (keepCell) {
+                newSelection.add(cellKey);
+            }
+        });
+
+        selectionManager.setSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    dilateSelection(e, layerHolder, cellCoordinate) {
+        const dilationLevel = 1
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set(selection);
+
+        selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+
+            for (let i = -dilationLevel; i <= dilationLevel; i++) {
+                for (let j = -dilationLevel; j <= dilationLevel; j++) {
+                    const newRow = row + i;
+                    const newCol = col + j;
+                    if (newRow >= 0 && newRow < layerHolder.rowCount &&
+                        newCol >= 0 && newCol < layerHolder.colCount) {
+                        newSelection.add(`${newRow},${newCol}`);
+                    }
+                }
+            }
+        });
+
+        selectionManager.setSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }    
+
+    //反転
+    invertSelection(e, layerHolder) {
+        const selectionManager = SelectionManager.getInstance();
+        const currentSelection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set();
+
+        for (let row = 0; row < layerHolder.rowCount; row++) {
+            for (let col = 0; col < layerHolder.colCount; col++) {
+                const cellKey = `${row},${col}`;
+                if (!currentSelection.has(cellKey)) {
+                    newSelection.add(cellKey);
+                }
+            }
+        }
+
+        selectionManager.setSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    //境界
+    borderSelection(e, layerHolder) {
+        const selectionManager = SelectionManager.getInstance();
+        const currentSelection = selectionManager.getSelection(layerHolder);
+        const borderSelection = new Set();
+
+        currentSelection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            const neighbors = [
+                `${row-1},${col}`, `${row+1},${col}`,
+                `${row},${col-1}`, `${row},${col+1}`
+            ];
+
+            if (neighbors.some(neighborKey => !currentSelection.has(neighborKey))) {
+                borderSelection.add(cellKey);
+            }
+        });
+
+        selectionManager.setSelection(layerHolder, borderSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    //色類似拡大
+    growSelection(e, layerHolder, threshold = 30) {
+        const selectionManager = SelectionManager.getInstance();
+        const currentSelection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set(currentSelection);
+        const queue = Array.from(currentSelection);
+
+        while (queue.length > 0) {
+            const cellKey = queue.shift();
+            const [row, col] = cellKey.split(',').map(Number);
+            const baseColor = layerHolder.getColorAtIndex(row, col);
+
+            const neighbors = [
+                [row-1, col], [row+1, col],
+                [row, col-1], [row, col+1]
+            ];
+
+            for (const [newRow, newCol] of neighbors) {
+                if (newRow >= 0 && newRow < layerHolder.rowCount &&
+                    newCol >= 0 && newCol < layerHolder.colCount) {
+                    const newKey = `${newRow},${newCol}`;
+                    if (!newSelection.has(newKey)) {
+                        const newColor = layerHolder.getColorAtIndex(newRow, newCol);
+                        if (this.colorDistance(baseColor, newColor) <= threshold) {
+                            newSelection.add(newKey);
+                            queue.push(newKey);
+                        }
+                    }
+                }
+            }
+        }
+
+        selectionManager.setSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    //色類似縮小
+    shrinkSelection(e, layerHolder, threshold = 30) {
+        const selectionManager = SelectionManager.getInstance();
+        const currentSelection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set();
+
+        currentSelection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            const baseColor = layerHolder.getColorAtIndex(row, col);
+            let keepCell = true;
+
+            const neighbors = [
+                [row-1, col], [row+1, col],
+                [row, col-1], [row, col+1]
+            ];
+
+            for (const [newRow, newCol] of neighbors) {
+                if (newRow >= 0 && newRow < layerHolder.rowCount &&
+                    newCol >= 0 && newCol < layerHolder.colCount) {
+                    const newKey = `${newRow},${newCol}`;
+                    if (!currentSelection.has(newKey)) {
+                        const newColor = layerHolder.getColorAtIndex(newRow, newCol);
+                        if (this.colorDistance(baseColor, newColor) > threshold) {
+                            keepCell = false;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (keepCell) {
+                newSelection.add(cellKey);
+            }
+        });
+
+        selectionManager.setSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }
+
+    colorDistance(color1, color2) {
+        return Math.sqrt(
+            Math.pow(color1.r - color2.r, 2) +
+            Math.pow(color1.g - color2.g, 2) +
+            Math.pow(color1.b - color2.b, 2)
+        );
+    }
+
 }//BaseSelectionTool
 
 class PointSelectionTool extends BaseSelectionTool {
@@ -494,7 +688,6 @@ class LassoSelectionTool extends BaseSelectionTool {
     }
 }
 
-
 // 塗りつぶし選択ツール
 class FillSelectionTool extends BaseSelectionTool {
     constructor() {
@@ -506,11 +699,6 @@ class FillSelectionTool extends BaseSelectionTool {
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'updateFillSelection');
     }       
-
-    // handleMouseDown(e, layerBoard, cell) {
-    //     SelectionManager.getInstance().startSelection(layerBoard,cell.row, cell.col);
-    //     SelectionManager.getInstance().endSelection(layerBoard);
-    // }
 }
 
 //#endregion 選択ツール
