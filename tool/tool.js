@@ -223,7 +223,7 @@ class PenTool extends BaseColorTool {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                     this.drawGridLine(currentLayer, this.lastCell, cell);
                     this.lastCell = cell;    
-                    layerHolder.draw();            
+                    layerHolder.draw();          
                 }
             }
         }
@@ -241,7 +241,7 @@ class PenTool extends BaseColorTool {
 
     //ブレセンハム使う時点でグリッド確定
     //ラスターならctx.drawLine()
-    drawGridLine(currentLayer, startCell, endCell) {
+    drawGridLine(currentLayer, startCell, endCell) {        
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;

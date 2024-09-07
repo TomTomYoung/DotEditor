@@ -26,7 +26,29 @@ class CanvasContext extends Context {
         this.context = this.canvas.getContext("2d");
         this.container = this.createContainer();
         this.container.appendChild(this.canvas);
+
+        this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));          
+        //debug
+        // this.canvas.addEventListener('mousedown', (e) => this.logMouseEvent('mousedown', e));
+        // this.canvas.addEventListener('mouseup', (e) => this.logMouseEvent('mouseup', e));
+        // this.canvas.addEventListener('mousemove', (e) => this.logMouseEvent('mousemove', e));           
     }
+
+    //裏でスポイトが動くと色が白になります。
+    handleContextMenu(e) {
+        e.preventDefault();
+        return false;
+    }        
+
+    logMouseEvent(eventType, e) {
+        console.log(eventType, {
+            which: e.which,
+            button: e.button,
+            buttons: e.buttons,
+            type: e.type,
+            target: e.target
+        });
+    }    
 }
 
 class WebGLContext extends Context {
@@ -132,6 +154,8 @@ class Board {
         this.renderSource = renderSource;
 
         this._toolManager = new ToolManager();
+
+        
     }    
 
     get toolManager(){
@@ -168,6 +192,7 @@ class Board {
     }
 
 
+
 }
 
 class CanvasLayerBoard extends Board {
@@ -179,7 +204,14 @@ class CanvasLayerBoard extends Board {
 
         this.contextType = 'canvas';
         this.sourceType = 'layer';
+
+        // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));        
     }
+
+    // handleContextMenu(e) {
+    //     e.preventDefault();
+    //     return false;
+    // }        
 
     get layerManager(){
         return this.renderSource.manager;

@@ -291,14 +291,44 @@ class InputManager {
         }
     }
 
+    // handleGlobalKeyDown(e) {
+    //     //(値, key)=({ inputState }, targetId)
+    //     this.targetDomElementsMap.forEach(({ inputState }, targetId) => {
+    //         inputState.keys.add(e.code);
+    //         this.updateModifiers(e, inputState);
+    //         this.dispatchKeyAction('KeyDown', e, targetId);
+    //     });
+    // }
+
     handleGlobalKeyDown(e) {
-        //(値, key)=({ inputState }, targetId)
+        // 特定のキーの組み合わせを検出し、デフォルトの動作を防ぐ
+        if (this.shouldPreventDefault(e)) {
+            e.preventDefault();
+        }
+
         this.targetDomElementsMap.forEach(({ inputState }, targetId) => {
             inputState.keys.add(e.code);
             this.updateModifiers(e, inputState);
             this.dispatchKeyAction('KeyDown', e, targetId);
         });
-    }
+    }    
+
+    shouldPreventDefault(e) {
+        // ここで特定のキーの組み合わせを定義
+        const preventCombinations = [
+            { key: 'F', ctrl: true },  // Ctrl+F
+            { key: 'D', ctrl: true },  // Ctrl+D            
+            { key: 'S', ctrl: true },  // Ctrl+S
+            // 他の組み合わせを追加...
+        ];
+
+        return preventCombinations.some(combo => 
+            e.key.toLowerCase() === combo.key.toLowerCase() &&
+            e.ctrlKey === (combo.ctrl || false) &&
+            e.shiftKey === (combo.shift || false) &&
+            e.altKey === (combo.alt || false)
+        );
+    }    
 
     handleGlobalKeyUp(e) {
         this.targetDomElementsMap.forEach(({ inputState }, targetId) => {
@@ -351,8 +381,24 @@ class InputManager {
 
 
 
-    dispatchKeyAction(action, e, targetId) {
+    // dispatchKeyAction(action, e, targetId) {
 
+    //     const target = this.getTargetObject(targetId);
+    //     if (!target) {
+    //         const etarget = this.targetDomElementsMap.get(targetId);         
+    //     }
+    //     const modifier = this.getModifierPrefix(targetId);
+    //     const fullAction = `${modifier}${action}`;
+    //     const currentTool = this.toolManager.getCurrentTool();
+
+    //     const method = currentTool.actionMethods[fullAction];
+
+    //     if(currentTool && method){
+    //         currentTool.actionMethods[fullAction].execute(e, target);
+    //     }        
+    // }
+
+    dispatchKeyAction(action, e, targetId) {
         const target = this.getTargetObject(targetId);
         if (!target) {
             const etarget = this.targetDomElementsMap.get(targetId);         
@@ -360,8 +406,17 @@ class InputManager {
         const modifier = this.getModifierPrefix(targetId);
         const fullAction = `${modifier}${action}`;
         const currentTool = this.toolManager.getCurrentTool();
-        currentTool.actionMethods[fullAction].execute(e, target);
-    }
+
+        const method = currentTool.actionMethods[fullAction];
+
+        if(currentTool && method){
+            // デフォルトの動作を防ぐ
+            if (this.shouldPreventDefault(e)) {
+                e.preventDefault();
+            }
+            currentTool.actionMethods[fullAction].execute(e, target);
+        }
+    }    
     
 
     //#endregion Dispatch
