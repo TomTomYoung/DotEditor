@@ -26,25 +26,38 @@ class BaseSelectionTool extends BaseColorTool{
         
 
         //浸食
-        this.addFunction('erodeSelection', this.fillSelection.bind(this), 'erode selection area');          
+        this.addFunction('erodeSelection', this.erodeSelection.bind(this), 'erode selection area');          
         //太らす
-        this.addFunction('dilateSelection', this.fillSelection.bind(this), 'dilate selection area');          
+        this.addFunction('dilateSelection', this.dilateSelection.bind(this), 'dilate selection area');          
 
-        this.addFunction('invertSelection', this.fillSelection.bind(this), 'invert selection area');          
-        this.addFunction('borderSelection', this.fillSelection.bind(this), 'border selection area');          
-        this.addFunction('growSelection', this.fillSelection.bind(this), 'grow selection area');          
-        this.addFunction('shrinkSelection', this.fillSelection.bind(this), 'shrink selection area');          
-        this.addFunction('fillColor', this.fillSelection.bind(this), 'fillColor');       
+        this.addFunction('invertSelection', this.invertSelection.bind(this), 'invert selection area');          
+        this.addFunction('borderSelection', this.borderSelection.bind(this), 'border selection area');          
+        this.addFunction('growSelection', this.growSelection.bind(this), 'grow selection area');          
+        this.addFunction('shrinkSelection', this.shrinkSelection.bind(this), 'shrink selection area');          
+
+
+        this.addFunction('fillColor', this.fillColor.bind(this), 'fillColor');       
+        this.addFunction('clearSelection', this.clearSelection.bind(this), 'clearSelection');       
+        this.addFunction('handleKeyDown', this.handleKeyDown.bind(this), 'handleKeyDown');       
     }
 
     //Tool交換時setCurrentTool時に動く
-    init(){
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする        
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown');        
-    }
+    //オーバーライドされるから動かん
+    // init(){
+    //     //操作と関数の接続
+    //     //コンストラクタでやるとnew ToolManagerでループする        
+    //     this.setActionMethod('CtrlKeyDown', 'handleKeyDown');       
+        
+    //     // 中身：inputManager
+    //     // setActionMethod(action, functionName) {
+    //     //     if (this.functions[functionName]) {
+    //     //         this.actionMethods[action] = this.functions[functionName];      
+    // }
 
     handleKeyDown(e, layerHolder, cellCoordinate){
+
+        console.log('handleKeyDown');
+
         switch (e.key) {
             case 'f':
                 this.fillColor(e, layerHolder, cellCoordinate);
@@ -56,9 +69,30 @@ class BaseSelectionTool extends BaseColorTool{
     }
 
     clearSelection(e, layerHolder, cellCoordinate){
+
+        console.log('clearSelection');
+
+        const currentLayer = layerHolder.getCurrentLayer();            
         const selectionManager = SelectionManager.getInstance();
-        selectionManager.clearSelection(layerHolder);
+        selectionManager.clearSelection(currentLayer);
+        selectionManager.drawSelectionOverlay(layerHolder);  
     }
+
+    //選択領域に色塗る
+    fillColor(e, layerHolder, cellCoordinate) {
+
+        console.log('fillColor');
+
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(layerHolder);
+        
+        selection.forEach(cellKey => {
+            const [row, col] = cellKey.split(',').map(Number);
+            layerHolder.setColorAtIndex(row, col, this.currentColor);
+        });
+
+        layerHolder.draw();
+    }        
 
     addCell(e, layerHolder, cellCoordinate){    
         const selectionManager = SelectionManager.getInstance();
@@ -316,18 +350,7 @@ class BaseSelectionTool extends BaseColorTool{
     }
 
 
-    //選択領域に色塗る
-    fillColor(e, layerHolder, cellCoordinate) {
-        const selectionManager = SelectionManager.getInstance();
-        const selection = selectionManager.getSelection(layerHolder);
-        
-        selection.forEach(cellKey => {
-            const [row, col] = cellKey.split(',').map(Number);
-            layerHolder.setColorAtIndex(row, col, this.currentColor);
-        });
 
-        layerHolder.draw();
-    }    
 
 }//BaseSelectionTool
 
@@ -344,6 +367,8 @@ class PointSelectionTool extends BaseSelectionTool {
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftClick', 'addCell');
         this.setActionMethod('RightClick', 'subCell');
+
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
     }
 }
 
@@ -362,6 +387,8 @@ class RectangleSelectionTool extends BaseSelectionTool {
         this.setActionMethod('LeftDown', 'startSelection');
         this.setActionMethod('LeftDrag', 'updateRectangleSelection');
         this.setActionMethod('LeftUp', 'endSelection');
+
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
     }   
 }
 
@@ -378,6 +405,8 @@ class IndividualSelectionTool extends BaseSelectionTool {
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'toggleCell');
+
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
     }   
 }
 
@@ -414,6 +443,8 @@ class RasterLassoSelectionTool extends BaseSelectionTool {
         this.setActionMethod('LeftDown', 'startLasso');
         this.setActionMethod('LeftDrag', 'updateLasso');
         this.setActionMethod('LeftUp', 'endLasso');
+
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
     }
 
     startLasso(e, layerHolder, cellCoordinate) {

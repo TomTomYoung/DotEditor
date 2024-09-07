@@ -409,6 +409,11 @@ class InputManager {
 
         const method = currentTool.actionMethods[fullAction];
 
+        console.log(fullAction);
+        console.log(method);
+        console.log(currentTool);
+        console.log(currentTool.actionMethods);
+
         if(currentTool && method){
             // デフォルトの動作を防ぐ
             if (this.shouldPreventDefault(e)) {
