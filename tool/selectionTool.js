@@ -331,7 +331,7 @@ class IndividualSelectionTool extends BaseSelectionTool {
     init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
-        this.setActionMethod('LeftDown', 'toggleSelection');
+        this.setActionMethod('LeftDown', 'toggleCell');
     }   
 }
 
