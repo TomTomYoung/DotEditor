@@ -38,7 +38,7 @@ class DecayBaseTool extends BaseColorTool {
         super(name);
         this.decayMatrix = new DecayMatrix(matrixSize, DecayMatrix.gaussianDecay);
         this.pressureTime = 0;
-        this.maxPressureTime = 1000; // 1秒で最大圧力に達する
+        this.maxPressureTime = 2000; // 2秒で最大圧力に達する
     }
 
     applyDecayColor(grid, centerX, centerY) {
