@@ -30,6 +30,53 @@ class SelectionManager {
         return this.selections.get(grid.id);
     }
 
+    setSelection(layerHolder, newSelection) {
+        if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') {
+            console.warn('Invalid layer holder provided to setSelection');
+            return;
+        }
+        
+        //値が存在しない時はgetSelectionが勝手に作ってくれる
+        const selection = this.getSelection(layerHolder);
+        selection.clear();
+        
+        newSelection.forEach(cellKey => {
+            selection.add(cellKey);
+        });
+
+        this.drawSelectionOverlay(layerHolder);
+    }    
+
+    addSelection(layerHolder, newSelection) {
+        if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') {
+            console.warn('Invalid layer holder provided to addSelection');
+            return;
+        }
+        
+        const selection = this.getSelection(layerHolder);
+        
+        newSelection.forEach(cellKey => {
+            selection.add(cellKey);
+        });
+
+        this.drawSelectionOverlay(layerHolder);
+    }
+
+    subSelection(layerHolder, selectionToRemove) {
+        if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') {
+            console.warn('Invalid layer holder provided to subSelection');
+            return;
+        }
+        
+        const selection = this.getSelection(layerHolder);
+        
+        selectionToRemove.forEach(cellKey => {
+            selection.delete(cellKey);
+        });
+
+        this.drawSelectionOverlay(layerHolder);
+    }
+
     isSelected(grid, row, col) {
         return this.selections.has(`${row},${col}`);
     }

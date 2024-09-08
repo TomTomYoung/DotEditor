@@ -4,7 +4,7 @@
 class BaseSelectionTool extends BaseColorTool{
     constructor(name){
         super(name);
-        this.actionTypes = ['CtrlKeyDown'];
+        this.actionTypes = ['CtrlKeyDown', 'RightClick'];
 
         this.isSelecting = false;
         this.startCell = null;
@@ -23,8 +23,8 @@ class BaseSelectionTool extends BaseColorTool{
         this.addFunction('startSelection', this.startSelection.bind(this), 'start selection area');        
         this.addFunction('endSelection', this.endSelection.bind(this), 'end selection area');        
         this.addFunction('updateRectangleSelection', this.updateRectangleSelection.bind(this), 'update rect selection area');                
-        this.addFunction('fillSelection', this.fillSelection.bind(this), 'fill selection area');          
-        
+        this.addFunction('fillSelection', this.fillSelection.bind(this), 'Fill the canvas with the correct color');          
+        this.addFunction('fillAreaSelection', this.fillAreaSelection.bind(this), 'Fill the canvas with the selection area');          
 
         //浸食
         this.addFunction('erodeSelection', this.erodeSelection.bind(this), 'erode selection area');          
@@ -39,7 +39,7 @@ class BaseSelectionTool extends BaseColorTool{
 
         this.addFunction('fillColor', this.fillColor.bind(this), 'fillColor');       
         this.addFunction('clearSelection', this.clearSelection.bind(this), 'clearSelection');       
-        this.addFunction('handleKeyDown', this.handleKeyDown.bind(this), 'handleKeyDown');       
+        this.addFunction('handleKeyDown', this.handleKeyDown.bind(this), 'Ctrl+F:fill, Ctrl+D:clear');       
     }
 
     //initはTool交換時setCurrentTool時に動く
@@ -47,7 +47,8 @@ class BaseSelectionTool extends BaseColorTool{
     init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする        
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown');       
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown');     
+        this.setActionMethod('RightClick', 'pickColor');     
         
         // 中身：inputManager
         // setActionMethod(action, functionName) {
@@ -182,12 +183,43 @@ class BaseSelectionTool extends BaseColorTool{
             selection.add(`${r},${c}`);
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
+        selectionManager.drawSelectionOverlay(layerHolder);
     }
+
+    //選択領域をみたfill
+    fillAreaSelection(e, layerHolder, cellCoordinate) {
+
+        const row = cellCoordinate.row;
+        const col = cellCoordinate.col;
+        const selectionManager = SelectionManager.getInstance();
+        const currentSelection = selectionManager.getSelection(layerHolder);
+        const newSelection = new Set();
+    
+        if (currentSelection.has(`${row},${col}`)) {
+            // クリックした位置が現在の選択領域外の場合は何もしない
+            return;
+        }
+    
+        const stack = [[row, col]];
+    
+        while (stack.length > 0) {
+            const [r, c] = stack.pop();
+            if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
+            const cellKey = `${r},${c}`;
+            if (currentSelection.has(cellKey)) continue;
+            if (newSelection.has(cellKey)) continue;
+    
+            newSelection.add(cellKey);
+            stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+        }
+
+        selectionManager.addSelection(layerHolder, newSelection);
+        selectionManager.drawSelectionOverlay(layerHolder);
+    }  
 
     colorEquals(color1, color2) {
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
     }    
-
 
     erodeSelection(e, layerHolder, cellCoordinate) {
         const erosionLevel = 1;
@@ -369,16 +401,13 @@ class BaseSelectionTool extends BaseColorTool{
         );
     }
 
-
-
-
 }//BaseSelectionTool
 
 class PointSelectionTool extends BaseSelectionTool {
     constructor() {
         super('pointSelection');        
         //this.actionTypes = ['LeftClick', 'RightClick'];                  
-        this.actionTypes = [...this.actionTypes, 'LeftClick', 'RightClick'];
+        this.actionTypes = [...this.actionTypes, 'LeftClick'];
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -391,11 +420,10 @@ class PointSelectionTool extends BaseSelectionTool {
     }
 }
 
-
 class PenSelectionTool extends BaseSelectionTool {
     constructor() {
         super('penSelection');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];
+        this.actionTypes = [...this.actionTypes, 'LeftDown', 'LeftDrag', 'LeftUp'];
 
         this.addFunction('continuePenSelection', this.continuePenSelection.bind(this), 'Continue pen selection');
     }
@@ -405,7 +433,7 @@ class PenSelectionTool extends BaseSelectionTool {
         this.setActionMethod('LeftDown', 'startSelection');
         this.setActionMethod('LeftDrag', 'continuePenSelection');
         this.setActionMethod('LeftUp', 'endSelection');
-        this.setActionMethod('RightClick', 'clearSelection');
+        //this.setActionMethod('RightClick', 'clearSelection');
     }
 
     continuePenSelection(e, layerHolder, cell) {
@@ -465,7 +493,7 @@ class RectangleSelectionTool extends BaseSelectionTool {
     }   
 }
 
-// 個別セル選択ツール
+// 個別セル選択ツール(toggle)
 class IndividualSelectionTool extends BaseSelectionTool {
     constructor() {
         super('individualSelection');
@@ -482,22 +510,6 @@ class IndividualSelectionTool extends BaseSelectionTool {
         this.setActionMethod('LeftDown', 'toggleCell');        
     }   
 }
-
-// 投げ縄選択ツール
-// class LassoSelectionTool extends BaseSelectionTool {
-//     constructor() {
-//         super('lassoSelection');
-//         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
-//     }
-
-//     init(){
-//         //操作と関数の接続
-//         //コンストラクタでやるとnew ToolManagerでループする           
-//         this.setActionMethod('LeftDown', 'toggleSelection');
-//         this.setActionMethod('LeftDrag', 'toggleSelection');
-//     }       
-
-// }
 
 class RasterLassoSelectionTool extends BaseSelectionTool {
     constructor() {

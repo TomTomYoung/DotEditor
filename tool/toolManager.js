@@ -24,7 +24,7 @@ class ToolManager {
             eyedropper: new EyedropperTool(),
 
             pointSelection: new PointSelectionTool(),
-            penSelection: new PointSelectionTool(),
+            penSelection: new PenSelectionTool(),
 
             rectangleSelection: new RectangleSelectionTool(),
             individualSelection: new IndividualSelectionTool(),
