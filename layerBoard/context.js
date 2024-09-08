@@ -21,6 +21,7 @@ class CanvasContext extends Context {
     constructor(width, height) {
         super('canvas', width, height);
         this.canvas = document.createElement('canvas');
+        this.canvas.id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.canvas.width = width;
         this.canvas.height = height;
         this.context = this.canvas.getContext("2d");
@@ -236,6 +237,48 @@ class CanvasLayerBoard extends Board {
     draw() {
         this.renderSource.draw();
     }
+
+
+    //#region layer
+
+    getLayer(layerId) {
+        return this.layerManager.findLayer(this, layerId);
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    setCurrentLayer(layerId) {
+        this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
+    }
+
+    getSurfaceLayer(){
+        return this.surfaceLayer;
+    }
+
+    moveLayerUp(layerId) {
+        this.layerManager.moveLayerUp(this, layerId);
+        this.draw();
+    }
+
+    moveLayerDown(layerId) {
+        this.layerManager.moveLayerDown(this, layerId);
+        this.draw();
+    }
+
+    toggleLayerVisibility(layerId) {
+        this.layerManager.toggleLayerVisibility(this, layerId);
+        this.draw();
+    }
+
+    renameLayer(layerId, newName) {
+        this.layerManager.renameLayer(this, layerId, newName);
+    }
+
+    //#endregion layer
+
+
 
     static updateDOM(layerBoard){
 

@@ -131,6 +131,7 @@ class GridLayerBoard extends CanvasLayerBoard{
     }
 
     get gridWidth() { return this.cellWidth * this.colCount; }
+
     get gridHeight() { return this.cellHeight * this.rowCount; }
 
     //#endregion get/set
@@ -177,41 +178,42 @@ class GridLayerBoard extends CanvasLayerBoard{
 
     //#endregion add / insert/ remove
 
-    getLayer(layerId) {
-        return this.layerManager.findLayer(this, layerId);
-    }
+    //#region layer
+    // getLayer(layerId) {
+    //     return this.layerManager.findLayer(this, layerId);
+    // }
 
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
+    // getCurrentLayer(){
+    //     return this.layerManager.getCurrentLayer(this);
+    // }
 
-    setCurrentLayer(layerId) {
-        this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
-    }
+    // setCurrentLayer(layerId) {
+    //     this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
+    // }
 
-    getSurfaceLayer(){
-        return this.surfaceLayer;
-    }
+    // getSurfaceLayer(){
+    //     return this.surfaceLayer;
+    // }
 
-    moveLayerUp(layerId) {
-        this.layerManager.moveLayerUp(this, layerId);
-        this.draw();
-    }
+    // moveLayerUp(layerId) {
+    //     this.layerManager.moveLayerUp(this, layerId);
+    //     this.draw();
+    // }
 
-    moveLayerDown(layerId) {
-        this.layerManager.moveLayerDown(this, layerId);
-        this.draw();
-    }
+    // moveLayerDown(layerId) {
+    //     this.layerManager.moveLayerDown(this, layerId);
+    //     this.draw();
+    // }
 
-    toggleLayerVisibility(layerId) {
-        this.layerManager.toggleLayerVisibility(this, layerId);
-        this.draw();
-    }
+    // toggleLayerVisibility(layerId) {
+    //     this.layerManager.toggleLayerVisibility(this, layerId);
+    //     this.draw();
+    // }
 
-    renameLayer(layerId, newName) {
-        this.layerManager.renameLayer(this, layerId, newName);
-    }
-
+    // renameLayer(layerId, newName) {
+    //     this.layerManager.renameLayer(this, layerId, newName);
+    // }
+    //#endregion layer
 
     //#region History
 
@@ -357,24 +359,11 @@ class GridLayerBoard extends CanvasLayerBoard{
         return true;
     }    
 
-    // drawSelectionOverlay() {
-    //     this.surfaceLayer.cells = Array(this.rowCount).fill().map(() => Array(this.colCount).fill(new Color(255, 255, 255, 0)));
-
-    //     this.selectionManager.getSelection(this).selection.forEach(cellKey => {
-    //         const [row, col] = cellKey.split(',').map(Number);
-    //         this.surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
-    //     });
-
-    //     this.draw();
-    // }       
-
     //Surface系はdrawしない
     clearSurface(){
         this.surfaceLayer.clear();
         //this.draw();
     }
-
-
 
     resize(newWidth, newHeight, newRowCount, newColCount) {        
         const oldLayers = this.layers;

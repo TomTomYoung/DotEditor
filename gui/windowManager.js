@@ -22,7 +22,6 @@ class WindowManager {
         document.addEventListener('mousemove', this.onMouseMove.bind(this));
         document.addEventListener('mouseup', this.onMouseUp.bind(this));
 
-
         // //dockしてdragする時にzindexを変更するため、その保存用。
         // this.originalZIndices = new Map();
 

@@ -176,8 +176,8 @@ class PenTool extends BaseColorTool {
         this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');
     }
 
-     //Tool交換時setCurrentTool時に動く
-     init(){
+    //Tool交換時setCurrentTool時に動く
+    init(){
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftDown', 'penStart');
@@ -210,6 +210,9 @@ class PenTool extends BaseColorTool {
     }
 
     penDraw(e, layerHolder, cell) {
+
+        console.log('PenTool');
+
         if(!(layerHolder instanceof Board)){
             console.log('penDraw : layerBoard is not Board');
             console.log(layerHolder);
@@ -228,6 +231,9 @@ class PenTool extends BaseColorTool {
             }
         }
         if(currentLayer instanceof RasterCanvasLayer) {
+
+            console.log('PenTool:RasterCanvasLayer');
+
             currentLayer.ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a})`;
             //currentLayer.ctx.lineWidth = 2;             
             currentLayer.ctx.beginPath(); // 新しいパスを開始

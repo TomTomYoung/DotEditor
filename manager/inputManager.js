@@ -159,6 +159,9 @@ class InputManager {
     //#region Handle
 
     handleMouseDown(e, targetDomId) {
+
+        console.log('handleMouseDown');
+        
         const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
         const currentTime = new Date().getTime();
         this.mouseDownTime = currentTime;
