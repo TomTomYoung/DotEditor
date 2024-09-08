@@ -43,8 +43,13 @@ class ToolManager {
             textTool: new TextTool(),
             textLayerTool: new TextLayerTool(),
 
-            vectorPen: new VectorPenTool()
+            vectorPen: new VectorPenTool(),
 
+
+            decayPoint: new DecayPointTool(),
+            decayPen: new DecayPenTool(),
+            gridBrush: new GridBrushTool(),
+            rasterBrush: new RasterBrushTool()
         };
 
         this.currentTool = this.tools.pen;

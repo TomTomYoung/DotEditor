@@ -82,6 +82,9 @@ class DecayPointTool extends DecayBaseTool {
         super('decayPoint');
         this.actionTypes = ['LeftDown', 'LeftDrag'];
         this.startTime = 0;
+
+        this.addFunction('startDecayPoint', this.startDecayPoint.bind(this), 'DecayPoint start');
+        this.addFunction('updateDecayPoint', this.updateDecayPoint.bind(this), 'DecayPoint update');        
     }
 
     init() {
@@ -108,6 +111,10 @@ class DecayPenTool extends DecayBaseTool {
         this.isDrawing = false;
         this.lastCell = null;
         this.startTime = 0;
+
+        this.addFunction('startDecayPen', this.startDecayPen.bind(this), 'DecayPen start');
+        this.addFunction('drawDecayPen', this.drawDecayPen.bind(this), 'decayPen draw');
+        this.addFunction('endDecayPen', this.endDecayPen.bind(this), 'decayPen end');        
     }
 
     init() {
@@ -165,7 +172,7 @@ class DecayPenTool extends DecayBaseTool {
     }
 }
 
-// ToolManagerにツールを登録
-const toolManager = ToolManager.getInstance();
-toolManager.registerTool(new DecayPointTool());
-toolManager.registerTool(new DecayPenTool());
+// // ToolManagerにツールを登録
+// const toolManager = ToolManager.getInstance();
+// toolManager.registerTool(new DecayPointTool());
+// toolManager.registerTool(new DecayPenTool());

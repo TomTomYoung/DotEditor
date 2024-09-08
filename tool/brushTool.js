@@ -181,7 +181,7 @@ class RasterBrushTool extends BrushTool {
     }
 }
 
-// ToolManagerにツールを登録
-const toolManager = ToolManager.getInstance();
-toolManager.registerTool(new GridBrushTool());
-toolManager.registerTool(new RasterBrushTool());
+// // ToolManagerにツールを登録
+// const toolManager = ToolManager.getInstance();
+// toolManager.registerTool(new GridBrushTool());
+// toolManager.registerTool(new RasterBrushTool());
