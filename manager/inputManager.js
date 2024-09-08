@@ -37,7 +37,7 @@ class InputManager {
     
         switch (type) {
             case 'grid':
-                const grid = BoardManager.getInstance().getCurrentLayerBoard();                
+                const grid = BoardManager.getInstance().getCurrentBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
             case 'palette':                    
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
@@ -64,23 +64,23 @@ class InputManager {
     
         switch (target.type) {
             case 'grid':                
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             case 'palette':
-                return BoardManager.getInstance().getCurrentLayerBoard();            
+                return BoardManager.getInstance().getCurrentBoard();            
             case 'raster':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             case 'vector2d':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             case 'animation':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             case '3d':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             case 'text':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             
 
             case 'selection':
-                return BoardManager.getInstance().getCurrentLayerBoard();
+                return BoardManager.getInstance().getCurrentBoard();
             default:
                 console.warn(`target.type : ${target.type} lost in InputManager.`);
                 //return target.element;
@@ -409,10 +409,10 @@ class InputManager {
 
         const method = currentTool.actionMethods[fullAction];
 
-        console.log(fullAction);
-        console.log(method);
-        console.log(currentTool);
-        console.log(currentTool.actionMethods);
+        // console.log(fullAction);
+        // console.log(method);
+        // console.log(currentTool);
+        // console.log(currentTool.actionMethods);
 
         if(currentTool && method){
             // デフォルトの動作を防ぐ

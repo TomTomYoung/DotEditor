@@ -4,9 +4,9 @@ class BoardManager {
             return BoardManager.instance;
         }
         BoardManager.instance = this;
-        this.layerBoards = new Map();
+        this.boards = new Map();
         this.windows = new Map(); // グリッドIDとウィンドウのマッピングを保持
-        this.currentLayerBoardId = null;
+        this.currentBoardId = null;
     }
 
     static getInstance() {
@@ -20,20 +20,20 @@ class BoardManager {
         return new LayerBoardFactory(this);
     }
 
-    createLayerBoard(boardType, ...args) {
-        const layerBoard = this.newBoard(boardType, ...args);
-        if(!layerBoard){
-            throw new Error("boardManager.createLayerBoard: layerBoard lost");
+    createBoard(boardType, ...args) {
+        const newBoard = this.makeNewBoard(boardType, ...args);
+        if(!newBoard){
+            throw new Error("boardManager.createBoard: layerBoard lost");
         }
 
-        this.layerBoards.set(layerBoard.id, layerBoard);
-        if (!this.currentLayerBoardId) {
-            this.currentLayerBoardId = layerBoard.id;
+        this.boards.set(newBoard.id, newBoard);
+        if (!this.currentBoardId) {
+            this.currentBoardId = newBoard.id;
         }
-        return layerBoard;
+        return newBoard;
     }
 
-    newBoard(boardType, ...args) {
+    makeNewBoard(boardType, ...args) {
         switch (boardType) {
             case 'grid':
                 return new GridLayerBoard(...args);
@@ -54,46 +54,45 @@ class BoardManager {
         }
     }
 
-    createLayerBoardWithWindow(boardType, title, x, y, ...args) {
-        const newLayerBoard = this.createLayerBoard(boardType, ...args);
-        if(!newLayerBoard){
-            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard lost");
+    createBoardWithWindow(boardType, title, x, y, ...args) {
+        const newBoard = this.createBoard(boardType, ...args);
+        if(!newBoard){
+            throw new Error("boardManager.createBoardWithWindow: layerBoard lost");
         }
-        if(!newLayerBoard.canvasContainer){
-            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard.canvasContainer lost");
+        if(!newBoard.canvasContainer){
+            throw new Error("boardManager.createBoardWithWindow: layerBoard.canvasContainer lost");
         }        
-        if(!newLayerBoard.canvas){
-            throw new Error("boardManager.createLayerBoardWithWindow: layerBoard.canvas lost");
+        if(!newBoard.canvas){
+            throw new Error("boardManager.createBoardWithWindow: layerBoard.canvas lost");
         }
           
-        InputManager.getInstance().addTargetElement(newLayerBoard.canvas.id, newLayerBoard.canvas, boardType);        
-        CanvasLayerBoard.updateDOM(newLayerBoard);
+        InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);        
+        CanvasLayerBoard.updateDOM(newBoard);
         // const window = GUIManager.getInstance().createWindowForElement(
         //     newLayerBoard.canvasContainer, `${boardType.charAt(0).toUpperCase() + boardType.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
         const window = GUIManager.getInstance().createWindowForElement(
-            newLayerBoard.canvasContainer, args.name, title, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);        
+            newBoard.canvasContainer, args.name, title, x, y, newBoard.canvas.width, newBoard.canvas.height);        
 
 
         //currentの切り替えをしたら以降のイベントを
         //toolのmousedownまで到達させないようにする
         //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
         //リスナの実行順は保証されていないため、一回たたっきる。
-        const setCurrentLayerBoardHandler = (event) => {
-            if(newLayerBoard!==this.getCurrentLayerBoard()){                
+        const setCurrentBoardHandler = (event) => {
+            if(newBoard!==this.getCurrentBoard()){                
                 event.stopPropagation();  // Stop the event from propagating further
-                this.setCurrentLayerBoard(newLayerBoard.id);
+                this.setCurrentBoard(newBoard.id);
             }
         };
+        newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
+        window.element.addEventListener('mousedown', setCurrentBoardHandler);
     
-        newLayerBoard.canvas.addEventListener('mousedown', setCurrentLayerBoardHandler);
-        window.element.addEventListener('mousedown', setCurrentLayerBoardHandler);
-    
-        this.windows.set(newLayerBoard.id, window);
-        return { layerBoard: newLayerBoard, window };
+        this.windows.set(newBoard.id, window);
+        return { layerBoard: newBoard, window };
     }    
 
     destroyLayerBoardAndWindow(id) {
-        const layerBoard = this.getLayerBoard(id);
+        const layerBoard = this.getBoard(id);
         const window = this.windows.get(id);
 
         if (!layerBoard) {
@@ -109,53 +108,53 @@ class BoardManager {
             this.windows.delete(id);
         }
 
-        this.layerBoards.delete(id);
+        this.boards.delete(id);
 
-        if (this.currentLayerBoardId === id) {
-            const remainingLayerBoards = Array.from(this.layerBoards.keys());
+        if (this.currentBoardId === id) {
+            const remainingLayerBoards = Array.from(this.boards.keys());
             if (remainingLayerBoards.length > 0) {
-                this.setCurrentLayerBoard(remainingLayerBoards[0]);
+                this.setCurrentBoard(remainingLayerBoards[0]);
             } else {
-                this.currentLayerBoardId = null;
+                this.currentBoardId = null;
             }
         }
 
         return true;
     }
 
-    getLayerBoard(id) {
-        return this.layerBoards.get(id);
+    getBoard(id) {
+        return this.boards.get(id);
     }
 
-    getCurrentLayerBoard() {
-        return this.layerBoards.get(this.currentLayerBoardId);
+    getCurrentBoard() {
+        return this.boards.get(this.currentBoardId);
     }
 
-    setCurrentLayerBoard(id) {
-        if (!this.layerBoards.has(id)) {
+    setCurrentBoard(id) {
+        if (!this.boards.has(id)) {
             console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
-        this.currentLayerBoardId = id;
+        this.currentBoardId = id;
         return true;
     }
 
     getAllLayerBoardIds() {
-        return Array.from(this.layerBoards.keys());
+        return Array.from(this.boards.keys());
     }
 
     updateAllLayerBoardsOutput() {
-        this.layerBoards.forEach(layerBoard => CanvasLayerBoard.updateDOM(layerBoard));
+        this.boards.forEach(layerBoard => CanvasLayerBoard.updateDOM(layerBoard));
     }
 
     drawAllLayerBoards() {
-        this.layerBoards.forEach(layerBoard => layerBoard.draw());
+        this.boards.forEach(layerBoard => layerBoard.draw());
     }
 
 
 
     destroyLayerBoardAndWindow(id) {
-        const layerBoard = this.getLayerBoard(id);
+        const layerBoard = this.getBoard(id);
         const window = this.windows.get(id);
 
         if (!layerBoard) {
@@ -177,12 +176,12 @@ class BoardManager {
         this.removeLayerBoard(id);
 
         // 現在のグリッドが削除された場合、別のグリッドを現在のグリッドとして設定
-        if (this.currentLayerBoardId === id) {
-            const remainingGrids = Array.from(this.layerBoards.keys());
+        if (this.currentBoardId === id) {
+            const remainingGrids = Array.from(this.boards.keys());
             if (remainingGrids.length > 0) {
-                this.setCurrentLayerBoard(remainingGrids[0]);
+                this.setCurrentBoard(remainingGrids[0]);
             } else {
-                this.currentLayerBoardId = null;
+                this.currentBoardId = null;
             }
         }
 
@@ -191,40 +190,40 @@ class BoardManager {
     }
 
     removeLayerBoard(id) {
-        if (!this.layerBoards.has(id)) {
+        if (!this.boards.has(id)) {
             console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
-        this.layerBoards.delete(id);
-        if (this.currentLayerBoardId === id) {
-            this.currentLayerBoardId = this.layerBoards.size > 0 ? this.layerBoards.keys().next().value : null;
+        this.boards.delete(id);
+        if (this.currentBoardId === id) {
+            this.currentBoardId = this.boards.size > 0 ? this.boards.keys().next().value : null;
         }
         return true;
     }
 
-    getLayerBoard(id) {
-        return this.layerBoards.get(id);
+    getBoard(id) {
+        return this.boards.get(id);
     }
 
     get currentLayerBoard(){
-        return this.layerBoards.get(this.currentLayerBoardId);
+        return this.boards.get(this.currentBoardId);
     }
 
-    getCurrentLayerBoard() {
-        return this.layerBoards.get(this.currentLayerBoardId);
+    getCurrentBoard() {
+        return this.boards.get(this.currentBoardId);
     }
 
-    setCurrentLayerBoard(id) {
-        if (!this.layerBoards.has(id)) {
+    setCurrentBoard(id) {
+        if (!this.boards.has(id)) {
             console.warn(`Grid with id ${id} does not exist.`);
             return false;
         }
-        this.currentLayerBoardId = id;
+        this.currentBoardId = id;
         return true;
     }
 
     getAllLayerBoardIds() {
-        return Array.from(this.layerBoards.keys());
+        return Array.from(this.boards.keys());
     }
 
     // resizeLayerBoard(id, newWidth, newHeight, newRowCount, newColCount) {
@@ -243,7 +242,7 @@ class BoardManager {
     // }
 
     resizeLayerBoard(id, ...args) {
-        const layerBoard = this.getLayerBoard(id);
+        const layerBoard = this.getBoard(id);
         if (!layerBoard) {
             console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
@@ -275,7 +274,7 @@ class BoardManager {
     }    
 
     clearLayerBoard(id) {
-        const layerBoard = this.getLayerBoard(id);
+        const layerBoard = this.getBoard(id);
         if (!layerBoard) {
             console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
@@ -289,7 +288,7 @@ class BoardManager {
 
     //<<これは明確に未完成>>
     copyLayerBoard(sourceId, targetId) {
-        const sourceLayerBoard = this.getLayerBoard(sourceId);
+        const sourceLayerBoard = this.getBoard(sourceId);
         if (!sourceLayerBoard) {
             console.warn(`Source LayerBoard with id ${sourceId} does not exist.`);
             return false;
@@ -316,8 +315,8 @@ class BoardManager {
     }
 
     mergeGrids(sourceId, targetId) {
-        const sourceGrid = this.getLayerBoard(sourceId);
-        const targetGrid = this.getLayerBoard(targetId);
+        const sourceGrid = this.getBoard(sourceId);
+        const targetGrid = this.getBoard(targetId);
         if (!sourceGrid || !targetGrid) {
             console.warn(`Source or target grid does not exist.`);
             return false;
@@ -341,12 +340,12 @@ class BoardManager {
     }
 
     applyActionToAllGrids(action) {
-        this.layerBoards.forEach(grid => action(grid));
+        this.boards.forEach(grid => action(grid));
     }
 
     exportAllGrids() {
         const exportData = {};
-        this.layerBoards.forEach((grid, id) => {
+        this.boards.forEach((grid, id) => {
             exportData[id] = IOManager.getInstance().exportAsJson(grid);
         });
         return JSON.stringify(exportData);
@@ -362,11 +361,11 @@ class BoardManager {
     }
 
     updateAllGridsOutput() {
-        this.layerBoards.forEach(gridBoard => GridLayerBoard.updateDOM(gridBoard));
+        this.boards.forEach(gridBoard => GridLayerBoard.updateDOM(gridBoard));
     }
 
     drawAllGrids() {
-        this.layerBoards.forEach(gridBoard => gridBoard.draw());
+        this.boards.forEach(gridBoard => gridBoard.draw());
     }
 
 

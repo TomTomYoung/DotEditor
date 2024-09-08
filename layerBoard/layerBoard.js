@@ -476,7 +476,7 @@ class GridLayerBoard extends CanvasLayerBoard{
         });
 
         // 現在のグリッドを選択状態にする
-        const currentGridId = boardManager.getCurrentLayerBoard().id;
+        const currentGridId = boardManager.getCurrentBoard().id;
         gridSelector.value = currentGridId;
     }    
 

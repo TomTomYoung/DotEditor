@@ -504,7 +504,7 @@ function processInstant(img) {
     // グリッドセレクターから選択されたグリッドを取得
     const boardManager = BoardManager.getInstance();
     const selectedGridId = document.getElementById('gridSelector').value;
-    const selectedGrid = boardManager.getLayerBoard(selectedGridId);
+    const selectedGrid = boardManager.getBoard(selectedGridId);
 
     //セレクタがパレット選んでてもGridの選択は外れてないという考えか
     if (!selectedGrid) {
@@ -720,7 +720,7 @@ class ImageProcessor {
 
     static applyToGrid(mode, colors, width, height) {
         const boardManager = BoardManager.getInstance();
-        const selectedGrid = boardManager.getCurrentLayerBoard();
+        const selectedGrid = boardManager.getCurrentBoard();
 
         if (mode === 'Current') {
             selectedGrid.applyColorsFromImg(colors, width, height);
@@ -810,7 +810,7 @@ function getTargetDimensions(target, mode) {
     if (useExistingSize) {
         if (target === 'layer') {
             const boardManager = BoardManager.getInstance();
-            const selectedGrid = boardManager.getCurrentLayerBoard();
+            const selectedGrid = boardManager.getCurrentBoard();
             return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
         } else if (target === 'palette') {
             const currentPalette = PrimitivePaletteManager.getInstance().getCurrentPalette();

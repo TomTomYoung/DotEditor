@@ -12,8 +12,6 @@ class ToolManager {
             line: new LineTool(),
             fill: new FillTool(),            
 
-
-
             dragRectPen: new DragRectPen(),
             dragRectOutlinePen: new DragRectOutlinePen(),
             dragLackCirclePen: new DragLackCirclePen(),
@@ -26,6 +24,7 @@ class ToolManager {
             eyedropper: new EyedropperTool(),
 
             pointSelection: new PointSelectionTool(),
+            penSelection: new PointSelectionTool(),
 
             rectangleSelection: new RectangleSelectionTool(),
             individualSelection: new IndividualSelectionTool(),

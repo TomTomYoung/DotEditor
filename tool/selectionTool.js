@@ -9,6 +9,7 @@ class BaseSelectionTool extends BaseColorTool{
         this.isSelecting = false;
         this.startCell = null;
         this.endCell = null;
+        this.lastCell = null;
 
         this.initFunctions();
     }
@@ -41,23 +42,20 @@ class BaseSelectionTool extends BaseColorTool{
         this.addFunction('handleKeyDown', this.handleKeyDown.bind(this), 'handleKeyDown');       
     }
 
-    //Tool交換時setCurrentTool時に動く
-    //オーバーライドされるから動かん
-    // init(){
-    //     //操作と関数の接続
-    //     //コンストラクタでやるとnew ToolManagerでループする        
-    //     this.setActionMethod('CtrlKeyDown', 'handleKeyDown');       
+    //initはTool交換時setCurrentTool時に動く
+    //しかしオーバーライドされるからsuper.initすること
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする        
+        this.setActionMethod('CtrlKeyDown', 'handleKeyDown');       
         
-    //     // 中身：inputManager
-    //     // setActionMethod(action, functionName) {
-    //     //     if (this.functions[functionName]) {
-    //     //         this.actionMethods[action] = this.functions[functionName];      
-    // }
+        // 中身：inputManager
+        // setActionMethod(action, functionName) {
+        //     if (this.functions[functionName]) {
+        //         this.actionMethods[action] = this.functions[functionName];      
+    }
 
     handleKeyDown(e, layerHolder, cellCoordinate){
-
-        console.log('handleKeyDown');
-
         switch (e.key) {
             case 'f':
                 this.fillColor(e, layerHolder, cellCoordinate);
@@ -70,19 +68,16 @@ class BaseSelectionTool extends BaseColorTool{
 
     clearSelection(e, layerHolder, cellCoordinate){
 
-        console.log('clearSelection');
+        // Board単位かレイヤー単位か
+        // const currentLayer = layerHolder.getCurrentLayer();    
 
-        const currentLayer = layerHolder.getCurrentLayer();            
         const selectionManager = SelectionManager.getInstance();
-        selectionManager.clearSelection(currentLayer);
+        selectionManager.clearSelection(layerHolder);
         selectionManager.drawSelectionOverlay(layerHolder);  
     }
 
     //選択領域に色塗る
     fillColor(e, layerHolder, cellCoordinate) {
-
-        console.log('fillColor');
-
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
         
@@ -112,23 +107,45 @@ class BaseSelectionTool extends BaseColorTool{
         selectionManager.drawSelectionOverlay(layerHolder);
     }
 
+    // startSelection(e, layerHolder, cellCoordinate) {
+    //     const row = cellCoordinate.row;
+    //     const col = cellCoordinate.col;
+    //     this.isSelecting = true;
+    //     this.startCell = { row, col };
+    //     this.endCell = { row, col };
+
+    //     const selectionManager = SelectionManager.getInstance();
+    //     selectionManager.addCell(layerHolder, row, col);
+    //     selectionManager.drawSelectionOverlay(layerHolder);        
+    // }     
+
     startSelection(e, layerHolder, cellCoordinate) {
-        const row = cellCoordinate.row;
-        const col = cellCoordinate.col;
         this.isSelecting = true;
-        this.startCell = { row, col };
-        this.endCell = { row, col };
+        this.startCell = cellCoordinate;
+        this.lastCell = cellCoordinate;
+        this.endCell = cellCoordinate;
 
         const selectionManager = SelectionManager.getInstance();
-        selectionManager.addCell(layerHolder, row, col);
+        selectionManager.addCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);        
-    }     
+    }         
+
+    // endSelection(e, layerHolder, cellCoordinate) {
+    //     this.isSelecting = false;
+    //     const selectionManager = SelectionManager.getInstance();
+    //     selectionManager.drawSelectionOverlay(layerHolder);
+    // }
 
     endSelection(e, layerHolder, cellCoordinate) {
         this.isSelecting = false;
+        this.endCell = cellCoordinate;
         const selectionManager = SelectionManager.getInstance();
         selectionManager.drawSelectionOverlay(layerHolder);
     }
+
+    updateLastCell(cellCoordinate) {
+        this.lastCell = cellCoordinate;
+    }    
 
     updateRectangleSelection(e, layerHolder, cellCoordinate) {
         this.endCell = cellCoordinate;
@@ -160,13 +177,16 @@ class BaseSelectionTool extends BaseColorTool{
             const [r, c] = stack.pop();
             if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
             if (selection.has(`${r},${c}`)) continue;
-            if (!layerHolder.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
+            if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
 
             selection.add(`${r},${c}`);
             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
         }
     }
 
+    colorEquals(color1, color2) {
+        return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
+    }    
 
 
     erodeSelection(e, layerHolder, cellCoordinate) {
@@ -363,12 +383,64 @@ class PointSelectionTool extends BaseSelectionTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftClick', 'addCell');
-        this.setActionMethod('RightClick', 'subCell');
+        this.setActionMethod('RightClick', 'subCell');        
+    }
+}
 
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
+
+class PenSelectionTool extends BaseSelectionTool {
+    constructor() {
+        super('penSelection');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];
+
+        this.addFunction('continuePenSelection', this.continuePenSelection.bind(this), 'Continue pen selection');
+    }
+
+    init() {
+        super.init();
+        this.setActionMethod('LeftDown', 'startSelection');
+        this.setActionMethod('LeftDrag', 'continuePenSelection');
+        this.setActionMethod('LeftUp', 'endSelection');
+        this.setActionMethod('RightClick', 'clearSelection');
+    }
+
+    continuePenSelection(e, layerHolder, cell) {
+        if (this.isSelecting && this.lastCell) {
+            if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+                this.addSelectionLine(layerHolder, this.lastCell, cell);
+                this.updateLastCell(cell);
+            }
+        }
+    }
+
+    addSelectionLine(layerHolder, startCell, endCell) {
+        const dx = Math.abs(endCell.col - startCell.col);
+        const dy = Math.abs(endCell.row - startCell.row);
+        const sx = startCell.col < endCell.col ? 1 : -1;
+        const sy = startCell.row < endCell.row ? 1 : -1;
+        let err = dx - dy;
+
+        let currentCell = {...startCell};
+
+        while (true) {
+            this.addCell(null, layerHolder, currentCell);
+            
+            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                currentCell.col += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                currentCell.row += sy;
+            }
+        }
     }
 }
 
@@ -382,13 +454,14 @@ class RectangleSelectionTool extends BaseSelectionTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
+
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'startSelection');
         this.setActionMethod('LeftDrag', 'updateRectangleSelection');
         this.setActionMethod('LeftUp', 'endSelection');
 
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
     }   
 }
 
@@ -402,11 +475,11 @@ class IndividualSelectionTool extends BaseSelectionTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
+        
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
-        this.setActionMethod('LeftDown', 'toggleCell');
-
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
+        this.setActionMethod('LeftDown', 'toggleCell');        
     }   
 }
 
@@ -440,11 +513,12 @@ class RasterLassoSelectionTool extends BaseSelectionTool {
     }
 
     init() {
+        super.init();
+        
         this.setActionMethod('LeftDown', 'startLasso');
         this.setActionMethod('LeftDrag', 'updateLasso');
         this.setActionMethod('LeftUp', 'endLasso');
-
-        this.setActionMethod('CtrlKeyDown', 'handleKeyDown'); 
+        
     }
 
     startLasso(e, layerHolder, cellCoordinate) {
@@ -565,6 +639,8 @@ class LassoSelectionTool extends BaseSelectionTool {
     }
 
     init() {
+        super.init();
+        
         this.setActionMethod('LeftDown', 'startLasso');
         this.setActionMethod('LeftDrag', 'updateLasso');
         this.setActionMethod('LeftUp', 'endLasso');
@@ -775,6 +851,8 @@ class FillSelectionTool extends BaseSelectionTool {
     }
 
     init(){
+        super.init();
+
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'fillSelection');

@@ -187,8 +187,8 @@ class PenTool extends BaseColorTool {
     }   
 
     penStart(e, layerHolder, cell) {     
-        //currentLayerBoardの切り替えは
-        //createLayerBoardWithWindowにてハンドラを設定している
+        //currentBoardの切り替えは
+        //createBoardWithWindowにてハンドラを設定している
         if(!(layerHolder instanceof Board)){
             console.log('penStart : layerBoard is not Board');
             console.log(layerHolder);
