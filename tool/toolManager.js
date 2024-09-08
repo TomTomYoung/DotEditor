@@ -8,6 +8,7 @@ class ToolManager {
             point: new PointTool(),
 
             pen: new PenTool(),
+            widePen: new WidePenTool(),
             eraser: new EraserTool(),
             line: new LineTool(),
             fill: new FillTool(),            
@@ -25,6 +26,7 @@ class ToolManager {
 
             pointSelection: new PointSelectionTool(),
             penSelection: new PenSelectionTool(),
+
 
             rectangleSelection: new RectangleSelectionTool(),
             individualSelection: new IndividualSelectionTool(),

@@ -273,6 +273,147 @@ class PenTool extends BaseColorTool {
     }
 }
 
+class WidePenTool extends BaseColorTool {
+    constructor(name = 'widPen', color = new Color(0, 0, 0)) {
+        super(name, color);
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick', 'WheelScrollUp', 'WheelScrollDown'];    
+
+        this.isDrawing = false;
+        this.lastCell = null;
+        this.thickness = 2; // 新しいプロパティ: ペンの太さ
+
+        this.addFunction('widePenStart', this.widePenStart.bind(this), 'wide pen start');
+        this.addFunction('widePenDraw', this.widePenDraw.bind(this), 'wide pen draw');
+        this.addFunction('widePenEnd', this.widePenEnd.bind(this), 'wide pen end');
+        this.addFunction('thickTheLine', this.thickTheLine.bind(this), 'tick the line');
+        this.addFunction('thinTheLine', this.thinTheLine.bind(this), 'tin the line');
+    }
+
+     //Tool交換時setCurrentTool時に動く
+     init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        this.setActionMethod('LeftDown', 'widePenStart');
+        this.setActionMethod('LeftDrag', 'widePenDraw');
+        this.setActionMethod('LeftUp', 'widePenEnd');
+        this.setActionMethod('RightClick', 'pickColor');
+
+        this.setActionMethod('WheelScrollUp', 'thickTheLine');
+        this.setActionMethod('WheelScrollDown', 'thinTheLine');
+    }   
+
+    thickTheLine(){
+        this.thickness+=1;
+    }
+
+    thinTheLine(){
+        this.thickness=Math.max(this.thickness-1,0);
+    }
+
+    widePenStart(e, layerHolder, cell) {     
+        if(!(layerHolder instanceof Board)) {
+            console.log('penStart : layerHolder is not Board');
+            return;
+        }
+        if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
+
+        const currentLayer = layerHolder.getCurrentLayer();
+        if(currentLayer instanceof GridDataLayer) {
+            this.drawThickPoint(currentLayer, cell.row, cell.col);
+            this.isDrawing = true;
+            this.lastCell = cell; 
+            layerHolder.draw();
+        } else if(currentLayer instanceof RasterCanvasLayer) {
+            currentLayer.ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a})`;
+            currentLayer.ctx.lineWidth = this.thickness;
+            currentLayer.ctx.lineCap = 'round';
+            currentLayer.ctx.lineJoin = 'round';
+            currentLayer.ctx.beginPath();
+            currentLayer.ctx.arc(cell.x, cell.y, this.thickness / 2, 0, Math.PI * 2);
+            currentLayer.ctx.fill();
+            this.isDrawing = true;
+            this.lastCell = cell; 
+            layerHolder.draw();
+        }
+    }
+
+    widePenDraw(e, layerHolder, cell) {
+        if(!(layerHolder instanceof Board)) return;
+        if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
+
+        const currentLayer = layerHolder.getCurrentLayer();
+        if(currentLayer instanceof GridDataLayer) {            
+            if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
+                if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
+                    this.drawThickGridLine(currentLayer, this.lastCell, cell);
+                    this.lastCell = cell;    
+                    layerHolder.draw();          
+                }
+            }
+        } else if(currentLayer instanceof RasterCanvasLayer) {
+            currentLayer.ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a})`;
+            currentLayer.ctx.lineWidth = this.thickness; // 太さを設定
+            currentLayer.ctx.lineCap = 'round'; // 線の端を丸くする
+            currentLayer.ctx.lineJoin = 'round'; // 線の接続部分を丸くする
+            currentLayer.ctx.beginPath();
+            currentLayer.ctx.moveTo(this.lastCell.x, this.lastCell.y);
+            currentLayer.ctx.lineTo(cell.x, cell.y);
+            currentLayer.ctx.stroke();            
+            this.lastCell = cell;        
+            layerHolder.draw();
+        }
+    }
+
+    widePenEnd(e, layerHolder, cell) {        
+        this.isDrawing = false;
+        this.lastCell = null;
+        layerHolder.draw();
+    }
+
+    drawThickGridLine(currentLayer, startCell, endCell) {
+        const dx = Math.abs(endCell.col - startCell.col);
+        const dy = Math.abs(endCell.row - startCell.row);
+        const sx = startCell.col < endCell.col ? 1 : -1;
+        const sy = startCell.row < endCell.row ? 1 : -1;
+        let err = dx - dy;
+
+        let currentCell = {...startCell};
+
+        while (true) {
+            this.drawThickPoint(currentLayer, currentCell.row, currentCell.col);
+            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            const e2 = 2 * err;
+            if (e2 > -dy) {
+                err -= dy;
+                currentCell.col += sx;
+            }
+            if (e2 < dx) {
+                err += dx;
+                currentCell.row += sy;
+            }            
+        }
+    }
+
+    drawThickPoint(currentLayer, row, col) {
+        const radius = Math.floor(this.thickness / 2);
+        for (let y = -radius; y <= radius; y++) {
+            for (let x = -radius; x <= radius; x++) {
+                if (x*x + y*y <= radius*radius) {
+                    const newRow = row + y;
+                    const newCol = col + x;
+                    if (currentLayer.isValidIndex(newRow, newCol)) {
+                        currentLayer.setColorAtIndex(newRow, newCol, this.currentColor);
+                    }
+                }
+            }
+        }
+    }
+
+    setThickness(thickness) {
+        this.thickness = Math.max(1, thickness); // 最小値を1に設定
+    }
+}
+
 // 消しゴムツール
 class EraserTool extends PenTool {
     constructor() {
