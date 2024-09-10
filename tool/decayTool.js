@@ -41,6 +41,10 @@ class DecayBaseTool extends BaseColorTool {
         this.maxPressureTime = 2000; // 2秒で最大圧力に達する
     }
 
+    init() {
+        super.init();
+    }
+
     applyDecayColor(grid, centerX, centerY) {
         const matrixSize = this.decayMatrix.size;
         const halfSize = Math.floor(matrixSize / 2);
@@ -88,6 +92,8 @@ class DecayPointTool extends DecayBaseTool {
     }
 
     init() {
+        super.init();
+
         this.setActionMethod('LeftDown', 'startDecayPoint');
         this.setActionMethod('LeftDrag', 'updateDecayPoint');
     }
@@ -118,6 +124,8 @@ class DecayPenTool extends DecayBaseTool {
     }
 
     init() {
+        super.init();
+
         this.setActionMethod('LeftDown', 'startDecayPen');
         this.setActionMethod('LeftDrag', 'drawDecayPen');
         this.setActionMethod('LeftUp', 'endDecayPen');
@@ -128,6 +136,12 @@ class DecayPenTool extends DecayBaseTool {
         this.lastCell = cell;
         this.startTime = Date.now();
         this.updateDecayPoint(e, grid, cell);
+    }
+
+    updateDecayPoint(e, grid, cell) {
+        this.updatePressure(this.startTime);
+        this.applyDecayColor(grid, cell.col, cell.row);
+        grid.draw();
     }
 
     drawDecayPen(e, grid, cell) {

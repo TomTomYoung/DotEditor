@@ -52,11 +52,16 @@ class ToolManager {
             rasterBrush: new RasterBrushTool()
         };
 
-        this.currentTool = this.tools.pen;
-        this.currentTool.init();
+        this.currentTool = this.tools.pen;        
+        this.prevTool = null;
+
         this.globalFunctions = {};
         this.initGlobalFunctions();
         ToolManager.instance = this;
+
+        //ToolManager.instance = this;の前に配置すると
+        //initがToolManagerを呼びだした時にシングルトンが完成せずループする。
+        this.currentTool.init();
     }
 
     static getInstance() {
@@ -108,6 +113,7 @@ class ToolManager {
     
     setCurrentTool(toolName) {
         if (this.tools[toolName]) {
+            this.prevTool = this.currentTool;
             this.currentTool.finalize();
             this.tools[toolName].init();
             this.currentTool = this.tools[toolName];
@@ -124,6 +130,14 @@ class ToolManager {
 
     getCurrentColor() {
         return this.currentTool.getCurrentColor();
+    }
+
+    getPrevTool(){
+        return this.prevTool;
+    }
+
+    getPrevColor(){
+        return this.prevTool.getCurrentColor();
     }
 
     //#endregion get/set

@@ -14,7 +14,15 @@ class BaseTool {
         //操作種文字列配列
         //toolControlsで使用される。GUI用
         this.actionTypes = null;
+
     }
+
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+    }
+
 
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
@@ -63,7 +71,24 @@ class BaseColorTool extends BaseTool{
         this.addFunction('putBlack', this.putBlack.bind(this), 'Set cell color to black');
         this.addFunction('putWhite', this.putWhite.bind(this), 'Set cell color to white');
         this.addFunction('putTransparent', this.putTransparent.bind(this), 'Set cell color to transparent');
-        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');         
+        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid'); 
+                
+    }    
+
+    //Tool交換時setCurrentTool時に動く
+    init(){
+        super.init();
+        //操作と関数の接続
+        //コンストラクタでやるとnew ToolManagerでループする
+        
+        const prevTool = ToolManager.getInstance().getPrevTool();
+        if(prevTool && prevTool instanceof BaseColorTool){
+
+            console.log('BaseColorTool');
+
+            this.currentColor = prevTool.currentColor;
+            this.subColor = prevTool.subColor;
+        }        
     }    
 
     setCurrentColor(color) {
@@ -154,6 +179,7 @@ class PointTool extends BaseColorTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftClick', 'putCurrentColor');
@@ -178,6 +204,7 @@ class PenTool extends BaseColorTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftDown', 'penStart');
@@ -297,6 +324,7 @@ class WidePenTool extends BaseColorTool {
 
      //Tool交換時setCurrentTool時に動く
      init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftDown', 'widePenStart');
@@ -428,6 +456,8 @@ class EraserTool extends PenTool {
         this.isDrawing = false;
         this.lastCell = null;     
     }
+
+    
 }//EraserTool
 
 
@@ -446,6 +476,7 @@ class LineTool extends BaseColorTool {
 
      //Tool交換時setCurrentTool時に動く
      init(){
+        super.init();
         this.startCell = null;
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
@@ -535,6 +566,7 @@ class FillTool extends BaseColorTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
         this.setActionMethod('LeftDown', 'fill');        
@@ -611,6 +643,7 @@ class EyedropperTool extends BaseColorTool {
 
     //Tool交換時setCurrentTool時に動く
     init(){
+        super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする           
         this.setActionMethod('LeftDown', 'pickColor');

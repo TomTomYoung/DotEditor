@@ -32,6 +32,9 @@ class BrushTool extends BaseColorTool {
     }
 
     applyBrush(target, x, y, matrix) {
+
+        console.log('applyBrush');
+
         const halfSize = Math.floor(this.size / 2);
         for (let by = 0; by < this.size; by++) {
             for (let bx = 0; bx < this.size; bx++) {
@@ -57,6 +60,11 @@ class BrushTool extends BaseColorTool {
         const points = [];
         const dx = end.x - start.x;
         const dy = end.y - start.y;
+
+        console.log(start);
+        console.log(end);        
+        console.log(dx);
+
         const distance = Math.sqrt(dx * dx + dy * dy);
         const steps = Math.max(1, Math.floor(distance / (this.size * this.spacing)));
         for (let i = 0; i <= steps; i++) {
@@ -75,6 +83,10 @@ class GridBrushTool extends BrushTool {
     constructor() {
         super('gridBrush');
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+
+        this.addFunction('startBrush', this.startBrush.bind(this), 'brush start');
+        this.addFunction('continueBrush', this.continueBrush.bind(this), 'brush update');    
+        this.addFunction('endBrush', this.endBrush.bind(this), 'brush end');            
     }
 
     init() {
@@ -99,9 +111,25 @@ class GridBrushTool extends BrushTool {
     }
 
     applyBrushStroke(grid, cell) {
-        const points = this.interpolatePoints(this.lastPoint, cell);
+
+        console.log('applyBrushStroke');
+
+        const newLast = {
+            x: this.lastPoint.col,
+            y: this.lastPoint.row
+          }
+        const newCurrent = {
+            x: cell.col,
+            y: cell.row
+        }          
+
+        //const points = this.interpolatePoints(this.lastPoint, cell);
+        const points = this.interpolatePoints(newLast, newCurrent);
         const matrix = this.createBrushMatrix();
         points.forEach(point => {
+
+            console.log('applyBrushStroke2');
+
             this.applyBrush(grid, point.x, point.y, matrix);
         });
         this.lastPoint = cell;
@@ -116,6 +144,9 @@ class GridBrushTool extends BrushTool {
             Math.round(currentColor.b + (this.currentColor.b - currentColor.b) * intensity),
             Math.round(currentColor.a + (this.currentColor.a - currentColor.a) * intensity)
         );
+
+        console.log('blendColor');
+
         grid.setColorAtIndex(y, x, newColor);
     }
 }
@@ -125,6 +156,10 @@ class RasterBrushTool extends BrushTool {
     constructor() {
         super('rasterBrush');
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+
+        this.addFunction('startBrush', this.startBrush.bind(this), 'brush start');
+        this.addFunction('continueBrush', this.continueBrush.bind(this), 'brush update');    
+        this.addFunction('endBrush', this.endBrush.bind(this), 'brush end');            
     }
 
     init() {
