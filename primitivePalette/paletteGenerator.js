@@ -1,58 +1,143 @@
 
 //#region パレット
 
-//パレット生成
-function generateRGColorArray(rRowCount, gColCount) {
+//#region 色空間
+
+// //パレット生成
+// function generateRGColorArray(rRowCount, gColCount) {
+//     const colorArray = [];
+//     for (let r = 0; r < rRowCount; r++) {
+//         for (let g = 0; g < gColCount; g++) {
+//             const rValue = Math.round((r / (rRowCount - 1)) * 255);
+//             const gValue = Math.round((g / (gColCount - 1)) * 255);
+//             colorArray.push(createColorObject(rValue, gValue, 0));
+//         }
+//     }
+//     return colorArray;
+// }
+// //パレット生成
+// function generateGBColorArray(gRowCount, bColCount) {
+//     const colorArray = [];
+//     for (let g = 0; g < gRowCount; g++) {
+//         for (let b = 0; b < bColCount; b++) {
+//             const gValue = Math.round((g / (gRowCount - 1)) * 255);
+//             const bValue = Math.round((b / (bColCount - 1)) * 255);
+//             colorArray.push(createColorObject(0, gValue, bValue));
+//         }
+//     }
+//     return colorArray;
+// }
+// //パレット生成
+// function generateBRColorArray(bRowCount, rColCount) {
+//     const colorArray = [];
+//     for (let b = 0; b < bRowCount; b++) {
+//         for (let r = 0; r < rColCount; r++) {
+//             const bValue = Math.round((b / (bRowCount - 1)) * 255);
+//             const rValue = Math.round((r / (rColCount - 1)) * 255);
+//             colorArray.push(createColorObject(rValue, 0, bValue));
+//         }
+//     }
+//     return colorArray;
+// }
+
+function generateRGColorArray(rRowCount, gColCount, rstart = 0, rend = 255, gstart = 0, gend = 255) {
     const colorArray = [];
     for (let r = 0; r < rRowCount; r++) {
         for (let g = 0; g < gColCount; g++) {
-            const rValue = Math.round((r / (rRowCount - 1)) * 255);
-            const gValue = Math.round((g / (gColCount - 1)) * 255);
+            const rValue = Math.round(rstart + (r / (rRowCount - 1)) * (rend - rstart));
+            const gValue = Math.round(gstart + (g / (gColCount - 1)) * (gend - gstart));
             colorArray.push(createColorObject(rValue, gValue, 0));
         }
     }
     return colorArray;
 }
-//パレット生成
-function generateGBColorArray(gRowCount, bColCount) {
+
+function generateGBColorArray(gRowCount, bColCount, gstart = 0, gend = 255, bstart = 0, bend = 255) {
     const colorArray = [];
     for (let g = 0; g < gRowCount; g++) {
         for (let b = 0; b < bColCount; b++) {
-            const gValue = Math.round((g / (gRowCount - 1)) * 255);
-            const bValue = Math.round((b / (bColCount - 1)) * 255);
+            const gValue = Math.round(gstart + (g / (gRowCount - 1)) * (gend - gstart));
+            const bValue = Math.round(bstart + (b / (bColCount - 1)) * (bend - bstart));
             colorArray.push(createColorObject(0, gValue, bValue));
         }
     }
     return colorArray;
 }
-//パレット生成
-function generateBRColorArray(bRowCount, rColCount) {
+
+function generateBRColorArray(bRowCount, rColCount, bstart = 0, bend = 255, rstart = 0, rend = 255) {
     const colorArray = [];
     for (let b = 0; b < bRowCount; b++) {
         for (let r = 0; r < rColCount; r++) {
-            const bValue = Math.round((b / (bRowCount - 1)) * 255);
-            const rValue = Math.round((r / (rColCount - 1)) * 255);
+            const bValue = Math.round(bstart + (b / (bRowCount - 1)) * (bend - bstart));
+            const rValue = Math.round(rstart + (r / (rColCount - 1)) * (rend - rstart));
             colorArray.push(createColorObject(rValue, 0, bValue));
         }
     }
     return colorArray;
 }
 
-// HSBからRGBに変換する関数（既存のhsbToRgb関数を使用）
+// function generateHSBColorArray(hueCount, saturationCount) {
+//     const colorArray = [];
+//     for (let h = 0; h < hueCount; h++) {
+//         for (let s = 0; s < saturationCount; s++) {
+//             const hue = (h / (hueCount - 1)) * 360;
+//             const saturation = (s / (saturationCount - 1)) * 100;
+//             const [r, g, b] = hsbToRgb(hue, saturation, 100);
+//             colorArray.push(new Color(r, g, b));
+//         }
+//     }
+//     return colorArray;
+// }
 
-function generateHSBColorArray(hueCount, saturationCount) {
+function generateHSVColorArray(hRowCount, sColCount, v = 100, hstart = 0, hend = 360, sstart = 0, send = 1) {
     const colorArray = [];
-    for (let h = 0; h < hueCount; h++) {
-        for (let s = 0; s < saturationCount; s++) {
-            const hue = (h / (hueCount - 1)) * 360;
-            const saturation = (s / (saturationCount - 1)) * 100;
-            const [r, g, b] = hsbToRgb(hue, saturation, 100);
-            colorArray.push(new Color(r, g, b));
+    for (let h = 0; h < hRowCount; h++) {
+        for (let s = 0; s < sColCount; s++) {
+            const hValue = hstart + (h / (hRowCount - 1)) * (hend - hstart);
+            const sValue = sstart + (s / (sColCount - 1)) * (send - sstart);
+            colorArray.push(hsbToRgb(hValue, sValue, v));
         }
     }
     return colorArray;
 }
 
+// lRowCount は明度の分割数。
+// abColCount はaとbの範囲内の分割数。
+// lstart, lend は明度Lの範囲 (通常は0〜100)。
+// astart, aend はaの範囲 (-128〜127)。
+// bstart, bend はbの範囲 (-128〜127)。
+function generateLabColorArray(lRowCount, abColCount, lstart = 0, lend = 100, astart = -128, aend = 127, bstart = -128, bend = 127) {
+    const colorArray = [];
+    for (let l = 0; l < lRowCount; l++) {
+        for (let ab = 0; ab < abColCount; ab++) {
+            const lValue = lstart + (l / (lRowCount - 1)) * (lend - lstart);
+            const aValue = astart + (ab / (abColCount - 1)) * (aend - astart);
+            const bValue = bstart + (ab / (abColCount - 1)) * (bend - bstart);
+            colorArray.push(labToRgb(lValue, aValue, bValue));
+        }
+    }
+    return colorArray;
+}
+
+// hRowCount: 色相（H）の分割数
+// slColCount: 彩度（S）と明度（L）の分割数
+// hstart, hend: 色相（H）の範囲（0〜360）
+// sstart, send: 彩度（S）の範囲（0〜100）
+// lstart, lend: 明度（L）の範囲（0〜100）
+function generateHslColorArray(hRowCount, slColCount, hstart = 0, hend = 360, sstart = 0, send = 1, lstart = 0, lend = 1) {
+    const colorArray = [];
+    for (let h = 0; h < hRowCount; h++) {
+        for (let sl = 0; sl < slColCount; sl++) {
+            const hValue = hstart + (h / (hRowCount - 1)) * (hend - hstart);
+            const sValue = sstart + (sl / (slColCount - 1)) * (send - sstart);
+            const lValue = lstart + (sl / (slColCount - 1)) * (lend - lstart);
+            colorArray.push(hslToRgb(hValue, sValue, lValue));
+        }
+    }
+    return colorArray;
+}
+
+//#endregion 色空間
 
 //#region ノイズ
 

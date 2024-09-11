@@ -230,8 +230,12 @@ function init(){
     x+=20;y+=20;
 
     const  {paletteBoard, window: paletteWindow} = lbfactory.createPaletteWithWindow(
-            x,y,canvasWidth,canvasHeight,rouCount,colCount,
+            x,y,canvasWidth,canvasHeight,rouCount*colCount,
              'initialPaletteContainer');                
+
+    console.log(paletteBoard);
+    console.log(paletteWindow);
+
     paletteBoard.draw();
     BoardManager.updateDOM(paletteBoard);
     x+=20;y+=20;
@@ -242,6 +246,9 @@ function init(){
     rasterBoard.draw();
     BoardManager.updateDOM(rasterBoard);
     x+=20;y+=20;
+
+    console.log(rasterBoard);
+    console.log(canvasWindow);    
 
     const  {vectorBoard, window: vectorWindow} = 
         boardManager.layerBoardFactory.createVector2DWithWindow(

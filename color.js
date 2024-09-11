@@ -113,6 +113,143 @@ function adjustHSB(color, hAdjust, sAdjust, bAdjust) {
     return new Color(r, g, b_, color.a);
 }
 
+
+
+function rgbToHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h, s, l = (max + min) / 2;
+
+    const d = max - min;
+
+    if (max === min) {
+        h = s = 0; // 無彩色
+    } else {
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+    }
+
+    return [h * 360, s * 100, l * 100];
+}
+
+
+function hslToRgb(h, s, l) {
+    h /= 360;
+    s /= 100;
+    l /= 100;
+    let r, g, b;
+
+    if (s === 0) {
+        r = g = b = l; // 無彩色
+    } else {
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hueToRgb(p, q, h + 1 / 3);
+        g = hueToRgb(p, q, h);
+        b = hueToRgb(p, q, h - 1 / 3);
+    }
+
+    return [
+        Math.round(r * 255),
+        Math.round(g * 255),
+        Math.round(b * 255)
+    ];
+}
+
+function hueToRgb(p, q, t) {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+}
+
+
+function rgbToLab(r, g, b) {
+    function pivotRgb(value) {
+        return value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
+    }
+    r = pivotRgb(r / 255);
+    g = pivotRgb(g / 255);
+    b = pivotRgb(b / 255);
+
+    const x = r * 0.4124 + g * 0.3576 + b * 0.1805;
+    const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+    const z = r * 0.0193 + g * 0.1192 + b * 0.9505;
+
+    function pivotXYZ(value) {
+        return value > 0.008856 ? Math.pow(value, 1 / 3) : (7.787 * value) + (16 / 116);
+    }
+
+    const Xn = 0.95047, Yn = 1, Zn = 1.08883;
+    const l = (116 * pivotXYZ(y / Yn)) - 16;
+    const a = 500 * (pivotXYZ(x / Xn) - pivotXYZ(y / Yn));
+    const b = 200 * (pivotXYZ(y / Yn) - pivotXYZ(z / Zn));
+
+    return [l, a, b];
+}
+
+function labToRgb(l, a, b) {
+    function pivotLab(value) {
+        return value > 0.206893 ? Math.pow(value, 3) : (value - 16 / 116) / 7.787;
+    }
+
+    const y = (l + 16) / 116;
+    const x = a / 500 + y;
+    const z = y - b / 200;
+
+    const Xn = 0.95047, Yn = 1, Zn = 1.08883;
+    const xR = pivotLab(x) * Xn;
+    const yR = pivotLab(y) * Yn;
+    const zR = pivotLab(z) * Zn;
+
+    function pivotRgb(value) {
+        return value > 0.0031308 ? 1.055 * Math.pow(value, 1 / 2.4) - 0.055 : value * 12.92;
+    }
+
+    const r = pivotRgb(xR * 3.2406 + yR * -1.5372 + zR * -0.4986);
+    const g = pivotRgb(xR * -0.9689 + yR * 1.8758 + zR * 0.0415);
+    const b = pivotRgb(xR * 0.0557 + yR * -0.2040 + zR * 1.0570);
+
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+function rgbToXyz(r, g, b) {
+    function pivotRgb(value) {
+        return value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
+    }
+    r = pivotRgb(r / 255);
+    g = pivotRgb(g / 255);
+    b = pivotRgb(b / 255);
+
+    const x = r * 0.4124 + g * 0.3576 + b * 0.1805;
+    const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+    const z = r * 0.0193 + g * 0.1192 + b * 0.9505;
+
+    return [x, y, z];
+}
+
+function xyzToRgb(x, y, z) {
+    const r = x * 3.2406 + y * -1.5372 + z * -0.4986;
+    const g = x * -0.9689 + y * 1.8758 + z * 0.0415;
+    const b = x * 0.0557 + y * -0.2040 + z * 1.0570;
+
+    function pivotRgb(value) {
+        return value > 0.0031308 ? 1.055 * Math.pow(value, 1 / 2.4) - 0.055 : value * 12.92;
+    }
+
+    return [Math.round(pivotRgb(r) * 255), Math.round(pivotRgb(g) * 255), Math.round(pivotRgb(b) * 255)];
+}
+
 //#endregion
 
 

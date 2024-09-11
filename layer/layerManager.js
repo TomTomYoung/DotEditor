@@ -274,13 +274,13 @@ class LayerManager {
                         args.name || `Palette ${args.layerCount}`,
                         args.layerHolder.width,
                         args.layerHolder.height,
-                        args.colors,                        
+                        args.colorCount,                        
                     )
                     : new PaletteDataLayer(
                         args.name || `Palette ${args.layerCount}`,
                         args.layerHolder.width,
                         args.layerHolder.height,
-                        args.colors,                        
+                        args.colorCount,                        
                     );
                 break;
             case 'threeD':

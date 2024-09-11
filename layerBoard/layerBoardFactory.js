@@ -22,9 +22,9 @@ class LayerBoardFactory {
             'palette', canvasWidth, canvasHeight, rowCount, colCount, name, id);
     }
 
-    createPaletteWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id) {
+    createPaletteWithWindow(x, y, canvasWidth, canvasHeight, colorCount, name, id) {
         const { layerBoard: paletteBoard, window } = this.boardManager.createBoardWithWindow(
-            'palette', name, x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id);
+            'palette', name, x, y, canvasWidth, canvasHeight, colorCount, name, id);
         // パレット特有の初期化処理があればここで行う
         return { paletteBoard, window };
     }

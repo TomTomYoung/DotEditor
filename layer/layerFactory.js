@@ -49,18 +49,18 @@ class LayerFactory {
         return this.layerManager.createLayer(layerBoard, 'vector2d_canvas', args);
     }
 
-    createPaletteDataLayer(layerBoard, colors = [], name = "", parentId = null) {
+    createPaletteDataLayer(layerBoard, colorCount, name = "", parentId = null) {
         const args = {
-            colors: colors,
+            colorCount: colorCount,
             name: name,
             parentId: parentId
         };
         return this.layerManager.createLayer(layerBoard, 'palette_data', args);
     }
 
-    createPaletteCanvasLayer(layerBoard, colors = [], name = "", parentId = null) {
+    createPaletteCanvasLayer(layerBoard, colorCount, name = "", parentId = null) {
         const args = {
-            colors: colors,
+            colorCount: colorCount,
             name: name,
             parentId: parentId
         };

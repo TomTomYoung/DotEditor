@@ -74,9 +74,9 @@ class GUIManager {
             //     elementId
             // );
 
-            console.log(windowName);
-            console.log(x);
-            console.log(y);
+            // console.log(windowName);
+            // console.log(x);
+            // console.log(y);
             
 
             const window = this.windowManager.createWindow(x, y, width, height, windowName);
