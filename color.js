@@ -113,8 +113,6 @@ function adjustHSB(color, hAdjust, sAdjust, bAdjust) {
     return new Color(r, g, b_, color.a);
 }
 
-
-
 function rgbToHsl(r, g, b) {
     r /= 255;
     g /= 255;
@@ -139,7 +137,6 @@ function rgbToHsl(r, g, b) {
 
     return [h * 360, s * 100, l * 100];
 }
-
 
 function hslToRgb(h, s, l) {
     h /= 360;
@@ -174,53 +171,104 @@ function hueToRgb(p, q, t) {
 }
 
 
+// function rgbToLab(r, g, b) {
+//     function pivotRgb(value) {
+//         return value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
+//     }
+//     r = pivotRgb(r / 255);
+//     g = pivotRgb(g / 255);
+//     b = pivotRgb(b / 255);
+
+//     const x = r * 0.4124 + g * 0.3576 + b * 0.1805;
+//     const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+//     const z = r * 0.0193 + g * 0.1192 + b * 0.9505;
+
+//     function pivotXYZ(value) {
+//         return value > 0.008856 ? Math.pow(value, 1 / 3) : (7.787 * value) + (16 / 116);
+//     }
+
+//     const Xn = 0.95047, Yn = 1, Zn = 1.08883;
+//     const l = (116 * pivotXYZ(y / Yn)) - 16;
+//     const a = 500 * (pivotXYZ(x / Xn) - pivotXYZ(y / Yn));
+//     const b = 200 * (pivotXYZ(y / Yn) - pivotXYZ(z / Zn));
+
+//     return [l, a, b];
+// }
+
+// function labToRgb(l, a, b) {
+//     function pivotLab(value) {
+//         return value > 0.206893 ? Math.pow(value, 3) : (value - 16 / 116) / 7.787;
+//     }
+
+//     const y = (l + 16) / 116;
+//     const x = a / 500 + y;
+//     const z = y - b / 200;
+
+//     const Xn = 0.95047, Yn = 1, Zn = 1.08883;
+//     const xR = pivotLab(x) * Xn;
+//     const yR = pivotLab(y) * Yn;
+//     const zR = pivotLab(z) * Zn;
+
+//     function pivotRgb(value) {
+//         return value > 0.0031308 ? 1.055 * Math.pow(value, 1 / 2.4) - 0.055 : value * 12.92;
+//     }
+
+//     const r = pivotRgb(xR * 3.2406 + yR * -1.5372 + zR * -0.4986);
+//     const g = pivotRgb(xR * -0.9689 + yR * 1.8758 + zR * 0.0415);
+//     const b = pivotRgb(xR * 0.0557 + yR * -0.2040 + zR * 1.0570);
+
+//     return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+// }
+
+
 function rgbToLab(r, g, b) {
-    function pivotRgb(value) {
-        return value > 0.04045 ? Math.pow((value + 0.055) / 1.055, 2.4) : value / 12.92;
-    }
-    r = pivotRgb(r / 255);
-    g = pivotRgb(g / 255);
-    b = pivotRgb(b / 255);
-
-    const x = r * 0.4124 + g * 0.3576 + b * 0.1805;
-    const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
-    const z = r * 0.0193 + g * 0.1192 + b * 0.9505;
-
-    function pivotXYZ(value) {
-        return value > 0.008856 ? Math.pow(value, 1 / 3) : (7.787 * value) + (16 / 116);
-    }
-
-    const Xn = 0.95047, Yn = 1, Zn = 1.08883;
-    const l = (116 * pivotXYZ(y / Yn)) - 16;
-    const a = 500 * (pivotXYZ(x / Xn) - pivotXYZ(y / Yn));
-    const b = 200 * (pivotXYZ(y / Yn) - pivotXYZ(z / Zn));
-
-    return [l, a, b];
+    let r1 = r / 255, g1 = g / 255, b1 = b / 255;
+    
+    r1 = r1 > 0.04045 ? Math.pow((r1 + 0.055) / 1.055, 2.4) : r1 / 12.92;
+    g1 = g1 > 0.04045 ? Math.pow((g1 + 0.055) / 1.055, 2.4) : g1 / 12.92;
+    b1 = b1 > 0.04045 ? Math.pow((b1 + 0.055) / 1.055, 2.4) : b1 / 12.92;
+    
+    let x = (r1 * 0.4124 + g1 * 0.3576 + b1 * 0.1805) / 0.95047;
+    let y = (r1 * 0.2126 + g1 * 0.7152 + b1 * 0.0722) / 1.00000;
+    let z = (r1 * 0.0193 + g1 * 0.1192 + b1 * 0.9505) / 1.08883;
+    
+    x = x > 0.008856 ? Math.pow(x, 1/3) : (7.787 * x) + 16/116;
+    y = y > 0.008856 ? Math.pow(y, 1/3) : (7.787 * y) + 16/116;
+    z = z > 0.008856 ? Math.pow(z, 1/3) : (7.787 * z) + 16/116;
+    
+    return [(116 * y) - 16, 500 * (x - y), 200 * (y - z)];
 }
 
 function labToRgb(l, a, b) {
-    function pivotLab(value) {
-        return value > 0.206893 ? Math.pow(value, 3) : (value - 16 / 116) / 7.787;
-    }
-
-    const y = (l + 16) / 116;
-    const x = a / 500 + y;
-    const z = y - b / 200;
-
-    const Xn = 0.95047, Yn = 1, Zn = 1.08883;
-    const xR = pivotLab(x) * Xn;
-    const yR = pivotLab(y) * Yn;
-    const zR = pivotLab(z) * Zn;
-
-    function pivotRgb(value) {
-        return value > 0.0031308 ? 1.055 * Math.pow(value, 1 / 2.4) - 0.055 : value * 12.92;
-    }
-
-    const r = pivotRgb(xR * 3.2406 + yR * -1.5372 + zR * -0.4986);
-    const g = pivotRgb(xR * -0.9689 + yR * 1.8758 + zR * 0.0415);
-    const b = pivotRgb(xR * 0.0557 + yR * -0.2040 + zR * 1.0570);
-
-    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    let y = (l + 16) / 116;
+    let x = a / 500 + y;
+    let z = y - b / 200;
+    
+    let x3 = Math.pow(x, 3);
+    let y3 = Math.pow(y, 3);
+    let z3 = Math.pow(z, 3);
+    
+    x = x3 > 0.008856 ? x3 : (x - 16/116) / 7.787;
+    y = y3 > 0.008856 ? y3 : (y - 16/116) / 7.787;
+    z = z3 > 0.008856 ? z3 : (z - 16/116) / 7.787;
+    
+    x *= 0.95047;
+    y *= 1.00000;
+    z *= 1.08883;
+    
+    let r = x *  3.2406 + y * -1.5372 + z * -0.4986;
+    let g = x * -0.9689 + y *  1.8758 + z *  0.0415;
+    let b1 = x *  0.0557 + y * -0.2040 + z *  1.0570;
+    
+    r = r > 0.0031308 ? 1.055 * Math.pow(r, 1/2.4) - 0.055 : 12.92 * r;
+    g = g > 0.0031308 ? 1.055 * Math.pow(g, 1/2.4) - 0.055 : 12.92 * g;
+    b1 = b1 > 0.0031308 ? 1.055 * Math.pow(b1, 1/2.4) - 0.055 : 12.92 * b1;
+    
+    return [
+        Math.max(0, Math.min(255, Math.round(r * 255))),
+        Math.max(0, Math.min(255, Math.round(g * 255))),
+        Math.max(0, Math.min(255, Math.round(b1 * 255)))
+    ];
 }
 
 function rgbToXyz(r, g, b) {

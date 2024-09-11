@@ -104,6 +104,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadCSS('style.css');
         await loadHTML('masterContent', 'htmlContent.html');
 
+        
+        await loadScript('color.js');
+        await loadScript('blendMode.js');
+
         await loadScript('manager/inputManager.js');
         await loadScript('manager/ioManager.js');
         await loadScript('manager/selectionManager.js');
@@ -178,8 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('gui/window.js');
         await loadScript('gui/windowManager.js');
 
-        await loadScript('color.js');
-        await loadScript('blendMode.js');
+
         await loadScript('handler.js');
 
         await loadScript('process/process.js');
