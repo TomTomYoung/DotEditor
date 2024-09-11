@@ -16,8 +16,6 @@ class BaseLayer {
     resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
 }
 
-
-
 class RasterCanvasLayer extends BaseLayer {
     constructor(name, width, height) {        
         super(name);
