@@ -680,7 +680,7 @@ function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });
 
-    document.getElementById('paletteContainer').addEventListener('click', (e) => {
+    document.getElementById('primitivePaletteContainer').addEventListener('click', (e) => {
         if (e.target.classList.contains('remove-palette-btn')) {
             const id = e.target.dataset.id;
             primitivePaletteManager.removePalette(id);

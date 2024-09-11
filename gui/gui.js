@@ -18,13 +18,15 @@ class GUIManager {
 
     initializeGUI() {
 
+        //createWindowForElementById(elementId, windowName, title, x = 0, y = 0, width = 400, height = 400) {
+
         //createWindowForElement(elementId, title)
         this.createWindowForElementById('guiControls', 'guiControls', 'GUI Controls');
         this.createWindowForElementById('inputControls', 'inputControls', 'Input Controls');
         this.createWindowForElementById('outputControls', 'outputControls', 'Output Controls');
 
         //this.createWindowForElementById('initialGridContainer', 'Grid');
-        this.createWindowForElementById('paletteContainer', 'paletteContainer', 'Palette');
+        this.createWindowForElementById('primitivePaletteContainer', 'primitivePaletteContainer', 'Primitive Palette');
         
         this.createWindowForElementById('viewControls', 'viewControls', 'View Controls');
         this.createWindowForElementById('layerControls', 'layerControls', 'Layer Controls');        
@@ -47,7 +49,7 @@ class GUIManager {
              'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'],
             0,0,250);
         this.windowManager.arrangeWindowsHorizontally(
-            ['guiControls', 'initialGridContainer', 'paletteContainer']);
+            ['guiControls', 'initialGridContainer', 'primitivePaletteContainer']);
 
         this.windowManager.dockWindowsVertically(
             ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
@@ -71,6 +73,12 @@ class GUIManager {
             //     rect.height,
             //     elementId
             // );
+
+            console.log(windowName);
+            console.log(x);
+            console.log(y);
+            
+
             const window = this.windowManager.createWindow(x, y, width, height, windowName);
             window.setTitle(title);
             window.setContent(element);

@@ -66,8 +66,8 @@ class BoardManager {
             throw new Error("boardManager.createBoardWithWindow: layerBoard.canvas lost");
         }
 
-        console.log(newBoard.canvas);
-        console.log(newBoard.canvas.id);
+        // console.log(newBoard.canvas);
+        // console.log(newBoard.canvas.id);
         
           
         InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);        

@@ -114,7 +114,7 @@ class PrimitivePaletteManager {
     //managerからパレットを取り出し、新規にCanvasを含むDOMを作成して
     //そこにパレットからCanvasをコピー、DOMをコンテナに突っ込んでいく
     updatePaletteDisplay() {
-        const container = document.getElementById('paletteContainer');
+        const container = document.getElementById('primitivePaletteContainer');
         container.innerHTML = '';
         this.palettes.forEach(({ id, name, palette }) => {
 

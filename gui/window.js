@@ -26,7 +26,7 @@ class Window {
         this.paddingBottom = 30;
 
         //this.id = id;
-        this.indexId = `grid${Window.indexCount}`;  
+        this.indexId = `window${Window.indexCount}`;  
         Window.indexCount++;
         this.id = id || `window_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;

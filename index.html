@@ -243,25 +243,25 @@ function init(){
     BoardManager.updateDOM(rasterBoard);
     x+=20;y+=20;
 
-    const  {vectorBoard: initialVector, window: vectorWindow} = 
+    const  {vectorBoard, window: vectorWindow} = 
         boardManager.layerBoardFactory.createVector2DWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialVectorContainer');     
-    initialVector.draw();
-    BoardManager.updateDOM(initialVector);
+    vectorBoard.draw();
+    BoardManager.updateDOM(vectorBoard);
     x+=20;y+=20;
 
-    const  {threeDBoard: initial3d, window: threeDWindow} = 
+    const  {threeDBoard, window: threeDWindow} = 
         boardManager.layerBoardFactory.createThreeDWithWindow(
             x,y,canvasWidth,canvasHeight, 'initial3dContainer');     
-    initial3d.draw();
-    BoardManager.updateDOM(initial3d);
+    threeDBoard.draw();
+    BoardManager.updateDOM(threeDBoard);
     x+=20;y+=20;
 
-    const  {textBoard: initialText, window: textWindow} = 
+    const  {textBoard, window: textWindow} = 
         boardManager.layerBoardFactory.createTextWithWindow(
             x,y,canvasWidth,canvasHeight, 'initialTextContainer');     
-    initialText.draw();
-    BoardManager.updateDOM(initialText);    
+    textBoard.draw();
+    BoardManager.updateDOM(textBoard);    
     x+=20;y+=20;
 
 
@@ -282,7 +282,7 @@ function init(){
     //Palete.updatePaletteDisplay
 
     const stampPalette = new StampPalette(4, 4, 50, 50);
-    stampPalette.appendTo(document.getElementById('paletteContainer'));
+    stampPalette.appendTo(document.getElementById('primitivePaletteContainer'));
 
     // Example of setting a stamp
     const exampleStamp = [
