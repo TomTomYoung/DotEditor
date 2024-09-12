@@ -56,7 +56,9 @@ class PaletteLayerBoard extends CanvasLayerBoard {
         this._cellWidth = canvasWidth / Math.ceil(Math.sqrt(colorCount));
         this._cellHeight = canvasHeight / Math.ceil(Math.sqrt(colorCount));
 
-        this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
+        //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
+        this.genLayer('initialPalette', 'RG');
+
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
     }
@@ -87,7 +89,9 @@ class PaletteLayerBoard extends CanvasLayerBoard {
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.drawLayers();
-        this.surfaceLayer.draw(this.ctx, this);
+        if(this.surfaceLayer){
+            this.surfaceLayer.draw(this.ctx, this);
+        }
     }
 
     drawLayers() {
@@ -118,6 +122,50 @@ class PaletteLayerBoard extends CanvasLayerBoard {
     }
 
 
+    setPalette(colors){
+        const currentLayer = this.getCurrentLayer();
+        currentLayer.colors = colors;
+        if(currentLayer instanceof PaletteCanvasLayer){
+            currentLayer.render();
+        }
+        this.draw();
+    }
+
+    genLayer(name = "", paletteType = "default") {
+        let colors;
+        switch (paletteType) {
+            case "RG":
+                colors = generateRGColorArray(Math.ceil(Math.sqrt(this.colorCount)), Math.ceil(Math.sqrt(this.colorCount)));
+                break;
+            case "GB":
+                colors = generateGBColorArray(Math.ceil(Math.sqrt(this.colorCount)), Math.ceil(Math.sqrt(this.colorCount)));
+                break;
+            case "BR":
+                colors = generateBRColorArray(Math.ceil(Math.sqrt(this.colorCount)), Math.ceil(Math.sqrt(this.colorCount)));
+                break;
+            case "HSB":
+                colors = generateHSBColorArray(Math.ceil(Math.sqrt(this.colorCount)), Math.ceil(Math.sqrt(this.colorCount)));
+                break;
+            case "random":
+                colors = generateRandomColorArray(this.colorCount);
+                break;
+            case "gaussianNoise":
+                colors = applyGaussianNoiseToColorArray(this.generateDefaultPalette(this.colorCount), 50);
+                break;
+            default:
+                colors = this.generateDefaultPalette(this.colorCount);
+        }
+
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
+        newLayer.setColors(colors);        
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newLayer, newLayerId };
+    }
+
+    addPalette(colors){
+
+    }
 
     static updateDOM(paletteLayerBoard) {
         // パレット特有のDOM更新処理をここに実装

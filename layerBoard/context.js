@@ -153,10 +153,7 @@ class Board {
         this.id = `board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.context = context;
         this.renderSource = renderSource;
-
         this._toolManager = new ToolManager();
-
-        
     }    
 
     get toolManager(){
@@ -229,10 +226,6 @@ class CanvasLayerBoard extends Board {
     get canvasContainer(){
         return this.context.container;
     }    
-
-    get layerManager(){
-        return this.renderSource.manager;
-    }
 
     draw() {
         this.renderSource.draw();

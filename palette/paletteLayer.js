@@ -25,6 +25,13 @@ class PaletteDataLayer extends BaseLayer {
     get height() { return this._height; }
     get colorCount() { return this._colorCount; }
 
+
+    setColors(colors){
+        this.colors = colors;
+        this._colorCount = this.colors.length; 
+    }
+
+
     isValidIndex(index) {
         return index >= 0 && index < this.colorCount;
     }
@@ -46,6 +53,10 @@ class PaletteDataLayer extends BaseLayer {
         const cellWidth = this.width / Math.ceil(Math.sqrt(this.colorCount));
         const cellHeight = this.height / Math.ceil(Math.sqrt(this.colorCount));
         
+        console.log('paletteLayer.draw');
+        console.log(this.colors);
+        
+
         this.colors.forEach((color, index) => {
             const row = Math.floor(index / Math.ceil(Math.sqrt(this.colorCount)));
             const col = index % Math.ceil(Math.sqrt(this.colorCount));

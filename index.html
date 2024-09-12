@@ -128,18 +128,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('tool/toolFunctions.js');    
         await loadScript('tool/toolManager.js');
 
-        
-
-
         await loadScript('layer/gridLayer.js');   
-
         await loadScript('layer/layerManager.js');
         await loadScript('layer/layerFactory.js');
 
-
         await loadScript('palette/paletteLayer.js');           
         await loadScript('palette/paletteLayerBoard.js');           
-        await loadScript('palette/paletteManager.js');           
+        await loadScript('palette/paletteManager.js');          
+        await loadScript('palette/paletteGenerator.js');
+
+        await loadScript('primitivePalette/primitivePalette.js');
+        await loadScript('primitivePalette/primitivePaletteManager.js');
+                
 
         await loadScript('text/textLayer.js');        
         await loadScript('text/textLayerBoard.js');     
@@ -169,9 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadScript('threeD/threeDManager.js');     
 
 
-        await loadScript('primitivePalette/primitivePalette.js');
-        await loadScript('primitivePalette/primitivePaletteManager.js');
-        await loadScript('primitivePalette/paletteGenerator.js');
+
 
         await loadScript('layerBoard/boardManager.js');
         await loadScript('layerBoard/layerBoardHandler.js');
