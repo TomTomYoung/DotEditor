@@ -1,4 +1,40 @@
 
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Interactive Canvas Grid with Palette Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="masterContent"></div>
+
+    <script type="module">
+        import { loadHTML } from './modules/loader.js';
+        import { init } from './modules/main.js';
+
+        async function loadApp() {
+            try {
+                await loadHTML('masterContent', 'htmlContent.html');
+                console.log('HTML content loaded successfully');
+                init();
+            } catch (error) {
+                console.error('Error loading application:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadApp);
+    </script>
+</body>
+</html>
+
+
+<!-- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -305,4 +341,4 @@ function init(){
 
 </script>
 </body>
-</html>
+</html> -->
