@@ -115,31 +115,85 @@ export class Window {
 
     //#endregion get/set
 
+    // createWindowElement() {
+    //     this.element = document.createElement('div');
+    //     this.element.className = 'window';
+
+    //     const bar = document.createElement('div');
+    //     bar.className = 'window-bar';
+    //     bar.innerHTML = `<span>Window ${this.id}</span><span><button onclick="windowManager.toggleFold('${this.id}')">▼</button><button onclick="windowManager.removeWindow('${this.id}')">✖</button></span>`;
+    //     this.element.appendChild(bar);
+
+    //     const innerWindow = document.createElement('div');
+    //     innerWindow.className = 'inner-window';
+    //     this.element.appendChild(innerWindow);
+
+    //     const windowContent = document.createElement('div');
+    //     windowContent.className = 'window-content';
+    //     innerWindow.appendChild(windowContent);
+
+    //     const rightResize = document.createElement('div');
+    //     rightResize.className = 'resize-bar right-resize';
+    //     this.element.appendChild(rightResize);
+
+    //     const bottomResize = document.createElement('div');
+    //     bottomResize.className = 'resize-bar bottom-resize';
+    //     this.element.appendChild(bottomResize);
+    // }
+
+
     createWindowElement() {
         this.element = document.createElement('div');
         this.element.className = 'window';
-
+    
         const bar = document.createElement('div');
         bar.className = 'window-bar';
-        bar.innerHTML = `<span>Window ${this.id}</span><span><button onclick="windowManager.toggleFold('${this.id}')">▼</button><button onclick="windowManager.removeWindow('${this.id}')">✖</button></span>`;
+    
+        // タイトルを追加
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = `Window ${this.id}`;
+        bar.appendChild(titleSpan);
+    
+        // ボタンのコンテナ
+        const buttonContainer = document.createElement('span');
+        
+        // 折りたたみボタン
+        const foldButton = document.createElement('button');
+        foldButton.textContent = '▼';
+        foldButton.addEventListener('click', () => {
+            this.toggleFold();
+        });
+    
+        // 閉じるボタン
+        const closeButton = document.createElement('button');
+        closeButton.textContent = '✖';
+        closeButton.addEventListener('click', () => {
+            this.windowManager.removeWindow(this.id);
+        });
+    
+        buttonContainer.appendChild(foldButton);
+        buttonContainer.appendChild(closeButton);
+        bar.appendChild(buttonContainer);
+    
+        // バーをウィンドウに追加
         this.element.appendChild(bar);
-
+    
         const innerWindow = document.createElement('div');
         innerWindow.className = 'inner-window';
         this.element.appendChild(innerWindow);
-
+    
         const windowContent = document.createElement('div');
         windowContent.className = 'window-content';
         innerWindow.appendChild(windowContent);
-
+    
         const rightResize = document.createElement('div');
         rightResize.className = 'resize-bar right-resize';
         this.element.appendChild(rightResize);
-
+    
         const bottomResize = document.createElement('div');
         bottomResize.className = 'resize-bar bottom-resize';
         this.element.appendChild(bottomResize);
-    }
+    }    
 
     //Window CSS
     applyStyles() {
@@ -180,48 +234,19 @@ export class Window {
                 alignItems: 'center'
             },
 
-
             //スクロール担当
             innerWindow: {
-                // display: 'flex',
-                
                 width:'100%',
                 height:'100%',
-                
-                // position: 'absolute',
-                // backgroundColor: '#f0f0f0',
-                // border: '1px solid #999',
-                // boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',                
-
                 minWidth: '100px',
                 minHeight: '100px',          
-                // width: '100px',
-                // height: '100px',                  
-                // position: 'absolute',
-                // backgroundColor: '#f0f0f0',
-                // overflow: 'scroll',
-                // overflow: 'hidden',
                 overflowX: 'scroll',
                 overflowY: 'scroll',
-
-                //marginBottom: '50px'
-                
             },            
             //flex担当
             windowContent: {
-                // flexShrink: '0',
                 display: 'flex',
                 flexDirection: 'column',
-
-
-                // minWidth: '100px',
-                // minHeight: '100px',          
-                // width: '200px',
-                // height: '100px',      
-
-                // width: '100%',
-                // height: '100%',
-                // overflow: 'scroll',
             },
             resizeBar: {
                 position: 'absolute',
