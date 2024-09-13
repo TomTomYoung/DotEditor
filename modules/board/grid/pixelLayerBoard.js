@@ -1,5 +1,5 @@
 import { CanvasLayerBoard } from '../layerBoard/context.js';
-import { GridDataLayer } from './gridLayer.js';
+import { PixelDataLayer } from './pixelLayer.js';
 import { BoardManager } from '../layerBoard/boardManager.js';
 
 import { ViewManager } from '../../manager/viewManager.js';
@@ -57,7 +57,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         
         this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
+        this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 
     destroy() {
@@ -355,7 +355,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this._cellHeight = newHeight / newRowCount;
 
         // surfaceLayerのリサイズ
-        const newSurfaceLayer = new GridDataLayer("Surface Layer", this.width, this.height, newRowCount, newColCount);
+        const newSurfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, newRowCount, newColCount);
         for (let r = 0; r < Math.min(oldRowCount, newRowCount); r++) {
             for (let c = 0; c < Math.min(oldColCount, newColCount); c++) {
                 newSurfaceLayer.cells[r][c] = this.surfaceLayer.cells[r][c];

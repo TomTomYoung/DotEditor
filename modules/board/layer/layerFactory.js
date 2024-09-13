@@ -12,7 +12,7 @@ export class LayerFactory {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(gridBoard, 'grid_data', args);
+        return this.layerManager.createLayer(gridBoard, 'pixel_data', args);
     }
 
     createGridCanvasLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
@@ -22,7 +22,7 @@ export class LayerFactory {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(gridBoard, 'grid_canvas', args);
+        return this.layerManager.createLayer(gridBoard, 'pixel_canvas', args);
     }    
 
     createRasterCanvasLayer(layerBoard, name = "", parentId = null) {
@@ -128,7 +128,7 @@ export class LayerFactory {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAt(gridBoard, 'grid', index, args);
+        return this.layerManager.createLayerAt(gridBoard, 'pixel', index, args);
     }
 
     createRasterLayerAt(layerBoard, index, name = "", parentId = null) {
@@ -182,7 +182,7 @@ export class LayerFactory {
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAtNext(gridBoard, 'grid', currentLayerId, args);
+        return this.layerManager.createLayerAtNext(gridBoard, 'pixel', currentLayerId, args);
     }
 
     createRasterLayerAtNext(layerBoard, currentLayerId, name = "", parentId = null) {

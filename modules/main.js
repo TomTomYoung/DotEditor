@@ -41,8 +41,8 @@ async function loadModules() {
 
 
 
-        './modules/board/grid/gridLayer.js',
-        './modules/board/grid/gridLayerBoard.js',
+        './modules/board/grid/pixelLayer.js',
+        './modules/board/grid/pixelLayerBoard.js',
 
         './modules/board/grid/palette/paletteLayer.js',
         './modules/board/grid/palette/paletteLayerBoard.js',

@@ -1,16 +1,4 @@
 
-import { CanvasLayerBoard } from './context.js';
-import { ViewManager } from '../../manager/viewManager.js';
-import { TransformManager } from '../../manager/transformManager.js';
-import { SelectionManager } from '../../manager/selectionManager.js';
-import { IOManager } from '../../manager/ioManager.js';
-import { Color } from '../../color.js';
-
-import { GridDataLayer, GridCanvasLayer } from '../grid/gridLayer.js';
-
-import { BoardManager } from './boardManager.js';
-import { RasterCanvasLayer } from '../raster/rasterLayer.js';
-
 
 
 

@@ -2,7 +2,7 @@ import { BaseLayer } from '../layer/layer.js';
 import { Color } from '../../color.js';
 
 //◎基本はこっち
-export class GridDataLayer extends BaseLayer{
+export class PixelDataLayer extends BaseLayer{
     constructor(name, width, height, rowCount, colCount) {
         super(name);
 
@@ -102,7 +102,7 @@ export class GridDataLayer extends BaseLayer{
     }
 
     copy() {
-        const newLayer = new GridDataLayer(`${this.name} (Copy)`, this.width, this.height, this.cells.length, this.cells[0].length);
+        const newLayer = new PixelDataLayer(`${this.name} (Copy)`, this.width, this.height, this.cells.length, this.cells[0].length);
         newLayer.cells = JSON.parse(JSON.stringify(this.cells));
         newLayer.blendMode = this.blendMode;
         newLayer.visible = this.visible;
@@ -133,7 +133,7 @@ export class GridDataLayer extends BaseLayer{
 
 }
 
-export class GridCanvasLayer extends BaseLayer{
+export class PixelCanvasLayer extends BaseLayer{
     constructor(name, width, height, rowCount, colCount) {
         super(name);
 
@@ -254,7 +254,7 @@ export class GridCanvasLayer extends BaseLayer{
     // }
 
     copy() {
-        const newLayer = new GridCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height, this.rowCount, this.colCount);
+        const newLayer = new PixelCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height, this.rowCount, this.colCount);
         
         // Canvasの内容をコピー
         newLayer.ctx.drawImage(this.canvas, 0, 0);        

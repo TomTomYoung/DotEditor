@@ -1,5 +1,5 @@
 import { BoardManager } from './boardManager.js';
-import { GridLayerBoard } from '../grid/gridLayerBoard.js';
+import { GridLayerBoard } from '../grid/pixelLayerBoard.js';
 
 
 export class LayerBoardFactory {

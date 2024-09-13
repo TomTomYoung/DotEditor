@@ -4,7 +4,7 @@ import { ToolManager } from './toolManager.js';
 import { ToolFunction } from './toolFunctions.js';
 import { Color } from '../color.js';
 import { Board } from '../board/layerBoard/context.js';
-import { GridDataLayer, GridCanvasLayer } from '../board/grid/gridLayer.js';
+import { PixelDataLayer, PixelCanvasLayer } from '../board/grid/pixelLayer.js';
 import { RasterCanvasLayer } from '../board/raster/rasterLayer.js';
 
 
@@ -117,7 +117,7 @@ export class BaseColorTool extends BaseTool{
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();    
-        if(currentLayer instanceof GridDataLayer) {    
+        if(currentLayer instanceof PixelDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
             layerHolder.draw();
         }
@@ -127,7 +127,7 @@ export class BaseColorTool extends BaseTool{
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {    
+        if(currentLayer instanceof PixelDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
             layerHolder.draw();
         }
@@ -137,7 +137,7 @@ export class BaseColorTool extends BaseTool{
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}        
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {    
+        if(currentLayer instanceof PixelDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
             layerHolder.draw();
         }
@@ -147,7 +147,7 @@ export class BaseColorTool extends BaseTool{
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {    
+        if(currentLayer instanceof PixelDataLayer) {    
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
             layerHolder.draw();
         }
@@ -157,7 +157,7 @@ export class BaseColorTool extends BaseTool{
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {            
+        if(currentLayer instanceof PixelDataLayer) {            
             const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
             this.currentColor = color;
             this.updateColorPicker(color);
@@ -232,7 +232,7 @@ export class PenTool extends BaseColorTool {
         if(!layerHolder.sourceType==='layer'){return;}            
 
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer){
+        if(currentLayer instanceof PixelDataLayer){
             currentLayer.setColorAtIndex(cell.row, cell.col, this.getCurrentColor());       
             this.isDrawing = true;//InputManagerがDrag判定をやってるのでいらん
             this.lastCell = cell; 
@@ -256,7 +256,7 @@ export class PenTool extends BaseColorTool {
         if(!layerHolder.sourceType==='layer'){return;}            
 
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {            
+        if(currentLayer instanceof PixelDataLayer) {            
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                     this.drawGridLine(currentLayer, this.lastCell, cell);
@@ -360,7 +360,7 @@ export class WidePenTool extends BaseColorTool {
         if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
 
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {
+        if(currentLayer instanceof PixelDataLayer) {
             this.drawThickPoint(currentLayer, cell.row, cell.col);
             this.isDrawing = true;
             this.lastCell = cell; 
@@ -384,7 +384,7 @@ export class WidePenTool extends BaseColorTool {
         if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
 
         const currentLayer = layerHolder.getCurrentLayer();
-        if(currentLayer instanceof GridDataLayer) {            
+        if(currentLayer instanceof PixelDataLayer) {            
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                     this.drawThickGridLine(currentLayer, this.lastCell, cell);
@@ -495,7 +495,7 @@ export class LineTool extends BaseColorTool {
 
     lineStart(e, layerHolder, cell) {
         const currentLayer = layerHolder.getCurrentLayer();
-        if(!(currentLayer instanceof GridDataLayer)){return;}
+        if(!(currentLayer instanceof PixelDataLayer)){return;}
 
         if (!this.startCell) {
             this.startCell = cell;

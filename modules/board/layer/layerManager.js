@@ -1,5 +1,5 @@
 import { LayerFactory } from './layerFactory.js';
-import { GridDataLayer, GridCanvasLayer } from '../grid/gridLayer.js';
+import { PixelDataLayer, PixelCanvasLayer } from '../grid/pixelLayer.js';
 import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 import { LayerGroup } from './layer.js';
 import { AnimationCanvasLayer, AnimationDataLayer } from '../animation/animationLayer.js';
@@ -242,17 +242,17 @@ export class LayerManager {
         const isCanvas = variant === 'canvas';
 
         switch (baseType) {
-            case 'grid':
+            case 'pixel':
                 layer = isCanvas 
-                    ? new GridCanvasLayer(
-                        args.name || `Grid Layer ${args.layerCount}`,
+                    ? new PixelCanvasLayer(
+                        args.name || `Pixel Layer ${args.layerCount}`,
                         args.layerHolder.width,
                         args.layerHolder.height,
                         args.rowCount,
                         args.colCount                        
                     )
-                    : new GridDataLayer(
-                        args.name || `Grid Layer ${args.layerCount}`,
+                    : new PixelDataLayer(
+                        args.name || `Pixel Layer ${args.layerCount}`,
                         args.layerHolder.width,
                         args.layerHolder.height,
                         args.rowCount,

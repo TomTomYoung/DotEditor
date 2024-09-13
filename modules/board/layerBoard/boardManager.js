@@ -1,5 +1,5 @@
 import { LayerBoardFactory } from './layerBoardFactory.js';
-import { GridLayerBoard } from '../grid/gridLayerBoard.js';
+import { GridLayerBoard } from '../grid/pixelLayerBoard.js';
 import { GUIManager } from '../../gui/guiManager.js';
 import { InputManager } from '../../manager/inputManager.js';
 

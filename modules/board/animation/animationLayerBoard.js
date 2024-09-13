@@ -9,7 +9,7 @@ export class AnimationLayerBoard extends CanvasLayerBoard {
 
         this.frameCount = frameCount;
         this.currentFrame = 0;
-        this.frames = Array(frameCount).fill().map(() => new GridDataLayer("Frame Layer", canvasWidth, canvasHeight, 1, 1));
+        this.frames = Array(frameCount).fill().map(() => new PixelDataLayer("Frame Layer", canvasWidth, canvasHeight, 1, 1));
         this.isPlaying = false;
         this.fps = 24;
 
@@ -19,7 +19,7 @@ export class AnimationLayerBoard extends CanvasLayerBoard {
     }
 
     addFrame(index) {
-        const newFrame = new GridDataLayer(`Frame ${this.frames.length}`, this.canvas.width, this.canvas.height, 1, 1);
+        const newFrame = new PixelDataLayer(`Frame ${this.frames.length}`, this.canvas.width, this.canvas.height, 1, 1);
         if (index !== undefined && index >= 0 && index <= this.frames.length) {
             this.frames.splice(index, 0, newFrame);
         } else {
