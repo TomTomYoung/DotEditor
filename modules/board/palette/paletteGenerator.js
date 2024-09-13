@@ -1,4 +1,4 @@
-import { Color, createColorObject } from '../color.js';
+import { Color, createColorObject } from '../../color.js';
 
 
 //#region パレット

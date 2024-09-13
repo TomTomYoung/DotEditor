@@ -1,5 +1,5 @@
 import { BaseLayer } from './layer.js';
-import { Color } from '../color.js';
+import { Color } from '../../color.js';
 
 //◎基本はこっち
 export class GridDataLayer extends BaseLayer{

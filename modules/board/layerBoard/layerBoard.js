@@ -1,15 +1,15 @@
 
 import { CanvasLayerBoard } from './context.js';
-import { ViewManager } from '../manager/viewManager.js';
-import { TransformManager } from '../manager/transformManager.js';
-import { SelectionManager } from '../manager/selectionManager.js';
-import { IOManager } from '../manager/ioManager.js';
-import { Color } from '../color.js';
+import { ViewManager } from '../../manager/viewManager.js';
+import { TransformManager } from '../../manager/transformManager.js';
+import { SelectionManager } from '../../manager/selectionManager.js';
+import { IOManager } from '../../manager/ioManager.js';
+import { Color } from '../../color.js';
 
 import { GridDataLayer, GridCanvasLayer } from '../layer/gridLayer.js';
 
 import { BoardManager } from './boardManager.js';
-import { RasterCanvasLayer } from '../layer/layer.js';
+import { RasterCanvasLayer } from '../layer/rasterLayer.js';
 
 
 export class GridLayerBoard extends CanvasLayerBoard{

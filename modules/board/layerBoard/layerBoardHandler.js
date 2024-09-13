@@ -1,5 +1,5 @@
 import { BoardManager } from './boardManager.js';
-import { Color } from '../color.js';
+import { Color } from '../../color.js';
 
 export function handleTargetChange(e) {
     const boardManager = BoardManager.getInstance();

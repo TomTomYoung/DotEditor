@@ -1,7 +1,7 @@
 
 import { LayerManager } from '../layer/layerManager.js';
-import { SceneManager } from '../layer/sceneManager.js';
-import { ToolManager } from '../tool/toolManager.js';
+import { SceneManager } from '../sceneBoard/sceneManager.js';
+import { ToolManager } from '../../tool/toolManager.js';
 
 //#region Context
 

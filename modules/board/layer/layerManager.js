@@ -1,6 +1,6 @@
 import { LayerFactory } from './layerFactory.js';
 import { GridDataLayer, GridCanvasLayer } from './gridLayer.js';
-import { RasterCanvasLayer } from './layer.js';
+import { RasterCanvasLayer } from './rasterLayer.js';
 import { LayerGroup } from './layer.js';
 import { AnimationCanvasLayer, AnimationDataLayer } from './layer.js';
 
@@ -9,7 +9,7 @@ import { PaletteCanvasLayer, PaletteDataLayer } from '../palette/paletteLayer.js
 import { ThreeDCanvasLayer, ThreeDDataLayer } from '../threeD/threeDLayer.js';
 import { TextCanvasLayer, TextDataLayer } from '../text/textLayer.js';
 
-import { Color } from '../color.js';
+import { Color } from '../../color.js';
 
 export class LayerManager {
     constructor() {

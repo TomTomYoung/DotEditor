@@ -1,7 +1,7 @@
 // modules/manager/inputManager.js
 
 import { ToolManager } from '../tool/toolManager.js';
-import { BoardManager } from '../layerBoard/boardManager.js';
+import { BoardManager } from '../board/layerBoard/boardManager.js';
 import { ViewManager } from './viewManager.js';
 
 export class InputManager {

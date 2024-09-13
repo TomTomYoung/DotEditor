@@ -7,8 +7,8 @@ import * as DecayTools from './decayTool.js';
 import * as DragGeoTools from './toolDragGeometory.js';
 import * as ViewTools from './viewTool.js';
 
-import * as TextTools from '../text/textTool.js';
-import * as VectorTools from '../vector/vectorTool.js';
+import * as TextTools from '../board/text/textTool.js';
+import * as VectorTools from '../board/vector/vectorTool.js';
 
 import { ToolFunctions } from './toolFunctions.js';
 import { ToolFunction } from './toolFunctions.js';

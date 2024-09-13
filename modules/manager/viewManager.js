@@ -21,8 +21,8 @@ export class ViewManager {
     }
 
     // グリッドのビューポートを取得または作成
-    getViewport(grid) {
-        const id = grid.id;
+    getViewport(board) {
+        const id = board.id;
         if (!this.viewports.has(id)) {
             this.viewports.set(id, {
                 x: 0,
@@ -34,32 +34,32 @@ export class ViewManager {
         return this.viewports.get(id);
     }
 
-    getViewportById(gridId) {
-        if (!this.viewports.has(gridId)) {
-            this.viewports.set(gridId, {
+    getViewportById(boardId) {
+        if (!this.viewports.has(boardId)) {
+            this.viewports.set(boardId, {
                 x: 0,
                 y: 0,
                 scale: 1,
                 rotation: 0
             });
         }
-        return this.viewports.get(gridId);
+        return this.viewports.get(boardId);
     }
 
-    zoom(grid, factor, centerX, centerY) {
-        const viewport = this.getViewport(grid);
+    zoom(board, factor, centerX, centerY) {
+        const viewport = this.getViewport(board);
         const oldScale = viewport.scale;
         viewport.scale = Math.max(this.minScale, Math.min(this.maxScale, viewport.scale * factor));
         
         viewport.x += (centerX / oldScale - centerX / viewport.scale);
         viewport.y += (centerY / oldScale - centerY / viewport.scale);
         
-        this.limitPan(grid);
-        grid.draw();
+        this.limitPan(board);
+        board.draw();
     }
 
-    zoomTo(grid, scale, centerX, centerY, animate = false) {
-        const viewport = this.getViewport(grid);
+    zoomTo(board, scale, centerX, centerY, animate = false) {
+        const viewport = this.getViewport(board);
         const startScale = viewport.scale;
         const endScale = Math.max(this.minScale, Math.min(this.maxScale, scale));
         
@@ -67,27 +67,27 @@ export class ViewManager {
             this.animate(
                 progress => {
                     const currentScale = startScale + (endScale - startScale) * progress;
-                    this.zoom(grid, currentScale / this.viewport.scale, centerX, centerY);
+                    this.zoom(board, currentScale / this.viewport.scale, centerX, centerY);
                 },
                 this.animationDuration
             );
         } else {
-            this.zoom(grid, endScale / this.viewport.scale, centerX, centerY);
+            this.zoom(board, endScale / this.viewport.scale, centerX, centerY);
         }
     }
 
-    pan(grid, dx, dy) {
-        const viewport = this.getViewport(grid);
+    pan(board, dx, dy) {
+        const viewport = this.getViewport(board);
         viewport.x += dx / viewport.scale;
         viewport.y += dy / viewport.scale;
-        this.limitPan(grid);
-        grid.draw();
+        this.limitPan(board);
+        board.draw();
     }
 
 
 
-    panTo(grid, x, y, animate = false) {
-        const viewport = this.getViewport(grid);
+    panTo(board, x, y, animate = false) {
+        const viewport = this.getViewport(board);
         const startX = viewport.x;
         const startY = viewport.y;
         
@@ -96,27 +96,27 @@ export class ViewManager {
                 progress => {
                     viewport.x = startX + (x - startX) * progress;
                     viewport.y = startY + (y - startY) * progress;
-                    this.limitPan(grid);
-                    grid.draw();
+                    this.limitPan(board);
+                    board.draw();
                 },
                 this.animationDuration
             );
         } else {
             viewport.x = x;
             viewport.y = y;
-            this.limitPan(grid);
-            grid.draw();
+            this.limitPan(board);
+            board.draw();
         }
     }
 
-    rotate(grid, angle) {
-        const viewport = this.getViewport(grid);
+    rotate(board, angle) {
+        const viewport = this.getViewport(board);
         viewport.rotation = (viewport.rotation + angle) % (2 * Math.PI);
-        grid.draw();
+        board.draw();
     }
 
-    rotateTo(grid, angle, animate = false) {
-        const viewport = this.getViewport(grid);
+    rotateTo(board, angle, animate = false) {
+        const viewport = this.getViewport(board);
         const startAngle = viewport.rotation;
         const endAngle = angle % (2 * Math.PI);
         
@@ -124,18 +124,18 @@ export class ViewManager {
             this.animate(
                 progress => {
                     viewport.rotation = startAngle + (endAngle - startAngle) * progress;
-                    grid.draw();
+                    board.draw();
                 },
                 this.animationDuration
             );
         } else {
             viewport.rotation = endAngle;
-            grid.draw();
+            board.draw();
         }
     }
 
-    reset(grid, animate = false) {
-        const viewport = this.getViewport(grid);
+    reset(board, animate = false) {
+        const viewport = this.getViewport(board);
         if (animate) {
             const startX = viewport.x;
             const startY = viewport.y;
@@ -148,7 +148,7 @@ export class ViewManager {
                     viewport.y = startY * (1 - progress);
                     viewport.scale = startScale + (1 - startScale) * progress;
                     viewport.rotation = startRotation * (1 - progress);
-                    grid.draw();
+                    board.draw();
                 },
                 this.animationDuration
             );
@@ -157,14 +157,14 @@ export class ViewManager {
             viewport.y = 0;
             viewport.scale = 1;
             viewport.rotation = 0;
-            grid.draw();
+            board.draw();
         }
     }
 
-    limitPan(grid) {
-        const viewport = this.getViewport(grid);
-        const maxPanX = (grid.width / viewport.scale - grid.width) / 2;
-        const maxPanY = (grid.height / viewport.scale - grid.height) / 2;
+    limitPan(board) {
+        const viewport = this.getViewport(board);
+        const maxPanX = (board.width / viewport.scale - board.width) / 2;
+        const maxPanY = (board.height / viewport.scale - board.height) / 2;
         viewport.x = Math.max(-maxPanX, Math.min(maxPanX, viewport.x));
         viewport.y = Math.max(-maxPanY, Math.min(maxPanY, viewport.y));
     }
@@ -181,13 +181,13 @@ export class ViewManager {
         requestAnimationFrame(animate);
     }
 
-    applyTransform(grid, ctx) {
-        const viewport = this.getViewport(grid);
+    applyTransform(board, ctx) {
+        const viewport = this.getViewport(board);
         ctx.save();
-        ctx.translate(grid.width / 2, grid.height / 2);
+        ctx.translate(board.width / 2, board.height / 2);
         ctx.scale(viewport.scale, viewport.scale);
         ctx.rotate(viewport.rotation);
-        ctx.translate(-grid.width / 2 - viewport.x, -grid.height / 2 - viewport.y);
+        ctx.translate(-board.width / 2 - viewport.x, -board.height / 2 - viewport.y);
     }
 
     restoreTransform(ctx) {
@@ -243,8 +243,8 @@ export class ViewManager {
         return x >= 0 && x < grid.width && y >= 0 && y < grid.height;
     }
 
-    getViewportParamsById(gridId) {
-        const viewport = this.getViewportById(gridId);
+    getViewportParamsById(boardId) {
+        const viewport = this.getViewportById(boardId);
         return {
             x: viewport.x.toFixed(2),
             y: viewport.y.toFixed(2),
@@ -253,8 +253,8 @@ export class ViewManager {
         };
     }     
 
-    getViewportParams(grid) {
-        const viewport = this.getViewport(grid);
+    getViewportParams(board) {
+        const viewport = this.getViewport(board);
         return {
             x: viewport.x.toFixed(2),
             y: viewport.y.toFixed(2),
@@ -263,16 +263,16 @@ export class ViewManager {
         };
     }     
 
-    updateViewportInfoById(gridId) {
-        const params = this.getViewportParamsById(gridId);
+    updateViewportInfoById(boardId) {
+        const params = this.getViewportParamsById(boardId);
         document.getElementById('viewportX').textContent = params.x;
         document.getElementById('viewportY').textContent = params.y;
         document.getElementById('viewportScale').textContent = params.scale;
         document.getElementById('viewportRotation').textContent = params.rotation;
     }       
     
-    updateViewportInfo(grid) {
-        const params = this.getViewportParams(grid);
+    updateViewportInfo(board) {
+        const params = this.getViewportParams(board);
         document.getElementById('viewportX').textContent = params.x;
         document.getElementById('viewportY').textContent = params.y;
         document.getElementById('viewportScale').textContent = params.scale;

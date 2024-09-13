@@ -3,6 +3,10 @@
 import { ToolManager } from './toolManager.js';
 import { ToolFunction } from './toolFunctions.js';
 import { Color } from '../color.js';
+import { Board } from '../board/layerBoard/context.js';
+import { GridDataLayer, GridCanvasLayer } from '../board/layer/gridLayer.js';
+import { RasterCanvasLayer } from '../board/layer/rasterLayer.js';
+
 
 //#region Tool
 

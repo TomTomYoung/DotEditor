@@ -1,5 +1,5 @@
 import { BaseLayer } from '../layer/layer.js';
-import { Color } from '../color.js';
+import { Color } from '../../color.js';
 
 export class PaletteDataLayer extends BaseLayer {
     constructor(name, width, height, colorCount) {
@@ -53,8 +53,8 @@ export class PaletteDataLayer extends BaseLayer {
         const cellWidth = this.width / Math.ceil(Math.sqrt(this.colorCount));
         const cellHeight = this.height / Math.ceil(Math.sqrt(this.colorCount));
         
-        console.log('paletteLayer.draw');
-        console.log(this.colors);
+        // console.log('paletteLayer.draw');
+        // console.log(this.colors);
         
 
         this.colors.forEach((color, index) => {

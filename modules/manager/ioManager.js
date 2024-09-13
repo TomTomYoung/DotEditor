@@ -1,8 +1,8 @@
 // modules/manager/ioManager.js
 
 import { Color } from '../color.js';
-import { LayerManager } from '../layer/layerManager.js';
-import { BoardManager } from '../layerBoard/boardManager.js';
+import { LayerManager } from '../board/layer/layerManager.js';
+import { BoardManager } from '../board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from '../primitivePalette/primitivePaletteManager.js';
 
 export class IOManager {

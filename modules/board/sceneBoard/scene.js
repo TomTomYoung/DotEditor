@@ -175,10 +175,6 @@
 //     }
 // }
 
-
-
-
-
 export class Vector3DScene {
     constructor(name = "Untitled Scene") {
         this.id = `vector3DScene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;

@@ -1,7 +1,7 @@
 import { LayerBoardFactory } from './layerBoardFactory.js';
 import { GridLayerBoard } from './layerBoard.js';
-import { GUIManager } from '../gui/guiManager.js';
-import { InputManager } from '../manager/inputManager.js';
+import { GUIManager } from '../../gui/guiManager.js';
+import { InputManager } from '../../manager/inputManager.js';
 
 import { CanvasLayerBoard } from './context.js';
 
