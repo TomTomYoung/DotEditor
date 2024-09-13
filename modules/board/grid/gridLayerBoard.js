@@ -38,8 +38,8 @@ export class GridLayerBoard extends CanvasLayerBoard{
 
         //#endregion Manager
 
-        this.rowCount = rowCount;
-        this.colCount = colCount;
+        this._rowCount = rowCount;
+        this._colCount = colCount;
         this._cellWidth = canvasWidth / this.colCount;
         this._cellHeight = canvasHeight / this.rowCount;
         
@@ -121,6 +121,14 @@ export class GridLayerBoard extends CanvasLayerBoard{
     }
 
     //#region get/set
+
+    get rowCount(){
+        return this._rowCount;
+    }
+
+    get colCount(){
+        return this._colCount;
+    }
 
     get lowerEdge() {
         const cw = this.width / this.colCount;

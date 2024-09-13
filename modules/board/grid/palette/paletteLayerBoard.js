@@ -58,8 +58,12 @@ export class PaletteLayerBoard extends CanvasLayerBoard {
         this.classIdentifier = 'layerBoard';
 
         this.colorCount = colorCount;
-        this._cellWidth = canvasWidth / Math.ceil(Math.sqrt(colorCount));
-        this._cellHeight = canvasHeight / Math.ceil(Math.sqrt(colorCount));
+
+        this._rowCount = Math.ceil(Math.sqrt(colorCount));
+        this._colCount = this._rowCount;
+
+        this._cellWidth = canvasWidth / this._colCount;
+        this._cellHeight = canvasHeight / this._colCount;
 
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
         this.genLayer('initialPalette', 'RG');
