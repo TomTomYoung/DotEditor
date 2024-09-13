@@ -1,4 +1,4 @@
-import { BaseLayer } from './layer.js';
+import { BaseLayer } from '../layer/layer.js';
 
 export class RasterCanvasLayer extends BaseLayer {
     constructor(name, width, height) {        

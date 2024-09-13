@@ -11,7 +11,7 @@ import { BoardManager } from './board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from './primitivePalette/primitivePaletteManager.js';
 import { ViewManager } from './manager/viewManager.js';
 
-import { generateRGColorArray } from './board/palette/paletteGenerator.js';
+import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 
 
 import { StampPalette } from './primitivePalette/primitivePalette.js';
@@ -28,9 +28,10 @@ async function loadModules() {
         './modules/manager/transformManager.js',
 
         './modules/board/layer/layer.js',
-        './modules/board/layer/gridLayer.js',
         './modules/board/layer/layerManager.js',
         './modules/board/layer/layerFactory.js',        
+
+
 
         './modules/board/layerBoard/context.js',
         './modules/board/layerBoard/layerBoard.js',
@@ -40,20 +41,16 @@ async function loadModules() {
 
 
 
-        './modules/tool/tool.js',
-        './modules/tool/selectionTool.js',
-        './modules/tool/viewTool.js',
-        './modules/tool/toolDragGeometory.js',
-        './modules/tool/brushTool.js',
-        './modules/tool/decayTool.js',
-        './modules/tool/toolFunctions.js',
+        './modules/board/grid/gridLayer.js',
+        './modules/board/grid/gridLayerBoard.js',
 
+        './modules/board/grid/palette/paletteLayer.js',
+        './modules/board/grid/palette/paletteLayerBoard.js',
+        './modules/board/grid/palette/paletteManager.js',
+        './modules/board/grid/palette/paletteGenerator.js',        
 
-
-        './modules/board/palette/paletteLayer.js',
-        './modules/board/palette/paletteLayerBoard.js',
-        './modules/board/palette/paletteManager.js',
-        './modules/board/palette/paletteGenerator.js',
+        './modules/board/raster/rasterLayer.js',
+        './modules/board/raster/rasterLayerBoard.js',
 
         './modules/board/text/textLayer.js',
         './modules/board/text/textLayerBoard.js',
@@ -78,6 +75,13 @@ async function loadModules() {
         './modules/board/threeD/threeDManager.js',
 
 
+        './modules/tool/tool.js',
+        './modules/tool/selectionTool.js',
+        './modules/tool/viewTool.js',
+        './modules/tool/toolDragGeometory.js',
+        './modules/tool/brushTool.js',
+        './modules/tool/decayTool.js',
+        './modules/tool/toolFunctions.js',
 
         './modules/gui/zIndexManager.js',
         './modules/gui/guiManager.js',

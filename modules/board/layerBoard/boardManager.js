@@ -1,13 +1,13 @@
 import { LayerBoardFactory } from './layerBoardFactory.js';
-import { GridLayerBoard } from './layerBoard.js';
+import { GridLayerBoard } from '../grid/gridLayerBoard.js';
 import { GUIManager } from '../../gui/guiManager.js';
 import { InputManager } from '../../manager/inputManager.js';
 
 import { CanvasLayerBoard } from './context.js';
 
-import { PaletteLayerBoard } from '../palette/paletteLayerBoard.js';
-import { AnimationLayerBoard } from './layerBoard.js';
-import { RasterLayerBoard } from './layerBoard.js';
+import { PaletteLayerBoard } from '../grid/palette/paletteLayerBoard.js';
+import { AnimationLayerBoard } from '../animation/animationLayerBoard.js';
+import { RasterLayerBoard } from '../raster/rasterLayerBoard.js';
 import { VectorLayerBoard } from '../vector/vectorLayerBoard.js';
 import { ThreeDLayerBoard } from '../threeD/threeDLayerBoard.js';
 import { TextLayerBoard } from '../text/textLayerBoard.js';

@@ -1,4 +1,4 @@
-import { BaseLayer } from './layer.js';
+import { BaseLayer } from '../layer/layer.js';
 import { Color } from '../../color.js';
 
 //◎基本はこっち

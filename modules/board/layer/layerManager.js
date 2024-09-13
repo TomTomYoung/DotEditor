@@ -1,11 +1,11 @@
 import { LayerFactory } from './layerFactory.js';
-import { GridDataLayer, GridCanvasLayer } from './gridLayer.js';
-import { RasterCanvasLayer } from './rasterLayer.js';
+import { GridDataLayer, GridCanvasLayer } from '../grid/gridLayer.js';
+import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 import { LayerGroup } from './layer.js';
-import { AnimationCanvasLayer, AnimationDataLayer } from './layer.js';
+import { AnimationCanvasLayer, AnimationDataLayer } from '../animation/animationLayer.js';
 
 import { Vector2DCanvasLayer, Vector2DDataLayer } from '../vector/vector2DLayer.js';
-import { PaletteCanvasLayer, PaletteDataLayer } from '../palette/paletteLayer.js';
+import { PaletteCanvasLayer, PaletteDataLayer } from '../grid/palette/paletteLayer.js';
 import { ThreeDCanvasLayer, ThreeDDataLayer } from '../threeD/threeDLayer.js';
 import { TextCanvasLayer, TextDataLayer } from '../text/textLayer.js';
 

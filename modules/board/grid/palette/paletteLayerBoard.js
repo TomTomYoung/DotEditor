@@ -1,4 +1,4 @@
-import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { CanvasLayerBoard } from '../../layerBoard/context.js';
 import { PaletteDataLayer } from './paletteLayer.js';
 import { generateRGColorArray, generateGBColorArray, generateBRColorArray, generateHSBColorArray, generateRandomColorArray, applyGaussianNoiseToColorArray } from './paletteGenerator.js';
 

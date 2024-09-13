@@ -1,5 +1,5 @@
 import { CanvasLayerBoard } from '../layerBoard/context.js';
-import { RasterCanvasLayer } from '../layer/rasterLayer.js';
+import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 
 
 export class TextLayerBoard extends CanvasLayerBoard {

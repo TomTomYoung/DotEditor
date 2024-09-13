@@ -1,5 +1,5 @@
-import { BaseLayer } from '../layer/layer.js';
-import { Color } from '../../color.js';
+import { BaseLayer } from '../../layer/layer.js';
+import { Color } from '../../../color.js';
 
 export class PaletteDataLayer extends BaseLayer {
     constructor(name, width, height, colorCount) {

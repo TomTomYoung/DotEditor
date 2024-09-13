@@ -21,7 +21,7 @@ import {
     generateRGPlaneWithGaussianHistB2D,
     generateRGPlaneWithGaussianHist,
     generateGaussianRGBPalette
-} from './board/palette/paletteGenerator.js';
+} from './board/grid/palette/paletteGenerator.js';
 
 import { handleHeldingImageProcess, handleInstantPastedImage } from './manager/ioManager.js';
 import { applyFilter } from './process/convolution.js';
