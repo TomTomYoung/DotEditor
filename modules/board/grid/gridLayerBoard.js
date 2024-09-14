@@ -20,6 +20,17 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.isSquareCell = true;
     }
 
+    //これはBoardごとに必要に応じて作成する必要がある
+    makeDefaultLayerArgs(){
+        return {
+            name: "Layer Name",  // オプション、指定しない場合はデフォルト名が使用される
+            parentId: "parent_layer_id",  // オプション、親レイヤーグループのID
+            index: 0,  // オプション、レイヤーを挿入する位置
+            rowCount: this.rowCount,
+            colCount: this.colCount            
+        };
+    }    
+
 
     //#region get/set
 

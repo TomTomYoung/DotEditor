@@ -18,7 +18,9 @@ import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 import { StampPalette } from './primitivePalette/primitivePalette.js';
 import { Color } from './color.js';
 
-let guiManager, windowManager, inputManager, toolManager, boardManager, primitivePaletteManager, viewManager;
+let guiManager, windowManager, inputManager;
+let toolManager;
+let boardManager, primitivePaletteManager, viewManager;
 
 async function loadModules() {
     const modules = [
@@ -106,7 +108,7 @@ function initializeManagers() {
     guiManager = GUIManager.getInstance();
     windowManager = WindowManager.getInstance();
     inputManager = InputManager.getInstance();
-    toolManager = ToolManager.getInstance();
+    //toolManager = ToolManager.getInstance();
     
     primitivePaletteManager = PrimitivePaletteManager.getInstance();
     viewManager = ViewManager.getInstance();
@@ -169,6 +171,7 @@ export async function init() {
     initializePalette();
     
     initHandler();
+    const toolManager = ToolManager.getInstance();
     toolManager.updateToolButtonStates();
 
     const stampPalette = new StampPalette(4, 4, 50, 50);

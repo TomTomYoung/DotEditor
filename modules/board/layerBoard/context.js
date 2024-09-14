@@ -162,17 +162,27 @@ export class RenderSource {
 
 export class Board {
     constructor(context, renderSource) {
-        this.id = `board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `Board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.context = context;
         this.renderSource = renderSource;
-        this._toolManager = new ToolManager();
+        //this._toolManager = new ToolManager();
+
+        
     }    
 
     //#region get/set
 
-    get toolManager(){
-        return this._toolManager;
+    get contextType(){
+        return this.context.type;
     }
+
+    get sourceType(){
+        return this.renderSource.type;
+    }
+
+    // get toolManager(){
+    //     return this._toolManager;
+    // }
 
     get width(){
         return this.context.width;
@@ -213,6 +223,82 @@ export class Board {
 
 }
 
+//#region args
+
+// 共通の引数
+const commonArgs = {
+    name: "Layer Name",  // オプション、指定しない場合はデフォルト名が使用される
+    parentId: "parent_layer_id",  // オプション、親レイヤーグループのID
+    index: 0  // オプション、レイヤーを挿入する位置
+};
+
+// ピクセルレイヤー
+const pixelLayerArgs = {
+    ...commonArgs,
+    rowCount: 32,
+    colCount: 32
+};
+
+// ラスターレイヤー
+const rasterLayerArgs = {
+    ...commonArgs
+    // 追加の引数は必要ありません
+};
+
+// ベクター2Dレイヤー
+const vector2dLayerArgs = {
+    ...commonArgs
+    // 追加の引数は必要ありません
+};
+
+// パレットレイヤー
+const paletteLayerArgs = {
+    ...commonArgs,
+    colorCount: 256
+};
+
+// 3Dレイヤー
+const threeDLayerArgs = {
+    ...commonArgs
+    // 追加の引数は必要ありません
+};
+
+// アニメーションレイヤー
+const animationLayerArgs = {
+    ...commonArgs,
+    fps: 24
+};
+
+// テキストレイヤー
+const textLayerArgs = {
+    ...commonArgs
+    // 追加の引数は必要ありません
+};
+
+// 画像レイヤー
+const imageLayerArgs = {
+    ...commonArgs,
+    rowCount: 1,
+    colCount: 1
+};
+
+// オブジェクトレイヤー
+const objectLayerArgs = {
+    ...commonArgs,
+    rowCount: 32,
+    colCount: 32
+};
+
+// スタンプレイヤー
+const stampLayerArgs = {
+    ...commonArgs,
+    rowCount: 32,
+    colCount: 32
+};
+
+//#endregion args
+
+//Context(Canvas)+RenderSource(Layer)
 export class CanvasLayerBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
@@ -221,18 +307,66 @@ export class CanvasLayerBoard extends Board {
 
         this.id = `CanvasLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'canvas';
-        this.sourceType = 'layer';
-
-
-        // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));        
+        // this.contextType = 'canvas';
+        // this.sourceType = 'layer';
+        this.defaultLayerType = '';//'pixel_data'など
+        this.defaultSurfaceLayerType = '';//surfaceに関しては手で作ったほうがまし説。
     }
 
-    // handleContextMenu(e) {
-    //     e.preventDefault();
-    //     return false;
-    // }        
+    //これはBoardごとに必要に応じて作成する必要がある
+    makeDefaultLayerArgs(){
+        return {
+            name: "Layer Name",  // オプション、指定しない場合はデフォルト名が使用される
+            parentId: "parent_layer_id",  // オプション、親レイヤーグループのID
+            index: 0  // オプション、レイヤーを挿入する位置
+        };
+    }
 
+
+    //#region layer
+
+    addLayer(name = "") {
+        //layerManager.createLayer(layerBoard, 'pixel_data', args);
+        const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.defaultLayerType, this.makeDefaultLayerArgs());
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newLayer, newLayerId };
+    }
+
+    insertLayer(index, name = "") {
+        //layerManager.createLayerAt(layerBoard, 'pixel', index, args);
+        const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.defaultLayerType, index, this.makeDefaultLayerArgs());
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newLayer, newLayerId };
+    }    
+
+    removeLayer(layerId) {
+        this.layerManager.removeLayer(this, layerId);
+        this.draw();
+    }
+
+    addLayerGroup(name = "") {
+        const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newGroup, newGroupId };
+    }
+
+    insertLayerGroup(index, name = "") {
+        const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+        return { newGroup, newGroupId };
+    }
+
+    removeLayerGroup(groupId) {
+        this.layerManager.removeLayer(this, groupId);
+        this.draw();
+        this.layerManager.updateLayerList(this);
+    }        
+
+    //#endregion layer
 
     //#region get/set
 
@@ -346,6 +480,7 @@ export class CanvasLayerBoard extends Board {
 
 }
 
+//Context(Canvas)+RenderSource(Layer)
 export class CanvasSceneBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new CanvasContext(canvasWidth, canvasHeight);
@@ -353,8 +488,8 @@ export class CanvasSceneBoard extends Board {
         super(context, renderSource);
         this.id = `CanvasSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'canvas';
-        this.sourceType = 'scene';        
+        // this.contextType = 'canvas';
+        // this.sourceType = 'scene';        
     }
 
     get sceneManager(){
@@ -387,6 +522,7 @@ export class CanvasSceneBoard extends Board {
     }    
 }
 
+//Context(WebGL)+RenderSource(Layer)
 export class WebGLLayerBoard extends Board {
     constructor(canvasWidth, canvasHeight) {
         const context = new WebGLContext(canvasWidth, canvasHeight);
@@ -394,8 +530,8 @@ export class WebGLLayerBoard extends Board {
         super(context, renderSource);
         this.id = `WebGLLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'webgl';
-        this.sourceType = 'layer';  
+        // this.contextType = 'webgl';
+        // this.sourceType = 'layer';  
     }
 
     get layerManager(){
@@ -435,8 +571,8 @@ export class WebGLSceneBoard extends Board {
         super(context, renderSource);
         this.id = `WebGLSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'webgl';
-        this.sourceType = 'scene';  
+        // this.contextType = 'webgl';
+        // this.sourceType = 'scene';  
     }
 
     get sceneManager(){
@@ -475,8 +611,8 @@ export class SVGLayerBoard extends Board {
         super(context, renderSource);
         this.id = `SVGLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'svg';
-        this.sourceType = 'layer';  
+        // this.contextType = 'svg';
+        // this.sourceType = 'layer';  
     }
 
     get layerManager(){
@@ -511,8 +647,8 @@ export class SVGSceneBoard extends Board {
         super(context, renderSource);
         this.id = `SVGSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         
-        this.contextType = 'svg';
-        this.sourceType = 'scene';  
+        // this.contextType = 'svg';
+        // this.sourceType = 'scene';  
     }
 
     get sceneManager(){
@@ -547,8 +683,8 @@ export class AudioLayerBoard extends Board {
         super(context, renderSource);
         this.id = `AudioLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'audio';
-        this.sourceType = 'layer';  
+        // this.contextType = 'audio';
+        // this.sourceType = 'layer';  
     }
 
     get layerManager(){
@@ -588,8 +724,8 @@ export class AudioSceneBoard extends Board {
         super(context, renderSource);
         this.id = `AudioSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-        this.contextType = 'audio';
-        this.sourceType = 'scene';  
+        // this.contextType = 'audio';
+        // this.sourceType = 'scene';  
     }
 
     get sceneManager(){

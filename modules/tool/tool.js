@@ -250,13 +250,21 @@ export class PenTool extends BaseColorTool {
     penDraw(e, layerHolder, cell) {
 
         console.log('PenTool');
-
+        
+        
         if(!(layerHolder instanceof Board)){
             console.log('penDraw : layerBoard is not Board');
             console.log(layerHolder);
         }
-        if(!layerHolder.sourceType){return;}
-        if(!layerHolder.sourceType==='layer'){return;}            
+        if(!layerHolder.sourceType)
+        {
+            console.log(layerHolder.sourceType);
+            return;
+        }
+        if(!layerHolder.sourceType==='layer'){
+            console.log(layerHolder.sourceType);
+            return;
+        }            
 
         const currentLayer = layerHolder.getCurrentLayer();
         if(currentLayer instanceof PixelDataLayer) {            
@@ -306,8 +314,7 @@ export class PenTool extends BaseColorTool {
                 err += dx;
                 currentCell.row += sy;
             }            
-        }
-        
+        }        
     }
 
     penEnd(e, layerHolder, cell) {        
@@ -603,10 +610,11 @@ export class FillTool extends BaseColorTool {
     // }    
 
     fill(e, layerHolder, cell) {
+        const toolManager = ToolManager.getInstance();
         const row = cell.row;
         const col = cell.col;
         const targetColor = layerHolder.getColorAtIndex(row, col);
-        const newColor = layerHolder.toolManager.getCurrentColor();
+        const newColor = toolManager.getCurrentColor();
     
         // targetColorとnewColorが同じ場合、何もする必要がないので終了
         if (this.colorEquals(targetColor, newColor)) return;

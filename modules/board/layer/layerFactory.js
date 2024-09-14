@@ -5,6 +5,10 @@ export class LayerFactory {
         this.layerManager = layerManager;
     }
 
+
+    //newLayerはlayerを作るだけだが、
+    //layerManager.createLayerはlayerManager中の順序構造なども作成する
+
     createPixelDataLayer(layerBoard, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,

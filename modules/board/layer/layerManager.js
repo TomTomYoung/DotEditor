@@ -259,6 +259,72 @@ export class LayerManager {
                         args.colCount,                        
                     );
                 break;
+            case 'palette':
+                layer = isCanvas
+                    ? new PaletteCanvasLayer(
+                        args.name || `Palette ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.colorCount,                        
+                    )
+                    : new PaletteDataLayer(
+                        args.name || `Palette ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.colorCount,                        
+                    );
+                break;                
+            case 'image':
+                layer = isCanvas
+                    ? new ImageCanvasLayer(
+                        args.name || `Image Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    )
+                    : new ImageDataLayer(
+                        args.name || `Image Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    );
+                break;
+            case 'object':
+                layer = isCanvas
+                    ? new ObjectCanvasLayer(
+                        args.name || `Object Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    )
+                    : new ObjectDataLayer(
+                        args.name || `Object Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    );
+                break;
+            case 'stamp':
+                layer = isCanvas
+                    ? new StampCanvasLayer(
+                        args.name || `Stamp Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    )
+                    : new StampDataLayer(
+                        args.name || `Stamp Layer ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.rowCount,
+                        args.colCount
+                    );
+                break;
             case 'raster':
                 layer = new RasterCanvasLayer(
                     args.name || `Raster Layer ${args.layerCount}`,
@@ -275,21 +341,6 @@ export class LayerManager {
                     )
                     : new Vector2DDataLayer(
                         args.name || `Vector2D Layer ${args.layerCount}`
-                    );
-                break;
-            case 'palette':
-                layer = isCanvas
-                    ? new PaletteCanvasLayer(
-                        args.name || `Palette ${args.layerCount}`,
-                        args.layerHolder.width,
-                        args.layerHolder.height,
-                        args.colorCount,                        
-                    )
-                    : new PaletteDataLayer(
-                        args.name || `Palette ${args.layerCount}`,
-                        args.layerHolder.width,
-                        args.layerHolder.height,
-                        args.colorCount,                        
                     );
                 break;
             case 'threeD':

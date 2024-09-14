@@ -109,6 +109,7 @@ export function initHandler(){
     //#region Top
     document.getElementById('colorPicker').addEventListener('input', (event) => {
         const newColor = hexToColor(event.target.value);
+        const toolManager = ToolManager.getInstance();
         toolManager.setCurrentColor(newColor);
         toolManager.updateCurrentToolDisplay();
     });
@@ -1110,6 +1111,7 @@ export function initHandler(){
             const clickedButton = event.currentTarget;
             //カスタムデータ属性
             const toolName = clickedButton.dataset.tool;
+            const toolManager = ToolManager.getInstance();
             toolManager.setCurrentTool(toolName);
 
             //CSSのtoggle, CurrentToolのdisplay

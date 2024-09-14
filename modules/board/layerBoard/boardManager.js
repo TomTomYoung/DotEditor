@@ -333,6 +333,8 @@ export class BoardManager {
         return true;
     }
 
+
+        //だめ
     mergeGrids(sourceId, targetId) {
         const sourceGrid = this.getBoard(sourceId);
         const targetGrid = this.getBoard(targetId);

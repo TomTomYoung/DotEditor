@@ -24,6 +24,7 @@ export class PixelLayerBoard extends GridLayerBoard{
 
         this.boardType = 'pixel';
         this.classIdentifier = 'layerBoard';
+        this.defaultLayerType = 'pixel_data';//'pixel_data'など
 
         this.cellInitColor = new Color(255, 255, 255, 0);
 
@@ -129,43 +130,43 @@ export class PixelLayerBoard extends GridLayerBoard{
 
     //#region add / insert/ remove
 
-    addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayer(this, this.rowCount, this.colCount, name);
-        this.draw();
-        this.layerManager.updateLayerList(this);
-        return { newLayer, newLayerId };
-    }
+    // addLayer(name = "") {
+    //     const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayer(this, this.rowCount, this.colCount, name);
+    //     this.draw();
+    //     this.layerManager.updateLayerList(this);
+    //     return { newLayer, newLayerId };
+    // }
 
-    insertLayer(index, name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayerAt(this, index, this.rowCount, this.colCount, name);
-        this.draw();
-        return { newLayer, newLayerId };
-    }
+    // insertLayer(index, name = "") {
+    //     const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayerAt(this, index, this.rowCount, this.colCount, name);
+    //     this.draw();
+    //     return { newLayer, newLayerId };
+    // }
 
-    removeLayer(layerId) {
-        this.layerManager.removeLayer(this, layerId);
-        this.draw();
-    }
+    // removeLayer(layerId) {
+    //     this.layerManager.removeLayer(this, layerId);
+    //     this.draw();
+    // }
 
-    addLayerGroup(name = "") {
-        const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
-        this.draw();
-        this.layerManager.updateLayerList(this);
-        return { newGroup, newGroupId };
-    }
+    // addLayerGroup(name = "") {
+    //     const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
+    //     this.draw();
+    //     this.layerManager.updateLayerList(this);
+    //     return { newGroup, newGroupId };
+    // }
 
-    insertLayerGroup(index, name = "") {
-        const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
-        this.draw();
-        this.layerManager.updateLayerList(this);
-        return { newGroup, newGroupId };
-    }
+    // insertLayerGroup(index, name = "") {
+    //     const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
+    //     this.draw();
+    //     this.layerManager.updateLayerList(this);
+    //     return { newGroup, newGroupId };
+    // }
 
-    removeLayerGroup(groupId) {
-        this.layerManager.removeLayer(this, groupId);
-        this.draw();
-        this.layerManager.updateLayerList(this);
-    }    
+    // removeLayerGroup(groupId) {
+    //     this.layerManager.removeLayer(this, groupId);
+    //     this.draw();
+    //     this.layerManager.updateLayerList(this);
+    // }    
 
     //#endregion add / insert/ remove
 
