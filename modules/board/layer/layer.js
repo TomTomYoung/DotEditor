@@ -43,23 +43,116 @@ export class BaseLayer {
     }
     //#endregion props
 
+    copy(){
+        const copiedLayer = new BaseLayer('copy_'+this.name);
+        return this.applyProps(copiedLayer);
+    }
+
     applyProps(layer){
+        if(!(layer instanceof BaseLayer)){return;}
         layer.visible = this.visible;
         layer.opacity = this.opacity;
         layer.blendMode = this.blendMode;
         layer.locked = this.locked;
-
+        return layer;
     }
 }
 
-
+//Base->Data
 export class BaseDataLayer extends BaseLayer{
+    constructor(name = "") {
+        super(name);
+
+        //なんらかのData構造物をもつ
+    }
+
+    getData(){
+        //子で実装
+    }
+
+    setData(data){
+        //子で実装
+        //Data構造物を換装する
+    }
+
+    copy() {
+        // BaseLayerのプロパティをコピー
+        const copiedLayer = super.copy(); 
+
+        // Dataの複製
+        const copiedData = this.copyData(); 
+        copiedLayer.setData(copiedData);
+
+        return copiedLayer;
+    }
+    copyData(){
+        //子で実装
+        //Dataの複製をリターンする
+    }
 
 }
 
-
+//Base->Data->Canvas
 export class BaseCanvasLayer extends BaseDataLayer{
+    constructor(name = "", width, height) {
+        super(name);
 
+        this._x = 0;
+        this._y = 0;
+        this._width = width;
+        this._height = height;        
+
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this.ctx = this.canvas.getContext('2d');           
+    }
+
+
+    get x(){ return this._x; }
+    get y(){ return this._y; }
+    get width() { return this.canvas.width; }
+    get height() { return this.canvas.height; }
+
+
+    copy() {
+        const copiedLayer = new BaseCanvasLayer('copy_' + this.name, this._width, this._height);
+        super.applyProps(copiedLayer); // BaseLayerからのプロパティコピー
+
+        const copiedCanvas = this.copyCanvas(); // Canvasの内容もコピー
+        copiedLayer.applayCanvas(copiedCanvas);
+
+        return copiedLayer;
+    }
+
+    applyCanvas(layer) {
+        if (!(layer instanceof BaseCanvasLayer)) { return; }
+
+        // x, y, width, height をコピー
+        layer._x = this._x;
+        layer._y = this._y;
+        layer._width = this._width;
+        layer._height = this._height;
+
+        // Canvasのサイズもコピー
+        layer.canvas.width = this.canvas.width;
+        layer.canvas.height = this.canvas.height;
+
+        // Canvasの内容を描画
+        const newCtx = layer.canvas.getContext('2d');
+        newCtx.drawImage(this.canvas, 0, 0);
+
+        return layer;
+    }
+
+    copyCanvas() {
+        const copiedCanvas = document.createElement('canvas');
+        copiedCanvas.width = this.canvas.width;
+        copiedCanvas.height = this.canvas.height;
+        const copiedCtx = copiedCanvas.getContext('2d');
+        copiedCtx.drawImage(this.canvas, 0, 0); // 元のCanvasを新しいCanvasに描画
+        return copiedCanvas;
+    }
 }
 
 

@@ -42,6 +42,7 @@ async function loadModules() {
 
         './modules/board/grid/gridLayerBoard.js',
 
+        './modules/board/grid/gridMixin.js',
         './modules/board/grid/pixelLayer.js',
         './modules/board/grid/pixelLayerBoard.js',
 

@@ -1,10 +1,11 @@
-import { BaseLayer } from '../layer/layer.js';
+import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../layer/layer.js';
 import { Color } from '../../color.js';
+import { GridMixin } from './gridMixin.js';
 
 //◎基本はこっち
-export class PixelDataLayer extends BaseLayer{
+export class PixelDataLayer extends GridMixin(BaseDataLayer){
     constructor(name, width, height, rowCount, colCount) {
-        super(name);
+        super(name, width, height, rowCount, colCount);
 
         //ID
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
@@ -14,33 +15,33 @@ export class PixelDataLayer extends BaseLayer{
         //Data
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         
-        this.blendMode = 'normal';
-        this.visible = true;
-        this.opacity = 1;
-        this.locked = false;        
+        // this.blendMode = 'normal';
+        // this.visible = true;
+        // this.opacity = 1;
+        // this.locked = false;        
 
-        this.isSquareCell = true;
-        this._width = width;
-        this._height = height;
-        this._rowCount = rowCount;
-        this._colCount = colCount;
-        this._cellWidth = width/colCount;  // 初期値、後で調整可能
-        this._cellHeight = height/rowCount; // 初期値、後で調整可能        
+        // this.isSquareCell = true;
+        // this._width = width;
+        // this._height = height;
+        // this._rowCount = rowCount;
+        // this._colCount = colCount;
+        // this._cellWidth = width/colCount;  // 初期値、後で調整可能
+        // this._cellHeight = height/rowCount; // 初期値、後で調整可能        
     }
 
     //#region get / set
 
-    get width(){ return this._width; }
-    get height(){ return this._height; }
-    get rowCount(){ return this._rowCount; }
-    get colCount(){ return this._colCount; }
-    get cellWidth() { return this.isSquareCell ? this.lowerEdge : this._cellWidth; }
-    get cellHeight() { return this.isSquareCell ? this.lowerEdge : this._cellHeight; }       
-    get lowerEdge() {
-        const cw = this.width / this.colCount;
-        const ch = this.height / this.rowCount;
-        return Math.min(cw, ch);
-    }
+    // get width(){ return this._width; }
+    // get height(){ return this._height; }
+    // get rowCount(){ return this._rowCount; }
+    // get colCount(){ return this._colCount; }
+    // get cellWidth() { return this.isSquareCell ? this.lowerEdge : this._cellWidth; }
+    // get cellHeight() { return this.isSquareCell ? this.lowerEdge : this._cellHeight; }       
+    // get lowerEdge() {
+    //     const cw = this.width / this.colCount;
+    //     const ch = this.height / this.rowCount;
+    //     return Math.min(cw, ch);
+    // }
 
     // get gridWidth() { return this.cellWidth * this.colCount; }
     // get gridHeight() { return this.cellHeight * this.rowCount; }    
@@ -97,9 +98,6 @@ export class PixelDataLayer extends BaseLayer{
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
-    rename(newName) {
-        this.name = newName;
-    }
 
     copy() {
         const newLayer = new PixelDataLayer(`${this.name} (Copy)`, this.width, this.height, this.cells.length, this.cells[0].length);
@@ -122,20 +120,26 @@ export class PixelDataLayer extends BaseLayer{
         this.colCount = newColCount;
     }
 
-    toggleVisibility() {
-        this.visible = !this.visible;
-    }
 
-    setOpacity(opacity) {
-        this.opacity = Math.max(0, Math.min(1, opacity));
-    }
+
+    // rename(newName) {
+    //     this.name = newName;
+    // }
+
+    // toggleVisibility() {
+    //     this.visible = !this.visible;
+    // }
+
+    // setOpacity(opacity) {
+    //     this.opacity = Math.max(0, Math.min(1, opacity));
+    // }
 
 
 }
 
-export class PixelCanvasLayer extends BaseLayer{
+export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
     constructor(name, width, height, rowCount, colCount) {
-        super(name);
+        super(name, width, height, rowCount, colCount) ;
 
         //ID
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
@@ -145,24 +149,24 @@ export class PixelCanvasLayer extends BaseLayer{
         //Data
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
         
-        //Canvas
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d');        
+        // //Canvas
+        // this.canvas = document.createElement('canvas');
+        // this.canvas.width = width;
+        // this.canvas.height = height;
+        // this.ctx = this.canvas.getContext('2d');        
 
-        this.blendMode = 'normal';
-        this.visible = true;
-        this.opacity = 1;
-        this.locked = false;
+        // this.blendMode = 'normal';
+        // this.visible = true;
+        // this.opacity = 1;
+        // this.locked = false;
 
-        this.isSquareCell = true;
-        // this._width = width;
-        // this._height = height;
-        this._rowCount = rowCount;
-        this._colCount = colCount;
-        this._cellWidth = width/colCount;  // 初期値、後で調整可能
-        this._cellHeight = height/rowCount; // 初期値、後で調整可能        
+        // this.isSquareCell = true;
+        // // this._width = width;
+        // // this._height = height;
+        // this._rowCount = rowCount;
+        // this._colCount = colCount;
+        // this._cellWidth = width/colCount;  // 初期値、後で調整可能
+        // this._cellHeight = height/rowCount; // 初期値、後で調整可能        
     }
 
     //#region get / set
