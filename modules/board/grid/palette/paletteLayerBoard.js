@@ -103,9 +103,7 @@ export class PaletteLayerBoard extends CanvasLayerBoard {
         }
     }
 
-    drawLayers() {
-        this.layerManager.drawLayers(this, this.ctx);
-    }
+
 
     resize(newWidth, newHeight, newColorCount) {
         super.resize(newWidth, newHeight);

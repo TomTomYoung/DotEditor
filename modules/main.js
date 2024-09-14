@@ -13,6 +13,7 @@ import { ViewManager } from './manager/viewManager.js';
 
 import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 
+//import { CanvasLayerBoard } from './board/layerBoard/context.js';
 
 import { StampPalette } from './primitivePalette/primitivePalette.js';
 import { Color } from './color.js';
@@ -105,9 +106,11 @@ function initializeManagers() {
     windowManager = WindowManager.getInstance();
     inputManager = InputManager.getInstance();
     toolManager = ToolManager.getInstance();
-    boardManager = BoardManager.getInstance();
+    
     primitivePaletteManager = PrimitivePaletteManager.getInstance();
     viewManager = ViewManager.getInstance();
+
+    boardManager = BoardManager.getInstance();
 }
 
 function createInitialBoards() {

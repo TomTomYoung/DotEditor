@@ -3,6 +3,11 @@ import { LayerManager } from '../layer/layerManager.js';
 import { SceneManager } from '../sceneBoard/sceneManager.js';
 import { ToolManager } from '../../tool/toolManager.js';
 
+// import { ViewManager } from '../../manager/viewManager.js';
+// import { TransformManager } from '../../manager/transformManager.js';
+// import { SelectionManager } from '../../manager/selectionManager.js';
+// import { IOManager } from '../../manager/ioManager.js';
+
 //#region Context
 
 export class Context {
@@ -207,6 +212,10 @@ export class CanvasLayerBoard extends Board {
         this.contextType = 'canvas';
         this.sourceType = 'layer';
 
+
+
+
+
         // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));        
     }
 
@@ -235,6 +244,23 @@ export class CanvasLayerBoard extends Board {
         this.renderSource.draw();
     }
 
+    drawLayers() {
+        this.layerManager.drawLayers(this, this.ctx);
+    }
+
+    clear(){
+        this.clearData();
+        this.clearCanvas();
+    }
+
+    clearData(){
+        //layerをclearして回るか、
+        //layer自体をlayermanagerから消すか
+    }
+
+    clearCanvas(){
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
 
     //#region layer
 

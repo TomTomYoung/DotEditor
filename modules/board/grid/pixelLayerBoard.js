@@ -1,11 +1,13 @@
+
 import { CanvasLayerBoard } from '../layerBoard/context.js';
-import { PixelDataLayer } from './pixelLayer.js';
 import { BoardManager } from '../layerBoard/boardManager.js';
 
 import { ViewManager } from '../../manager/viewManager.js';
 import { TransformManager } from '../../manager/transformManager.js';
 import { SelectionManager } from '../../manager/selectionManager.js';
 import { IOManager } from '../../manager/ioManager.js';
+
+import { PixelDataLayer } from './pixelLayer.js';
 import { Color } from '../../color.js';
 
 export class PixelLayerBoard extends CanvasLayerBoard{
@@ -21,20 +23,17 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         this.boardType = 'grid';
         this.classIdentifier = 'layerBoard';
 
+
         //#region Manager
 
-        //(Grid, Cnavas), LayerManager>>LayerGroup>>Layer
-
-        //Grid単位
+        //Board単位
         this.viewManager = new ViewManager();        
         this.viewManager.updateViewportInfo(this);
-        //this.viewManager.updateViewportInfoById();
-
+        
         //Layer単位
         this.transformManager = new TransformManager();        
-        this.selectionManager = new SelectionManager();
-        //this.copiedSelection = null;
-        this.ioManager = new IOManager();   
+        //this.selectionManager = new SelectionManager();        
+        //this.ioManager = new IOManager();   
 
         //#endregion Manager
 
@@ -247,8 +246,9 @@ export class PixelLayerBoard extends CanvasLayerBoard{
     }
 
     setColorAtIndex(row, col, color) {       
+        const selectionManager = SelectionManager.getInstance();
         if (!this.isValidIndex(row, col)) return false;        
-        if (this.selectionManager.getSelection(this).size > 0 && !this.selectionManager.isSelected(this, row, col)) return false;
+        if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
         
         const action = {
             type: 'setColor',            
@@ -271,14 +271,14 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         return this.layerManager.getCurrentLayer(this).cells[row][col];
     }
 
-    clear() {
-        this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
-        this.ctx.fillRect(0, 0, this.width, this.height);
-    }    
+    // clear() {
+    //     this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
+    //     this.ctx.fillRect(0, 0, this.width, this.height);
+    // }    
 
-    drawLayers(){
-        this.layerManager.drawLayers(this, this.ctx);
-    }
+    // drawLayers(){
+    //     this.layerManager.drawLayers(this, this.ctx);
+    // }
 
     // drawCell(row, col, color) {
     //     this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -317,7 +317,6 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         if (this.onGridLine) {
             this.drawGridLines();
         }
-
 
         this.viewManager.restoreTransform(this.ctx);
     }
@@ -394,8 +393,8 @@ export class PixelLayerBoard extends CanvasLayerBoard{
     }
 
     deleteSelection() {
-
-        const selection = this.selectionManager.getSelection(this);
+        const selectionManager = SelectionManager.getInstance();
+        const selection = selectionManager.getSelection(this);
         if (!selection) return;
         selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
@@ -408,8 +407,9 @@ export class PixelLayerBoard extends CanvasLayerBoard{
     //#region DOM update
 
     static updateDOM(layerBoard) {
-        const jsonOutput = layerBoard.ioManager.exportAsJson(layerBoard);
-        const hexOutput = layerBoard.ioManager.exportAsHexArray(layerBoard);
+        const ioManager = IOManager.getInstance();
+        const jsonOutput = ioManager.exportAsJson(layerBoard);
+        const hexOutput = ioManager.exportAsHexArray(layerBoard);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
 

@@ -1076,18 +1076,26 @@ export function initHandler(){
     });
 
     document.getElementById('deleteSelectionBtn').addEventListener('click', () => {
-        grid.deleteSelection();
+        const boardManager = BoardManager.getInstance();
+        const currentBoard = boardManager.getCurrentBoard();
+        currentBoard.deleteSelection();
     });
     // JavaScript にイベントリスナーを追加
     document.getElementById('copySelectionBtn').addEventListener('click', () => {
-        grid.copiedSelection = grid.selectionManager.copySelection();
+        const boardManager = BoardManager.getInstance();
+        const currentBoard = boardManager.getCurrentBoard();
+        const selectionManager = SelectionManager.getInstance();
+        currentBoard.copiedSelection = selectionManager.copySelection(currentBoard);
     });
 
     document.getElementById('pasteSelectionBtn').addEventListener('click', () => {
-        if (grid.copiedSelection) {
+        const boardManager = BoardManager.getInstance();
+        const currentBoard = boardManager.getCurrentBoard();   
+        const selectionManager = SelectionManager.getInstance();     
+        if (currentBoard.copiedSelection) {
             const targetRow = parseInt(prompt("Enter target row:", "0"));
             const targetCol = parseInt(prompt("Enter target column:", "0"));
-            grid.selectionManager.pasteSelection(grid.copiedSelection, targetRow, targetCol);
+            selectionManager.pasteSelection(currentBoard.copiedSelection, targetRow, targetCol);
         }
     });
 
