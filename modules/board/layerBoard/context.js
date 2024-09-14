@@ -454,7 +454,6 @@ export class CanvasLayerBoard extends Board {
         viewManager.restoreTransform(this.ctx);
     }
 
-
     drawLayers() {
         this.layerManager.drawLayers(this, this.ctx);
     }

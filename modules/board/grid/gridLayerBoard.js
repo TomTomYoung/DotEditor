@@ -26,7 +26,6 @@ export class GridLayerBoard extends CanvasLayerBoard{
         };
     }    
 
-
     //#region get/set
 
     get rowCount(){

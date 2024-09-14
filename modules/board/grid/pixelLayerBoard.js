@@ -38,6 +38,14 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 
+    makeDefaultLayerArgs() {
+        return {
+            ...super.makeDefaultLayerArgs(),
+            rowCount: this.rowCount,
+            colCount: this.colCount
+        };
+    }    
+
     destroy() {
         // イベントリスナーの削除
         this.canvas.removeEventListener('contextmenu', this.handleContextMenu);
@@ -224,26 +232,44 @@ export class PixelLayerBoard extends GridLayerBoard{
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
     }
 
-    setColorAtIndex(row, col, color) {       
-        const selectionManager = SelectionManager.getInstance();
-        if (!this.isValidIndex(row, col)) return false;        
-        if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
+    setColorAtIndex(row, col, color) {
+        if (!this.isValidIndex(row, col)) return false;
         
         const action = {
             type: 'setColor',            
             layerId: this.layerManager.getCurrentLayerId(this),
             row, col,
-            oldColor: this.layerManager.getCurrentLayer(this).cells[row][col],
+            oldColor: this.layerManager.getCurrentLayer(this).getColorAtIndex(row, col),
             newColor: color
         };
         this.addToHistory(action);
         this.applyAction(action);
-        //this.updateGridOutput();
         PixelLayerBoard.updateDOM(this);
         this.draw();
 
         return true;
     }
+
+    // setColorAtIndex(row, col, color) {       
+    //     const selectionManager = SelectionManager.getInstance();
+    //     if (!this.isValidIndex(row, col)) return false;        
+    //     if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
+        
+    //     const action = {
+    //         type: 'setColor',            
+    //         layerId: this.layerManager.getCurrentLayerId(this),
+    //         row, col,
+    //         oldColor: this.layerManager.getCurrentLayer(this).cells[row][col],
+    //         newColor: color
+    //     };
+    //     this.addToHistory(action);
+    //     this.applyAction(action);
+    //     //this.updateGridOutput();
+    //     PixelLayerBoard.updateDOM(this);
+    //     this.draw();
+
+    //     return true;
+    // }
 
     getColorAtIndex(row, col) {
         if (!this.isValidIndex(row, col)) return null;
