@@ -26,9 +26,14 @@ async function loadModules() {
     const modules = [
         './modules/color.js',
         './modules/blendMode.js',
+
+
+        './modules/manager/eventDispatcher.js',
+        './modules/manager/inputManager.js',
         './modules/manager/ioManager.js',
         './modules/manager/selectionManager.js',
         './modules/manager/transformManager.js',
+        './modules/manager/viewManager.js',
 
         './modules/board/layer/layer.js',
         './modules/board/layer/layerManager.js',

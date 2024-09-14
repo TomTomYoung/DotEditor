@@ -17,6 +17,25 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
         this._colorCount = colorCount;
     }
 
+
+    //eventDispatcherが振り分けてくる
+    //tool, board, layerなどがハンドラをもつ。
+    handlePaletteAction(action, e, coordinate) {
+        switch (action) {
+            case 'LeftClick':
+            case 'LeftDown':
+                this.handleColorSelection(coordinate);
+                break;
+            case 'RightClick':
+                this.handleContextMenu(e, coordinate);
+                break;
+            case 'LeftDrag':
+                this.handleColorDrag(coordinate);
+                break;
+            // 他のパレット固有のアクションを追加...
+        }
+    }    
+
     get colorCount() { return this._colorCount; }
 
     //BaseDataLayer
