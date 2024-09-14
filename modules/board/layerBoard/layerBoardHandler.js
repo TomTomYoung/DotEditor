@@ -172,7 +172,7 @@ export function handleAddRowCol() {
 
     currentLayerBoard.draw();
     this.layerManager.updateLayerList(currentLayerBoard);
-    GridLayerBoard.updateDOM(currentLayerBoard);
+    PixelLayerBoard.updateDOM(currentLayerBoard);
 }
 
 export function handleAnchorResizeGrid() {

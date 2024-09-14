@@ -8,13 +8,13 @@ import { SelectionManager } from '../../manager/selectionManager.js';
 import { IOManager } from '../../manager/ioManager.js';
 import { Color } from '../../color.js';
 
-export class GridLayerBoard extends CanvasLayerBoard{
+export class PixelLayerBoard extends CanvasLayerBoard{
     static indexCount = 0;
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
 
-        this.indexId = `grid${GridLayerBoard.indexCount}`;  
-        GridLayerBoard.indexCount++;
+        this.indexId = `grid${PixelLayerBoard.indexCount}`;  
+        PixelLayerBoard.indexCount++;
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.id = 'grid_' + this.id;
 
@@ -55,7 +55,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.history = [];
         this.historyIndex = -1;
         
-        this.layerManager.layerFactory.createGridDataLayer(this, rowCount, colCount, "Background");
+        this.layerManager.layerFactory.createPixelDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
@@ -153,14 +153,14 @@ export class GridLayerBoard extends CanvasLayerBoard{
     //#region add / insert/ remove
 
     addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridDataLayer(this, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayer(this, this.rowCount, this.colCount, name);
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
     }
 
     insertLayer(index, name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createGridDataLayerAt(this, index, this.rowCount, this.colCount, name);
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayerAt(this, index, this.rowCount, this.colCount, name);
         this.draw();
         return { newLayer, newLayerId };
     }
@@ -216,7 +216,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.historyIndex--;
         this.draw();
         // this.updateGridOutput();
-        GridLayerBoard.updateDOM(this);
+        PixelLayerBoard.updateDOM(this);
     }
 
     redo() {
@@ -226,7 +226,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.applyAction(action);
         this.draw();
         // this.updateGridOutput();
-        GridLayerBoard.updateDOM(this);
+        PixelLayerBoard.updateDOM(this);
     }
 
     revertAction(action) {
@@ -260,7 +260,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.addToHistory(action);
         this.applyAction(action);
         //this.updateGridOutput();
-        GridLayerBoard.updateDOM(this);
+        PixelLayerBoard.updateDOM(this);
         this.draw();
 
         return true;
@@ -369,7 +369,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         const minColCount = Math.min(oldColCount, newColCount);
 
         oldLayers.forEach(oldLayer => {
-            const {newLayer, newLayerId} = this.layerManager.layerFactory.createGridDataLayer(this, newRowCount, newColCount, oldLayer.name);
+            const {newLayer, newLayerId} = this.layerManager.layerFactory.createPixelDataLayer(this, newRowCount, newColCount, oldLayer.name);
             newLayer.blendMode = oldLayer.blendMode;
             newLayer.visible = oldLayer.visible;
 
@@ -390,7 +390,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this.draw();
         this.layerManager.updateLayerList(this);
         // this.updateGridOutput();
-        GridLayerBoard.updateDOM(this);
+        PixelLayerBoard.updateDOM(this);
     }
 
     deleteSelection() {
@@ -413,8 +413,8 @@ export class GridLayerBoard extends CanvasLayerBoard{
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
 
-        GridLayerBoard.updateGridSizeInputs(layerBoard);
-        GridLayerBoard.updateGridSelector();        
+        PixelLayerBoard.updateGridSizeInputs(layerBoard);
+        PixelLayerBoard.updateGridSelector();        
     }
 
     static updateGridSizeInputs(grid) {

@@ -51,7 +51,7 @@ import { generateRGColorArray, generateGBColorArray, generateBRColorArray, gener
 
 
 export class PaletteLayerBoard extends CanvasLayerBoard {
-    constructor(colorCount, canvasWidth, canvasHeight, id) {
+    constructor(canvasWidth, canvasHeight, colorCount, id) {
         super(canvasWidth, canvasHeight, id);
         this.id = 'palette_' + this.id;
         this.boardType = 'palette';

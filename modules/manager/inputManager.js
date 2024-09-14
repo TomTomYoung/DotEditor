@@ -42,9 +42,9 @@ export class InputManager {
         const y = e.clientY - rect.top;
     
         switch (type) {
-            case 'grid':
-                const grid = BoardManager.getInstance().getCurrentBoard();                
-                return ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
+            case 'pixel':
+                const pixel = BoardManager.getInstance().getCurrentBoard();                
+                return ViewManager.getInstance().screenToGridCoordinate(pixel, x, y);
             case 'palette':                    
                 return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             case 'raster':
@@ -69,7 +69,7 @@ export class InputManager {
         if (!target) return null;
     
         switch (target.type) {
-            case 'grid':                
+            case 'pixel':                
                 return BoardManager.getInstance().getCurrentBoard();
             case 'palette':
                 return BoardManager.getInstance().getCurrentBoard();            

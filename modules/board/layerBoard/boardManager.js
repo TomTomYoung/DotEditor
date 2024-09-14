@@ -1,5 +1,5 @@
 import { LayerBoardFactory } from './layerBoardFactory.js';
-import { GridLayerBoard } from '../grid/pixelLayerBoard.js';
+import { PixelLayerBoard } from '../grid/pixelLayerBoard.js';
 import { GUIManager } from '../../gui/guiManager.js';
 import { InputManager } from '../../manager/inputManager.js';
 
@@ -49,8 +49,8 @@ export class BoardManager {
 
     makeNewBoard(boardType, ...args) {
         switch (boardType) {
-            case 'grid':
-                return new GridLayerBoard(...args);
+            case 'pixel':
+                return new PixelLayerBoard(...args);
             case 'palette':
                 return new PaletteLayerBoard(...args);
             case 'animation':
@@ -266,7 +266,7 @@ export class BoardManager {
             return false;
         }
     
-        if (layerBoard instanceof GridLayerBoard) {
+        if (layerBoard instanceof PixelLayerBoard) {
             if (args.length === 4) {
                 // 引数が4つの場合 (newWidth, newHeight, newRowCount, newColCount)
                 const [newWidth, newHeight, newRowCount, newColCount] = args;
@@ -284,7 +284,7 @@ export class BoardManager {
                 const [newWidth, newHeight] = args;
                 layerBoard.resize(newWidth, newHeight);
             } else {
-                console.warn(`Invalid number of arguments provided for non-GridLayerBoard.`);
+                console.warn(`Invalid number of arguments provided for non-PixelLayerBoard.`);
                 return false;
             }
         }
@@ -315,7 +315,7 @@ export class BoardManager {
         
         // Copy layers
         sourceLayerBoard.layers.forEach(layer => {
-            const newLayer = targetLayerBoard.layerManager.createGridDataLayer(layer.cells.length, layer.cells[0].length, layer.name);
+            const newLayer = targetLayerBoard.layerManager.createPixelDataLayer(layer.cells.length, layer.cells[0].length, layer.name);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
@@ -346,7 +346,7 @@ export class BoardManager {
 
         // Merge layers from source to target
         sourceGrid.layers.forEach(layer => {
-            const newLayer = targetGrid.layerManager.createGridDataLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
+            const newLayer = targetGrid.layerManager.createPixelDataLayer(layer.cells.length, layer.cells[0].length, `${layer.name} (from ${sourceId})`);
             newLayer.cells = JSON.parse(JSON.stringify(layer.cells));
             newLayer.blendMode = layer.blendMode;
             newLayer.visible = layer.visible;
@@ -379,7 +379,7 @@ export class BoardManager {
     }
 
     updateAllGridsOutput() {
-        this.boards.forEach(gridBoard => GridLayerBoard.updateDOM(gridBoard));
+        this.boards.forEach(gridBoard => PixelLayerBoard.updateDOM(gridBoard));
     }
 
     drawAllGrids() {
@@ -393,8 +393,8 @@ export class BoardManager {
 
     static updateDOM(layerBoard){
 
-        if(layerBoard instanceof GridLayerBoard){
-            GridLayerBoard.updateDOM(layerBoard);
+        if(layerBoard instanceof PixelLayerBoard){
+            PixelLayerBoard.updateDOM(layerBoard);
         }
     }
     

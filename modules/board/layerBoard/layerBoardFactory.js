@@ -1,5 +1,5 @@
 import { BoardManager } from './boardManager.js';
-import { GridLayerBoard } from '../grid/pixelLayerBoard.js';
+import { PixelLayerBoard } from '../grid/pixelLayerBoard.js';
 
 
 export class LayerBoardFactory {
@@ -9,21 +9,21 @@ export class LayerBoardFactory {
 
     // Grid
     createGrid(canvasWidth, canvasHeight, rowCount, colCount, name, id) {
-        return this.boardManager.createBoard('grid', canvasWidth, canvasHeight, rowCount, colCount, name, id);
+        return this.boardManager.createBoard('pixel', canvasWidth, canvasHeight, rowCount, colCount, name, id);
     }
 
     createGridWithWindow(x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id) {
         const { layerBoard: gridBoard, window } = this.boardManager.createBoardWithWindow(
-            'grid', name, x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id);
+            'pixel', name, x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id);
         //gridBoard.updateGridOutput();
-        GridLayerBoard.updateDOM(gridBoard);
+        PixelLayerBoard.updateDOM(gridBoard);
         return { gridBoard, window };
     }
 
     // Palette
-    createPalette(canvasWidth, canvasHeight, rowCount, colCount, name, id) {
+    createPalette(canvasWidth, canvasHeight, colorCount, name, id) {
         return this.boardManager.createBoard(
-            'palette', canvasWidth, canvasHeight, rowCount, colCount, name, id);
+            'palette', canvasWidth, canvasHeight, colorCount, name, id);
     }
 
     createPaletteWithWindow(x, y, canvasWidth, canvasHeight, colorCount, name, id) {

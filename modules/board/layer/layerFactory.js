@@ -5,24 +5,24 @@ export class LayerFactory {
         this.layerManager = layerManager;
     }
 
-    createGridDataLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
+    createPixelDataLayer(layerBoard, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,
             colCount: colCount,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(gridBoard, 'pixel_data', args);
+        return this.layerManager.createLayer(layerBoard, 'pixel_data', args);
     }
 
-    createGridCanvasLayer(gridBoard, rowCount, colCount, name = "", parentId = null) {
+    createPixelCanvasLayer(layerBoard, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,
             colCount: colCount,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayer(gridBoard, 'pixel_canvas', args);
+        return this.layerManager.createLayer(layerBoard, 'pixel_canvas', args);
     }    
 
     createRasterCanvasLayer(layerBoard, name = "", parentId = null) {
@@ -121,14 +121,14 @@ export class LayerFactory {
 
     
     // At methods
-    createGridLayerAt(gridBoard, index, rowCount, colCount, name = "", parentId = null) {
+    createPixelLayerAt(layerBoard, index, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,
             colCount: colCount,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAt(gridBoard, 'pixel', index, args);
+        return this.layerManager.createLayerAt(layerBoard, 'pixel', index, args);
     }
 
     createRasterLayerAt(layerBoard, index, name = "", parentId = null) {
@@ -175,14 +175,14 @@ export class LayerFactory {
 
     // AtNext methods
     // AtNext methods
-    createGridLayerAtNext(gridBoard, currentLayerId, rowCount, colCount, name = "", parentId = null) {
+    createPixelLayerAtNext(layerBoard, currentLayerId, rowCount, colCount, name = "", parentId = null) {
         const args = {
             rowCount: rowCount,
             colCount: colCount,
             name: name,
             parentId: parentId
         };
-        return this.layerManager.createLayerAtNext(gridBoard, 'pixel', currentLayerId, args);
+        return this.layerManager.createLayerAtNext(layerBoard, 'pixel', currentLayerId, args);
     }
 
     createRasterLayerAtNext(layerBoard, currentLayerId, name = "", parentId = null) {

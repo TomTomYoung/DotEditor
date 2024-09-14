@@ -228,7 +228,10 @@ export class PenTool extends BaseColorTool {
             console.log('penStart : layerBoard is not Board');
             console.log(layerHolder);
         }
-        if(!layerHolder.sourceType){return;}
+        if(!layerHolder.sourceType){
+            console.log(layerHolder);
+            return;
+        }
         if(!layerHolder.sourceType==='layer'){return;}            
 
         const currentLayer = layerHolder.getCurrentLayer();
