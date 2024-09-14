@@ -1,7 +1,9 @@
 
 
+
+//Base->Data->Canvas
 export class BaseLayer {
-    constructor(name = "", width, height) {
+    constructor(name = "") {
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
         this.layerType = '';
@@ -17,14 +19,13 @@ export class BaseLayer {
         this.opacity = 1;
         this.blendMode = 'normal';
         this.locked = false;        
-
     }
 
     draw(ctx, layerBoard) { throw new Error("Method 'draw()' must be implemented."); }
     clear() { throw new Error("Method 'clear()' must be implemented."); }
     resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
 
-
+    //#region props
     rename(newName) {
         this.name = newName;
     }
@@ -40,13 +41,26 @@ export class BaseLayer {
     toggleLock() {
         this.locked = !this.locked;
     }
+    //#endregion props
+
+    applyProps(layer){
+        layer.visible = this.visible;
+        layer.opacity = this.opacity;
+        layer.blendMode = this.blendMode;
+        layer.locked = this.locked;
+
+    }
 }
 
 
+export class BaseDataLayer extends BaseLayer{
+
+}
 
 
+export class BaseCanvasLayer extends BaseDataLayer{
 
-
+}
 
 
 export class LayerGroup {

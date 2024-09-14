@@ -25,26 +25,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.boardType = 'pixel';
         this.classIdentifier = 'layerBoard';
 
-
-        //#region Manager
-
-        //Board単位
-        //this.viewManager = new ViewManager();        
-        //ViewManager.getInstance(this).updateViewportInfo(this);
-        
-        //#endregion Manager
-
-        // this._rowCount = rowCount;
-        // this._colCount = colCount;
-        // this._cellWidth = canvasWidth / this.colCount;
-        // this._cellHeight = canvasHeight / this.rowCount;
-        
         this.cellInitColor = new Color(255, 255, 255, 0);
-
-        // this.onGridLine = true;
-        // this.gridLineColor = '#000000';
-        // this.gridLineWidth = 1;
-        // this.isSquareCell = true;
 
         this.dirtyRegion = new Set();
 
@@ -268,56 +249,6 @@ export class PixelLayerBoard extends GridLayerBoard{
         return this.layerManager.getCurrentLayer(this).cells[row][col];
     }
 
-
-
-    drawGridLine(sx, sy, ex, ey) {
-        this.ctx.strokeStyle = this.gridLineColor;
-        this.ctx.lineWidth = this.gridLineWidth;
-        this.ctx.beginPath();
-        this.ctx.moveTo(sx, sy);
-        this.ctx.lineTo(ex, ey);
-        this.ctx.stroke();
-    }
-
-    drawGridLines() {
-        const we = this.colCount * this.cellWidth;
-        const he = this.rowCount * this.cellHeight;
-
-        for (let row = 0; row <= this.rowCount; row++) {
-            this.drawGridLine(0, row * this.cellHeight, we, row * this.cellHeight);
-        }
-        for (let col = 0; col <= this.colCount; col++) {
-            this.drawGridLine(col * this.cellWidth, 0, col * this.cellWidth, he);
-        }
-    }
-
-    //BaseBoardのdraw中で実行される
-    surfaceDraw(){
-        // Surface layer drawing
-        this.surfaceLayer.draw(this.ctx, this);
-        // Grid
-        if (this.onGridLine) {
-            this.drawGridLines();
-        }
-    }
-
-    // draw() {
-    //     const viewManager = ViewManager.getInstance();
-    //     //this.ctx.clearRect(0, 0, this.width, this.height);
-    //     this.clearCanvas();
-    //     viewManager.applyTransform(this, this.ctx);
-
-    //     this.drawLayers();
-    //     // Surface layer drawing
-    //     this.surfaceLayer.draw(this.ctx, this);
-    //     // Grid
-    //     if (this.onGridLine) {
-    //         this.drawGridLines();
-    //     }
-
-    //     viewManager.restoreTransform(this.ctx);
-    // }
-
     //#endregion draw
 
     setSurfaceAtIndex(row, col, color) {
@@ -332,11 +263,11 @@ export class PixelLayerBoard extends GridLayerBoard{
         return true;
     }    
 
-    //Surface系はdrawしない
-    clearSurface(){
-        this.surfaceLayer.clear();
-        //this.draw();
-    }
+    // //Surface系はdrawしない
+    // clearSurface(){
+    //     this.surfaceLayer.clear();
+    //     //this.draw();
+    // }
 
     resize(newWidth, newHeight, newRowCount, newColCount) {        
         const oldLayers = this.layers;

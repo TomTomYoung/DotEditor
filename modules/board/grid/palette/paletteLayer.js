@@ -21,15 +21,13 @@ export class PaletteDataLayer extends BaseLayer {
     get height() { return this._height; }
     get colorCount() { return this._colorCount; }
 
+    isValidIndex(index) {
+        return index >= 0 && index < this.colorCount;
+    }
 
     setColors(colors){
         this.colors = colors;
         this._colorCount = this.colors.length; 
-    }
-
-
-    isValidIndex(index) {
-        return index >= 0 && index < this.colorCount;
     }
 
     setColorAtIndex(index, color) {
@@ -58,10 +56,12 @@ export class PaletteDataLayer extends BaseLayer {
     }
 
     clear() {
-        this.colors = this.colors.map(() => new Color(255, 255, 255, 0));
+        this.clearData();
     }
 
-
+    clearData(){
+        this.colors = this.colors.map(() => new Color(255, 255, 255, 0));
+    }
 
     copy() {
         const newLayer = new PaletteDataLayer(`${this.name} (Copy)`, this.width, this.height, this.colorCount);

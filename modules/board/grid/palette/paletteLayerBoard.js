@@ -15,20 +15,12 @@ export class PaletteLayerBoard extends GridLayerBoard {
 
         this.colorCount = colorCount;
 
-        // this._rowCount = Math.ceil(Math.sqrt(colorCount));
-        // this._colCount = this._rowCount;
-        // this._cellWidth = canvasWidth / this._colCount;
-        // this._cellHeight = canvasHeight / this._colCount;
-
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
         this.genLayer('initialPalette', 'RG');
 
         this.layerManager.updateLayerList(this);
         this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
     }
-
-    // get cellWidth() { return this._cellWidth; }
-    // get cellHeight() { return this._cellHeight; }
 
     setColor(index, color) {
         if (index >= 0 && index < this.colorCount) {
@@ -49,26 +41,6 @@ export class PaletteLayerBoard extends GridLayerBoard {
         }
         return null;
     }
-
-    //BaseBoardのdraw中で実行される
-    // surfaceDraw(){
-    //     // Surface layer drawing
-    //     this.surfaceLayer.draw(this.ctx, this);
-    //     // Grid
-    //     if (this.onGridLine) {
-    //         this.drawGridLines();
-    //     }
-    // }    
-
-    // draw() {
-    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    //     this.drawLayers();
-    //     if(this.surfaceLayer){
-    //         this.surfaceLayer.draw(this.ctx, this);
-    //     }
-    // }
-
-
 
     resize(newWidth, newHeight, newColorCount) {
         super.resize(newWidth, newHeight);
@@ -92,7 +64,6 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
     }
-
 
     setPalette(colors){
         const currentLayer = this.getCurrentLayer();

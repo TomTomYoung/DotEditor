@@ -51,7 +51,14 @@ export class GridLayerBoard extends CanvasLayerBoard{
 
     //#endregion get/set
 
+    //Surface系はdrawしない
+    clearSurface(){
+        if(this.surfaceLayer){
+            this.surfaceLayer.clear();        
+        }
+    }
 
+    //CanvasLayerDrawのdraw中で実行される
     surfaceDraw(){
         // Surface layer drawing
         if(this.surfaceLayer){
