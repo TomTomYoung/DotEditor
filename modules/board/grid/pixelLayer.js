@@ -14,39 +14,7 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
 
         //Data
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
-        
-        // this.blendMode = 'normal';
-        // this.visible = true;
-        // this.opacity = 1;
-        // this.locked = false;        
-
-        // this.isSquareCell = true;
-        // this._width = width;
-        // this._height = height;
-        // this._rowCount = rowCount;
-        // this._colCount = colCount;
-        // this._cellWidth = width/colCount;  // 初期値、後で調整可能
-        // this._cellHeight = height/rowCount; // 初期値、後で調整可能        
     }
-
-    //#region get / set
-
-    // get width(){ return this._width; }
-    // get height(){ return this._height; }
-    // get rowCount(){ return this._rowCount; }
-    // get colCount(){ return this._colCount; }
-    // get cellWidth() { return this.isSquareCell ? this.lowerEdge : this._cellWidth; }
-    // get cellHeight() { return this.isSquareCell ? this.lowerEdge : this._cellHeight; }       
-    // get lowerEdge() {
-    //     const cw = this.width / this.colCount;
-    //     const ch = this.height / this.rowCount;
-    //     return Math.min(cw, ch);
-    // }
-
-    // get gridWidth() { return this.cellWidth * this.colCount; }
-    // get gridHeight() { return this.cellHeight * this.rowCount; }    
-
-    //#endregion get / set
 
     isValidIndex(row, col) {
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
@@ -73,11 +41,9 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
     }
 
-    draw(ctx, layerBoar) {
+    draw(ctx, layerBoard) {
         ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
-        const cellWidth = this.cellWidth;
-        const cellHeight = this.cellHeight;
+        ctx.globalCompositeOperation = this.blendMode;        
         for (let row = 0; row < this.rowCount; row++) {
             for (let col = 0; col < this.colCount; col++) {
                 const color = this.cells[row][col];                        
@@ -119,22 +85,6 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         this.rowCount = newRowCount;
         this.colCount = newColCount;
     }
-
-
-
-    // rename(newName) {
-    //     this.name = newName;
-    // }
-
-    // toggleVisibility() {
-    //     this.visible = !this.visible;
-    // }
-
-    // setOpacity(opacity) {
-    //     this.opacity = Math.max(0, Math.min(1, opacity));
-    // }
-
-
 }
 
 export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
@@ -147,26 +97,7 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         this.classIdentifier = 'layer';
 
         //Data
-        this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
-        
-        // //Canvas
-        // this.canvas = document.createElement('canvas');
-        // this.canvas.width = width;
-        // this.canvas.height = height;
-        // this.ctx = this.canvas.getContext('2d');        
-
-        // this.blendMode = 'normal';
-        // this.visible = true;
-        // this.opacity = 1;
-        // this.locked = false;
-
-        // this.isSquareCell = true;
-        // // this._width = width;
-        // // this._height = height;
-        // this._rowCount = rowCount;
-        // this._colCount = colCount;
-        // this._cellWidth = width/colCount;  // 初期値、後で調整可能
-        // this._cellHeight = height/rowCount; // 初期値、後で調整可能        
+        this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));     
     }
 
     //#region get / set
@@ -299,7 +230,4 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         //canvasをリサイズして転写
         this.ctx.drawImage(tempCanvas, 0, 0, newWidth, newHeight);
     }
-
-
-
 }

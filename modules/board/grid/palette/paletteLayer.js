@@ -1,9 +1,13 @@
-import { BaseLayer } from '../../layer/layer.js';
-import { Color } from '../../../color.js';
 
-export class PaletteDataLayer extends BaseLayer {
+import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../../layer/layer.js';
+import { Color } from '../../../color.js';
+import { GridMixin } from '../gridMixin.js';
+
+export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, colorCount) {
-        super(name);
+        const temp_rowCount = Math.ceil(Math.sqrt(colorCount));
+        const temp_colCount = temp_rowCount;
+        super(name, width, height, temp_rowCount, temp_colCount);
 
         this.id = `paletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
@@ -11,14 +15,13 @@ export class PaletteDataLayer extends BaseLayer {
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));
       
-
-        this._width = width;
-        this._height = height;
+        // this._width = width;
+        // this._height = height;
         this._colorCount = colorCount;
     }
 
-    get width() { return this._width; }
-    get height() { return this._height; }
+    // get width() { return this._width; }
+    // get height() { return this._height; }
     get colorCount() { return this._colorCount; }
 
     isValidIndex(index) {
@@ -85,10 +88,11 @@ export class PaletteDataLayer extends BaseLayer {
 
 }
 
-
-export class PaletteCanvasLayer extends BaseLayer {
-    constructor(name, width, height, colorCount) {
-        super(name);
+export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
+    constructor(name, canvasWidth, canvasHeight, colorCount) {
+        const temp_rowCount = Math.ceil(Math.sqrt(colorCount));
+        const temp_colCount = temp_rowCount;
+        super(name, canvasWidth, canvasHeight, temp_rowCount, temp_colCount);
 
         this.id = `paletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
@@ -96,16 +100,16 @@ export class PaletteCanvasLayer extends BaseLayer {
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));
         
-        this.canvas = document.createElement('canvas');
-        this.canvas.width = width;
-        this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d');        
+        // this.canvas = document.createElement('canvas');
+        // this.canvas.width = canvasWidth;
+        // this.canvas.height = canvasHeight;
+        // this.ctx = this.canvas.getContext('2d');        
 
         this._colorCount = colorCount;
     }
 
-    get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }
+    // get width() { return this.canvas.width; }
+    // get height() { return this.canvas.height; }
     get colorCount() { return this._colorCount; }
 
     isValidIndex(index) {
