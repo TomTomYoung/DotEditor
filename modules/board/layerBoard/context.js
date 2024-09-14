@@ -322,8 +322,7 @@ export class CanvasLayerBoard extends Board {
         };
     }
 
-
-    //#region layer
+    //#region layer add/remove
 
     addLayer(name = "") {
         //layerManager.createLayer(layerBoard, 'pixel_data', args);
@@ -368,6 +367,45 @@ export class CanvasLayerBoard extends Board {
 
     //#endregion layer
 
+    //#region layer
+
+    getLayer(layerId) {
+        return this.layerManager.findLayer(this, layerId);
+    }
+
+    getCurrentLayer(){
+        return this.layerManager.getCurrentLayer(this);
+    }
+
+    setCurrentLayer(layerId) {
+        this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
+    }
+
+    getSurfaceLayer(){
+        return this.surfaceLayer;
+    }
+
+    moveLayerUp(layerId) {
+        this.layerManager.moveLayerUp(this, layerId);
+        this.draw();
+    }
+
+    moveLayerDown(layerId) {
+        this.layerManager.moveLayerDown(this, layerId);
+        this.draw();
+    }
+
+    toggleLayerVisibility(layerId) {
+        this.layerManager.toggleLayerVisibility(this, layerId);
+        this.draw();
+    }
+
+    renameLayer(layerId, newName) {
+        this.layerManager.renameLayer(this, layerId, newName);
+    }
+
+    //#endregion layer
+
     //#region get/set
 
     get layerManager(){
@@ -387,6 +425,8 @@ export class CanvasLayerBoard extends Board {
     }    
 
     //#endregion get/set
+
+    //#region draw/clear
 
     // draw() {
     //     this.renderSource.draw();
@@ -433,46 +473,7 @@ export class CanvasLayerBoard extends Board {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    //#region layer
-
-    getLayer(layerId) {
-        return this.layerManager.findLayer(this, layerId);
-    }
-
-    getCurrentLayer(){
-        return this.layerManager.getCurrentLayer(this);
-    }
-
-    setCurrentLayer(layerId) {
-        this.layerManager.setCurrentLayer(this, this.layerManager.findLayer(this, layerId), layerId);
-    }
-
-    getSurfaceLayer(){
-        return this.surfaceLayer;
-    }
-
-    moveLayerUp(layerId) {
-        this.layerManager.moveLayerUp(this, layerId);
-        this.draw();
-    }
-
-    moveLayerDown(layerId) {
-        this.layerManager.moveLayerDown(this, layerId);
-        this.draw();
-    }
-
-    toggleLayerVisibility(layerId) {
-        this.layerManager.toggleLayerVisibility(this, layerId);
-        this.draw();
-    }
-
-    renameLayer(layerId, newName) {
-        this.layerManager.renameLayer(this, layerId, newName);
-    }
-
-    //#endregion layer
-
-
+    //#endregion draw/clear
 
     static updateDOM(layerBoard){
 

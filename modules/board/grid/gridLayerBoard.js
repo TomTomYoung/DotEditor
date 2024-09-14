@@ -1,9 +1,4 @@
-
-
 import { CanvasLayerBoard } from '../layerBoard/context.js';
-
-
-
 
 export class GridLayerBoard extends CanvasLayerBoard{
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
