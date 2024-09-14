@@ -9,7 +9,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         const temp_colCount = temp_rowCount;
         super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
 
-        this.id = 'palette_' + this.id;
+        this.id = 'Palette_' + super.id;
         this.boardType = 'palette';
         this.classIdentifier = 'layerBoard';
 
@@ -22,15 +22,41 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
     }
 
-    setColor(index, color) {
-        if (index >= 0 && index < this.colorCount) {
-            const currentLayer = this.getCurrentLayer();
-            if (currentLayer instanceof PaletteDataLayer) {
-                currentLayer.setColorAtIndex(index, color);
-                this.draw();
-            }
-        }
+    makeDefaultLayerArgs() {
+        return {
+            ...super.makeDefaultLayerArgs(),
+            colorCount: this.colorCount
+        };
     }
+
+    setColorAtIndex(index, color) {
+        if (index < 0 || index >= this.colorCount) return false;
+        
+        const currentLayer = this.layerManager.getCurrentLayer(this);
+        const action = {
+            type: 'setColor',            
+            layerId: this.layerManager.getCurrentLayerId(this),
+            index,
+            oldColor: currentLayer.getColorAtIndex(index),
+            newColor: color
+        };
+        this.addToHistory(action);
+        this.applyAction(action);
+        PaletteLayerBoard.updateDOM(this);
+        this.draw();
+
+        return true;
+    }    
+
+    // setColor(index, color) {
+    //     if (index >= 0 && index < this.colorCount) {
+    //         const currentLayer = this.getCurrentLayer();
+    //         if (currentLayer instanceof PaletteDataLayer) {
+    //             currentLayer.setColorAtIndex(index, color);
+    //             this.draw();
+    //         }
+    //     }
+    // }
 
     getColor(index) {
         if (index >= 0 && index < this.colorCount) {
@@ -41,6 +67,8 @@ export class PaletteLayerBoard extends GridLayerBoard {
         }
         return null;
     }
+
+
 
     resize(newWidth, newHeight, newColorCount) {
         super.resize(newWidth, newHeight);

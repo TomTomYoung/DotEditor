@@ -5,7 +5,7 @@ import { InputManager } from '../../manager/inputManager.js';
 
 import { CanvasLayerBoard } from './context.js';
 
-import { PixelLayerBoard } from '../grid/pixelLayerBoard.js';
+import { PixelLayerBoard } from '../grid/pixel/pixelLayerBoard.js';
 import { PaletteLayerBoard } from '../grid/palette/paletteLayerBoard.js';
 import { AnimationLayerBoard } from '../animation/animationLayerBoard.js';
 import { RasterLayerBoard } from '../raster/rasterLayerBoard.js';

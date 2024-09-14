@@ -1,5 +1,5 @@
 import { LayerFactory } from './layerFactory.js';
-import { PixelDataLayer, PixelCanvasLayer } from '../grid/pixelLayer.js';
+import { PixelDataLayer, PixelCanvasLayer } from '../grid/pixel/pixelLayer.js';
 import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 import { LayerGroup } from './layer.js';
 import { AnimationCanvasLayer, AnimationDataLayer } from '../animation/animationLayer.js';

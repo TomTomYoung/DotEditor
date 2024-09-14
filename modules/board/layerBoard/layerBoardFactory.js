@@ -1,6 +1,6 @@
 // import { BoardManager } from './boardManager.js';
 // import { CanvasLayerBoard } from '../layerBoard/context.js';
-import { PixelLayerBoard } from '../grid/pixelLayerBoard.js';
+import { PixelLayerBoard } from '../grid/pixel/pixelLayerBoard.js';
 
 
 export class LayerBoardFactory {

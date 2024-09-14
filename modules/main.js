@@ -45,13 +45,20 @@ async function loadModules() {
         './modules/board/grid/gridLayerBoard.js',
 
         './modules/board/grid/gridMixin.js',
-        './modules/board/grid/pixelLayer.js',
-        './modules/board/grid/pixelLayerBoard.js',
+        './modules/board/grid/pixel/pixelLayer.js',
+        './modules/board/grid/pixel/pixelLayerBoard.js',
 
         './modules/board/grid/palette/paletteLayer.js',
         './modules/board/grid/palette/paletteLayerBoard.js',
         './modules/board/grid/palette/paletteManager.js',
         './modules/board/grid/palette/paletteGenerator.js',        
+
+        './modules/board/grid/object/objectLayer.js',
+        './modules/board/grid/object/objectLayerBoard.js',
+        './modules/board/grid/image/imageLayer.js',
+        './modules/board/grid/image/imageLayerBoard.js',
+        './modules/board/grid/stamp/stampLayer.js',
+        './modules/board/grid/stamp/stampLayerBoard.js',
 
         './modules/board/raster/rasterLayer.js',
         './modules/board/raster/rasterLayerBoard.js',

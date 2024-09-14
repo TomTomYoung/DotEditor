@@ -21,6 +21,17 @@ export class Context {
         this.container.id = `${this.type}Container_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         return this.container;
     }
+
+    resize(newWidth, newHeight) {
+        this.width = newWidth;
+        this.height = newHeight;
+        this.container.style.width = `${newWidth}px`;
+        this.container.style.height = `${newHeight}px`;
+    }
+
+    copy() {
+        throw new Error("Copy method must be implemented in subclass");
+    }    
 }
 
 export class CanvasContext extends Context {
@@ -56,6 +67,25 @@ export class CanvasContext extends Context {
             target: e.target
         });
     }    
+
+    //転写resize
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = this.canvas.width;
+        tempCanvas.height = this.canvas.height;
+        tempCanvas.getContext('2d').drawImage(this.canvas, 0, 0);
+
+        this.canvas.width = newWidth;
+        this.canvas.height = newHeight;
+        this.context.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, newWidth, newHeight);
+    }
+
+    copy() {
+        const newContext = new CanvasContext(this.width, this.height);
+        newContext.context.drawImage(this.canvas, 0, 0);
+        return newContext;
+    }
 }
 
 export class WebGLContext extends Context {
@@ -67,6 +97,20 @@ export class WebGLContext extends Context {
         this.context = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
         this.container = this.createContainer();
         this.container.appendChild(this.canvas);
+    }
+
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.canvas.width = newWidth;
+        this.canvas.height = newHeight;
+        this.context.viewport(0, 0, newWidth, newHeight);
+    }
+
+    copy() {
+        const newContext = new WebGLContext(this.width, this.height);
+        newContext.context.drawImage(this.canvas, 0, 0);
+        // WebGL状態のコピーが必要な場合は、ここで追加の処理を行う
+        return newContext;
     }
 }
 
@@ -96,6 +140,18 @@ export class SVGContext extends Context {
             this.svg.removeChild(this.svg.firstChild);
         }
     }
+
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.svg.setAttribute("width", newWidth);
+        this.svg.setAttribute("height", newHeight);
+    }
+
+    copy() {
+        const newContext = new SVGContext(this.width, this.height);
+        newContext.svg.innerHTML = this.svg.innerHTML;
+        return newContext;
+    }  
 }
 
 export class AudioContextWrapper extends Context {
@@ -121,6 +177,18 @@ export class AudioContextWrapper extends Context {
         this.gainNode = this.audioContext.createGain();
         this.gainNode.connect(this.audioContext.destination);
     }
+
+    resize(newBufferSize) {
+        // AudioContextには直接的なリサイズはありませんが、
+        // 新しいバッファサイズでScriptProcessorNodeを再作成するなどの処理を行うことができます
+    }
+
+    copy() {
+        const newContext = new AudioContextWrapper();
+        // 現在の状態をコピー（例：ゲインの値など）
+        newContext.gainNode.gain.value = this.gainNode.gain.value;
+        return newContext;
+    }  
 }
 
 //#endregion Context
@@ -164,10 +232,7 @@ export class Board {
     constructor(context, renderSource) {
         this.id = `Board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.context = context;
-        this.renderSource = renderSource;
-        //this._toolManager = new ToolManager();
-
-        
+        this.renderSource = renderSource;        
     }    
 
     //#region get/set
@@ -180,10 +245,6 @@ export class Board {
         return this.renderSource.type;
     }
 
-    // get toolManager(){
-    //     return this._toolManager;
-    // }
-
     get width(){
         return this.context.width;
     }
@@ -195,10 +256,16 @@ export class Board {
     //#endregion get/set
 
     resize(newWidth, newHeight) {
-        this.context.width = newWidth;
-        this.context.height = newHeight;
-        this.context.container.style.width = `${newWidth}px`;
-        this.context.container.style.height = `${newHeight}px`;
+        //contextは必ずwidth, heightをもつ。
+        //少なくとも必ずdivにはwidth, heightがある。
+        //contextそれ自体にはあったりなかったりする。
+        this.context.resize(newWidth, newHeight);
+    }
+
+    copy() {
+        const newContext = this.context.copy();
+        const newRenderSource = new RenderSource(this.renderSource.type);
+        return new Board(newContext, newRenderSource);
     }
 
     destroy() {
@@ -207,18 +274,14 @@ export class Board {
         this.renderSource = null;
     }
 
-
     draw() {
-
         //子で実装せよ
-
         // if (this.renderSource.type === 'layer') {
         //     this.renderSource.draw();
         // } else if (this.renderSource.type === 'scene') {
         //     this.renderSource.render();
         // }
     }
-
 
 
 }
@@ -478,6 +541,34 @@ export class CanvasLayerBoard extends Board {
 
     }    
 
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.resize === 'function') {
+                layer.resize(newWidth, newHeight);
+            }
+        });
+        if (this.surfaceLayer && typeof this.surfaceLayer.resize === 'function') {
+            this.surfaceLayer.resize(newWidth, newHeight);
+        }
+        this.draw();
+    }
+
+    copy() {
+        const newBoard = super.copy();
+        newBoard.defaultLayerType = this.defaultLayerType;
+        newBoard.defaultSurfaceLayerType = this.defaultSurfaceLayerType;
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.copy === 'function') {
+                newBoard.layerManager.addLayer(newBoard, layer.copy());
+            }
+        });
+        if (this.surfaceLayer && typeof this.surfaceLayer.copy === 'function') {
+            newBoard.surfaceLayer = this.surfaceLayer.copy();
+        }
+        return newBoard;
+    }    
+
 }
 
 //Context(Canvas)+RenderSource(Layer)
@@ -520,6 +611,26 @@ export class CanvasSceneBoard extends Board {
     static updateDOM(sceneBoard) {
         // DOMの更新処理を実装
     }    
+
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.sceneManager.getScenes(this).forEach(scene => {
+            if (typeof scene.resize === 'function') {
+                scene.resize(newWidth, newHeight);
+            }
+        });
+        this.render();
+    }
+
+    copy() {
+        const newBoard = super.copy();
+        this.sceneManager.getScenes(this).forEach(scene => {
+            if (typeof scene.copy === 'function') {
+                newBoard.sceneManager.addScene(newBoard, scene.copy());
+            }
+        });
+        return newBoard;
+    }    
 }
 
 //Context(WebGL)+RenderSource(Layer)
@@ -561,6 +672,26 @@ export class WebGLLayerBoard extends Board {
 
     static updateDOM(layerBoard) {
         // DOMの更新処理を実装
+    }    
+
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.resize === 'function') {
+                layer.resize(newWidth, newHeight);
+            }
+        });
+        this.draw();
+    }
+
+    copy() {
+        const newBoard = super.copy();
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.copy === 'function') {
+                newBoard.layerManager.addLayer(newBoard, layer.copy());
+            }
+        });
+        return newBoard;
     }    
 }
 
@@ -638,6 +769,26 @@ export class SVGLayerBoard extends Board {
     static updateDOM(layerBoard) {
         // DOMの更新処理を実装
     }    
+    resize(newWidth, newHeight) {
+        super.resize(newWidth, newHeight);
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.resize === 'function') {
+                layer.resize(newWidth, newHeight);
+            }
+        });
+        this.draw();
+    }
+
+    copy() {
+        const newBoard = super.copy();
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.copy === 'function') {
+                newBoard.layerManager.addLayer(newBoard, layer.copy());
+            }
+        });
+        return newBoard;
+    }
+
 }
 
 export class SVGSceneBoard extends Board {
@@ -714,6 +865,25 @@ export class AudioLayerBoard extends Board {
 
     static updateDOM(layerBoard) {
         // DOMの更新処理を実装
+    }    
+
+    resize(newBufferSize) {
+        super.resize(newBufferSize);
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.resize === 'function') {
+                layer.resize(newBufferSize);
+            }
+        });
+    }
+
+    copy() {
+        const newBoard = super.copy();
+        this.layerManager.getLayers(this).forEach(layer => {
+            if (typeof layer.copy === 'function') {
+                newBoard.layerManager.addLayer(newBoard, layer.copy());
+            }
+        });
+        return newBoard;
     }    
 }
 

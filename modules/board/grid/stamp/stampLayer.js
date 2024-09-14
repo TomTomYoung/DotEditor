@@ -1,5 +1,5 @@
-import { BaseDataLayer, BaseCanvasLayer } from '../layer/layer.js';
-import { GridMixin } from './gridMixin.js';
+import { BaseDataLayer, BaseCanvasLayer } from '../../layer/layer.js';
+import { GridMixin } from '../gridMixin.js';
 
 export class StampDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, rowCount, colCount) {

@@ -1,6 +1,6 @@
-import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../layer/layer.js';
-import { Color } from '../../color.js';
-import { GridMixin } from './gridMixin.js';
+import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../../layer/layer.js';
+import { Color } from '../../../color.js';
+import { GridMixin } from '../gridMixin.js';
 
 //◎基本はこっち
 export class PixelDataLayer extends GridMixin(BaseDataLayer){

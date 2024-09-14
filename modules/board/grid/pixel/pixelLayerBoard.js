@@ -1,26 +1,26 @@
 
-import { CanvasLayerBoard } from '../layerBoard/context.js';
-import { GridLayerBoard } from './gridLayerBoard.js';
+import { CanvasLayerBoard } from '../../layerBoard/context.js';
+import { GridLayerBoard } from '../gridLayerBoard.js';
 
-import { BoardManager } from '../layerBoard/boardManager.js';
+import { BoardManager } from '../../layerBoard/boardManager.js';
 
-import { ViewManager } from '../../manager/viewManager.js';
+import { ViewManager } from '../../../manager/viewManager.js';
 // import { TransformManager } from '../../manager/transformManager.js';
 // import { SelectionManager } from '../../manager/selectionManager.js';
-import { IOManager } from '../../manager/ioManager.js';
+import { IOManager } from '../../../manager/ioManager.js';
 
 import { PixelDataLayer } from './pixelLayer.js';
-import { Color } from '../../color.js';
+import { Color } from '../../../color.js';
 
 export class PixelLayerBoard extends GridLayerBoard{
     static indexCount = 0;
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, rowCount, colCount, id);
 
-        this.indexId = `pixel${PixelLayerBoard.indexCount}`;  
+        this.indexId = `Pixel${PixelLayerBoard.indexCount}`;  
         PixelLayerBoard.indexCount++;
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.id = 'pixel_' + this.id;
+        this.id = 'Pixel_' + super.id;
 
         this.boardType = 'pixel';
         this.classIdentifier = 'layerBoard';
