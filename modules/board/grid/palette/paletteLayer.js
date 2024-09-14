@@ -20,21 +20,46 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
 
     //eventDispatcherが振り分けてくる
     //tool, board, layerなどがハンドラをもつ。
-    handlePaletteAction(action, e, coordinate) {
+    handleLayerAction(action, e, coordinate) {
         switch (action) {
             case 'LeftClick':
             case 'LeftDown':
                 this.handleColorSelection(coordinate);
                 break;
-            case 'RightClick':
-                this.handleContextMenu(e, coordinate);
-                break;
-            case 'LeftDrag':
-                this.handleColorDrag(coordinate);
-                break;
+            // case 'RightClick':
+            //     this.handleContextMenu(e, coordinate);
+            //     break;
+            // case 'LeftDrag':
+            //     this.handleColorDrag(coordinate);
+            //     break;
             // 他のパレット固有のアクションを追加...
         }
     }    
+    handleColorSelection(coordinate) {
+        const selectedColor = this.getColorAtCoordinate(coordinate);
+        if (selectedColor) {
+            // 選択された色を現在の色として設定
+            ToolManager.getInstance().setCurrentColor(selectedColor);
+            // 必要に応じて他の更新処理を行う
+        }
+    }
+
+    handleContextMenu(e, coordinate) {
+        e.preventDefault();
+        // パレット固有のコンテキストメニューを表示
+        // 例: 色の編集、削除など
+    }
+
+    handleColorDrag(coordinate) {
+        // ドラッグ操作による色の並び替えなどの処理
+    }
+
+    getColorAtCoordinate(coordinate) {
+        // 座標から色を取得する処理
+        // この実装は、パレットの構造によって異なります
+    }
+
+
 
     get colorCount() { return this._colorCount; }
 

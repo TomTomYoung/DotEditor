@@ -5,6 +5,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
         super(canvasWidth, canvasHeight, id);
 
         this.id = 'Grid_' + super.id;
+        this.boardType = 'grid';
 
         this._rowCount = rowCount;
         this._colCount = colCount;
@@ -27,6 +28,16 @@ export class GridLayerBoard extends CanvasLayerBoard{
             colCount: this.colCount            
         };
     }    
+
+    //eventDispatcherが振り分けてくる
+    //tool, board, layerなどがハンドラをもつ。
+    handleBoardAction(action, e, coordinate) {
+        const currentLayer = this.getCurrentLayer();
+        if(currentLayer&&currentLayer.handleLayerAction){
+            currentLayer.handleLayerAction(action, e, coordinate);
+        }
+    }
+
 
     //#region get/set
 
