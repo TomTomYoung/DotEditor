@@ -16,6 +16,26 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
     }
 
+    //BaseDataLayer
+    getData() {
+        return this.cells;
+    }
+
+    //BaseDataLayer
+    setData(data) {
+        if (Array.isArray(data) && 
+            data.every(row => Array.isArray(row) && row.every(color => color instanceof Color))) {
+            this.cells = data;
+            this._rowCount = data.length;
+            this._colCount = data[0].length;
+        }
+    }
+
+    //BaseDataLayer
+    copyData() {
+        return this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
+    }    
+
     isValidIndex(row, col) {
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
     }
@@ -34,7 +54,6 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         }
         return null;
     }
-
 
     drawCell(ctx, row, col, color) {
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -64,27 +83,24 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
-
     copy() {
-        const newLayer = new PixelDataLayer(`${this.name} (Copy)`, this.width, this.height, this.cells.length, this.cells[0].length);
-        newLayer.cells = JSON.parse(JSON.stringify(this.cells));
-        newLayer.blendMode = this.blendMode;
-        newLayer.visible = this.visible;
-        newLayer.opacity = this.opacity;
-        return newLayer;
+        const newLayer = new PixelDataLayer(`${this.name} (Copy)`, this.width, this.height, this.rowCount, this.colCount);
+        newLayer.cells = this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
+        return super.applyProps(newLayer);
     }
 
-    resize(newRowCount, newColCount) {
-        const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
-        for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
-            for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
-                newCells[row][col] = this.cells[row][col];
-            }
-        }
-        this.cells = newCells;
-        this.rowCount = newRowCount;
-        this.colCount = newColCount;
-    }
+    // データ構造的なresize
+    // resize(newRowCount, newColCount) {
+    //     const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
+    //     for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
+    //         for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
+    //             newCells[row][col] = this.cells[row][col];
+    //         }
+    //     }
+    //     this.cells = newCells;
+    //     this.rowCount = newRowCount;
+    //     this.colCount = newColCount;
+    // }
 }
 
 export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
@@ -100,21 +116,24 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));     
     }
 
-    //#region get / set
+    getData() {
+        return this.cells;
+    }    
 
-    get width(){ return this.canvas.width; }
-    get height(){ return this.canvas.height; }
-    get rowCount(){ return this._rowCount; }
-    get colCount(){ return this._colCount; }
-    get cellWidth() { return this.isSquareCell ? this.lowerEdge : this._cellWidth; }
-    get cellHeight() { return this.isSquareCell ? this.lowerEdge : this._cellHeight;}    
-    get lowerEdge() {
-        const cw = this.width / this.colCount;
-        const ch = this.height / this.rowCount;
-        return Math.min(cw, ch);
-    }  
+    setData(data) {
+        if (Array.isArray(data) && 
+            data.every(row => Array.isArray(row) && row.every(color => color instanceof Color))) {
+            this.cells = data;
+            this._rowCount = data.length;
+            this._colCount = data[0].length;
+            this.resize(this.width, this.height, this._rowCount, this._colCount);
+            this.render();
+        }
+    }
 
-    //#endregion get / set
+    copyData() {
+        return this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
+    }    
 
     isValidIndex(row, col) {
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
@@ -122,20 +141,15 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
 
     setColorAtIndex(row, col, color) {
         if (!this.isValidIndex(row, col)) return false;   
-        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
-            this.cells[row][col] = color;
-            this.drawCell(row, col, color);
-        }
-    }
+        this.cells[row][col] = color;
+        this.drawCell(row, col, color);
+        return true;
+    }    
 
     getColorAtIndex(row, col) {
         if (!this.isValidIndex(row, col)) return null;
-        if (row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount) {
-            return this.cells[row][col];
-        }
-        return null;
+        return this.cells[row][col];
     }
-
 
     drawCell(row, col, color) {
         this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -167,50 +181,28 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         this.clearCanvas();
     }
 
-    clearCanvas(){
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
+    // clearCanvas(){
+    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    // }
 
     clearData() {
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
-
-    // copy() {
-    //     const newLayer = new GridDataLayer(this.width, this.height, this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
-    //     newLayer.cells = JSON.parse(JSON.stringify(this.cells));
-    //     newLayer.blendMode = this.blendMode;
-    //     newLayer.visible = this.visible;
-    //     newLayer.opacity = this.opacity;
-    //     return newLayer;
-    // }
-
     copy() {
         const newLayer = new PixelCanvasLayer(`${this.name} (Copy)`, this.canvas.width, this.canvas.height, this.rowCount, this.colCount);
-        
-        // Canvasの内容をコピー
-        newLayer.ctx.drawImage(this.canvas, 0, 0);        
-        // cellsの内容をディープコピー
         newLayer.cells = this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
-        
-        // その他のプロパティをコピー
-        newLayer.opacity = this.opacity;
-        newLayer.blendMode = this.blendMode;
-        newLayer.visible = this.visible;
-        
-        return newLayer;
-    }    
+        newLayer.render();
+        return super.applyProps(newLayer);
+    }
 
     resize(newWidth, newHeight, newRowCount, newColCount) {
-
-        //canvasのコピー
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = this.canvas.width;
         tempCanvas.height = this.canvas.height;
         const tempCtx = tempCanvas.getContext('2d');
         tempCtx.drawImage(this.canvas, 0, 0);
 
-        //新しいcells
         const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
         for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
             for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
@@ -219,15 +211,38 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         }
         this.cells = newCells;
 
-        //プロパティの更新
-        this.canvas.width = newWidth;
-        this.canvas.height = newHeight;        
-        this.rowCount = newRowCount;
-        this.colCount = newColCount;
-        this._cellWidth = newWidth/newRowCount;
-        this._cellHeight = newHeight/newColCount;        
-
-        //canvasをリサイズして転写
+        super.resize(newWidth, newHeight, newRowCount, newColCount);
         this.ctx.drawImage(tempCanvas, 0, 0, newWidth, newHeight);
+        this.render();
     }
+
+    // resize(newWidth, newHeight, newRowCount, newColCount) {
+
+    //     //canvasのコピー
+    //     const tempCanvas = document.createElement('canvas');
+    //     tempCanvas.width = this.canvas.width;
+    //     tempCanvas.height = this.canvas.height;
+    //     const tempCtx = tempCanvas.getContext('2d');
+    //     tempCtx.drawImage(this.canvas, 0, 0);
+
+    //     //新しいcells
+    //     const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(new Color(255, 255, 255, 0)));
+    //     for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
+    //         for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
+    //             newCells[row][col] = this.cells[row][col];
+    //         }
+    //     }
+    //     this.cells = newCells;
+
+    //     //プロパティの更新
+    //     this.canvas.width = newWidth;
+    //     this.canvas.height = newHeight;        
+    //     this.rowCount = newRowCount;
+    //     this.colCount = newColCount;
+    //     this._cellWidth = newWidth/newRowCount;
+    //     this._cellHeight = newHeight/newColCount;        
+
+    //     //canvasをリサイズして転写
+    //     this.ctx.drawImage(tempCanvas, 0, 0, newWidth, newHeight);
+    // }
 }

@@ -1,28 +1,36 @@
-
-
-
 // GridMixin.js
-// export const GridMixin = Base => class extends Base {
-//     constructor(name, width, height, rowCount, colCount) {
-//         super(name);
 
-//         // グリッドのプロパティ
+
+// 後世のために保存しなさい。
+//#region Baseがwidth, heightを持っているという単純なケース
+// export const SimpleGridMixin = Base => class extends Base {
+//     constructor(name, width, height, rowCount, colCount) {
+//         // Baseクラスのコンストラクタを呼び出し、widthとheightを渡す
+//         super(name, width, height);
+
 //         this._rowCount = rowCount;
 //         this._colCount = colCount;
-//         this._width = width;
-//         this._height = height;
 //         this.isSquareCell = true;
 
-//         this._cellWidth = width / colCount;  // 初期値
-//         this._cellHeight = height / rowCount; // 初期値        
+//         // セルのサイズを計算
+//         this._cellWidth = this.width / colCount;
+//         this._cellHeight = this.height / rowCount;
 //     }
 
 //     //#region get / set
 
-//     get rowCount(){ return this._rowCount; }
-//     get colCount(){ return this._colCount; }
-//     get width(){ return this._width; }
-//     get height(){ return this._height; }
+//     get rowCount() { return this._rowCount; }
+//     get colCount() { return this._colCount; }
+
+//     // 常にsuperからwidthを取得
+//     get width() {
+//         return super.width;
+//     }
+
+//     // 常にsuperからheightを取得
+//     get height() {
+//         return super.height;
+//     }
 
 //     get cellWidth() { return this.isSquareCell ? this.lowerEdge : this._cellWidth; }
 //     get cellHeight() { return this.isSquareCell ? this.lowerEdge : this._cellHeight; }
@@ -34,15 +42,10 @@
 //     }
 
 //     //#endregion get / set
-
-//     // isValidIndex(row, col) {
-//     //     return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
-//     // }
 // }
+//#endregion
 
-
-
-// GridMixin.js
+// Baseがwidth, heightを持っている場合と持っていない場合に対応するケース
 export const GridMixin = Base => class extends Base {
     constructor(name, width, height, rowCount, colCount) {
         super(name, width, height);

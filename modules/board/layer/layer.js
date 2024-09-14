@@ -85,11 +85,19 @@ export class BaseDataLayer extends BaseLayer{
 
         return copiedLayer;
     }
+
     copyData(){
         //子で実装
         //Dataの複製をリターンする
     }
 
+    clear(){
+        this.clearData();
+    }
+
+    clearData(){
+        //子で実装
+    }
 }
 
 //Base->Data->Canvas
@@ -153,7 +161,37 @@ export class BaseCanvasLayer extends BaseDataLayer{
         copiedCtx.drawImage(this.canvas, 0, 0); // 元のCanvasを新しいCanvasに描画
         return copiedCanvas;
     }
+
+    clear(){
+        this.clearData();
+        this.clearCanvas();
+    }
+
+    clearCanvas(){
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);        
+    }
+
+    resize(width, height) {
+        // 既存のキャンバス内容を保存
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = this.canvas.width;
+        tempCanvas.height = this.canvas.height;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.drawImage(this.canvas, 0, 0);
+
+        // 新しいサイズにリサイズ
+        this.canvas.width = width;
+        this.canvas.height = height;
+        this._width = width;
+        this._height = height;
+
+        // 保存しておいた内容を新しいキャンバスに再描画
+        this.ctx.clearRect(0, 0, width, height); // キャンバスをクリア
+        this.ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, width, height); // スケーリングして描画
+    }    
 }
+
+
 
 
 export class LayerGroup {
