@@ -1,0 +1,87 @@
+
+
+import { CanvasLayerBoard } from '../layerBoard/context.js';
+
+
+
+
+export class GridLayerBoard extends CanvasLayerBoard{
+    constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
+        super(canvasWidth, canvasHeight, id);
+
+        this._rowCount = rowCount;
+        this._colCount = colCount;
+        this._cellWidth = canvasWidth / this.colCount;
+        this._cellHeight = canvasHeight / this.rowCount;
+
+        this.onGridLine = true;
+        this.gridLineColor = '#000000';
+        this.gridLineWidth = 1;
+        this.isSquareCell = true;
+    }
+
+
+    //#region get/set
+
+    get rowCount(){
+        return this._rowCount;
+    }
+
+    get colCount(){
+        return this._colCount;
+    }
+
+    get lowerEdge() {
+        const cw = this.width / this.colCount;
+        const ch = this.height / this.rowCount;
+        return Math.min(cw, ch);
+    }
+
+    get cellWidth() {
+        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
+    }
+
+    get cellHeight() {
+        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
+    }
+
+    get gridWidth() { return this.cellWidth * this.colCount; }
+
+    get gridHeight() { return this.cellHeight * this.rowCount; }
+
+    //#endregion get/set
+
+
+    surfaceDraw(){
+        // Surface layer drawing
+        if(this.surfaceLayer){
+            this.surfaceLayer.draw(this.ctx, this);
+        }
+        // Grid
+        if (this.onGridLine) {
+            this.drawGridLines();
+        }
+    }    
+
+    drawGridLine(sx, sy, ex, ey) {
+        this.ctx.strokeStyle = this.gridLineColor;
+        this.ctx.lineWidth = this.gridLineWidth;
+        this.ctx.beginPath();
+        this.ctx.moveTo(sx, sy);
+        this.ctx.lineTo(ex, ey);
+        this.ctx.stroke();
+    }
+
+    drawGridLines() {
+        const we = this.colCount * this.cellWidth;
+        const he = this.rowCount * this.cellHeight;
+
+        for (let row = 0; row <= this.rowCount; row++) {
+            this.drawGridLine(0, row * this.cellHeight, we, row * this.cellHeight);
+        }
+        for (let col = 0; col <= this.colCount; col++) {
+            this.drawGridLine(col * this.cellWidth, 0, col * this.cellWidth, he);
+        }
+    }
+
+}

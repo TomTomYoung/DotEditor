@@ -40,7 +40,7 @@ async function loadModules() {
         './modules/board/layerBoard/layerBoardHandler.js',
         './modules/board/layerBoard/layerBoardFactory.js',
 
-
+        './modules/board/grid/gridLayerBoard.js',
 
         './modules/board/grid/pixelLayer.js',
         './modules/board/grid/pixelLayerBoard.js',

@@ -3,10 +3,7 @@ import { LayerManager } from '../layer/layerManager.js';
 import { SceneManager } from '../sceneBoard/sceneManager.js';
 import { ToolManager } from '../../tool/toolManager.js';
 
-// import { ViewManager } from '../../manager/viewManager.js';
-// import { TransformManager } from '../../manager/transformManager.js';
-// import { SelectionManager } from '../../manager/selectionManager.js';
-// import { IOManager } from '../../manager/ioManager.js';
+import { ViewManager } from '../../manager/viewManager.js';
 
 //#region Context
 
@@ -136,21 +133,27 @@ export class RenderSource {
         this.manager = type === 'layer' ? LayerManager.getInstance() : SceneManager.getInstance();
     }
 
-    get sources() {
-        return this.manager.getSources(this);
-    }
 
-    get currentSource() {
-        return this.manager.getCurrentSource(this);
-    }
 
-    draw() {
-        // typeに応じた描画処理を実装します
-    }
+    //RenderSourceをholderにするかどうか
+    // get sources() {
+    //     if(this.type==='layer'){
+    //         return this.manager.getLayers(this);
+    //     }
+    //     return this.manager.getSources(this);
+    // }
 
-    render() {
-        // typeに応じたレンダリング処理を実装します
-    }
+    // get currentSource() {
+    //     return this.manager.getCurrentSource(this);
+    // }
+
+    // draw() {
+    //     // typeに応じた描画処理を実装します
+    // }
+
+    // render() {
+    //     // typeに応じたレンダリング処理を実装します
+    // }
 }
 
 //#endregion RenderSource
@@ -165,6 +168,8 @@ export class Board {
         this._toolManager = new ToolManager();
     }    
 
+    //#region get/set
+
     get toolManager(){
         return this._toolManager;
     }
@@ -176,6 +181,8 @@ export class Board {
     get height(){
         return this.context.height;
     }
+
+    //#endregion get/set
 
     resize(newWidth, newHeight) {
         this.context.width = newWidth;
@@ -190,12 +197,16 @@ export class Board {
         this.renderSource = null;
     }
 
+
     draw() {
-        if (this.renderSource.type === 'layer') {
-            this.renderSource.draw();
-        } else if (this.renderSource.type === 'scene') {
-            this.renderSource.render();
-        }
+
+        //子で実装せよ
+
+        // if (this.renderSource.type === 'layer') {
+        //     this.renderSource.draw();
+        // } else if (this.renderSource.type === 'scene') {
+        //     this.renderSource.render();
+        // }
     }
 
 
@@ -207,13 +218,11 @@ export class CanvasLayerBoard extends Board {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
+
         this.id = `CanvasLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         this.contextType = 'canvas';
         this.sourceType = 'layer';
-
-
-
 
 
         // this.canvas.addEventListener('contextmenu', (e) => this.handleContextMenu(e));        
@@ -223,6 +232,9 @@ export class CanvasLayerBoard extends Board {
     //     e.preventDefault();
     //     return false;
     // }        
+
+
+    //#region get/set
 
     get layerManager(){
         return this.renderSource.manager;
@@ -240,9 +252,34 @@ export class CanvasLayerBoard extends Board {
         return this.context.container;
     }    
 
-    draw() {
-        this.renderSource.draw();
+    //#endregion get/set
+
+    // draw() {
+    //     this.renderSource.draw();
+    // }
+
+    surfaceDraw(){
+        //子で実装せよ
     }
+
+    draw() {
+        const viewManager = ViewManager.getInstance();
+        this.clearCanvas();
+        viewManager.applyTransform(this, this.ctx);
+
+        this.drawLayers();
+
+        this.surfaceDraw();
+        // Surface layer drawing
+        //this.surfaceLayer.draw(this.ctx, this);
+        // Grid
+        // if (this.onGridLine) {
+        //     this.drawGridLines();
+        // }
+
+        viewManager.restoreTransform(this.ctx);
+    }
+
 
     drawLayers() {
         this.layerManager.drawLayers(this, this.ctx);

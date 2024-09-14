@@ -112,19 +112,7 @@ export class BaseSelectionTool extends BaseColorTool{
         const selectionManager = SelectionManager.getInstance();
         selectionManager.toggleCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);
-    }
-
-    // startSelection(e, layerHolder, cellCoordinate) {
-    //     const row = cellCoordinate.row;
-    //     const col = cellCoordinate.col;
-    //     this.isSelecting = true;
-    //     this.startCell = { row, col };
-    //     this.endCell = { row, col };
-
-    //     const selectionManager = SelectionManager.getInstance();
-    //     selectionManager.addCell(layerHolder, row, col);
-    //     selectionManager.drawSelectionOverlay(layerHolder);        
-    // }     
+    }  
 
     startSelection(e, layerHolder, cellCoordinate) {
         this.isSelecting = true;
@@ -136,12 +124,6 @@ export class BaseSelectionTool extends BaseColorTool{
         selectionManager.addCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);        
     }         
-
-    // endSelection(e, layerHolder, cellCoordinate) {
-    //     this.isSelecting = false;
-    //     const selectionManager = SelectionManager.getInstance();
-    //     selectionManager.drawSelectionOverlay(layerHolder);
-    // }
 
     endSelection(e, layerHolder, cellCoordinate) {
         this.isSelecting = false;

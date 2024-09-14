@@ -1034,6 +1034,7 @@ export function initHandler(){
         const dy = parseInt(document.getElementById('translateY').value);
         const target = getProcessSelectedTarget();
         if (target) {
+            const transformManager = TransformManager.getInstance();
             transformManager.translate(target, dx, dy);
             grid.draw();
         }
@@ -1046,6 +1047,7 @@ export function initHandler(){
         const scaleY = parseFloat(document.getElementById('scaleY').value);
         const target = getProcessSelectedTarget();
         if (target) {
+            const transformManager = TransformManager.getInstance();
             transformManager.scale(target, originY, originX, scaleX, scaleY);
             grid.draw();
         }
@@ -1058,6 +1060,7 @@ export function initHandler(){
         const angle = parseFloat(document.getElementById('rotateAngle').value) * Math.PI / 180;
         const target = getProcessSelectedTarget();
         if (target) {
+            const transformManager = TransformManager.getInstance();
             transformManager.rotate(grid, target, originY, originX, angle);
             grid.draw();
         }
@@ -1070,6 +1073,7 @@ export function initHandler(){
         const y2 = parseInt(document.getElementById('flipY2').value);
         const target = getProcessSelectedTarget();
         if (target) {
+            const transformManager = TransformManager.getInstance();
             transformManager.flip(target, x1, y1, x2, y2);
             grid.draw();
         }

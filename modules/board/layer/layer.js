@@ -1,19 +1,45 @@
 
 
 export class BaseLayer {
-    constructor(name = "") {
+    constructor(name = "", width, height) {
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
         this.layerType = '';
 
+        //DataLayerはこれすらいらない
+        //表示能力としてもってても悪くないのか？
+        // this._x = 0;
+        // this._y = 0;
+        // this._width = width;
+        // this._height = height;
+
         this.visible = true;
         this.opacity = 1;
         this.blendMode = 'normal';
+        this.locked = false;        
+
     }
 
-    draw(ctx, grid) { throw new Error("Method 'draw()' must be implemented."); }
+    draw(ctx, layerBoard) { throw new Error("Method 'draw()' must be implemented."); }
     clear() { throw new Error("Method 'clear()' must be implemented."); }
     resize(width, height) { throw new Error("Method 'resize()' must be implemented."); }
+
+
+    rename(newName) {
+        this.name = newName;
+    }
+
+    toggleVisibility() {
+        this.visible = !this.visible;
+    }
+
+    setOpacity(opacity) {
+        this.opacity = Math.max(0, Math.min(1, opacity));
+    }
+
+    toggleLock() {
+        this.locked = !this.locked;
+    }
 }
 
 

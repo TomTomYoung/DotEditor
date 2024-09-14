@@ -1,53 +1,50 @@
 
 import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { GridLayerBoard } from './gridLayerBoard.js';
+
 import { BoardManager } from '../layerBoard/boardManager.js';
 
 import { ViewManager } from '../../manager/viewManager.js';
-import { TransformManager } from '../../manager/transformManager.js';
-import { SelectionManager } from '../../manager/selectionManager.js';
+// import { TransformManager } from '../../manager/transformManager.js';
+// import { SelectionManager } from '../../manager/selectionManager.js';
 import { IOManager } from '../../manager/ioManager.js';
 
 import { PixelDataLayer } from './pixelLayer.js';
 import { Color } from '../../color.js';
 
-export class PixelLayerBoard extends CanvasLayerBoard{
+export class PixelLayerBoard extends GridLayerBoard{
     static indexCount = 0;
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
-        super(canvasWidth, canvasHeight, id);
+        super(canvasWidth, canvasHeight, rowCount, colCount, id);
 
-        this.indexId = `grid${PixelLayerBoard.indexCount}`;  
+        this.indexId = `pixel${PixelLayerBoard.indexCount}`;  
         PixelLayerBoard.indexCount++;
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.id = 'grid_' + this.id;
+        this.id = 'pixel_' + this.id;
 
-        this.boardType = 'grid';
+        this.boardType = 'pixel';
         this.classIdentifier = 'layerBoard';
 
 
         //#region Manager
 
         //Board単位
-        this.viewManager = new ViewManager();        
-        this.viewManager.updateViewportInfo(this);
+        //this.viewManager = new ViewManager();        
+        //ViewManager.getInstance(this).updateViewportInfo(this);
         
-        //Layer単位
-        this.transformManager = new TransformManager();        
-        //this.selectionManager = new SelectionManager();        
-        //this.ioManager = new IOManager();   
-
         //#endregion Manager
 
-        this._rowCount = rowCount;
-        this._colCount = colCount;
-        this._cellWidth = canvasWidth / this.colCount;
-        this._cellHeight = canvasHeight / this.rowCount;
+        // this._rowCount = rowCount;
+        // this._colCount = colCount;
+        // this._cellWidth = canvasWidth / this.colCount;
+        // this._cellHeight = canvasHeight / this.rowCount;
         
         this.cellInitColor = new Color(255, 255, 255, 0);
 
-        this.onGridLine = true;
-        this.gridLineColor = '#000000';
-        this.gridLineWidth = 1;
-        this.isSquareCell = true;
+        // this.onGridLine = true;
+        // this.gridLineColor = '#000000';
+        // this.gridLineWidth = 1;
+        // this.isSquareCell = true;
 
         this.dirtyRegion = new Set();
 
@@ -90,9 +87,9 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         this.canvas = null;
         this.canvasContainer = null;
         //this.layerManager = null;
-        //this.selectionManager = null;
+        
         this.surfaceLayer = null;
-        //this.ioManager = null;
+        
 
         console.log(`Grid ${this.id} has been destroyed.`);
     }    
@@ -121,31 +118,31 @@ export class PixelLayerBoard extends CanvasLayerBoard{
 
     //#region get/set
 
-    get rowCount(){
-        return this._rowCount;
-    }
+    // get rowCount(){
+    //     return this._rowCount;
+    // }
 
-    get colCount(){
-        return this._colCount;
-    }
+    // get colCount(){
+    //     return this._colCount;
+    // }
 
-    get lowerEdge() {
-        const cw = this.width / this.colCount;
-        const ch = this.height / this.rowCount;
-        return Math.min(cw, ch);
-    }
+    // get lowerEdge() {
+    //     const cw = this.width / this.colCount;
+    //     const ch = this.height / this.rowCount;
+    //     return Math.min(cw, ch);
+    // }
 
-    get cellWidth() {
-        return this.isSquareCell ? this.lowerEdge : this._cellWidth;
-    }
+    // get cellWidth() {
+    //     return this.isSquareCell ? this.lowerEdge : this._cellWidth;
+    // }
 
-    get cellHeight() {
-        return this.isSquareCell ? this.lowerEdge : this._cellHeight;
-    }
+    // get cellHeight() {
+    //     return this.isSquareCell ? this.lowerEdge : this._cellHeight;
+    // }
 
-    get gridWidth() { return this.cellWidth * this.colCount; }
+    // get gridWidth() { return this.cellWidth * this.colCount; }
 
-    get gridHeight() { return this.cellHeight * this.rowCount; }
+    // get gridHeight() { return this.cellHeight * this.rowCount; }
 
     //#endregion get/set
 
@@ -271,19 +268,7 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         return this.layerManager.getCurrentLayer(this).cells[row][col];
     }
 
-    // clear() {
-    //     this.ctx.fillStyle = `rgba(${this.cellInitColor.r},${this.cellInitColor.g},${this.cellInitColor.b},${this.cellInitColor.a / 255})`;
-    //     this.ctx.fillRect(0, 0, this.width, this.height);
-    // }    
 
-    // drawLayers(){
-    //     this.layerManager.drawLayers(this, this.ctx);
-    // }
-
-    // drawCell(row, col, color) {
-    //     this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-    //     this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    // }
 
     drawGridLine(sx, sy, ex, ey) {
         this.ctx.strokeStyle = this.gridLineColor;
@@ -306,20 +291,32 @@ export class PixelLayerBoard extends CanvasLayerBoard{
         }
     }
 
-    draw() {
-        this.ctx.clearRect(0, 0, this.width, this.height);
-        this.viewManager.applyTransform(this, this.ctx);
-
-        this.drawLayers();
+    //BaseBoardのdraw中で実行される
+    surfaceDraw(){
         // Surface layer drawing
         this.surfaceLayer.draw(this.ctx, this);
         // Grid
         if (this.onGridLine) {
             this.drawGridLines();
         }
-
-        this.viewManager.restoreTransform(this.ctx);
     }
+
+    // draw() {
+    //     const viewManager = ViewManager.getInstance();
+    //     //this.ctx.clearRect(0, 0, this.width, this.height);
+    //     this.clearCanvas();
+    //     viewManager.applyTransform(this, this.ctx);
+
+    //     this.drawLayers();
+    //     // Surface layer drawing
+    //     this.surfaceLayer.draw(this.ctx, this);
+    //     // Grid
+    //     if (this.onGridLine) {
+    //         this.drawGridLines();
+    //     }
+
+    //     viewManager.restoreTransform(this.ctx);
+    // }
 
     //#endregion draw
 

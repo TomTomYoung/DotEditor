@@ -1,69 +1,24 @@
 import { CanvasLayerBoard } from '../../layerBoard/context.js';
+import { GridLayerBoard } from '../gridLayerBoard.js';
 import { PaletteDataLayer } from './paletteLayer.js';
 import { generateRGColorArray, generateGBColorArray, generateBRColorArray, generateHSBColorArray, generateRandomColorArray, applyGaussianNoiseToColorArray } from './paletteGenerator.js';
 
-
-// class PaletteLayerBoard extends CanvasLayerBoard {
-//     constructor(rowCount, colCount, canvasWidth, canvasHeight, id) {
-//         super(canvasWidth, canvasHeight, id);
-//         this.id = 'palette_' + this.id;
-//         this.boardType = 'palette';
-//         this.classIdentifier = 'layerBoard';
-
-//         this.rowCount = rowCount;
-//         this.colCount = colCount;
-//         this._cellWidth = canvasWidth / this.colCount;
-//         this._cellHeight = canvasHeight / this.rowCount;
-
-//         this.colors = Array(rowCount * colCount).fill(new Color(255, 255, 255, 255));
-
-//         this.layerManager.layerFactory.createPaletteDataLayer(this, rowCount*colCount, "Background");
-//         this.layerManager.updateLayerList(this);
-//         this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, rowCount*colCount);        
-//     }
-
-//     setColor(index, color) {
-//         if (index >= 0 && index < this.colors.length) {
-//             this.colors[index] = color;
-//             this.draw();
-//         }
-//     }
-
-//     getColor(index) {
-//         if (index >= 0 && index < this.colors.length) {
-//             return this.colors[index];
-//         }
-//         return null;
-//     }
-
-//     draw() {
-//         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-//         for (let i = 0; i < this.colors.length; i++) {
-//             const row = Math.floor(i / this.colCount);
-//             const col = i % this.colCount;
-//             const color = this.colors[i];
-//             this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-//             this.ctx.fillRect(col * this._cellWidth, row * this._cellHeight, this._cellWidth, this._cellHeight);
-//         }
-//     }
-// }
-
-
-
-export class PaletteLayerBoard extends CanvasLayerBoard {
+export class PaletteLayerBoard extends GridLayerBoard {
     constructor(canvasWidth, canvasHeight, colorCount, id) {
-        super(canvasWidth, canvasHeight, id);
+        const temp_rowCount = Math.ceil(Math.sqrt(colorCount));
+        const temp_colCount = temp_rowCount;
+        super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
+
         this.id = 'palette_' + this.id;
         this.boardType = 'palette';
         this.classIdentifier = 'layerBoard';
 
         this.colorCount = colorCount;
 
-        this._rowCount = Math.ceil(Math.sqrt(colorCount));
-        this._colCount = this._rowCount;
-
-        this._cellWidth = canvasWidth / this._colCount;
-        this._cellHeight = canvasHeight / this._colCount;
+        // this._rowCount = Math.ceil(Math.sqrt(colorCount));
+        // this._colCount = this._rowCount;
+        // this._cellWidth = canvasWidth / this._colCount;
+        // this._cellHeight = canvasHeight / this._colCount;
 
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
         this.genLayer('initialPalette', 'RG');
@@ -72,8 +27,8 @@ export class PaletteLayerBoard extends CanvasLayerBoard {
         this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
     }
 
-    get cellWidth() { return this._cellWidth; }
-    get cellHeight() { return this._cellHeight; }
+    // get cellWidth() { return this._cellWidth; }
+    // get cellHeight() { return this._cellHeight; }
 
     setColor(index, color) {
         if (index >= 0 && index < this.colorCount) {
@@ -95,13 +50,23 @@ export class PaletteLayerBoard extends CanvasLayerBoard {
         return null;
     }
 
-    draw() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.drawLayers();
-        if(this.surfaceLayer){
-            this.surfaceLayer.draw(this.ctx, this);
-        }
-    }
+    //BaseBoardのdraw中で実行される
+    // surfaceDraw(){
+    //     // Surface layer drawing
+    //     this.surfaceLayer.draw(this.ctx, this);
+    //     // Grid
+    //     if (this.onGridLine) {
+    //         this.drawGridLines();
+    //     }
+    // }    
+
+    // draw() {
+    //     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    //     this.drawLayers();
+    //     if(this.surfaceLayer){
+    //         this.surfaceLayer.draw(this.ctx, this);
+    //     }
+    // }
 
 
 

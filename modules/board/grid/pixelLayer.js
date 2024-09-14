@@ -139,7 +139,7 @@ export class PixelCanvasLayer extends BaseLayer{
 
         //ID
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.layerType = 'grid';
+        this.layerType = 'pixel';
         this.classIdentifier = 'layer';
 
         //Data
@@ -240,9 +240,6 @@ export class PixelCanvasLayer extends BaseLayer{
         this.cells = this.cells.map(row => row.map(() => new Color(255, 255, 255, 0)));
     }
 
-    rename(newName) {
-        this.name = newName;
-    }
 
     // copy() {
     //     const newLayer = new GridDataLayer(this.width, this.height, this.cells.length, this.cells[0].length, `${this.name} (Copy)`);
@@ -299,13 +296,6 @@ export class PixelCanvasLayer extends BaseLayer{
         this.ctx.drawImage(tempCanvas, 0, 0, newWidth, newHeight);
     }
 
-    toggleVisibility() {
-        this.visible = !this.visible;
-    }
-
-    setOpacity(opacity) {
-        this.opacity = Math.max(0, Math.min(1, opacity));
-    }
 
 
 }
