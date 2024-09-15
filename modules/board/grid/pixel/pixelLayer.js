@@ -8,9 +8,9 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         super(name, width, height, rowCount, colCount);
 
         //ID
-        this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `PixelLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'grid';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         //Data
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));
@@ -108,9 +108,9 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         super(name, width, height, rowCount, colCount) ;
 
         //ID
-        this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `PixelLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'pixel';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         //Data
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(new Color(255, 255, 255, 0)));     

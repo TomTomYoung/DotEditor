@@ -4,7 +4,7 @@ export class RasterCanvasLayer extends BaseLayer {
     constructor(name, width, height) {        
         super(name);
         this.layerType = 'raster';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         //独自のcanvasを持つ（gridやpaletteはデータのみでcanvasを持たない）
         this.canvas = document.createElement('canvas');

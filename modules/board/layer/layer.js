@@ -4,7 +4,7 @@
 //Base->Data->Canvas
 export class BaseLayer {
     constructor(name = "") {
-        this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `Layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
         this.layerType = '';
 
@@ -196,9 +196,9 @@ export class BaseCanvasLayer extends BaseDataLayer{
 
 export class LayerGroup {
     constructor(name = "New Group") {
-        this.id = `group_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `Group_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'group';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
         
         this.name = name;
         this.layers = [];

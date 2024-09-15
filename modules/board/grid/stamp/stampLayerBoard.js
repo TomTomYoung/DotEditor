@@ -8,7 +8,7 @@ export class StampLayerBoard extends GridLayerBoard {
 
         this.indexId = `stamp${StampLayerBoard.indexCount}`;  
         StampLayerBoard.indexCount++;
-        this.id = 'stamp_' + this.id;
+        this.id = 'Stamp_' + this.id;
 
         this.boardType = 'stamp';
         this.defaultLayerType = 'stamp_data';

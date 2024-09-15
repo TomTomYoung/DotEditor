@@ -8,7 +8,7 @@ export class ImageLayerBoard extends GridLayerBoard {
 
         this.indexId = `image${ImageLayerBoard.indexCount}`;  
         ImageLayerBoard.indexCount++;
-        this.id = 'image_' + this.id;
+        this.id = 'Image_' + super.id;
 
         this.boardType = 'image';
         this.defaultLayerType = 'image_data';

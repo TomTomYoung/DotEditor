@@ -5,8 +5,6 @@ import { BoardManager } from '../board/layerBoard/boardManager.js';
 import { ViewManager } from './viewManager.js';
 import { EventDispatcher } from './eventDispatcher.js';
 
-
-
 export class InputManager {
     constructor() {
         if (InputManager.instance) {
@@ -42,13 +40,27 @@ export class InputManager {
         const rect = element.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-    
+        
+        // console.log('getCoordinate, type :', type);
+        // console.log('getCoordinate, element :');
+        // console.log(element);
+
         switch (type) {
             case 'pixel':
                 const pixel = BoardManager.getInstance().getCurrentBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(pixel, x, y);
             case 'palette':                    
-                return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
+                const grid = BoardManager.getInstance().getCurrentBoard();                
+                const {row, col} = ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
+
+                const index = row*grid.colCount+col;
+                
+                // console.log('index');
+                // console.log(index);
+
+                return index;
+                
+                //return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             case 'raster':
                 return { x, y };
             case 'vector':
@@ -166,7 +178,7 @@ export class InputManager {
 
     //#region Handle
 
-    handleMouseDown(e, targetDomId) {
+    handleMouseDown(e, targetDomId) {        
         const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
         const currentTime = new Date().getTime();
         this.mouseDownTime = currentTime;

@@ -10,8 +10,8 @@ export class PaletteLayerBoard extends GridLayerBoard {
         super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
 
         this.id = 'Palette_' + super.id;
-        this.boardType = 'palette';
-        this.classIdentifier = 'layerBoard';
+        //this.boardType = 'palette';
+        this.classStructure = 'board';
 
         this.colorCount = colorCount;
 

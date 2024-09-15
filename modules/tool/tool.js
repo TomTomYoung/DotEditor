@@ -160,18 +160,19 @@ export class BaseColorTool extends BaseTool{
         if(currentLayer instanceof PixelDataLayer) {            
             const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col);        
             this.currentColor = color;
-            this.updateColorPicker(color);
-            new ToolManager().updateCurrentToolDisplay();
+            const toolManager = ToolManager.getInstance();
+            toolManager.updateColorPicker(color);
+            toolManager.updateCurrentToolDisplay();
         }
     }        
 
     // カラーピッカーの表示を更新するメソッド
-    updateColorPicker(color) {
-        const colorPicker = document.getElementById('colorPicker');
-        if (colorPicker) {
-            colorPicker.value = colorToHex(color);
-        }
-    }
+    // updateColorPicker(color) {
+    //     const colorPicker = document.getElementById('colorPicker');
+    //     if (colorPicker) {
+    //         colorPicker.value = colorToHex(color);
+    //     }
+    // }
 }//BaseColorTool
 
 

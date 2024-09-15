@@ -3,9 +3,9 @@ import { CanvasLayerBoard } from '../layerBoard/context.js';
 export class AnimationLayerBoard extends CanvasLayerBoard {
     constructor(frameCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
-        this.id = 'animation_' + this.id;
+        this.id = 'Animation_' + super.id;
         this.boardType = 'animation';
-        this.classIdentifier = 'layerBoard';
+        this.classStructure = 'board';
 
         this.frameCount = frameCount;
         this.currentFrame = 0;

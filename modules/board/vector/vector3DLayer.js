@@ -5,7 +5,7 @@ export class Vector3DDataLayer extends BaseLayer {
     constructor(name) {
         super(name);
         this.layerType = 'vector3d';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
         this.shapes = [];
     }
 
@@ -49,7 +49,7 @@ export class Vector3DCanvasLayer extends BaseLayer {
     constructor(name, width, height, depth) {
         super(name);
         this.layerType = 'vector3d';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
         this.shapes = [];
 
         // WebGLRendererのセットアップ

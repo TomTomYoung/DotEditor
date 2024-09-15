@@ -78,7 +78,7 @@ export class StampPalette {
 
 export class PrimitivePalette {
     constructor(rowCount, colCount, canvasWidth, canvasHeight) {
-        this.id = `palette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `PrimitivePalette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.toolManager = ToolManager.getInstance();
 
         //このキャンバス自体はイベントを発火できないので注意

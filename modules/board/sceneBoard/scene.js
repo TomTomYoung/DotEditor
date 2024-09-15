@@ -177,7 +177,7 @@
 
 export class Vector3DScene {
     constructor(name = "Untitled Scene") {
-        this.id = `vector3DScene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `Vector3DScene_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
         this.objects = [];
         this.lights = [];

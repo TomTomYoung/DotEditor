@@ -4,9 +4,9 @@ import { RasterCanvasLayer } from './rasterLayer.js';
 export class RasterLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
-        this.id = 'raster_' + this.id;
+        this.id = 'Raster_' + super.id;
         this.boardType = 'raster';
-        this.classIdentifier = 'layerBoard';
+        this.classStructure = 'board';
 
         //this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
 

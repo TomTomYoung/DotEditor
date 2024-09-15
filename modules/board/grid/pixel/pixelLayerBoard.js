@@ -23,7 +23,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.id = 'Pixel_' + super.id;
 
         this.boardType = 'pixel';
-        this.classIdentifier = 'layerBoard';
+        this.classStructure = 'board';
         this.defaultLayerType = 'pixel_data';//'pixel_data'など
 
         this.cellInitColor = new Color(255, 255, 255, 0);

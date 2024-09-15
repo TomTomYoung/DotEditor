@@ -13,6 +13,8 @@ import * as VectorTools from '../board/vector/vectorTool.js';
 import { ToolFunctions } from './toolFunctions.js';
 import { ToolFunction } from './toolFunctions.js';
 
+import { Color, colorToHex } from '../color.js';
+
 export class ToolManager {
     constructor() {
         if (ToolManager.instance) {
@@ -208,6 +210,14 @@ export class ToolManager {
 
         toolInfoElement.innerHTML = html;
         this.setupMethodSelectors(this.currentTool);        
+    }    
+
+    // カラーピッカーの表示を更新するメソッド
+    updateColorPicker(color) {
+        const colorPicker = document.getElementById('colorPicker');
+        if (colorPicker) {
+            colorPicker.value = colorToHex(color);
+        }
     }    
 
     // createOptionsList(tool) {

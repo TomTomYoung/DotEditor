@@ -7,7 +7,7 @@ export class ThreeDDataLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
         this.layerType = '3d';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
         this.width = width;
         this.height = height;
         this.scene = new THREE.Scene();
@@ -42,7 +42,7 @@ export class ThreeDCanvasLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
         this.layerType = '3d';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         this.width = width;
         this.height = height;

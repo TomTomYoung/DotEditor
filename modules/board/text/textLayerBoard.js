@@ -5,9 +5,9 @@ import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 export class TextLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
-        this.id = 'text_' + this.id;
+        this.id = 'Text_' + this.id;
         this.boardType = 'text';
-        this.classIdentifier = 'layerBoard';
+        this.classStructure = 'board';
 
         this.layerManager.layerFactory.createTextCanvasLayer(this, "Background");
         this.layerManager.updateLayerList(this);

@@ -2,6 +2,7 @@
 import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../../layer/layer.js';
 import { Color } from '../../../color.js';
 import { GridMixin } from '../gridMixin.js';
+import { ToolManager } from '../../../tool/toolManager.js';
 
 export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, colorCount) {
@@ -9,9 +10,9 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
         const temp_colCount = temp_rowCount;
         super(name, width, height, temp_rowCount, temp_colCount);
 
-        this.id = `paletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `PaletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));      
         this._colorCount = colorCount;
@@ -35,11 +36,23 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
             // 他のパレット固有のアクションを追加...
         }
     }    
+
     handleColorSelection(coordinate) {
-        const selectedColor = this.getColorAtCoordinate(coordinate);
+
+        // console.log('handleColorSelection');
+        // console.log(coordinate);
+
+        //const selectedColor = this.getColorAtCoordinate(coordinate);
+        const selectedColor = this.getColorAtIndex(coordinate);
+
+        console.log(selectedColor);
+
         if (selectedColor) {
             // 選択された色を現在の色として設定
-            ToolManager.getInstance().setCurrentColor(selectedColor);
+            const toolManager = ToolManager.getInstance();
+            toolManager.setCurrentColor(selectedColor);
+            toolManager.updateCurrentToolDisplay();
+            toolManager.updateColorPicker(selectedColor);
             // 必要に応じて他の更新処理を行う
         }
     }
@@ -146,9 +159,9 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
         const temp_colCount = temp_rowCount;
         super(name, canvasWidth, canvasHeight, temp_rowCount, temp_colCount);
 
-        this.id = `paletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `PaletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
-        this.classIdentifier = 'layer';
+        this.classStructure = 'layer';
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));   
         this._colorCount = colorCount;

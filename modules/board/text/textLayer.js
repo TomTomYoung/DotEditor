@@ -5,8 +5,8 @@ export class BaseTextLayer extends BaseLayer {
     constructor(name) {
         super(name);
         this.layerType = 'text';
-        this.classIdentifier = 'layer';
-        this.id = `textlayer_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        this.classStructure = 'layer';
+        this.id = `TextLayer_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }
 
     // 共通のメソッド
