@@ -3,7 +3,7 @@ import { Color } from '../../color.js';
 
 export function handleTargetChange(e) {
     const boardManager = BoardManager.getInstance();
-    BoardManager.updateDOM(boardManager.getCurrentBoard());
+    boardManager.getCurrentBoard().updateDOM();
     updateCommonControlsUI();
 }
 
@@ -22,7 +22,7 @@ export function handleNewGrid() {
     const boardManager = BoardManager.getInstance();
     const {grid: newGrid, window: newWindow} = boardManager.layerBoardFactory.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
     newGrid.draw();
-    BoardManager.updateDOM(newGrid);
+    newGrid.updateDOM();
 }
 
 export function handleDeleteGrid() {
@@ -52,7 +52,7 @@ export function handleDeleteGrid() {
 
         // グリッド一覧の更新など、必要に応じて追加の UI 更新を行う
         //updateGridList();
-        BoardManager.updateDOM(boardManager.getCurrentBoard());
+        boardManager.getCurrentBoard().updateDOM();
     }
 }
 
@@ -92,7 +92,7 @@ export function handleUpdateGridSize() {
     currentLayerBoard.resize(newWidth, newHeight, rowCount, colCount);
 
     // 更新された値を入力フィールドに反映
-    updateGridSizeInputs(currentLayerBoard);
+    currentLayerBoard.updateGridSizeInputs();
 }
 
 export function handleUpdateCellSize() {
@@ -115,7 +115,7 @@ export function handleUpdateCellSize() {
     currentLayerBoard.resize(width, height, rowCount, colCount);
 
     // 更新された値を入力フィールドに反映
-    updateGridSizeInputs(currentLayerBoard);
+    currentLayerBoard.updateGridSizeInputs();
 }
 
 export function toggleGridLines() {
@@ -172,7 +172,7 @@ export function handleAddRowCol() {
 
     currentLayerBoard.draw();
     this.layerManager.updateLayerList(currentLayerBoard);
-    PixelLayerBoard.updateDOM(currentLayerBoard);
+    currentLayerBoard.updateDOM();
 }
 
 export function handleAnchorResizeGrid() {

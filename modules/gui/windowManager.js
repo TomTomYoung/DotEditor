@@ -234,7 +234,7 @@ export class WindowManager {
         win.top = newY;
 
         this.checkDocking(win);
-        this.updateDockedWindows(win);
+        //this.updateDockeWindows(win);
     }
 
     getDockedGroup(win) {

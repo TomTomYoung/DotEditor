@@ -18,15 +18,10 @@ import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 import { StampPalette } from './primitivePalette/primitivePalette.js';
 import { Color } from './color.js';
 
-let guiManager, windowManager, inputManager;
-let toolManager;
-let boardManager, primitivePaletteManager, viewManager;
-
 async function loadModules() {
     const modules = [
         './modules/color.js',
         './modules/blendMode.js',
-
 
         './modules/manager/eventDispatcher.js',
         './modules/manager/inputManager.js',
@@ -39,9 +34,8 @@ async function loadModules() {
         './modules/board/layer/layerManager.js',
         './modules/board/layer/layerFactory.js',        
 
-
-
         './modules/board/layerBoard/context.js',
+        './modules/board/layerBoard/board.js',
         './modules/board/layerBoard/layerBoard.js',
         './modules/board/layerBoard/boardManager.js',
         './modules/board/layerBoard/layerBoardHandler.js',
@@ -90,7 +84,6 @@ async function loadModules() {
         './modules/board/threeD/threeDLayerBoard.js',
         './modules/board/threeD/threeDManager.js',
 
-
         './modules/tool/tool.js',
         './modules/tool/selectionTool.js',
         './modules/tool/viewTool.js',
@@ -116,19 +109,8 @@ async function loadModules() {
     }
 }
 
-function initializeManagers() {
-    guiManager = GUIManager.getInstance();
-    windowManager = WindowManager.getInstance();
-    inputManager = InputManager.getInstance();
-    //toolManager = ToolManager.getInstance();
-    
-    primitivePaletteManager = PrimitivePaletteManager.getInstance();
-    viewManager = ViewManager.getInstance();
-
-    boardManager = BoardManager.getInstance();
-}
-
 function createInitialBoards() {
+    const boardManager = BoardManager.getInstance();
     const lbfactory = boardManager.layerBoardFactory;
     let x = 200, y = 20;
     const canvasWidth = 400, canvasHeight = 400;
@@ -137,40 +119,43 @@ function createInitialBoards() {
     const { gridBoard, window: gridWindow } = lbfactory.createGridWithWindow(
         x, y, canvasWidth, canvasHeight, rowCount, colCount, 'initialGridContainer');
     gridBoard.draw();
-    BoardManager.updateDOM(gridBoard);
+    //gridBoard.updateDOM();
     x += 20; y += 20;
 
     const { paletteBoard, window: paletteWindow } = lbfactory.createPaletteWithWindow(
         x, y, canvasWidth, canvasHeight, rowCount * colCount, 'initialPaletteContainer');
     paletteBoard.draw();
-    BoardManager.updateDOM(paletteBoard);
+    //paletteBoard.updateDOM();
     x += 20; y += 20;
 
     const { rasterBoard, window: canvasWindow } = lbfactory.createRasterWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialCanvasContainer');
     rasterBoard.draw();
-    BoardManager.updateDOM(rasterBoard);
+    //rasterBoard.updateDOM();
     x += 20; y += 20;
 
     const { vectorBoard, window: vectorWindow } = lbfactory.createVector2DWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialVectorContainer');
     vectorBoard.draw();
-    BoardManager.updateDOM(vectorBoard);
+    //vectorBoard.updateDOM();
     x += 20; y += 20;
 
     const { threeDBoard, window: threeDWindow } = lbfactory.createThreeDWithWindow(
         x, y, canvasWidth, canvasHeight, 'initial3dContainer');
     threeDBoard.draw();
-    BoardManager.updateDOM(threeDBoard);
+    //threeDBoard.updateDOM();
     x += 20; y += 20;
 
     const { textBoard, window: textWindow } = lbfactory.createTextWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialTextContainer');
     textBoard.draw();
-    BoardManager.updateDOM(textBoard);
+    //textBoard.updateDOM();
+
+    BoardManager.getInstance().updateDOM();
 }
 
 function initializePalette() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const initialPaletteId = primitivePaletteManager.addPalette(32, 32, 200, 200, "Initial Palette", generateRGColorArray(32, 32));
     primitivePaletteManager.setCurrentPalette(initialPaletteId);
     primitivePaletteManager.updatePaletteDisplay();
@@ -178,11 +163,10 @@ function initializePalette() {
 
 export async function init() {
     await loadModules();
-    initializeManagers();
     createInitialBoards();
     initializePalette();
-    
     initHandler();
+
     const toolManager = ToolManager.getInstance();
     toolManager.updateToolButtonStates();
 
@@ -196,5 +180,5 @@ export async function init() {
     ];
     stampPalette.setStamp(0, exampleStamp);
 
-    guiManager.initializeGUI();
+    GUIManager.getInstance().initializeGUI();
 }

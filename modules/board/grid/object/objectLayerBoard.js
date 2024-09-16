@@ -8,7 +8,7 @@ export class ObjectLayerBoard extends GridLayerBoard {
 
         this.indexId = `object${ObjectLayerBoard.indexCount}`;  
         ObjectLayerBoard.indexCount++;
-        this.id = 'Object_' + super.id;
+        this.id = 'Object_' + this.id;
 
         this.boardType = 'object';
         this.defaultLayerType = 'object_data';
@@ -39,14 +39,14 @@ export class ObjectLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        ObjectLayerBoard.updateDOM(this);
+        this.updateDOM();
         this.draw();
 
         return true;
     }
 
-    static updateDOM(layerBoard) {
-        super.updateDOM(layerBoard);
+    updateDOM() {
+        super.updateDOM();
         // ObjectLayerBoard特有のDOM更新がある場合はここに追加
     }
 }

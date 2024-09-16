@@ -141,7 +141,6 @@ export class Window {
     //     this.element.appendChild(bottomResize);
     // }
 
-
     createWindowElement() {
         this.element = document.createElement('div');
         this.element.className = 'window';

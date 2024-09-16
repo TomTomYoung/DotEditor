@@ -39,13 +39,13 @@ export class StampLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        StampLayerBoard.updateDOM(this);
+        this.updateDOM();
         this.draw();
 
         return true;
     }
 
-    static updateDOM(layerBoard) {
+    updateDOM(layerBoard) {
         super.updateDOM(layerBoard);
         // StampLayerBoard特有のDOM更新がある場合はここに追加
     }

@@ -1,10 +1,10 @@
-import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { CanvasLayerBoard } from '../layerBoard/layerBoard.js';
 
 export class GridLayerBoard extends CanvasLayerBoard{
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
 
-        this.id = 'Grid_' + super.id;
+        this.id = 'Grid_' + this.id;
         this.boardType = 'grid';
 
         this._rowCount = rowCount;
@@ -108,5 +108,19 @@ export class GridLayerBoard extends CanvasLayerBoard{
             this.drawGridLine(col * this.cellWidth, 0, col * this.cellWidth, he);
         }
     }
+
+    updateDOM(){
+        super.updateDOM();
+        this.updateGridSizeInputs();
+    }
+
+    updateGridSizeInputs() {
+        document.getElementById('rowInput').value = this.rowCount;
+        document.getElementById('colInput').value = this.colCount;
+        document.getElementById('gridWidth').value = this.width.toFixed(0);
+        document.getElementById('gridHeight').value = this.height.toFixed(0);
+        document.getElementById('cellWidth').value = (this.width / this.colCount).toFixed(2);
+        document.getElementById('cellHeight').value = (this.height / this.rowCount).toFixed(2);
+    }    
 
 }

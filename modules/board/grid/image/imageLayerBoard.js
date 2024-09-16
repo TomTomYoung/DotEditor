@@ -8,7 +8,7 @@ export class ImageLayerBoard extends GridLayerBoard {
 
         this.indexId = `image${ImageLayerBoard.indexCount}`;  
         ImageLayerBoard.indexCount++;
-        this.id = 'Image_' + super.id;
+        this.id = 'Image_' + this.id;
 
         this.boardType = 'image';
         this.defaultLayerType = 'image_data';
@@ -39,14 +39,14 @@ export class ImageLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        ImageLayerBoard.updateDOM(this);
+        this.updateDOM();
         this.draw();
 
         return true;
     }
 
-    static updateDOM(layerBoard) {
-        super.updateDOM(layerBoard);
+    updateDOM() {
+        super.updateDOM();
         // ImageLayerBoard特有のDOM更新がある場合はここに追加
     }
 }

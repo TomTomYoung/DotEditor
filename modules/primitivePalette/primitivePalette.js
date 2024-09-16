@@ -376,6 +376,7 @@ export class PrimitivePalette {
 }//Palette
 
 export function handleUpdatePaletteCountSize() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const newRows = parseInt(document.getElementById('paletteRowInput').value);
     const newCols = parseInt(document.getElementById('paletteColInput').value);
 
@@ -391,6 +392,7 @@ export function handleUpdatePaletteCountSize() {
 }
 
 export function handleUpdatePaletteSize() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (!currentPalette) return;
 
@@ -407,6 +409,7 @@ export function handleUpdatePaletteSize() {
 }
 
 export function handleUpdatePaletteCellSize() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (!currentPalette) return;
 
@@ -425,6 +428,7 @@ export function handleUpdatePaletteCellSize() {
 }
 
 export function togglePaletteGridLines() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (currentPalette) {
         currentPalette.onGridLine = document.getElementById('showPaletteGridLines').checked;
@@ -433,6 +437,7 @@ export function togglePaletteGridLines() {
 }
 
 export function updatePaletteGridLineOpacity() {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const currentPalette = primitivePaletteManager.getCurrentPalette();
     if (currentPalette) {
         const opacity = parseFloat(document.getElementById('paletteGridLineOpacity').value);

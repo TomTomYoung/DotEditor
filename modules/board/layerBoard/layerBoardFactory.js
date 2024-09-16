@@ -17,7 +17,7 @@ export class LayerBoardFactory {
         const { layerBoard: gridBoard, window } = this.boardManager.createBoardWithWindow(
             'pixel', name, x, y, canvasWidth, canvasHeight, rowCount, colCount, name, id);
         //gridBoard.updateGridOutput();
-        PixelLayerBoard.updateDOM(gridBoard);
+        gridBoard.updateDOM();
         return { gridBoard, window };
     }
 

@@ -3,7 +3,7 @@ import { LayerBoardFactory } from './layerBoardFactory.js';
 import { GUIManager } from '../../gui/guiManager.js';
 import { InputManager } from '../../manager/inputManager.js';
 
-import { CanvasLayerBoard } from './context.js';
+import { CanvasLayerBoard } from './layerBoard.js';
 
 import { PixelLayerBoard } from '../grid/pixel/pixelLayerBoard.js';
 import { PaletteLayerBoard } from '../grid/palette/paletteLayerBoard.js';
@@ -86,7 +86,7 @@ export class BoardManager {
         
           
         InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);        
-        CanvasLayerBoard.updateDOM(newBoard);
+        newBoard.updateDOM();
         // const window = GUIManager.getInstance().createWindowForElement(
         //     newLayerBoard.canvasContainer, `${boardType.charAt(0).toUpperCase() + boardType.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
         const window = GUIManager.getInstance().createWindowForElement(
@@ -163,14 +163,12 @@ export class BoardManager {
     }
 
     updateAllLayerBoardsOutput() {
-        this.boards.forEach(layerBoard => CanvasLayerBoard.updateDOM(layerBoard));
+        this.boards.forEach(layerBoard => layerBoard.updateDOM());
     }
 
     drawAllLayerBoards() {
         this.boards.forEach(layerBoard => layerBoard.draw());
     }
-
-
 
     destroyLayerBoardAndWindow(id) {
         const layerBoard = this.getBoard(id);
@@ -303,8 +301,6 @@ export class BoardManager {
         return true;
     }
 
-
-
     //<<これは明確に未完成>>
     copyLayerBoard(sourceId, targetId) {
         const sourceLayerBoard = this.getBoard(sourceId);
@@ -333,8 +329,7 @@ export class BoardManager {
         return true;
     }
 
-
-        //だめ
+    //だめ
     mergeGrids(sourceId, targetId) {
         const sourceGrid = this.getBoard(sourceId);
         const targetGrid = this.getBoard(targetId);
@@ -382,7 +377,7 @@ export class BoardManager {
     }
 
     updateAllGridsOutput() {
-        this.boards.forEach(gridBoard => PixelLayerBoard.updateDOM(gridBoard));
+        this.boards.forEach(gridBoard => gridBoard.updateDOM());
     }
 
     drawAllGrids() {
@@ -394,14 +389,32 @@ export class BoardManager {
 
 
 
-    static updateDOM(layerBoard){
-
-        if(layerBoard instanceof PixelLayerBoard){
-            PixelLayerBoard.updateDOM(layerBoard);
-        }
+    //managerは全体のアップデートをする。
+    //個々のupdateは個々のboardで
+    updateDOM(){
+        this.boards.forEach(board => board.updateDOM());
+        BoardManager.updateBoardSelector();
     }
     
+    static updateBoardSelector() {
+        const boardSelector = document.getElementById('boardSelector')
+        boardSelector.innerHTML = '';
+        
+        const boardManager = BoardManager.getInstance();
+        const gridIds = boardManager.getAllLayerBoardIds();
 
+        // グリッドの選択肢を生成
+        gridIds.forEach(id => {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = `Board ${id}`;
+            boardSelector.appendChild(option);
+        });
+
+        // 現在のグリッドを選択状態にする
+        const currentBoardId = boardManager.getCurrentBoard().id;
+        boardSelector.value = currentBoardId;
+    }   
 
 
 }

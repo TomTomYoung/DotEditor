@@ -29,6 +29,7 @@ import { handleUpdatePaletteCountSize,handleUpdatePaletteSize,handleUpdatePalett
 import { handleTargetChange,handleNewGrid,handleDeleteGrid,toggleGridLines,
     updateGridLineOpacity,handleUpdateGridSize,handleUpdateCellSize,handleAddRowCol,
     handleUpdateGridCountSize,handleAnchorResizeGrid } from './board/layerBoard/layerBoardHandler.js';
+import { Board } from './board/layerBoard/board.js';
 
 
 
@@ -37,76 +38,8 @@ import { handleTargetChange,handleNewGrid,handleDeleteGrid,toggleGridLines,
 
 export function initHandler(){
 
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-    
-        // グリッドセレクターから選択されたグリッドを取得
-        const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, boardManager.currentLayerBoard.cellWidth);
-        const link = document.createElement('a');
-        link.href = dataURL;
-        link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
-        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-        link.click(); // リンクをクリックしてダウンロードを開始
-        document.body.removeChild(link); // リンクをドキュメントから削除
-    });
-    
-    document.getElementById('exportPixelBtn').addEventListener('click', () => {
-        
-        // グリッドセレクターから選択されたグリッドを取得
-        const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, 1);
-        const link = document.createElement('a');
-        link.href = dataURL;
-        link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
-        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-        link.click(); // リンクをクリックしてダウンロードを開始
-        document.body.removeChild(link); // リンクをドキュメントから削除
-    });
-
-    // Event listener for the process button
-    document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
-
-
-    //#region GUI
-
-    document.getElementById('resizeBarVisibility').addEventListener('change', (e) => {
-        windowManager.setResizeBarVisibility(e.target.checked);
-    });
-    document.getElementById('resizeBarEnabled').addEventListener('change', (e) => {
-        windowManager.setResizeEnabled(e.target.checked);
-    });
-
-    // スタイル制御のハンドラー
-    document.getElementById('setBarBackgroundColor').addEventListener('click', () => {
-        const value = document.getElementById('barBackgroundColorInput').value;
-        windowManager.setBarBackgroundColor(value);
-    });
-
-    
-    document.getElementById('setBackgroundColor').addEventListener('click', () => {
-        const value = document.getElementById('backgroundColorInput').value;
-        windowManager.setBackgroundColor(value);
-    });
-
-    document.getElementById('setBorderWidth').addEventListener('click', () => {
-        const value = document.getElementById('borderWidthInput').value;
-        windowManager.setBorderWidth(value);
-    });
-
-    document.getElementById('setBorderStyle').addEventListener('click', () => {
-        const value = document.getElementById('borderStyleInput').value;
-        windowManager.setBorderStyle(value);
-    });
-    document.getElementById('setBorderColor').addEventListener('click', () => {
-        const value = document.getElementById('borderColorInput').value;
-        windowManager.setBorderColor(value);
-    });
-
-
-    //#endregion GUI
-
     //#region Top
+
     document.getElementById('colorPicker').addEventListener('input', (event) => {
         const newColor = hexToColor(event.target.value);
         const toolManager = ToolManager.getInstance();
@@ -118,20 +51,60 @@ export function initHandler(){
 
     document.getElementById('redoBtn').addEventListener('click', () => grid.redo());
 
-
-
     //#endregion Top
 
+    //#region GUI
+
+    document.getElementById('resizeBarVisibility').addEventListener('change', (e) => {
+        const windowManager = WindowManager.getInstance();
+        windowManager.setResizeBarVisibility(e.target.checked);
+    });
+    document.getElementById('resizeBarEnabled').addEventListener('change', (e) => {
+        const windowManager = WindowManager.getInstance();
+        windowManager.setResizeEnabled(e.target.checked);
+    });
+
+    // スタイル制御のハンドラー
+    document.getElementById('setBarBackgroundColor').addEventListener('click', () => {
+        const windowManager = WindowManager.getInstance();
+        const value = document.getElementById('barBackgroundColorInput').value;
+        windowManager.setBarBackgroundColor(value);
+    });
+    
+    document.getElementById('setBackgroundColor').addEventListener('click', () => {
+        const windowManager = WindowManager.getInstance();
+        const value = document.getElementById('backgroundColorInput').value;
+        windowManager.setBackgroundColor(value);
+    });
+
+    document.getElementById('setBorderWidth').addEventListener('click', () => {
+        const windowManager = WindowManager.getInstance();
+        const value = document.getElementById('borderWidthInput').value;
+        windowManager.setBorderWidth(value);
+    });
+
+    document.getElementById('setBorderStyle').addEventListener('click', () => {
+        const windowManager = WindowManager.getInstance();
+        const value = document.getElementById('borderStyleInput').value;
+        windowManager.setBorderStyle(value);
+    });
+    document.getElementById('setBorderColor').addEventListener('click', () => {
+        const windowManager = WindowManager.getInstance();
+        const value = document.getElementById('borderColorInput').value;
+        windowManager.setBorderColor(value);
+    });
+
+
+    //#endregion GUI
 
     //#region I/O
 
     document.getElementById('inputTargetSelect').addEventListener('change', function() {
         if (this.value.includes('layer')) {
-            document.getElementById('gridSelectorContainer').style.display = 'block';
-
-            BoardManager.updateGridSelector();
+            document.getElementById('boardSelectorContainer').style.display = 'block';
+            BoardManager.updateBoardSelector();
         } else {
-            document.getElementById('gridSelectorContainer').style.display = 'none';
+            document.getElementById('boardSelectorContainer').style.display = 'none';
         }
     });
 
@@ -176,7 +149,7 @@ export function initHandler(){
 
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
-        const selectedGridId = document.getElementById('gridSelector').value;
+        const selectedGridId = document.getElementById('boardSelector').value;
         const selectedGrid = boardManager.getBoard(selectedGridId);
 
         let colors;
@@ -234,8 +207,9 @@ export function initHandler(){
                 break;
 
             case 'palette':
+                const primitivePaletteManager = PrimitivePaletteManager.getInstance();
                 if (mode === 'Current') {
-                    // 現在のパレットに適用
+                    // 現在のパレットに適用                    
                     const currentPalette = primitivePaletteManager.getCurrentPalette();
                     if (currentPalette) {
                         currentPalette.setColors(colors);
@@ -289,6 +263,42 @@ export function initHandler(){
     });
 
     //#endregion I/O
+
+
+
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+    
+        // グリッドセレクターから選択されたグリッドを取得
+        const boardManager = BoardManager.getInstance();
+        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, boardManager.currentLayerBoard.cellWidth);
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
+        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+        link.click(); // リンクをクリックしてダウンロードを開始
+        document.body.removeChild(link); // リンクをドキュメントから削除
+    });
+    
+    document.getElementById('exportPixelBtn').addEventListener('click', () => {
+        
+        // グリッドセレクターから選択されたグリッドを取得
+        const boardManager = BoardManager.getInstance();
+        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, 1);
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
+        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+        link.click(); // リンクをクリックしてダウンロードを開始
+        document.body.removeChild(link); // リンクをドキュメントから削除
+    });
+
+    // Event listener for the process button
+    document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
+
+
+
+
 
 
 
@@ -454,6 +464,7 @@ export function initHandler(){
     //#region Palette
 
     document.getElementById('addRGPlaneGaussianHistB2DPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const centerR = rows / 2;
@@ -467,6 +478,7 @@ export function initHandler(){
     });
  
     document.getElementById('addRGPlaneGaussianHistBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -477,6 +489,7 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });    
     document.getElementById('addGBPlaneGaussianHistRPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -487,6 +500,7 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });   
     document.getElementById('addBRPlaneGaussianHistGPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -500,6 +514,7 @@ export function initHandler(){
 
     //任意
     document.getElementById('addGaussianRGBHistPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -515,6 +530,7 @@ export function initHandler(){
     });    
 
     document.getElementById('addRGPlaneGaussianBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -526,6 +542,7 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });    
     document.getElementById('addGBPlaneGaussianRPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -537,6 +554,7 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });        
     document.getElementById('addBRPlaneGaussianGPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -549,6 +567,7 @@ export function initHandler(){
     });        
 
     document.getElementById('addGaussianRGBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const mean = parseInt(document.getElementById('gaussianMean').value);
@@ -565,6 +584,7 @@ export function initHandler(){
     //#endregion Gaussian Value
 
     document.getElementById('add1DPerlinNoisePaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const noise = generatePerlinNoise1D(rows * cols);
@@ -579,6 +599,7 @@ export function initHandler(){
     });
 
     document.getElementById('add2DPerlinNoisePaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const noise = generatePerlinNoise2D(cols, rows);
@@ -595,6 +616,7 @@ export function initHandler(){
 
 
     document.getElementById('add2DGaussianNoisePaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const centerR = rows / 2;
@@ -612,6 +634,7 @@ export function initHandler(){
 
     // ボタンとハンドラーの追加
     document.getElementById('addRandomPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateRandomColorArray(rows * cols);
@@ -621,6 +644,7 @@ export function initHandler(){
     });
 
     document.getElementById('add1DGaussianNoisePaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const baseColors = generateRGColorArray(rows, cols);
@@ -631,6 +655,7 @@ export function initHandler(){
     });
 
     document.getElementById('addRGPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateRGColorArray(rows, cols);
@@ -640,6 +665,7 @@ export function initHandler(){
     });
 
     document.getElementById('setRGPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         //row, colパレットから取得
         const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
@@ -655,6 +681,7 @@ export function initHandler(){
     });
 
     document.getElementById('addGBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateGBColorArray(rows, cols);
@@ -664,6 +691,7 @@ export function initHandler(){
     });
 
     document.getElementById('setGBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
 
         //row, col入力
         // const rows = parseInt(document.getElementById('paletteRows').value);
@@ -687,6 +715,7 @@ export function initHandler(){
     });
 
     document.getElementById('addBRPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateBRColorArray(rows, cols);
@@ -696,6 +725,7 @@ export function initHandler(){
     });
 
     document.getElementById('setBRPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         //row, colパレットから取得
         const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
@@ -710,6 +740,7 @@ export function initHandler(){
     });
 
     document.getElementById('addRGBSplitPaletteButton').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = [
@@ -723,6 +754,7 @@ export function initHandler(){
     });
 
     document.getElementById('addRGBSetPaletteButton').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const rgcolors = generateRGColorArray(rows, cols);
@@ -739,6 +771,7 @@ export function initHandler(){
     });
 
     document.getElementById('addHSBPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
         const colors = generateHSBColorArray(rows, cols);
@@ -748,6 +781,7 @@ export function initHandler(){
     });
 
     document.getElementById('addBlankPaletteBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         const rows = parseInt(document.getElementById('paletteRows').value);
         const cols = parseInt(document.getElementById('paletteCols').value);
 
@@ -763,6 +797,7 @@ export function initHandler(){
     });
 
     document.getElementById('primitivePaletteContainer').addEventListener('click', (e) => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         if (e.target.classList.contains('remove-palette-btn')) {
             const id = e.target.dataset.id;
             primitivePaletteManager.removePalette(id);
@@ -849,6 +884,7 @@ export function initHandler(){
                 grid.draw();
             }
             else if (targetObj.type === 'palette') {
+                const primitivePaletteManager = PrimitivePaletteManager.getInstance();
                 const palette = primitivePaletteManager.getCurrentPalette();
                 if (palette) {
                     palette.setColors(scaleColors(palette.colors, factor));
@@ -877,6 +913,7 @@ export function initHandler(){
 
     // 新しいボタンのイベントリスナー
     document.getElementById('reduceToBtn').addEventListener('click', () => {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();        
         const target = getProcessSelectedTarget();
         if (!target) return;
 
@@ -1055,6 +1092,7 @@ export function initHandler(){
     });
 
     document.getElementById('rotateBtn').addEventListener('click', () => {
+        const boardManager = BoardManager.getInstance();
         const grid = boardManager.getCurrentBoard();
         const originX = parseInt(document.getElementById('rotateOriginX').value);
         const originY = parseInt(document.getElementById('rotateOriginY').value);
@@ -1120,6 +1158,7 @@ export function initHandler(){
     });
 
     document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        const boardManager = BoardManager.getInstance();
         const selectionManager = new SelectionManager();
         const currentBoard = boardManager.getCurrentBoard();
 

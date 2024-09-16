@@ -1,5 +1,5 @@
 
-import { CanvasLayerBoard } from '../../layerBoard/context.js';
+import { CanvasLayerBoard } from '../../layerBoard/layerBoard.js';
 import { GridLayerBoard } from '../gridLayerBoard.js';
 
 import { BoardManager } from '../../layerBoard/boardManager.js';
@@ -20,7 +20,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.indexId = `Pixel${PixelLayerBoard.indexCount}`;  
         PixelLayerBoard.indexCount++;
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.id = 'Pixel_' + super.id;
+        this.id = 'Pixel_' + this.id;
 
         this.boardType = 'pixel';
         this.classStructure = 'board';
@@ -202,7 +202,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.historyIndex--;
         this.draw();
         // this.updateGridOutput();
-        PixelLayerBoard.updateDOM(this);
+        this.updateDOM();
     }
 
     redo() {
@@ -212,7 +212,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.applyAction(action);
         this.draw();
         // this.updateGridOutput();
-        PixelLayerBoard.updateDOM(this);
+        this.updateDOM();
     }
 
     revertAction(action) {
@@ -244,7 +244,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         };
         this.addToHistory(action);
         this.applyAction(action);
-        PixelLayerBoard.updateDOM(this);
+        this.updateDOM();
         this.draw();
 
         return true;
@@ -344,7 +344,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.draw();
         this.layerManager.updateLayerList(this);
         // this.updateGridOutput();
-        PixelLayerBoard.updateDOM(this);
+        this.updateDOM();
     }
 
     deleteSelection() {
@@ -361,49 +361,34 @@ export class PixelLayerBoard extends GridLayerBoard{
 
     //#region DOM update
 
-    static updateDOM(layerBoard) {
+    //ボードを捕捉するDOMの情報を更新する
+    updateDOM() {
+        //this.updateGridSizeInputs();
+        super.updateDOM();
+
         const ioManager = IOManager.getInstance();
-        const jsonOutput = ioManager.exportAsJson(layerBoard);
-        const hexOutput = ioManager.exportAsHexArray(layerBoard);
+        const jsonOutput = ioManager.exportAsJson(this);
+        const hexOutput = ioManager.exportAsHexArray(this);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
 
-        PixelLayerBoard.updateGridSizeInputs(layerBoard);
-        PixelLayerBoard.updateGridSelector();        
+        //BoardManager.updateBoardSelector();        
     }
 
-    static updateGridSizeInputs(grid) {
-        document.getElementById('rowInput').value = grid.rowCount;
-        document.getElementById('colInput').value = grid.colCount;
-        document.getElementById('gridWidth').value = grid.width.toFixed(0);
-        document.getElementById('gridHeight').value = grid.height.toFixed(0);
-        document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
-        document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
-    }    
+    // updateGridSizeInputs(grid) {
+    //     document.getElementById('rowInput').value = grid.rowCount;
+    //     document.getElementById('colInput').value = grid.colCount;
+    //     document.getElementById('gridWidth').value = grid.width.toFixed(0);
+    //     document.getElementById('gridHeight').value = grid.height.toFixed(0);
+    //     document.getElementById('cellWidth').value = (grid.width / grid.colCount).toFixed(2);
+    //     document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
+    // }    
 
-    static updateGridSelector() {
-        const gridSelector = document.getElementById('gridSelector')
-        gridSelector.innerHTML = '';
-        
-        const boardManager = BoardManager.getInstance();
-        const gridIds = boardManager.getAllLayerBoardIds();
-
-        // グリッドの選択肢を生成
-        gridIds.forEach(id => {
-            const option = document.createElement('option');
-            option.value = id;
-            option.textContent = `Grid ${id}`;
-            gridSelector.appendChild(option);
-        });
-
-        // 現在のグリッドを選択状態にする
-        const currentGridId = boardManager.getCurrentBoard().id;
-        gridSelector.value = currentGridId;
-    }    
+ 
 
     //#endregion DOM update
 
-    appendTo(container) {
-        container.appendChild(this.canvas);
-    }
+    // appendTo(container) {
+    //     container.appendChild(this.canvas);
+    // }
 }//Grid

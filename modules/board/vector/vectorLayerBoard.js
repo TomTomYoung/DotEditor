@@ -1,4 +1,4 @@
-import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { CanvasLayerBoard } from '../layerBoard/layerBoard.js';
 import { VectorScene } from './vectorScene.js';
 import { VectorRenderer } from './vectorRenderer.js';
 

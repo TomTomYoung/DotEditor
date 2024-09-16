@@ -1,9 +1,9 @@
-import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { CanvasLayerBoard } from '../layerBoard/layerBoard.js';
 
 export class AnimationLayerBoard extends CanvasLayerBoard {
     constructor(frameCount, canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
-        this.id = 'Animation_' + super.id;
+        this.id = 'Animation_' + this.id;
         this.boardType = 'animation';
         this.classStructure = 'board';
 

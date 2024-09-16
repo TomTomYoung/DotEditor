@@ -1,4 +1,4 @@
-import { CanvasLayerBoard } from '../../layerBoard/context.js';
+import { CanvasLayerBoard } from '../../layerBoard/layerBoard.js';
 import { GridLayerBoard } from '../gridLayerBoard.js';
 import { PaletteDataLayer } from './paletteLayer.js';
 import { generateRGColorArray, generateGBColorArray, generateBRColorArray, generateHSBColorArray, generateRandomColorArray, applyGaussianNoiseToColorArray } from './paletteGenerator.js';
@@ -9,7 +9,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         const temp_colCount = temp_rowCount;
         super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
 
-        this.id = 'Palette_' + super.id;
+        this.id = 'Palette_' + this.id;
         //this.boardType = 'palette';
         this.classStructure = 'board';
 
@@ -42,7 +42,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        PaletteLayerBoard.updateDOM(this);
+        this.updateDOM();
         this.draw();
 
         return true;
@@ -138,7 +138,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
 
     }
 
-    static updateDOM(paletteLayerBoard) {
+    updateDOM() {
         // パレット特有のDOM更新処理をここに実装
     }
 }

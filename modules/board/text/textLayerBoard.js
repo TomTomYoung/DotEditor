@@ -1,4 +1,4 @@
-import { CanvasLayerBoard } from '../layerBoard/context.js';
+import { CanvasLayerBoard } from '../layerBoard/layerBoard.js';
 import { RasterCanvasLayer } from '../raster/rasterLayer.js';
 
 

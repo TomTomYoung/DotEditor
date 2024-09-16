@@ -19,6 +19,7 @@ export function getProcessSelectedTarget() {
         case 'layer_current':
             return { type: 'layer', target: grid.currentLayer };
         case 'palette_current':
+            const primitivePaletteManager = PrimitivePaletteManager.getInstance();
             return { type: 'palette', target: primitivePaletteManager.getCurrentPalette() };
         case 'selection':
             return { type: 'selection', target: grid.selectionManager.selection };
@@ -50,6 +51,7 @@ export function scaleColors(colors, factor) {
 // }
 
 export function invertColors(targetObj) {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     function invert(color) {
         return new Color(255 - color.r, 255 - color.g, 255 - color.b, color.a);
     }
@@ -235,6 +237,7 @@ export function resetSlider(sliderId) {
 }
 
 export function applyColorAdjustment(targetObj) {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const rAdjust = parseInt(document.getElementById('redSlider').value);
     const gAdjust = parseInt(document.getElementById('greenSlider').value);
     const bAdjust = parseInt(document.getElementById('blueSlider').value);

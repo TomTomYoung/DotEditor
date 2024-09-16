@@ -217,6 +217,7 @@ export class PaletteProcessor {
         
         const colors = ImageProcessor.extractColors(imageData, method, params);
 
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         if (mode === 'Current') {
             const currentPalette = primitivePaletteManager.getCurrentPalette();
             if (currentPalette) {
@@ -349,7 +350,7 @@ export class ExtractFunctions{
 
     // パレットの色を取得する関数
     static getDitheringPaletteColors(ditheringReference) {
-
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
         if(ditheringReference==="currentPalette"){        
             return primitivePaletteManager.getCurrentPalette().colors;
         }
@@ -448,6 +449,7 @@ export function handleInstantPastedImage(e) {
 }
 
 export function getTargetSize(selectedGrid) {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const useExistingSize = document.getElementById('useExistingSize').checked;
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
@@ -476,6 +478,7 @@ export function getTargetSize(selectedGrid) {
 }
 
 export function processInstant(img) {
+    const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const targetOption = document.getElementById('inputTargetSelect').value;
     const [target, mode] = targetOption.split('_');
 
@@ -484,7 +487,7 @@ export function processInstant(img) {
 
     // グリッドセレクターから選択されたグリッドを取得
     const boardManager = BoardManager.getInstance();
-    const selectedGridId = document.getElementById('gridSelector').value;
+    const selectedGridId = document.getElementById('boardSelector').value;
     const selectedGrid = boardManager.getBoard(selectedGridId);
 
     //セレクタがパレット選んでてもGridの選択は外れてないという考えか
