@@ -96,20 +96,65 @@
                         <select id="boardSelector"></select>
                     </div>                    
 
-                    <div>
-                        <input type="checkbox" id="useExistingSize" name="useExistingSize" checked>
-                        <label for="useExistingSize">Refer To Existing Size</label>
-                    </div>                                
+
+                    
+                    <!-- <div>
+                        <input type="checkbox" id="useOriginalSize" name="useOriginalSize" checked>
+                        <label for="useOriginalSize">Refer To Original Size</label>
+                    </div>  
 
                     <div>
-                        <label for="inputRows">
-                            New Size
-                        </label>
-                        <input type="number" id="inputRows" min="1" value="32" style="width: 50px;">
-                        <label for="inputRows">行</label>
-                        <input type="number" id="inputCols" min="1" value="32" style="width: 50px;">
-                        <label for="inputCols">列</label>
-                    </div>                                
+                        <input type="checkbox" id="useExistingSize" name="useExistingSize" checked>
+                        <label for="useExistingSize">Refer To Board Size</label>
+                    </div>    
+                    
+                    <div>
+                        <input type="checkbox" id="useInputSize" name="useInputSize" checked>
+                        <label for="useInputSize">Refer To Input Size</label>
+                    </div>       -->
+                    
+                    <!-- Radio Buttons for size selection -->
+                    <div id="sizeRadioContainer" style="display:none;">
+                        <div>
+                            <input type="radio" id="referToOriginalSize" name="inputSizeOption" value="original" checked>
+                            <label for="referToOriginalSize">Refer To Original Size</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="referToBoardSize" name="inputSizeOption" value="board">
+                            <label for="referToBoardSize">Refer To board Size</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="referToInputSize" name="inputSizeOption" value="input">
+                            <label for="referToInputSize">Refer To input Size</label>
+                        </div>            
+                    </div>        
+                    
+                    <div>
+                        <input type="checkbox" id="maintainInputAspectRatio" name="maintainInputAspectRatio" checked>
+                        <label for="maintainInputAspectRatio">Maintain Input Aspect Ratio</label>
+                    </div>                     
+
+                    <!-- Image size container -->
+                    <div id="inputImangeSizeContainer" style="display:none;">
+                        <label for="inputImageSize">New Image Size</label>
+                        <div id="inputGridSize">
+                            <input type="number" id="inputImageWidth" min="1" value="800" style="width: 50px;">
+                            <label for="inputImageWidth">行</label>
+                            <input type="number" id="inputImageHeight" min="1" value="800" style="width: 50px;">
+                            <label for="inputImageHeight">列</label>
+                        </div>
+                    </div>
+
+                    <!-- Grid size container -->
+                    <div id="inputGridSizeContainer" style="display:none;">
+                        <label for="inputGridSize">New Grid Size</label>
+                        <div id="inputGridSize">
+                            <input type="number" id="inputGridRows" min="1" value="32" style="width: 50px;">
+                            <label for="inputGridRows">行</label>
+                            <input type="number" id="inputGridCols" min="1" value="32" style="width: 50px;">
+                            <label for="inputGridCols">列</label>
+                        </div>
+                    </div>                         
                 </div>
 
                 <div id="imageInputContainer">
@@ -214,7 +259,6 @@
             </div>
 
             <div id="outputControls" class="controlsBasisStyle">
-
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Output From</h4>                                
                 <select id="outputTargetSelect">
                     <option value="grid">Current Grid</option>                                    

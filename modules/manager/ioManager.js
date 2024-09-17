@@ -472,8 +472,8 @@ export function getTargetSize(selectedGrid) {
     }
     
     return {
-        rows: parseInt(document.getElementById('inputRows').value),
-        cols: parseInt(document.getElementById('inputCols').value)
+        rows: parseInt(document.getElementById('inputGridRows').value),
+        cols: parseInt(document.getElementById('inputGridCols').value)
     };
 }
 
@@ -806,8 +806,8 @@ export function getTargetDimensions(target, mode) {
 
     // If not using existing size or if there's no current palette
     return {
-        width: parseInt(document.getElementById("inputCols").value),
-        height: parseInt(document.getElementById("inputRows").value)
+        width: parseInt(document.getElementById("inputGridCols").value),
+        height: parseInt(document.getElementById("inputGridRows").value)
     };
 }
 

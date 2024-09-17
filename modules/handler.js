@@ -99,14 +99,60 @@ export function initHandler(){
 
     //#region I/O
 
-    document.getElementById('inputTargetSelect').addEventListener('change', function() {
-        if (this.value.includes('layer')) {
+    // document.getElementById('inputTargetSelect').addEventListener('change', function() {
+    //     if (this.value.includes('layer')) {
+    //         document.getElementById('boardSelectorContainer').style.display = 'block';
+    //         BoardManager.updateBoardSelector();
+    //     } else {
+    //         document.getElementById('boardSelectorContainer').style.display = 'none';
+    //     }
+    // });
+
+
+
+    document.getElementById('inputTargetSelect').addEventListener('change', function () {
+        const selectedValue = this.value;
+    
+        // ラジオボタンの表示制御
+        if (selectedValue.includes('grid') || selectedValue.includes('raster')) {
+            document.getElementById('radioButtonContainer').style.display = 'block';
+        } else {
+            document.getElementById('radioButtonContainer').style.display = 'none';
+        }
+    
+        // 既存のボードセレクタ表示制御
+        if (selectedValue.includes('layer')) {
             document.getElementById('boardSelectorContainer').style.display = 'block';
             BoardManager.updateBoardSelector();
         } else {
             document.getElementById('boardSelectorContainer').style.display = 'none';
         }
     });
+    
+    // ラジオボタンの選択によってサイズコンテナを表示する
+    document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
+        radio.addEventListener('change', function () {
+            if (this.value === 'input') {
+                const selectedValue = document.getElementById('inputTargetSelect').value;
+    
+                // gridの場合
+                if (selectedValue.includes('grid')) {
+                    document.getElementById('inputGridSizeContainer').style.display = 'block';
+                    document.getElementById('inputImageSizeContainer').style.display = 'none';
+                }
+                // rasterの場合
+                else if (selectedValue.includes('raster')) {
+                    document.getElementById('inputImageSizeContainer').style.display = 'block';
+                    document.getElementById('inputGridSizeContainer').style.display = 'none';
+                }
+            } else {
+                // ラジオボタンが他の値の場合はどちらのサイズコンテナも非表示
+                document.getElementById('inputGridSizeContainer').style.display = 'none';
+                document.getElementById('inputImageSizeContainer').style.display = 'none';
+            }
+        });
+    });
+    
 
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
