@@ -110,24 +110,56 @@ export function initHandler(){
 
 
 
-    document.getElementById('inputTargetSelect').addEventListener('change', function () {
-        const selectedValue = this.value;
-    
-        // ラジオボタンの表示制御
-        if (selectedValue.includes('grid') || selectedValue.includes('raster')) {
-            document.getElementById('radioButtonContainer').style.display = 'block';
-        } else {
-            document.getElementById('radioButtonContainer').style.display = 'none';
-        }
-    
+    // document.getElementById('inputTargetSelect').addEventListener('change', function () {
+    //     const selectedValue = this.value;
+
+    //     // 既存のボードセレクタ表示制御
+    //     if (selectedValue.includes('layer')) {
+    //         document.getElementById('boardSelectorContainer').style.display = 'block';
+
+    //         const boardSelecterValue = document.getElementById('boardSelector').value;
+    //         // ラジオボタンの表示制御
+    //         if (boardSelecterValue.toLowerCase().includes('grid') || boardSelecterValue.toLowerCase().includes('raster')) {
+    //             document.getElementById('sizeRadioContainer').style.display = 'block';
+    //         } else {
+    //             document.getElementById('sizeRadioContainer').style.display = 'none';
+    //         }            
+    //         BoardManager.updateBoardSelector();
+    //     } else {
+    //         document.getElementById('boardSelectorContainer').style.display = 'none';
+    //     }
+    // });
+
+    // ラジオボタンとボードセレクタの表示制御を行う関数
+    function updateInputSizeDisplay() {
+        const selectedValue = document.getElementById('inputTargetSelect').value;
+
         // 既存のボードセレクタ表示制御
         if (selectedValue.includes('layer')) {
             document.getElementById('boardSelectorContainer').style.display = 'block';
+
+            const boardSelecterValue = document.getElementById('boardSelector').value;
+            // ラジオボタンの表示制御
+            if (boardSelecterValue.toLowerCase().includes('grid') || boardSelecterValue.toLowerCase().includes('raster')) {
+                document.getElementById('sizeRadioContainer').style.display = 'block';
+            } else {
+                document.getElementById('sizeRadioContainer').style.display = 'none';
+            }            
             BoardManager.updateBoardSelector();
         } else {
             document.getElementById('boardSelectorContainer').style.display = 'none';
         }
-    });
+    }
+
+    // // ページの初回読み込み時に発動
+    // document.addEventListener('DOMContentLoaded', function () {
+    //     console.log("ok");
+    //     updateInputSizeDisplay();
+    // });
+
+    // inputTargetSelect の変更時に発動
+    document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
+
     
     // ラジオボタンの選択によってサイズコンテナを表示する
     document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {

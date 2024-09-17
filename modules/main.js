@@ -166,6 +166,7 @@ export async function init() {
     createInitialBoards();
     initializePalette();
     initHandler();
+    
 
     const toolManager = ToolManager.getInstance();
     toolManager.updateToolButtonStates();
