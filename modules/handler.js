@@ -108,8 +108,6 @@ export function initHandler(){
     //     }
     // });
 
-
-
     // document.getElementById('inputTargetSelect').addEventListener('change', function () {
     //     const selectedValue = this.value;
 
@@ -150,30 +148,29 @@ export function initHandler(){
             document.getElementById('boardSelectorContainer').style.display = 'none';
         }
     }
+    updateInputSizeDisplay();
 
-    // // ページの初回読み込み時に発動
-    // document.addEventListener('DOMContentLoaded', function () {
-    //     console.log("ok");
-    //     updateInputSizeDisplay();
-    // });
+
 
     // inputTargetSelect の変更時に発動
     document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
+
+    document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
 
     
     // ラジオボタンの選択によってサイズコンテナを表示する
     document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
         radio.addEventListener('change', function () {
             if (this.value === 'input') {
-                const selectedValue = document.getElementById('inputTargetSelect').value;
+                const selectedValue = document.getElementById('boardSelector').value;
     
                 // gridの場合
-                if (selectedValue.includes('grid')) {
+                if (selectedValue.toLowerCase().includes('grid')) {
                     document.getElementById('inputGridSizeContainer').style.display = 'block';
                     document.getElementById('inputImageSizeContainer').style.display = 'none';
                 }
                 // rasterの場合
-                else if (selectedValue.includes('raster')) {
+                else if (selectedValue.toLowerCase().includes('raster')) {
                     document.getElementById('inputImageSizeContainer').style.display = 'block';
                     document.getElementById('inputGridSizeContainer').style.display = 'none';
                 }
