@@ -10,6 +10,7 @@ import { ToolManager } from './tool/toolManager.js';
 import { BoardManager } from './board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from './primitivePalette/primitivePaletteManager.js';
 import { ViewManager } from './manager/viewManager.js';
+import { IOManager, updateInputSizeDisplay } from './manager/ioManager.js';
 
 import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 
@@ -166,9 +167,12 @@ export async function init() {
     createInitialBoards();
     initializePalette();
     initHandler();
-    
 
-    const toolManager = ToolManager.getInstance();
+    //const ioManager = IOManager.getInstance();
+    updateInputSizeDisplay();
+
+
+    const toolManager = ToolManager.getInstance();    
     toolManager.updateToolButtonStates();
 
     const stampPalette = new StampPalette(4, 4, 50, 50);
