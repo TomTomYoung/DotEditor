@@ -1,21 +1,21 @@
 import { GridLayerBoard } from '../gridLayerBoard.js';
-import { ObjectDataLayer } from './objectLayer.js';
+import { ImageDataLayer } from './imageGridLayer.js';
 
-export class ObjectLayerBoard extends GridLayerBoard {
+export class ImageGridLayerBoard extends GridLayerBoard {
     static indexCount = 0;
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, rowCount, colCount, id);
 
-        this.indexId = `object${ObjectLayerBoard.indexCount}`;  
-        ObjectLayerBoard.indexCount++;
-        this.id = 'Object_' + this.id;
+        this.indexId = `image${ImageGridLayerBoard.indexCount}`;  
+        ImageGridLayerBoard.indexCount++;
+        this.id = 'Image_' + this.id;
 
-        this.boardType = 'object';
-        this.defaultLayerType = 'object_data';
+        this.boardType = 'image';
+        this.defaultLayerType = 'image_data';
 
-        this.layerManager.layerFactory.createObjectDataLayer(this, rowCount, colCount, "Default Objects");
+        this.layerManager.layerFactory.createImageDataLayer(this, rowCount, colCount, "Default Image");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new ObjectDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
+        this.surfaceLayer = new ImageDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 
     makeDefaultLayerArgs() {
@@ -26,16 +26,16 @@ export class ObjectLayerBoard extends GridLayerBoard {
         };
     }
 
-    setObjectAtIndex(row, col, object) {
+    setImageAtIndex(row, col, imageData) {
         if (!this.isValidIndex(row, col)) return false;
         
         const currentLayer = this.layerManager.getCurrentLayer(this);
         const action = {
-            type: 'setObject',            
+            type: 'setImage',            
             layerId: this.layerManager.getCurrentLayerId(this),
             row, col,
-            oldObject: currentLayer.getObjectAtIndex(row, col),
-            newObject: object
+            oldImage: currentLayer.getImageAtIndex(row, col),
+            newImage: imageData
         };
         this.addToHistory(action);
         this.applyAction(action);
@@ -47,6 +47,6 @@ export class ObjectLayerBoard extends GridLayerBoard {
 
     updateDOM() {
         super.updateDOM();
-        // ObjectLayerBoard特有のDOM更新がある場合はここに追加
+        // ImageLayerBoard特有のDOM更新がある場合はここに追加
     }
 }
