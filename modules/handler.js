@@ -190,10 +190,6 @@ export function initHandler(){
         radio.addEventListener('change', updateInputSizeDisplay);
     });
 
-
-
-
-
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
     // tempImagePasteAreaのペーストイベントリスナー
