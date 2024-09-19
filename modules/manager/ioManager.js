@@ -756,6 +756,7 @@ function extractColorsFromCanvas(canvas, ctx) {
 //     }
 // }
 
+
 // 色データをターゲットに適用
 function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
