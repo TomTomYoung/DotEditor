@@ -49,6 +49,14 @@ export class GridLayerBoard extends CanvasLayerBoard{
         return this._colCount;
     }
 
+    set rowCount(value){
+        this._rowCount = value;
+    }
+
+    set colCount(value){
+        this._colCount = value;
+    }    
+
     get lowerEdge() {
         const cw = this.width / this.colCount;
         const ch = this.height / this.rowCount;

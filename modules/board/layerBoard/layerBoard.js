@@ -99,6 +99,10 @@ export class CanvasLayerBoard extends Board {
         this.defaultSurfaceLayerType = '';//surfaceに関しては手で作ったほうがまし説。
     }
 
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }
+
     //これはBoardごとに必要に応じて作成する必要がある
     makeDefaultLayerArgs(){
         return {

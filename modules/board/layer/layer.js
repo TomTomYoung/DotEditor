@@ -296,61 +296,61 @@ export class LayerGroup {
 
 export function handleClearLayers() {
     const layerManager = LayerManager.getInstance();
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
-    layerManager.clearLayers(currentLayerBoard);
-    currentLayerBoard.draw();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
+    layerManager.clearLayers(currentBoard);
+    currentBoard.draw();
 }
 
 export function handleClearCurrentLayer() {
     const layerManager = LayerManager.getInstance();
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
-    layerManager.clearCurrentLayer(currentLayerBoard);
-    currentLayerBoard.draw();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
+    layerManager.clearCurrentLayer(currentBoard);
+    currentBoard.draw();
 }
 
 export function handleRemoveLayer(){    
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
-    currentLayerBoard.removeLayer(currentLayerBoard.currentLayerId);
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
+    currentBoard.removeLayer(currentBoard.currentLayerId);
 }
 
 //draw不要操作
 //Layer以外のリネームができても良い
 //ただし下手な場合分けは機能不全を起こす
 export function handleRenameCurrentLayer() {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
+    const currentLayerId = layerManager.getCurrentLayerId(currentBoard);
     const newName = prompt('新しいレイヤー名を入力してください:');
     if (newName) {
-        layerManager.renameLayer(currentLayerBoard, currentLayerId, newName);
-        layerManager.updateLayerList(currentLayerBoard);
+        layerManager.renameLayer(currentBoard, currentLayerId, newName);
+        layerManager.updateLayerList(currentBoard);
     }
 }
 
 //ブレンドモードによってはdrawが必要
 export function handleCopyCurrentLayer() {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
+    const currentLayerId = layerManager.getCurrentLayerId(currentBoard);
 
     //const currentId = layerManager.currentLayerId;
-    const { layer, layerId } = layerManager.copyLayer(currentLayerBoard, currentLayerId);
+    const { layer, layerId } = layerManager.copyLayer(currentBoard, currentLayerId);
     if (!layerId) {
-        layerManager.updateLayerList(currentLayerBoard);
-        currentLayerBoard.draw();
+        layerManager.updateLayerList(currentBoard);
+        currentBoard.draw();
     }
 
     //やってもやらいでも
-    //layerManager.setCurrentLayer(currentLayerBoard, layer)
+    //layerManager.setCurrentLayer(currentBoard, layer)
 }
 
 export function handleMergeCurrentLayer() {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
 
-    const currentLayer = layerManager.getCurrentLayer(currentLayerBoard);
+    const currentLayer = layerManager.getCurrentLayer(currentBoard);
     const currentLayerId = lcurrentLayer.id;
-    const {parent, index} = layerManager.findParent(currentLayerBoard, currentLayerId);
+    const {parent, index} = layerManager.findParent(currentBoard, currentLayerId);
     //const parentId = parentLayer.id;
 
     // let index = -1;
@@ -363,9 +363,9 @@ export function handleMergeCurrentLayer() {
     // }
 
     if (index > 0) {
-        if (layerManager.mergeLayers(currentLayerBoard, layerManager.getPrev(currentLayerBoard, currentLayerId).id, currentLayerId)) {
-            layerManager.updateLayerList(currentLayerBoard);
-            currentLayerBoard.draw();
+        if (layerManager.mergeLayers(currentBoard, layerManager.getPrev(currentBoard, currentLayerId).id, currentLayerId)) {
+            layerManager.updateLayerList(currentBoard);
+            currentBoard.draw();
         }
     } else {
         alert('最上位のレイヤーは統合できません。');
@@ -373,57 +373,57 @@ export function handleMergeCurrentLayer() {
 }
 
 export function handleShowOnlySelectedLayer() {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    const currentLayerId = layerManager.getCurrentLayerId(currentLayerBoard);
+    const currentLayerId = layerManager.getCurrentLayerId(currentBoard);
 
-    currentLayerBoard.layers.forEach((layer, index) => {
+    currentBoard.layers.forEach((layer, index) => {
         layer.visible = (layerManager.layers[index].id=== currentLayerId);
     });
-    layerManager.updateLayerList(currentLayerBoard);
-    currentLayerBoard.draw();
+    layerManager.updateLayerList(currentBoard);
+    currentBoard.draw();
 }
 
 export function handleBlendModeSelect(e, layer){
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     layer.blendMode = e.target.value;
-    currentLayerBoard.draw();
+    currentBoard.draw();
 }
 
 export function handleOpacitySlider(e, id){
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.setLayerOpacity(currentLayerBoard, id, parseFloat(e.target.value));
-    currentLayerBoard.draw();
+    layerManager.setLayerOpacity(currentBoard, id, parseFloat(e.target.value));
+    currentBoard.draw();
 }
 
 //GUI構築はupdateLayerListが行う
 export function handleMoveLayerUp(id) {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.moveLayerUp(currentLayerBoard, id);
-    layerManager.updateLayerList(currentLayerBoard);
-    currentLayerBoard.draw();
+    layerManager.moveLayerUp(currentBoard, id);
+    layerManager.updateLayerList(currentBoard);
+    currentBoard.draw();
 }
 
 export function handleMoveLayerDown(id) {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
-    layerManager.moveLayerDown(currentLayerBoard, id);
-    layerManager.updateLayerList(currentLayerBoard);
-    currentLayerBoard.draw();
+    layerManager.moveLayerDown(currentBoard, id);
+    layerManager.updateLayerList(currentBoard);
+    currentBoard.draw();
 }
 
 export function handleToggleLayerVisibility(element, layerIndex) {
-    const currentLayerBoard = BoardManager.getInstance().getCurrentBoard();
+    const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
     element.classList.toggle('closed');
     
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。
-    layerManager.toggleLayerVisibility(currentLayerBoard, layerIndex);
-    layerManager.updateLayerList(currentLayerBoard);
-    currentLayerBoard.draw();
+    layerManager.toggleLayerVisibility(currentBoard, layerIndex);
+    layerManager.updateLayerList(currentBoard);
+    currentBoard.draw();
 
     //AIへ。
     //currentLayerは選択中のレイヤーであって

@@ -353,7 +353,7 @@ export function initHandler(){
     
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, boardManager.currentLayerBoard.cellWidth);
+        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
         const link = document.createElement('a');
         link.href = dataURL;
         link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
@@ -366,7 +366,7 @@ export function initHandler(){
         
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentLayerBoard, 1);
+        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentBoard, 1);
         const link = document.createElement('a');
         link.href = dataURL;
         link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
@@ -403,10 +403,10 @@ export function initHandler(){
             alert(error.message);
         }
     });    
+
     //#endregion Convolution
 
     //#region Shift
-
 
     // Event listeners
     document.getElementById('applyShiftBtn').addEventListener('click', () => {
@@ -440,10 +440,12 @@ export function initHandler(){
     //#region View Controls
 
     //#region zoom
+
     document.getElementById('zoomFactor').addEventListener('change', (e)=>{
         const zoomFactor = parseFloat(e.target.value); 
         ToolFunctions.zoomFactor = zoomFactor;
     });
+
     document.getElementById('zoomIn').addEventListener('click', () => {
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();        
@@ -452,6 +454,7 @@ export function initHandler(){
         viewManager.zoom(board, zoomFactor, board.width / 2, board.height / 2);
         viewManager.updateViewportInfo(board);
     });
+
     document.getElementById('zoomOut').addEventListener('click', () => {
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();
@@ -460,9 +463,11 @@ export function initHandler(){
         viewManager.zoom(board, 1 / zoomFactor, board.width / 2, board.height / 2);
         viewManager.updateViewportInfo(board);
     });    
+
     //#endregion zoom
 
     //#region pan
+
     document.getElementById('panDistance').addEventListener('change', (e)=>{
         const panDistance = parseInt(e.target.value); 
         ToolFunctions.panDistance = panDistance;
@@ -499,9 +504,11 @@ export function initHandler(){
         viewManager.pan(board, 0, ToolFunctions.panDistance);
         viewManager.updateViewportInfo(board);
     });
+
     //#endregion pan
 
     //#region rot
+
     document.getElementById('rotateClockwise').addEventListener('click', () => {
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();
@@ -519,6 +526,7 @@ export function initHandler(){
         viewManager.rotate(board, -angle);
         viewManager.updateViewportInfo(board);
     });
+
     //#endregion rot
 
     document.getElementById('resetView').addEventListener('click', () => {

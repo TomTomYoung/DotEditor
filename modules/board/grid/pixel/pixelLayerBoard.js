@@ -38,6 +38,14 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 
+    // set rowCount(value){
+    //     this._rowCount = value;
+    // }
+
+    // set colCount(value){
+    //     this._colCount = value;
+    // }
+
     makeDefaultLayerArgs() {
         return {
             ...super.makeDefaultLayerArgs(),
@@ -296,7 +304,11 @@ export class PixelLayerBoard extends GridLayerBoard{
     //     //this.draw();
     // }
 
-    resize(newWidth, newHeight, newRowCount, newColCount) {        
+    resize(newWidth, newHeight, newRowCount, newColCount) {  
+        
+        console.log(this);
+        console.log(this.layers);
+        
         const oldLayers = this.layers;
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;

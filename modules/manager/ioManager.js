@@ -424,9 +424,6 @@ export class ExtractFunctions{
 //#region I/O
 
 
-
-
-
 // ラジオボタンとボードセレクタの表示制御を行う関数
 export function updateInputSizeDisplay() {
     const selectedValue = document.getElementById('inputTargetSelect').value.toLowerCase();
@@ -436,7 +433,18 @@ export function updateInputSizeDisplay() {
         document.getElementById('boardSelectorContainer').style.display = 'block';
         document.getElementById('maintainInputAspectRatioContainer').style.display = 'block';
         
-        const boardSelecterValue = document.getElementById('boardSelector').value.toLowerCase();
+        let boardSelecterValue = document.getElementById('boardSelector').value.toLowerCase();
+
+        console.log('updateInputSizeDisplay');
+        console.log(boardSelecterValue);
+        if(boardSelecterValue==="current_board"){
+            const currentBoard = BoardManager.getInstance().getCurrentBoard();
+            boardSelecterValue = currentBoard.id;
+    
+            console.log('updateInputSizeDisplay:if');
+            console.log(boardSelecterValue);
+        }
+
         // ラジオボタンの表示制御
         if (boardSelecterValue.includes('grid') || boardSelecterValue.includes('raster')) {
             document.getElementById('sizeRadioContainer').style.display = 'block';
@@ -481,8 +489,6 @@ export function updateInputSizeDisplay() {
     }
 }
 
-
-
 //#region config ver
 
 export function handleInstantPastedImage(e) {    
@@ -510,6 +516,10 @@ function parseDOMInputs() {
     config.targetOption = document.getElementById('inputTargetSelect').value;
     [config.target, config.mode] = config.targetOption.split('_');
     config.boardSelectorValue = document.getElementById('boardSelector').value.toLowerCase();
+    if(config.boardSelectorValue==='current_board'){
+        const currentBoard = BoardManager.getInstance().getCurrentBoard();
+        config.boardSelectorValue = currentBoard.id;
+    }    
 
     config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
     config.maintainAspectRatio = document.getElementById('maintainInputAspectRatio').checked;
@@ -529,7 +539,11 @@ function parseDOMInputs() {
 // 対象のボードを特定
 function determineTargetBoard(config) {
     const boardManager = BoardManager.getInstance();
-    const selectedBoardId = document.getElementById('boardSelector').value;
+    let selectedBoardId = document.getElementById('boardSelector').value;
+    if(selectedBoardId==='current_board'){
+        const currentBoard = BoardManager.getInstance().getCurrentBoard();
+        selectedBoardId = currentBoard.id;
+    }
     const targetBoard = boardManager.getBoard(selectedBoardId);
 
     if (!targetBoard) {
@@ -611,6 +625,7 @@ function determineFinalSize(config, img, targetBoard) {
         finalSize.height = height;
     } else {
         console.error('Unsupported board type for size determination');
+        console.error(config.boardSelectorValue);
         return null;
     }
 
@@ -622,9 +637,9 @@ function resizeBoardIfNeeded(config, targetBoard, finalSize) {
     if (config.sizeOption === 'input') {
         if (config.target === 'layer') {
             if (config.boardSelectorValue.includes('grid')) {
-                targetBoard.resize(finalSize.rows, finalSize.cols, targetBoard.width, targetBoard.height);
+                targetBoard.resize(targetBoard.width, targetBoard.height, finalSize.rows, finalSize.cols);
             } else if (config.boardSelectorValue.includes('raster')) {
-                targetBoard.resize(targetBoard.rowCount, targetBoard.colCount, finalSize.width, finalSize.height);
+                targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);
             }
         } else if (config.target === 'palette') {
             const primitivePaletteManager = PrimitivePaletteManager.getInstance();
@@ -704,60 +719,6 @@ function extractColorsFromCanvas(canvas, ctx) {
 }
 
 // 色データをターゲットに適用
-// function applyColorsToTarget(config, colors, targetBoard, finalSize) {
-//     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-//     const destWidth = finalSize.cols || finalSize.width;
-//     const destHeight = finalSize.rows || finalSize.height;
-
-//     if (config.target === 'layer') {
-//         if (config.mode === 'Current') {
-//             if (config.boardSelectorValue.includes('grid')) {
-//                 colors.forEach((color, index) => {
-//                     const row = Math.floor(index / destWidth);
-//                     const col = index % destWidth;
-//                     targetBoard.setColorAtIndex(row, col, color);
-//                 });
-//             } else if (config.boardSelectorValue.includes('raster')) {
-//                 colors.forEach((color, index) => {
-//                     const y = Math.floor(index / destWidth);
-//                     const x = index % destWidth;
-//                     targetBoard.setPixelAt(y, x, color);
-//                 });
-//             }
-//         } else if (config.mode === 'new') {
-//             const { newLayer } = targetBoard.addLayer();
-//             if (config.boardSelectorValue.includes('grid')) {
-//                 colors.forEach((color, index) => {
-//                     const row = Math.floor(index / destWidth);
-//                     const col = index % destWidth;
-//                     if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
-//                         newLayer.cells[row][col] = color;
-//                     }
-//                 });
-//             } else if (config.boardSelectorValue.includes('raster')) {
-//                 colors.forEach((color, index) => {
-//                     const y = Math.floor(index / destWidth);
-//                     const x = index % destWidth;
-//                     targetBoard.setPixelAt(y, x, color);
-//                 });
-//             }
-//         }
-//         targetBoard.draw();
-//     } else if (config.target === 'palette') {
-//         if (config.mode === 'Current') {
-//             const currentPalette = primitivePaletteManager.getCurrentPalette();
-//             if (currentPalette) {
-//                 currentPalette.setColors(colors);
-//             }
-//         } else if (config.mode === 'new') {
-//             primitivePaletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
-//         }
-//         primitivePaletteManager.updatePaletteDisplay();
-//     }
-// }
-
-
-// 色データをターゲットに適用
 function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const destWidth = finalSize.cols || finalSize.width;
@@ -817,6 +778,87 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
 }
 
 // 全体のプロセスをまとめた関数
+export function processInstant(img) {
+    const config = parseDOMInputs();
+
+    // 対象のボードを特定
+    const targetBoard = determineTargetBoard(config);
+    if (!targetBoard) {
+        return;
+    }
+    // 最終的なサイズを決定
+    const finalSize = determineFinalSize(config, img, targetBoard);
+    if (!finalSize) {
+        return;
+    }
+    // 必要に応じてボードをリサイズ
+    resizeBoardIfNeeded(config, targetBoard, finalSize);
+
+    const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
+
+    // グリッドやパレットの場合のみ色を抽出
+    let colors = [];
+    if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
+        colors = extractColorsFromCanvas(canvas, ctx);
+    }
+
+    applyColorsToTarget(config, colors, targetBoard, finalSize, img);
+}
+
+// 色データをターゲットに適用
+// function applyColorsToTarget(config, colors, targetBoard, finalSize) {
+//     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
+//     const destWidth = finalSize.cols || finalSize.width;
+//     const destHeight = finalSize.rows || finalSize.height;
+
+//     if (config.target === 'layer') {
+//         if (config.mode === 'Current') {
+//             if (config.boardSelectorValue.includes('grid')) {
+//                 colors.forEach((color, index) => {
+//                     const row = Math.floor(index / destWidth);
+//                     const col = index % destWidth;
+//                     targetBoard.setColorAtIndex(row, col, color);
+//                 });
+//             } else if (config.boardSelectorValue.includes('raster')) {
+//                 colors.forEach((color, index) => {
+//                     const y = Math.floor(index / destWidth);
+//                     const x = index % destWidth;
+//                     targetBoard.setPixelAt(y, x, color);
+//                 });
+//             }
+//         } else if (config.mode === 'new') {
+//             const { newLayer } = targetBoard.addLayer();
+//             if (config.boardSelectorValue.includes('grid')) {
+//                 colors.forEach((color, index) => {
+//                     const row = Math.floor(index / destWidth);
+//                     const col = index % destWidth;
+//                     if (row < newLayer.cells.length && col < newLayer.cells[row].length) {
+//                         newLayer.cells[row][col] = color;
+//                     }
+//                 });
+//             } else if (config.boardSelectorValue.includes('raster')) {
+//                 colors.forEach((color, index) => {
+//                     const y = Math.floor(index / destWidth);
+//                     const x = index % destWidth;
+//                     targetBoard.setPixelAt(y, x, color);
+//                 });
+//             }
+//         }
+//         targetBoard.draw();
+//     } else if (config.target === 'palette') {
+//         if (config.mode === 'Current') {
+//             const currentPalette = primitivePaletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 currentPalette.setColors(colors);
+//             }
+//         } else if (config.mode === 'new') {
+//             primitivePaletteManager.addPalette(destHeight, destWidth, 200, 200, '新しいパレット', colors);
+//         }
+//         primitivePaletteManager.updatePaletteDisplay();
+//     }
+// }
+
+// 全体のプロセスをまとめた関数
 // export function processInstant(img) {
 //     const config = parseDOMInputs();
 
@@ -840,35 +882,6 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
 //     // 色データをターゲットに適用
 //     applyColorsToTarget(config, colors, targetBoard, finalSize);
 // }
-
-// 全体のプロセスをまとめた関数
-export function processInstant(img) {
-    const config = parseDOMInputs();
-
-    const targetBoard = determineTargetBoard(config);
-    if (!targetBoard) {
-        return;
-    }
-
-    const finalSize = determineFinalSize(config, img, targetBoard);
-    if (!finalSize) {
-        return;
-    }
-
-    resizeBoardIfNeeded(config, targetBoard, finalSize);
-
-    const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
-
-    // グリッドやパレットの場合のみ色を抽出
-    let colors = [];
-    if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
-        colors = extractColorsFromCanvas(canvas, ctx);
-    }
-
-    applyColorsToTarget(config, colors, targetBoard, finalSize, img);
-}
-
-
 
 //#endregion config ver
 

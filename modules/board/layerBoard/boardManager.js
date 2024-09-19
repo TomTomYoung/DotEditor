@@ -222,7 +222,7 @@ export class BoardManager {
         return this.boards.get(id);
     }
 
-    get currentLayerBoard(){
+    get currentBoard(){
         return this.boards.get(this.currentBoardId);
     }
 
@@ -384,11 +384,6 @@ export class BoardManager {
         this.boards.forEach(gridBoard => gridBoard.draw());
     }
 
-
-
-
-
-
     //managerは全体のアップデートをする。
     //個々のupdateは個々のboardで
     updateDOM(){
@@ -399,6 +394,11 @@ export class BoardManager {
     static updateBoardSelector() {
         const boardSelector = document.getElementById('boardSelector')
         boardSelector.innerHTML = '';
+
+        const option = document.createElement('option');
+        option.value = 'current_board';
+        option.textContent = `Current Board`;
+        boardSelector.appendChild(option);        
         
         const boardManager = BoardManager.getInstance();
         const gridIds = boardManager.getAllLayerBoardIds();
@@ -411,9 +411,12 @@ export class BoardManager {
             boardSelector.appendChild(option);
         });
 
+
+        boardSelector.value = 'current_board';
+
         // 現在のグリッドを選択状態にする
-        const currentBoardId = boardManager.getCurrentBoard().id;
-        boardSelector.value = currentBoardId;
+        // const currentBoardId = boardManager.getCurrentBoard().id;
+        // boardSelector.value = currentBoardId;
     }   
 
 
