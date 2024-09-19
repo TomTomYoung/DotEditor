@@ -31,6 +31,84 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         }
     }
 
+    //#region get/set
+
+    getAsImageDataPerDot(ctx){
+        this.getAsImageData(ctx,1,1);
+    }
+
+    getAsDataURLPerDot(ctx){
+        this.getAsDataURL(ctx,1,1);
+    }
+
+
+
+    getAsImageData(ctx, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        const imageData = ctx.createImageData(this.colCount * cellWidth, this.rowCount * cellHeight);
+        for (let row = 0; row < this.rowCount; row++) {
+            for (let col = 0; col < this.colCount; col++) {
+                const color = this.cells[row][col];
+                for (let y = 0; y < cellHeight; y++) {
+                    for (let x = 0; x < cellWidth; x++) {
+                        const index = ((row * cellHeight + y) * this.colCount * cellWidth + (col * cellWidth + x)) * 4;
+                        imageData.data[index] = color.r;
+                        imageData.data[index + 1] = color.g;
+                        imageData.data[index + 2] = color.b;
+                        imageData.data[index + 3] = color.a;
+                    }
+                }
+            }
+        }
+        return imageData;
+    }
+
+    getAsDataURL(ctx, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = this.colCount * cellWidth;
+        tempCanvas.height = this.rowCount * cellHeight;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.putImageData(this.getAsImageData(tempCtx, cellWidth, cellHeight), 0, 0);
+        return tempCanvas.toDataURL();
+    }
+
+    setFromImageData(imageData, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        if (imageData.width !== this.colCount * cellWidth || imageData.height !== this.rowCount * cellHeight) {
+            throw new Error('ImageData dimensions do not match expected dimensions');
+        }
+        for (let row = 0; row < this.rowCount; row++) {
+            for (let col = 0; col < this.colCount; col++) {
+                const index = (row * cellHeight * imageData.width + col * cellWidth) * 4;
+                this.cells[row][col] = new Color(
+                    imageData.data[index],
+                    imageData.data[index + 1],
+                    imageData.data[index + 2],
+                    imageData.data[index + 3]
+                );
+            }
+        }
+    }
+
+    // setFromDataURL method would need to be updated similarly
+    setFromDataURL(dataURL, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = this.colCount * cellWidth;
+                tempCanvas.height = this.rowCount * cellHeight;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+                const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+                this.setFromImageData(imageData, cellWidth, cellHeight);
+                resolve();
+            };
+            img.onerror = reject;
+            img.src = dataURL;
+        });
+    }
+
+    //#endregion get/set
+
     //BaseDataLayer
     copyData() {
         return this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
@@ -130,6 +208,62 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
             this.render();
         }
     }
+
+    //#region get/set
+
+    getAsImageDataPerDot(){
+        this.getAsImageData(1,1);
+    }
+
+    getAsDataURLPerDot(){
+        this.getAsDataURL(1,1);
+    }
+
+    getAsImageData(cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        this.render(cellWidth, cellHeight);
+        return this.ctx.getImageData(0, 0, this.colCount * cellWidth, this.rowCount * cellHeight);
+    }
+
+    getAsDataURL(type = 'image/png', quality = 0.92, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        this.render(cellWidth, cellHeight);
+        return this.canvas.toDataURL(type, quality);
+    }
+
+    getAsBlob(type = 'image/png', quality = 0.92, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        this.render(cellWidth, cellHeight);
+        return new Promise(resolve => {
+            this.canvas.toBlob(blob => resolve(blob), type, quality);
+        });
+    }
+
+    setFromImageData(imageData, cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        if (imageData.width !== this.colCount * cellWidth || imageData.height !== this.rowCount * cellHeight) {
+            throw new Error('ImageData dimensions do not match expected dimensions');
+        }
+        this.canvas.width = imageData.width;
+        this.canvas.height = imageData.height;
+        this.ctx.putImageData(imageData, 0, 0);
+        this.updateCellsFromCanvas(cellWidth, cellHeight);
+    }
+
+    // setFromDataURL and setFromBlob methods would need to be updated similarly
+
+    updateCellsFromCanvas(cellWidth = this.cellWidth, cellHeight = this.cellHeight) {
+        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+        for (let row = 0; row < this.rowCount; row++) {
+            for (let col = 0; col < this.colCount; col++) {
+                const index = (row * cellHeight * imageData.width + col * cellWidth) * 4;
+                this.cells[row][col] = new Color(
+                    imageData.data[index],
+                    imageData.data[index + 1],
+                    imageData.data[index + 2],
+                    imageData.data[index + 3]
+                );
+            }
+        }
+    }
+
+    //#endregion get/set
 
     copyData() {
         return this.cells.map(row => row.map(color => new Color(color.r, color.g, color.b, color.a)));
