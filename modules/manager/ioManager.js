@@ -439,7 +439,7 @@ export function updateInputSizeDisplay() {
         console.log(boardSelecterValue);
         if(boardSelecterValue==="current_board"){
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
-            boardSelecterValue = currentBoard.id;
+            boardSelecterValue = currentBoard.id.toLowerCase();
     
             console.log('updateInputSizeDisplay:if');
             console.log(boardSelecterValue);
@@ -518,7 +518,7 @@ function parseDOMInputs() {
     config.boardSelectorValue = document.getElementById('boardSelector').value.toLowerCase();
     if(config.boardSelectorValue==='current_board'){
         const currentBoard = BoardManager.getInstance().getCurrentBoard();
-        config.boardSelectorValue = currentBoard.id;
+        config.boardSelectorValue = currentBoard.id.toLowerCase();
     }    
 
     config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
@@ -547,6 +547,8 @@ function determineTargetBoard(config) {
     const targetBoard = boardManager.getBoard(selectedBoardId);
 
     if (!targetBoard) {
+        console.log('determineTargetBoard');
+        console.log(selectedBoardId);
         console.error('No board selected');
         return null;
     }
@@ -650,6 +652,13 @@ function resizeBoardIfNeeded(config, targetBoard, finalSize) {
                 }
             }
         }
+    } else if (config.sizeOption === 'original'){
+        console.log('original');
+        if (config.target === 'layer'){
+            if (config.boardSelectorValue.includes('raster')) {
+                targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);
+            }
+        }
     }
 }
 
@@ -679,6 +688,7 @@ function prepareCanvasAndDrawImage(img, finalSize, config) {
     let offsetY = 0;
 
     if (config.maintainAspectRatio) {
+
         const imageAspectRatio = img.width / img.height;
         const canvasAspectRatio = destWidth / destHeight;
 
@@ -689,6 +699,10 @@ function prepareCanvasAndDrawImage(img, finalSize, config) {
             drawWidth = destHeight * imageAspectRatio;
             offsetX = (destWidth - drawWidth) / 2;
         }
+
+        console.log('config.maintainAspectRatio');
+        console.log(drawWidth);
+        console.log(drawHeight);
     }
 
     ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
@@ -748,7 +762,7 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
             // ラスタの場合の処理（修正）
             if (config.mode === 'Current') {
                 // 現在のレイヤーに直接画像を描画
-                const layerContext = targetBoard.getCurrentLayerContext();
+                const layerContext = targetBoard.getCurrentLayer().getContext();
                 if (layerContext) {
                     layerContext.clearRect(0, 0, targetBoard.width, targetBoard.height);
                     layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);
@@ -791,9 +805,12 @@ export function processInstant(img) {
     if (!finalSize) {
         return;
     }
+
+    console.log(finalSize);
+
     // 必要に応じてボードをリサイズ
     resizeBoardIfNeeded(config, targetBoard, finalSize);
-
+    // キャンバスを準備し、画像を描画
     const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
 
     // グリッドやパレットの場合のみ色を抽出
