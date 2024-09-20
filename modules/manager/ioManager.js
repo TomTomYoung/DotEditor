@@ -431,18 +431,11 @@ export function updateInputSizeDisplay() {
     // ボードセレクタの表示制御
     if (selectedValue.includes('layer')) {
         document.getElementById('boardSelectorContainer').style.display = 'block';
-        document.getElementById('maintainInputAspectRatioContainer').style.display = 'block';
-        
-        let boardSelecterValue = document.getElementById('boardSelector').value.toLowerCase();
 
-        console.log('updateInputSizeDisplay');
-        console.log(boardSelecterValue);
+        let boardSelecterValue = document.getElementById('boardSelector').value.toLowerCase();
         if(boardSelecterValue==="current_board"){
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
             boardSelecterValue = currentBoard.id.toLowerCase();
-    
-            console.log('updateInputSizeDisplay:if');
-            console.log(boardSelecterValue);
         }
 
         // ラジオボタンの表示制御
@@ -458,6 +451,12 @@ export function updateInputSizeDisplay() {
 
         // ラジオボタンの選択状態を取得
         const selectedRadio = document.querySelector('input[name="inputSizeOption"]:checked');
+        if (selectedRadio && selectedRadio.value === 'board') {
+            document.getElementById('maintainInputAspectRatioContainer').style.display = 'block';  
+        }else{
+            document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';        
+        }   
+
         if (selectedRadio && selectedRadio.value === 'input') {
             // gridの場合
             if (boardSelecterValue.includes('grid')) {
@@ -469,8 +468,7 @@ export function updateInputSizeDisplay() {
                 document.getElementById('inputImageSizeContainer').style.display = 'block';
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
             } 
-            else {
-                document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';                     
+            else {               
                 document.getElementById('sizeRadioContainer').style.display = 'none';
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
                 document.getElementById('inputImageSizeContainer').style.display = 'none';
@@ -562,13 +560,16 @@ function determineFinalSize(config, img, targetBoard) {
     if (config.boardSelectorValue.includes('grid')) {
         let rows, cols;
 
+        //gridかつoriginalは、入力自体がドット絵である場合
         if (config.sizeOption === 'original') {
             rows = img.height;
             cols = img.width;
         } else if (config.sizeOption === 'board') {
+            //GridBoardを参照する
             if (config.target === 'layer') {
                 rows = targetBoard.rowCount;
                 cols = targetBoard.colCount;
+            //PrimitivePaletteを参照する
             } else if (config.target === 'palette') {
                 const primitivePaletteManager = PrimitivePaletteManager.getInstance();
                 const currentPalette = primitivePaletteManager.getCurrentPalette();
@@ -580,6 +581,7 @@ function determineFinalSize(config, img, targetBoard) {
                     cols = 16;
                 }
             }
+        //DOMから入力
         } else if (config.sizeOption === 'input') {
             rows = config.inputRows;
             cols = config.inputCols;
@@ -634,15 +636,32 @@ function determineFinalSize(config, img, targetBoard) {
     return finalSize;
 }
 
+
+
+function isRasterLayer(config){
+    if (config.target === 'layer' && config.boardSelectorValue.toLowerCase().includes('raster')){            
+        return true;
+    }
+}
+
+function isGridLayer(config){
+    if (config.target === 'layer' && config.boardSelectorValue.toLowerCase().includes('grid')){            
+        return true;
+    }
+}
+
 // 必要に応じてボードをリサイズ
 function resizeBoardIfNeeded(config, targetBoard, finalSize) {
-    if (config.sizeOption === 'input') {
-        if (config.target === 'layer') {
-            if (config.boardSelectorValue.includes('grid')) {
-                targetBoard.resize(targetBoard.width, targetBoard.height, finalSize.rows, finalSize.cols);
-            } else if (config.boardSelectorValue.includes('raster')) {
-                targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);
-            }
+    if (config.sizeOption === 'original'){        
+        if (isRasterLayer(config)){            
+            targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);            
+        }
+    }
+    else if (config.sizeOption === 'input') {
+        if (isGridLayer(config)) {            
+            targetBoard.resize(targetBoard.width, targetBoard.height, finalSize.rows, finalSize.cols);
+        } else if (isRasterLayer(config)) {
+            targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);
         } else if (config.target === 'palette') {
             const primitivePaletteManager = PrimitivePaletteManager.getInstance();
             const currentPalette = primitivePaletteManager.getCurrentPalette();
@@ -650,13 +669,6 @@ function resizeBoardIfNeeded(config, targetBoard, finalSize) {
                 if (config.boardSelectorValue.includes('grid')) {
                     currentPalette.resizeGridCount(finalSize.rows, finalSize.cols);
                 }
-            }
-        }
-    } else if (config.sizeOption === 'original'){
-        console.log('original');
-        if (config.target === 'layer'){
-            if (config.boardSelectorValue.includes('raster')) {
-                targetBoard.resize(finalSize.width, finalSize.height, targetBoard.rowCount, targetBoard.colCount);
             }
         }
     }
@@ -748,7 +760,7 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
                     targetBoard.setColorAtIndex(row, col, color);
                 });
             } else if (config.mode === 'new') {
-                const { newLayer } = targetBoard.addLayer();
+                const { newLayer, newLayerId } = targetBoard.addLayer();
                 colors.forEach((color, index) => {
                     const row = Math.floor(index / destWidth);
                     const col = index % destWidth;
@@ -769,7 +781,7 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
                 }
             } else if (config.mode === 'new') {
                 // 新しいレイヤーを追加して画像を描画
-                const newLayer = targetBoard.addLayer();
+                const { newLayer, newLayerId } = targetBoard.addLayer();
                 const layerContext = newLayer.getContext();
                 if (layerContext) {
                     layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);

@@ -170,6 +170,19 @@ export class RasterCanvasLayer extends BaseLayer {
         this.ctx = this.canvas.getContext('2d');        
     }
 
+    get x(){ return this._x; }
+    get y(){ return this._y; }
+    get width() { return this.canvas.width; }
+    get height() { return this.canvas.height; }
+
+    get getCanvas(){
+        return this.canvas;        
+    }
+    
+    get getContext(){
+        return this.ctx;
+    }
+
     //#region setFrom
 
     setFromImage(image) {

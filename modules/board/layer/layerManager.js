@@ -404,7 +404,10 @@ export class LayerManager {
             if (parent instanceof LayerGroup) {
                 parent.layers.splice(args.index || parent.layers.length, 0, layer);
             } else {
-                throw new Error("Parent is not a LayerGroup");
+                this.getLayers(layerHolder).splice(args.index || this.getLayers(layerHolder).length, 0, layer);
+                // console.log(parent);
+                // console.log(args.parentId);
+                // throw new Error("Parent is not a LayerGroup");                
             }
         } else {
             this.getLayers(layerHolder).splice(args.index || this.getLayers(layerHolder).length, 0, layer);
