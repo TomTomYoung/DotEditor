@@ -616,6 +616,11 @@ function determineFinalSize(config, img, targetBoard) {
         }
 
         if (config.maintainAspectRatio) {
+
+            console.log(config.maintainAspectRatio);
+            console.log(width);
+            console.log(height);
+
             const imageAspectRatio = img.width / img.height;
             const targetAspectRatio = width / height;
             if (imageAspectRatio > targetAspectRatio) {
@@ -623,6 +628,9 @@ function determineFinalSize(config, img, targetBoard) {
             } else {
                 width = Math.round(height * imageAspectRatio);
             }
+
+            console.log(width);
+            console.log(height);
         }
 
         finalSize.width = width;
@@ -699,23 +707,27 @@ function prepareCanvasAndDrawImage(img, finalSize, config) {
     let offsetX = 0;
     let offsetY = 0;
 
-    if (config.maintainAspectRatio) {
+    // if (config.maintainAspectRatio) {
 
-        const imageAspectRatio = img.width / img.height;
-        const canvasAspectRatio = destWidth / destHeight;
+    //     const imageAspectRatio = img.width / img.height;
+    //     const canvasAspectRatio = destWidth / destHeight;
 
-        if (imageAspectRatio > canvasAspectRatio) {
-            drawHeight = destWidth / imageAspectRatio;
-            offsetY = (destHeight - drawHeight) / 2;
-        } else {
-            drawWidth = destHeight * imageAspectRatio;
-            offsetX = (destWidth - drawWidth) / 2;
-        }
+    //     if (imageAspectRatio > canvasAspectRatio) {
+    //         drawHeight = destWidth / imageAspectRatio;
+    //         offsetY = (destHeight - drawHeight) / 2;
+    //     } else {
+    //         drawWidth = destHeight * imageAspectRatio;
+    //         offsetX = (destWidth - drawWidth) / 2;
+    //     }
 
-        console.log('config.maintainAspectRatio');
-        console.log(drawWidth);
-        console.log(drawHeight);
-    }
+    //     console.log('config.maintainAspectRatio');
+    //     console.log(drawWidth);
+    //     console.log(drawHeight);
+    // }
+
+    console.log('config.maintainAspectRatio');
+    console.log(drawWidth);
+    console.log(drawHeight);    
 
     ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
 
@@ -745,7 +757,7 @@ function extractColorsFromCanvas(canvas, ctx) {
 }
 
 // 色データをターゲットに適用
-function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
+function applyColorsToTarget(config, colors, targetBoard, finalSize) {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const destWidth = finalSize.cols || finalSize.width;
     const destHeight = finalSize.rows || finalSize.height;
@@ -770,25 +782,26 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
                 });
             }
             targetBoard.draw();
-        } else if (config.boardSelectorValue.includes('raster')) {
-            // ラスタの場合の処理（修正）
-            if (config.mode === 'Current') {
-                // 現在のレイヤーに直接画像を描画
-                const layerContext = targetBoard.getCurrentLayer().getContext();
-                if (layerContext) {
-                    layerContext.clearRect(0, 0, targetBoard.width, targetBoard.height);
-                    layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);
-                }
-            } else if (config.mode === 'new') {
-                // 新しいレイヤーを追加して画像を描画
-                const { newLayer, newLayerId } = targetBoard.addLayer();
-                const layerContext = newLayer.getContext();
-                if (layerContext) {
-                    layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);
-                }
-            }
-            targetBoard.draw();
         }
+        // } else if (config.boardSelectorValue.includes('raster')) {
+        //     // ラスタの場合の処理（修正）
+        //     if (config.mode === 'Current') {
+        //         // 現在のレイヤーに直接画像を描画
+        //         const layerContext = targetBoard.getCurrentLayer().getContext();
+        //         if (layerContext) {
+        //             layerContext.clearRect(0, 0, targetBoard.width, targetBoard.height);
+        //             layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);
+        //         }
+        //     } else if (config.mode === 'new') {
+        //         // 新しいレイヤーを追加して画像を描画
+        //         const { newLayer, newLayerId } = targetBoard.addLayer();
+        //         const layerContext = newLayer.getContext();
+        //         if (layerContext) {
+        //             layerContext.drawImage(img, 0, 0, img.width, img.height, 0, 0, targetBoard.width, targetBoard.height);
+        //         }
+        //     }
+        //     targetBoard.draw();
+        // }
     } else if (config.target === 'palette') {
         // パレットの場合の処理（変更なし）
         if (config.mode === 'Current') {
@@ -803,8 +816,28 @@ function applyColorsToTarget(config, colors, targetBoard, finalSize, img) {
     }
 }
 
+function applyCanvasToTarget(config, targetBoard, finalSize, canvas){
+    // ラスタの場合の処理（修正）
+    if (config.mode === 'Current') {
+        // 現在のレイヤーに直接画像を描画
+        const layerContext = targetBoard.getCurrentLayer().getContext();
+        if (layerContext) {
+            layerContext.clearRect(0, 0, targetBoard.width, targetBoard.height);
+            layerContext.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, finalSize.width, finalSize.height);
+        }
+    } else if (config.mode === 'new') {
+        // 新しいレイヤーを追加して画像を描画
+        const { newLayer, newLayerId } = targetBoard.addLayer();
+        const layerContext = newLayer.getContext();
+        if (layerContext) {
+            layerContext.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, finalSize.width, finalSize.height);
+        }
+    }
+    targetBoard.draw();    
+}
+
 // 全体のプロセスをまとめた関数
-export function processInstant(img) {
+export function processInstant(sourceImg) {
     const config = parseDOMInputs();
 
     // 対象のボードを特定
@@ -813,25 +846,28 @@ export function processInstant(img) {
         return;
     }
     // 最終的なサイズを決定
-    const finalSize = determineFinalSize(config, img, targetBoard);
+    const finalSize = determineFinalSize(config, sourceImg, targetBoard);
     if (!finalSize) {
         return;
     }
 
-    console.log(finalSize);
-
     // 必要に応じてボードをリサイズ
     resizeBoardIfNeeded(config, targetBoard, finalSize);
     // キャンバスを準備し、画像を描画
-    const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
+    const { canvas, ctx } = prepareCanvasAndDrawImage(sourceImg, finalSize, config);
 
-    // グリッドやパレットの場合のみ色を抽出
+    // グリッドやパレットの場合のみ、作成したキャンバスから色を抽出
+    // ラスターならそのまま作成したキャンバスをターゲットに描き込む
     let colors = [];
     if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
         colors = extractColorsFromCanvas(canvas, ctx);
+        applyColorsToTarget(config, colors, targetBoard, finalSize);
+    } else if(config.boardSelectorValue.includes('raster')){
+        applyCanvasToTarget(config, targetBoard, finalSize, canvas);
     }
+    
 
-    applyColorsToTarget(config, colors, targetBoard, finalSize, img);
+    //applyColorsToTarget(config, colors, targetBoard, finalSize, img);
 }
 
 // 色データをターゲットに適用
