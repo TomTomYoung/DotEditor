@@ -11,6 +11,8 @@ export class IOManager {
             return IOManager.instance;
         }
         IOManager.instance = this;
+
+        this.heldImage = null;
     }
 
     static getInstance() {
@@ -203,7 +205,7 @@ export class GridProcessor {
             throw new Error("Invalid layer mode");
         }
     }
-}
+}//GridProcessor
 
 // PaletteProcessor.js
 export class PaletteProcessor {
@@ -234,9 +236,28 @@ export class PaletteProcessor {
         }
         primitivePaletteManager.updatePaletteDisplay();
     }
-}
+}//PaletteProcessor
 
 export class ExtractFunctions{
+
+    static extractColors(imageData, method, params) {
+        switch (method) {
+            case 'simple':
+                return this.extractColorsSimple(imageData);
+            case 'average':
+                return this.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+            case 'dithering':
+                return this.extractColorsWithDithering(imageData, params.palette);
+            case 'frequency':
+                return this.extractColorsFrequency(imageData, params.limit);
+            case 'skip':
+                return this.extractColorsSkip(imageData, params.limit);
+            case 'kmeans':
+                return this.extractColorsKmeans(imageData, params.k);
+            default:
+                throw new Error('Unknown extraction method');
+        }
+    }
 
     // そのまま抽出。ただし事前にリサイズ関数が挟まる（シンプルな方法）
     // つまりImageDataからColor配列を作成するだけの関数。
@@ -509,12 +530,39 @@ export function handleInstantPastedImage(e) {
 }
 
 // DOMからの入力を解析し、設定オブジェクトを作成
+// function parseDOMInputs() {
+//     const config = {};
+//     config.targetOption = document.getElementById('inputTargetSelect').value;
+//     [config.target, config.mode] = config.targetOption.split('_');
+//     config.boardSelectorValue = document.getElementById('boardSelector').value.toLowerCase();
+//     if(config.boardSelectorValue==='current_board'){
+//         const currentBoard = BoardManager.getInstance().getCurrentBoard();
+//         config.boardSelectorValue = currentBoard.id.toLowerCase();
+//     }    
+
+//     config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
+//     config.maintainAspectRatio = document.getElementById('maintainInputAspectRatio').checked;
+
+//     if (config.sizeOption === 'input') {
+//         if (config.boardSelectorValue.includes('grid')) {
+//             config.inputRows = parseInt(document.getElementById('inputGridRows').value);
+//             config.inputCols = parseInt(document.getElementById('inputGridCols').value);
+//         } else if (config.boardSelectorValue.includes('raster')) {
+//             config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
+//             config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
+//         }
+//     }
+//     return config;
+// }
+
+
+//extractとるけどinstantは使わない
 function parseDOMInputs() {
     const config = {};
     config.targetOption = document.getElementById('inputTargetSelect').value;
     [config.target, config.mode] = config.targetOption.split('_');
     config.boardSelectorValue = document.getElementById('boardSelector').value.toLowerCase();
-    if(config.boardSelectorValue==='current_board'){
+    if(config.boardSelectorValue === 'current_board'){
         const currentBoard = BoardManager.getInstance().getCurrentBoard();
         config.boardSelectorValue = currentBoard.id.toLowerCase();
     }    
@@ -531,6 +579,10 @@ function parseDOMInputs() {
             config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
         }
     }
+
+    config.method = document.getElementById('extractMethod').value;
+    config.methodParams = getMethodParams(config.method);
+
     return config;
 }
 
@@ -734,7 +786,7 @@ function prepareCanvasAndDrawImage(img, finalSize, config) {
     return { canvas, ctx };
 }
 
-// キャンバスから色データを抽出
+// キャンバスから色データを抽出(単純)
 function extractColorsFromCanvas(canvas, ctx) {
     const destWidth = canvas.width;
     const destHeight = canvas.height;
@@ -860,6 +912,7 @@ export function processInstant(sourceImg) {
     // ラスターならそのまま作成したキャンバスをターゲットに描き込む
     let colors = [];
     if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
+        //単純抽出
         colors = extractColorsFromCanvas(canvas, ctx);
         applyColorsToTarget(config, colors, targetBoard, finalSize);
     } else if(config.boardSelectorValue.includes('raster')){
@@ -1345,14 +1398,17 @@ export function processInstant(sourceImg) {
 
 //#region 画像保持プロセス型ハンドラ
 
+
+
 export function handleHeldImage(file) {
+    const ioManager = IOManager.getInstance();
     const reader = new FileReader();
     reader.onload = function(e) {
-        heldImage = new Image();
-        heldImage.onload = function() {
+        ioManager.heldImage = new Image();
+        ioManager.heldImage.onload = function() {
             displayThumbnail(this);
         };
-        heldImage.src = e.target.result;
+        ioManager.heldImage.src = e.target.result;
     };
     reader.readAsDataURL(file);
 }
@@ -1501,47 +1557,107 @@ export class ImageProcessor {
     // これらのメソッドは既存のコードをそのまま使用できます
 }
 
+
+// export function getMethodParams(method) {
+//     let params = {};
+//     switch (method) {
+//         case 'simple':
+//             params.preResize = document.querySelector('#simpleParams .preResize').checked;
+//             break;
+//         case 'average':
+//             params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+//             params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+//             params.preResize = document.querySelector('#averageParams .preResize').checked;
+//             break;
+//         case 'dithering':
+//             params.preResize = document.querySelector('#ditheringParams .preResize').checked;
+//             const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
+//             params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
+//             break;
+//         case 'frequency':
+//             params.limit = parseInt(document.getElementById('colorCount').value);
+//             params.preResize = document.querySelector('#frequencyParams .preResize').checked;
+//             break;
+//         case 'skip':
+//             params.limit = parseInt(document.getElementById('skipFactor').value);
+//             params.preResize = document.querySelector('#skipParams .preResize').checked;
+//             break;
+//         case 'kmeans':
+//             params.k = parseInt(document.getElementById('kValue').value);
+//             params.preResize = document.querySelector('#kmeansParams .preResize').checked;
+//             break;
+//     }
+//     return params;
+// }
+
+
+
+
 export function handleHeldingImageProcess() {
-    if (heldImage) {
-        const method = document.getElementById('extractMethod').value;
-        let params = getMethodParams(method);
-        processInputImageForGridAndPalette(heldImage, method, params);
+    const ioManager = IOManager.getInstance();
+    if (ioManager.heldImage) {
+        const config = parseDOMInputs();
+        processHeldImage(ioManager.heldImage, config);
     } else {
         alert('Please select or paste an image first.');
     }
 }
 
-export function getMethodParams(method) {
+function getMethodParams(method) {
     let params = {};
     switch (method) {
         case 'simple':
-            params.preResize = document.querySelector('#simpleParams .preResize').checked;
             break;
         case 'average':
             params.blockWidth = parseInt(document.getElementById('blockWidth').value);
             params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-            params.preResize = document.querySelector('#averageParams .preResize').checked;
             break;
         case 'dithering':
-            params.preResize = document.querySelector('#ditheringParams .preResize').checked;
             const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
             params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
             break;
         case 'frequency':
             params.limit = parseInt(document.getElementById('colorCount').value);
-            params.preResize = document.querySelector('#frequencyParams .preResize').checked;
             break;
         case 'skip':
             params.limit = parseInt(document.getElementById('skipFactor').value);
-            params.preResize = document.querySelector('#skipParams .preResize').checked;
             break;
         case 'kmeans':
             params.k = parseInt(document.getElementById('kValue').value);
-            params.preResize = document.querySelector('#kmeansParams .preResize').checked;
             break;
     }
     return params;
 }
+
+function processHeldImage(img, config) {
+    // Determine target board
+    const targetBoard = determineTargetBoard(config);
+    if (!targetBoard) {
+        return;
+    }
+
+    // Determine final size
+    const finalSize = determineFinalSize(config, img, targetBoard);
+    if (!finalSize) {
+        return;
+    }
+
+    // Resize board if needed
+    resizeBoardIfNeeded(config, targetBoard, finalSize);
+
+    // Prepare canvas and draw image
+    const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
+
+    // Process the image based on the target type
+    if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
+        const colors = extractColorsFromCanvas(canvas, ctx);
+        applyColorsToTarget(config, colors, targetBoard, finalSize);
+    } else if (config.boardSelectorValue.includes('raster')) {
+        applyCanvasToTarget(config, targetBoard, finalSize, canvas);
+    }
+}
+
+
 
 export function getTargetDimensions(target, mode) {
     const useExistingSize = document.getElementById('useExistingSize').checked;

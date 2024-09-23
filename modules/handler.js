@@ -7,7 +7,7 @@ import { PrimitivePaletteManager } from './primitivePalette/primitivePaletteMana
 import { ViewManager } from './manager/viewManager.js';
 import { SelectionManager } from './manager/selectionManager.js';
 import { TransformManager } from './manager/transformManager.js';
-import { IOManager } from './manager/ioManager.js';
+import { IOManager, handleHeldImage } from './manager/ioManager.js';
 import { Color, hexToColor } from './color.js';
 import { 
     generateRGColorArray, 
