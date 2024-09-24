@@ -1435,11 +1435,12 @@ export function displayThumbnail(img) {
 //     }
 // }
 
-export function handleHeldImageProcess() {
+export function handleHeldingImageProcess() {
     const ioManager = IOManager.getInstance();
     if (ioManager.heldImage) {
         const config = parseDOMInputs();
-        processInputImage(ioManager.heldImage, config);
+        //processInputImage(ioManager.heldImage, config);
+        ImageProcessor.processImage(ioManager.heldImage, config);
     } else {
         alert('まず画像を選択または貼り付けてください。');
     }
@@ -1519,75 +1520,75 @@ export function getMethodParams(method) {
 //     return params;
 // }
 
-function processHeldImage(img, config) {
-    // Determine target board
-    const targetBoard = determineTargetBoard(config);
-    if (!targetBoard) {
-        return;
-    }
+// function processHeldImage(img, config) {
+//     // Determine target board
+//     const targetBoard = determineTargetBoard(config);
+//     if (!targetBoard) {
+//         return;
+//     }
 
-    // Determine final size
-    const finalSize = determineFinalSize(config, img, targetBoard);
-    if (!finalSize) {
-        return;
-    }
+//     // Determine final size
+//     const finalSize = determineFinalSize(config, img, targetBoard);
+//     if (!finalSize) {
+//         return;
+//     }
 
-    // Resize board if needed
-    resizeBoardIfNeeded(config, targetBoard, finalSize);
+//     // Resize board if needed
+//     resizeBoardIfNeeded(config, targetBoard, finalSize);
 
-    // Prepare canvas and draw image
-    const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
+//     // Prepare canvas and draw image
+//     const { canvas, ctx } = prepareCanvasAndDrawImage(img, finalSize, config);
 
-    // Process the image based on the target type
-    if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
-        const colors = extractColorsFromCanvas(canvas, ctx);
-        applyColorsToTarget(config, colors, targetBoard, finalSize);
-    } else if (config.boardSelectorValue.includes('raster')) {
-        applyCanvasToTarget(config, targetBoard, finalSize, canvas);
-    }
-}
+//     // Process the image based on the target type
+//     if (config.boardSelectorValue.includes('grid') || config.target === 'palette') {
+//         const colors = extractColorsFromCanvas(canvas, ctx);
+//         applyColorsToTarget(config, colors, targetBoard, finalSize);
+//     } else if (config.boardSelectorValue.includes('raster')) {
+//         applyCanvasToTarget(config, targetBoard, finalSize, canvas);
+//     }
+// }
 
-export function getTargetDimensions(target, mode) {
-    const useExistingSize = document.getElementById('useExistingSize').checked;
+// export function getTargetDimensions(target, mode) {
+//     const useExistingSize = document.getElementById('useExistingSize').checked;
 
-    if (useExistingSize) {
-        if (target === 'layer') {
-            const boardManager = BoardManager.getInstance();
-            const selectedGrid = boardManager.getCurrentBoard();
-            return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
-        } else if (target === 'palette') {
-            const currentPalette = PrimitivePaletteManager.getInstance().getCurrentPalette();
-            if (currentPalette) {
-                return {
-                    width: currentPalette.colCount,
-                    height: currentPalette.rowCount
-                };
-            }
-        }
-    }
+//     if (useExistingSize) {
+//         if (target === 'layer') {
+//             const boardManager = BoardManager.getInstance();
+//             const selectedGrid = boardManager.getCurrentBoard();
+//             return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
+//         } else if (target === 'palette') {
+//             const currentPalette = PrimitivePaletteManager.getInstance().getCurrentPalette();
+//             if (currentPalette) {
+//                 return {
+//                     width: currentPalette.colCount,
+//                     height: currentPalette.rowCount
+//                 };
+//             }
+//         }
+//     }
 
-    // If not using existing size or if there's no current palette
-    return {
-        width: parseInt(document.getElementById("inputGridCols").value),
-        height: parseInt(document.getElementById("inputGridRows").value)
-    };
-}
+//     // If not using existing size or if there's no current palette
+//     return {
+//         width: parseInt(document.getElementById("inputGridCols").value),
+//         height: parseInt(document.getElementById("inputGridRows").value)
+//     };
+// }
 
-export function processInputImageForGridAndPalette(img, method, params) {
-    const targetOption = document.getElementById('inputTargetSelect').value;
-    const [target, mode] = targetOption.split('_');
+// export function processInputImageForGridAndPalette(img, method, params) {
+//     const targetOption = document.getElementById('inputTargetSelect').value;
+//     const [target, mode] = targetOption.split('_');
     
-    const dimensions = getTargetDimensions(target, mode);
+//     const dimensions = getTargetDimensions(target, mode);
     
-    const targetInfo = { target, mode, dimensions };
+//     const targetInfo = { target, mode, dimensions };
     
-    try {
-        ImageProcessor.processImage(img, method, params, targetInfo);
-    } catch (error) {
-        console.error("Error processing image:", error);
-        alert(`An error occurred while processing the image: ${error.message}`);
-    }
-}
+//     try {
+//         ImageProcessor.processImage(img, method, params, targetInfo);
+//     } catch (error) {
+//         console.error("Error processing image:", error);
+//         alert(`An error occurred while processing the image: ${error.message}`);
+//     }
+// }
 
 //現状、グリッド側のリサイズ工程は無い
 // export class ImageProcessor {
