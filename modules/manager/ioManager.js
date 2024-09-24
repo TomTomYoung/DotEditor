@@ -696,8 +696,6 @@ function determineFinalSize(config, img, targetBoard) {
     return finalSize;
 }
 
-
-
 function isRasterLayer(config){
     if (config.target === 'layer' && config.boardSelectorValue.toLowerCase().includes('raster')){            
         return true;
@@ -1426,210 +1424,100 @@ export function displayThumbnail(img) {
 
 
 
-//現状、グリッド側のリサイズ工程は無い
-export class ImageProcessor {
-    static processImage(img, method, params, targetInfo) {
-        const { target, mode, dimensions } = this.organizeTargetInfo(targetInfo);
-        const imageData = this.prepareImageData(img, params.preResize, dimensions);
-        const colors = this.extractColors(imageData, method, params);
-        this.applyToTarget(target, mode, colors, imageData.width, imageData.height);
-    }
 
-    static organizeTargetInfo(targetInfo) {
-        return {
-            target: targetInfo.target,
-            mode: targetInfo.mode,
-            dimensions: targetInfo.dimensions
-        };
-    }
+// export function handleHeldingImageProcess() {
+//     const ioManager = IOManager.getInstance();
+//     if (ioManager.heldImage) {
+//         const config = parseDOMInputs();
+//         processHeldImage(ioManager.heldImage, config);
+//     } else {
+//         alert('Please select or paste an image first.');
+//     }
+// }
 
-    static prepareImageData(img, shouldResize, dimensions) {
-        if (shouldResize) {
-            return this.resizeImage(img, dimensions.width, dimensions.height);
-        } else {
-            return this.getImageData(img);
-        }
-    }
-
-    static getImageData(img) {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0, img.width, img.height);
-        return ctx.getImageData(0, 0, img.width, img.height);
-    }
-
-    static resizeImage(img, targetWidth, targetHeight) {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const aspectRatio = img.width / img.height;
-        const targetAspectRatio = targetWidth / targetHeight;
-
-        let srcWidth, srcHeight, destWidth, destHeight;
-
-        if (aspectRatio > targetAspectRatio) {
-            destWidth = targetWidth;
-            destHeight = Math.min(targetHeight, Math.floor(destWidth / aspectRatio));
-        } else {
-            destHeight = targetHeight;
-            destWidth = Math.min(targetWidth, Math.floor(destHeight * aspectRatio));
-        }
-
-        srcWidth = img.width;
-        srcHeight = (srcWidth / destWidth) * destHeight;
-
-        canvas.width = destWidth;
-        canvas.height = destHeight;
-
-        ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
-
-        return ctx.getImageData(0, 0, destWidth, destHeight);
-    }
-
-    static extractColors(imageData, method, params) {
-        switch (method) {
-            case 'simple':
-                return ExtractFunctions.extractColorsSimple(imageData);
-            case 'average':
-                return ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
-            case 'dithering':
-                return ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
-            case 'frequency':
-                return ExtractFunctions.extractColorsFrequency(imageData, params.limit);
-            case 'skip':
-                return ExtractFunctions.extractColorsSkip(imageData, params.limit);
-            case 'kmeans':
-                return ExtractFunctions.extractColorsKmeans(imageData, params.k);
-            default:
-                throw new Error('Unknown extraction method');
-        }
-    }
-
-    static applyToTarget(target, mode, colors, width, height) {
-        if (target === 'layer') {
-            this.applyToGrid(mode, colors, width, height);
-        } else if (target === 'palette') {
-            this.applyToPalette(mode, colors, width, height);
-        } else {
-            throw new Error("Invalid target option");
-        }
-    }
-
-    static applyToGrid(mode, colors, width, height) {
-        const boardManager = BoardManager.getInstance();
-        const selectedGrid = boardManager.getCurrentBoard();
-
-        if (mode === 'Current') {
-            selectedGrid.applyColorsFromImg(colors, width, height);
-        } else if (mode === 'new') {
-            const newLayerId = selectedGrid.addLayer("Image Layer");
-            selectedGrid.applyColorsFromImg(colors, width, height, newLayerId);
-        } else {
-            throw new Error("Invalid layer mode");
-        }
-        selectedGrid.draw();
-    }
-
-    static applyToPalette(mode, colors, width, height) {
-        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-        
-        if (mode === 'Current') {
-            const currentPalette = primitivePaletteManager.getCurrentPalette();
-            if (currentPalette) {
-                currentPalette.applyColorsFromImg(colors, width, height);
-            } else {
-                throw new Error("No current palette available");
-            }
-        } else if (mode === 'new') {
-            const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
-            const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
-            const newPalette = new PrimitivePalette(paletteRowsValue, paletteColsValue, 200, 200);
-            newPalette.applyColorsFromImg(colors, width, height);
-            primitivePaletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
-        } else {
-            throw new Error("Invalid palette mode");
-        }
-        primitivePaletteManager.updatePaletteDisplay();
-    }
-
-    // 各抽出メソッドの実装（extractColorsSimple, extractColorsAverage, etc.）
-    // これらのメソッドは既存のコードをそのまま使用できます
-}
-
-
-
-
-
-
-export function handleHeldingImageProcess() {
+export function handleHeldImageProcess() {
     const ioManager = IOManager.getInstance();
     if (ioManager.heldImage) {
         const config = parseDOMInputs();
-        processHeldImage(ioManager.heldImage, config);
+        processInputImage(ioManager.heldImage, config);
     } else {
-        alert('Please select or paste an image first.');
+        alert('まず画像を選択または貼り付けてください。');
+    }
+}
+
+// processInputImage 関数を修正して config を使用
+function processInputImage(img, config) {
+    try {
+        ImageProcessor.processImage(img, config);
+    } catch (error) {
+        console.error("画像処理中にエラーが発生しました:", error);
+        alert(`画像処理中にエラーが発生しました: ${error.message}`);
     }
 }
 
 
-// export function getMethodParams(method) {
-//     let params = {};
-//     switch (method) {
-//         case 'simple':
-//             params.preResize = document.querySelector('#simpleParams .preResize').checked;
-//             break;
-//         case 'average':
-//             params.blockWidth = parseInt(document.getElementById('blockWidth').value);
-//             params.blockHeight = parseInt(document.getElementById('blockHeight').value);
-//             params.preResize = document.querySelector('#averageParams .preResize').checked;
-//             break;
-//         case 'dithering':
-//             params.preResize = document.querySelector('#ditheringParams .preResize').checked;
-//             const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
-//             params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
-//             break;
-//         case 'frequency':
-//             params.limit = parseInt(document.getElementById('colorCount').value);
-//             params.preResize = document.querySelector('#frequencyParams .preResize').checked;
-//             break;
-//         case 'skip':
-//             params.limit = parseInt(document.getElementById('skipFactor').value);
-//             params.preResize = document.querySelector('#skipParams .preResize').checked;
-//             break;
-//         case 'kmeans':
-//             params.k = parseInt(document.getElementById('kValue').value);
-//             params.preResize = document.querySelector('#kmeansParams .preResize').checked;
-//             break;
-//     }
-//     return params;
-// }
 
-function getMethodParams(method) {
+
+
+
+
+export function getMethodParams(method) {
     let params = {};
     switch (method) {
         case 'simple':
+            params.preResize = document.querySelector('#simpleParams .preResize').checked;
             break;
         case 'average':
             params.blockWidth = parseInt(document.getElementById('blockWidth').value);
             params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+            params.preResize = document.querySelector('#averageParams .preResize').checked;
             break;
         case 'dithering':
+            params.preResize = document.querySelector('#ditheringParams .preResize').checked;
             const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
             params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
             break;
         case 'frequency':
             params.limit = parseInt(document.getElementById('colorCount').value);
+            params.preResize = document.querySelector('#frequencyParams .preResize').checked;
             break;
         case 'skip':
             params.limit = parseInt(document.getElementById('skipFactor').value);
+            params.preResize = document.querySelector('#skipParams .preResize').checked;
             break;
         case 'kmeans':
             params.k = parseInt(document.getElementById('kValue').value);
+            params.preResize = document.querySelector('#kmeansParams .preResize').checked;
             break;
     }
     return params;
 }
+
+// function getMethodParams(method) {
+//     let params = {};
+//     switch (method) {
+//         case 'simple':
+//             break;
+//         case 'average':
+//             params.blockWidth = parseInt(document.getElementById('blockWidth').value);
+//             params.blockHeight = parseInt(document.getElementById('blockHeight').value);
+//             break;
+//         case 'dithering':
+//             const ditheringReference = document.getElementById('ditheringReferenceSelect').value;
+//             params.palette = ExtractFunctions.getDitheringPaletteColors(ditheringReference);
+//             break;
+//         case 'frequency':
+//             params.limit = parseInt(document.getElementById('colorCount').value);
+//             break;
+//         case 'skip':
+//             params.limit = parseInt(document.getElementById('skipFactor').value);
+//             break;
+//         case 'kmeans':
+//             params.k = parseInt(document.getElementById('kValue').value);
+//             break;
+//     }
+//     return params;
+// }
 
 function processHeldImage(img, config) {
     // Determine target board
@@ -1658,8 +1546,6 @@ function processHeldImage(img, config) {
         applyCanvasToTarget(config, targetBoard, finalSize, canvas);
     }
 }
-
-
 
 export function getTargetDimensions(target, mode) {
     const useExistingSize = document.getElementById('useExistingSize').checked;
@@ -1703,10 +1589,280 @@ export function processInputImageForGridAndPalette(img, method, params) {
     }
 }
 
+//現状、グリッド側のリサイズ工程は無い
+// export class ImageProcessor {
+//     static processImage(img, method, params, targetInfo) {
+//         const { target, mode, dimensions } = this.organizeTargetInfo(targetInfo);
+//         const imageData = this.prepareImageData(img, params.preResize, dimensions);
+//         const colors = this.extractColors(imageData, method, params);
+//         this.applyToTarget(target, mode, colors, imageData.width, imageData.height);
+//     }
+
+//     static organizeTargetInfo(targetInfo) {
+//         return {
+//             target: targetInfo.target,
+//             mode: targetInfo.mode,
+//             dimensions: targetInfo.dimensions
+//         };
+//     }
+
+//     static prepareImageData(img, shouldResize, dimensions) {
+//         if (shouldResize) {
+//             return this.resizeImage(img, dimensions.width, dimensions.height);
+//         } else {
+//             return this.getImageData(img);
+//         }
+//     }
+
+//     static getImageData(img) {
+//         const canvas = document.createElement('canvas');
+//         const ctx = canvas.getContext('2d');
+//         canvas.width = img.width;
+//         canvas.height = img.height;
+//         ctx.drawImage(img, 0, 0, img.width, img.height);
+//         return ctx.getImageData(0, 0, img.width, img.height);
+//     }
+
+//     static resizeImage(img, targetWidth, targetHeight) {
+//         const canvas = document.createElement('canvas');
+//         const ctx = canvas.getContext('2d');
+//         const aspectRatio = img.width / img.height;
+//         const targetAspectRatio = targetWidth / targetHeight;
+
+//         let srcWidth, srcHeight, destWidth, destHeight;
+
+//         if (aspectRatio > targetAspectRatio) {
+//             destWidth = targetWidth;
+//             destHeight = Math.min(targetHeight, Math.floor(destWidth / aspectRatio));
+//         } else {
+//             destHeight = targetHeight;
+//             destWidth = Math.min(targetWidth, Math.floor(destHeight * aspectRatio));
+//         }
+
+//         srcWidth = img.width;
+//         srcHeight = (srcWidth / destWidth) * destHeight;
+
+//         canvas.width = destWidth;
+//         canvas.height = destHeight;
+
+//         ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, destWidth, destHeight);
+
+//         return ctx.getImageData(0, 0, destWidth, destHeight);
+//     }
+
+//     static extractColors(imageData, method, params) {
+//         switch (method) {
+//             case 'simple':
+//                 return ExtractFunctions.extractColorsSimple(imageData);
+//             case 'average':
+//                 return ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+//             case 'dithering':
+//                 return ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
+//             case 'frequency':
+//                 return ExtractFunctions.extractColorsFrequency(imageData, params.limit);
+//             case 'skip':
+//                 return ExtractFunctions.extractColorsSkip(imageData, params.limit);
+//             case 'kmeans':
+//                 return ExtractFunctions.extractColorsKmeans(imageData, params.k);
+//             default:
+//                 throw new Error('Unknown extraction method');
+//         }
+//     }
+
+//     static applyToTarget(target, mode, colors, width, height) {
+//         if (target === 'layer') {
+//             this.applyToGrid(mode, colors, width, height);
+//         } else if (target === 'palette') {
+//             this.applyToPalette(mode, colors, width, height);
+//         } else {
+//             throw new Error("Invalid target option");
+//         }
+//     }
+
+//     static applyToGrid(mode, colors, width, height) {
+//         const boardManager = BoardManager.getInstance();
+//         const selectedGrid = boardManager.getCurrentBoard();
+
+//         if (mode === 'Current') {
+//             selectedGrid.applyColorsFromImg(colors, width, height);
+//         } else if (mode === 'new') {
+//             const newLayerId = selectedGrid.addLayer("Image Layer");
+//             selectedGrid.applyColorsFromImg(colors, width, height, newLayerId);
+//         } else {
+//             throw new Error("Invalid layer mode");
+//         }
+//         selectedGrid.draw();
+//     }
+
+//     static applyToPalette(mode, colors, width, height) {
+//         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
+        
+//         if (mode === 'Current') {
+//             const currentPalette = primitivePaletteManager.getCurrentPalette();
+//             if (currentPalette) {
+//                 currentPalette.applyColorsFromImg(colors, width, height);
+//             } else {
+//                 throw new Error("No current palette available");
+//             }
+//         } else if (mode === 'new') {
+//             const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+//             const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
+//             const newPalette = new PrimitivePalette(paletteRowsValue, paletteColsValue, 200, 200);
+//             newPalette.applyColorsFromImg(colors, width, height);
+//             primitivePaletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+//         } else {
+//             throw new Error("Invalid palette mode");
+//         }
+//         primitivePaletteManager.updatePaletteDisplay();
+//     }
+
+//     // 各抽出メソッドの実装（extractColorsSimple, extractColorsAverage, etc.）
+//     // これらのメソッドは既存のコードをそのまま使用できます
+// }
 
 
+export class ImageProcessor {
+    static processImage(img, config) {
+        const { method, methodParams } = config;
+        const dimensions = this.determineDimensions(config, img);
 
+        const imageData = this.prepareImageData(img, methodParams.preResize, dimensions, config);
+        const colors = this.extractColors(imageData, method, methodParams);
+        this.applyToTarget(config, colors, dimensions.width, dimensions.height);
+    }
 
+    static determineDimensions(config, img) {
+        if (config.sizeOption === 'input') {
+            if (config.boardSelectorValue.includes('grid')) {
+                return { width: config.inputCols, height: config.inputRows };
+            } else if (config.boardSelectorValue.includes('raster')) {
+                return { width: config.inputWidth, height: config.inputHeight };
+            }
+        } else if (config.sizeOption === 'board') {
+            if (config.boardSelectorValue.includes('grid')) {
+                const boardManager = BoardManager.getInstance();
+                const selectedGrid = boardManager.getCurrentBoard();
+                return { width: selectedGrid.colCount, height: selectedGrid.rowCount };
+            } else if (config.boardSelectorValue.includes('raster')) {
+                const rasterBoard = RasterBoardManager.getInstance().getBoard(config.boardSelectorValue);
+                return { width: rasterBoard.width, height: rasterBoard.height };
+            }
+        } else if (config.sizeOption === 'image') {
+            return { width: img.width, height: img.height };
+        } else {
+            throw new Error("無効なサイズオプションです");
+        }
+    }
+
+    static prepareImageData(img, shouldResize, dimensions, config) {
+        if (shouldResize) {
+            return this.resizeImage(img, dimensions.width, dimensions.height, config);
+        } else {
+            return this.getImageData(img);
+        }
+    }
+
+    static getImageData(img) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0, img.width, img.height);
+        return ctx.getImageData(0, 0, img.width, img.height);
+    }
+
+    static resizeImage(img, targetWidth, targetHeight, config) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let destWidth = targetWidth;
+        let destHeight = targetHeight;
+
+        if (config.maintainAspectRatio) {
+            const aspectRatio = img.width / img.height;
+            const targetAspectRatio = targetWidth / targetHeight;
+
+            if (aspectRatio > targetAspectRatio) {
+                destHeight = Math.floor(targetWidth / aspectRatio);
+            } else {
+                destWidth = Math.floor(targetHeight * aspectRatio);
+            }
+        }
+
+        canvas.width = destWidth;
+        canvas.height = destHeight;
+
+        ctx.drawImage(img, 0, 0, destWidth, destHeight);
+
+        return ctx.getImageData(0, 0, destWidth, destHeight);
+    }
+
+    static extractColors(imageData, method, params) {
+        switch (method) {
+            case 'simple':
+                return ExtractFunctions.extractColorsSimple(imageData);
+            case 'average':
+                return ExtractFunctions.extractColorsAverage(imageData, params.blockWidth, params.blockHeight);
+            case 'dithering':
+                return ExtractFunctions.extractColorsWithDithering(imageData, params.palette);
+            case 'frequency':
+                return ExtractFunctions.extractColorsFrequency(imageData, params.limit);
+            case 'skip':
+                return ExtractFunctions.extractColorsSkip(imageData, params.limit);
+            case 'kmeans':
+                return ExtractFunctions.extractColorsKmeans(imageData, params.k);
+            default:
+                throw new Error('未知の抽出方法です');
+        }
+    }
+
+    static applyToTarget(config, colors, width, height) {
+        if (config.target === 'layer') {
+            this.applyToGrid(config, colors, width, height);
+        } else if (config.target === 'palette') {
+            this.applyToPalette(config, colors, width, height);
+        } else {
+            throw new Error("無効なターゲットオプションです");
+        }
+    }
+
+    static applyToGrid(config, colors, width, height) {
+        const boardManager = BoardManager.getInstance();
+        const selectedGrid = boardManager.getCurrentBoard();
+
+        if (config.mode === 'current') {
+            selectedGrid.applyColorsFromImg(colors, width, height);
+        } else if (config.mode === 'new') {
+            const newLayerId = selectedGrid.addLayer("Image Layer");
+            selectedGrid.applyColorsFromImg(colors, width, height, newLayerId);
+        } else {
+            throw new Error("無効なレイヤーモードです");
+        }
+        selectedGrid.draw();
+    }
+
+    static applyToPalette(config, colors, width, height) {
+        const primitivePaletteManager = PrimitivePaletteManager.getInstance();
+
+        if (config.mode === 'current') {
+            const currentPalette = primitivePaletteManager.getCurrentPalette();
+            if (currentPalette) {
+                currentPalette.applyColorsFromImg(colors, width, height);
+            } else {
+                throw new Error("現在のパレットがありません");
+            }
+        } else if (config.mode === 'new') {
+            const paletteRowsValue = parseInt(document.getElementById("paletteRows").value);
+            const paletteColsValue = parseInt(document.getElementById("paletteCols").value);
+            const newPalette = new PrimitivePalette(paletteRowsValue, paletteColsValue, 200, 200);
+            newPalette.applyColorsFromImg(colors, width, height);
+            primitivePaletteManager.addPalette(paletteRowsValue, paletteColsValue, 200, 200, "Image Palette", newPalette.colors);
+        } else {
+            throw new Error("無効なパレットモードです");
+        }
+        primitivePaletteManager.updatePaletteDisplay();
+    }
+}
 
 
 
