@@ -1558,6 +1558,21 @@ export class ImageProcessor {
 }
 
 
+
+
+
+
+export function handleHeldingImageProcess() {
+    const ioManager = IOManager.getInstance();
+    if (ioManager.heldImage) {
+        const config = parseDOMInputs();
+        processHeldImage(ioManager.heldImage, config);
+    } else {
+        alert('Please select or paste an image first.');
+    }
+}
+
+
 // export function getMethodParams(method) {
 //     let params = {};
 //     switch (method) {
@@ -1589,19 +1604,6 @@ export class ImageProcessor {
 //     }
 //     return params;
 // }
-
-
-
-
-export function handleHeldingImageProcess() {
-    const ioManager = IOManager.getInstance();
-    if (ioManager.heldImage) {
-        const config = parseDOMInputs();
-        processHeldImage(ioManager.heldImage, config);
-    } else {
-        alert('Please select or paste an image first.');
-    }
-}
 
 function getMethodParams(method) {
     let params = {};

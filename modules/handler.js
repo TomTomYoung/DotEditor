@@ -190,9 +190,10 @@ export function initHandler(){
         radio.addEventListener('change', updateInputSizeDisplay);
     });
 
+    // 即時適用
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
 
-    // tempImagePasteAreaのペーストイベントリスナー
+    // 画像保持
     document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
         const items = e.clipboardData.items;
         for (let i = 0; i < items.length; i++) {
@@ -203,8 +204,8 @@ export function initHandler(){
         }
     });
 
-    // imageInputの変更イベントリスナー
-    document.getElementById('imageInput').addEventListener('change', (event) => {
+    // ファイルから選択ボタン
+    document.getElementById('fileImageInput').addEventListener('change', (event) => {
         if (event.target.files && event.target.files[0]) {
             handleHeldImage(event.target.files[0]);
         }
@@ -213,13 +214,9 @@ export function initHandler(){
     document.getElementById('extractMethod').addEventListener('change', function() {
         const method = this.value;
         document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
-        document.getElementById(`${method}Params`).style.display = 'block';
-        // if (method !== 'simple') {
-        //     document.getElementById(`${method}Params`).style.display = 'block';
-        // }
+        document.getElementById(`${method}Params`).style.display = 'block';        
     });
 
-    //document.getElementById('processInputImageButton').addEventListener('click',handleHeldingImageProcess);
 
 
 
