@@ -10,7 +10,7 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
         const temp_colCount = temp_rowCount;
         super(name, width, height, temp_rowCount, temp_colCount);
 
-        this.id = `PaletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `palettelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
         this.classStructure = 'layer';
 
@@ -159,7 +159,7 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
         const temp_colCount = temp_rowCount;
         super(name, canvasWidth, canvasHeight, temp_rowCount, temp_colCount);
 
-        this.id = `PaletteLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `palettelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
         this.classStructure = 'layer';
 

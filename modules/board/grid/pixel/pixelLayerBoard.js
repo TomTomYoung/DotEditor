@@ -20,7 +20,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.indexId = `Pixel${PixelLayerBoard.indexCount}`;  
         PixelLayerBoard.indexCount++;
         //this.id = id || `grid_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.id = 'Pixel_' + this.id;
+        this.id = 'pixel_' + this.id;
 
         this.boardType = 'pixel';
         this.classStructure = 'board';

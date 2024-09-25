@@ -8,7 +8,7 @@ export class ImageDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, rowCount, colCount) {
         super(name, width, height, rowCount, colCount);
 
-        this.id = `ImageLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `imagelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'image';
         this.classStructure = 'layer';
 
@@ -85,7 +85,7 @@ export class ImageCanvasLayer extends GridMixin(BaseCanvasLayer) {
     constructor(name, width, height, rowCount, colCount) {
         super(name, width, height, rowCount, colCount);
 
-        this.id = `ImageLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `imagelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'image';
         this.classStructure = 'layer';
 

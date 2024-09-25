@@ -4,7 +4,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
 
-        this.id = 'Grid_' + this.id;
+        this.id = 'grid_' + this.id;
         this.boardType = 'grid';
 
         this._rowCount = rowCount;

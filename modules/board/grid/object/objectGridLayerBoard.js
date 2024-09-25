@@ -8,7 +8,7 @@ export class ObjectGridLayerBoard extends GridLayerBoard {
 
         this.indexId = `object${ObjectGridLayerBoard.indexCount}`;  
         ObjectGridLayerBoard.indexCount++;
-        this.id = 'Object_' + this.id;
+        this.id = 'object_' + this.id;
 
         this.boardType = 'object';
         this.defaultLayerType = 'object_data';

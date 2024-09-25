@@ -20,7 +20,7 @@ export class Context {
         this.container = document.createElement('div');
         this.container.style.width = `${this.width}px`;
         this.container.style.height = `${this.height}px`;
-        this.container.id = `${this.type}Container_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.container.id = `${this.type}container_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         return this.container;
     }
 

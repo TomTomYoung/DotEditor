@@ -5,7 +5,7 @@ export class StampDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, rowCount, colCount) {
         super(name, width, height, rowCount, colCount);
 
-        this.id = `StampLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `stamplayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'stamp';
         this.classStructure = 'layer';
 
@@ -99,7 +99,7 @@ export class StampCanvasLayer extends GridMixin(BaseCanvasLayer) {
     constructor(name, width, height, rowCount, colCount) {
         super(name, width, height, rowCount, colCount);
 
-        this.id = `StampLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `stamplayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'stamp';
         this.classStructure = 'layer';
 

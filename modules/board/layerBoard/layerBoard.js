@@ -91,7 +91,7 @@ export class CanvasLayerBoard extends Board {
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
 
-        this.id = `CanvasLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `canvaslayerboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'canvas';
         // this.sourceType = 'layer';
@@ -304,7 +304,7 @@ export class CanvasSceneBoard extends Board {
         const context = new CanvasContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('scene');
         super(context, renderSource);
-        this.id = `CanvasSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `canvassceneboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'canvas';
         // this.sourceType = 'scene';        
@@ -366,7 +366,7 @@ export class WebGLLayerBoard extends Board {
         const context = new WebGLContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
-        this.id = `WebGLLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `webgllayerboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'webgl';
         // this.sourceType = 'layer';  
@@ -427,7 +427,7 @@ export class WebGLSceneBoard extends Board {
         const context = new WebGLContext(canvasWidth, canvasHeight);
         const renderSource = new RenderSource('scene');
         super(context, renderSource);
-        this.id = `WebGLSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `webglsceneboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'webgl';
         // this.sourceType = 'scene';  
@@ -467,7 +467,7 @@ export class SVGLayerBoard extends Board {
         const context = new SVGContext(svgWidth, svgHeight);
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
-        this.id = `SVGLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `svglayerboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'svg';
         // this.sourceType = 'layer';  
@@ -523,7 +523,7 @@ export class SVGSceneBoard extends Board {
         const context = new SVGContext(svgWidth, svgHeight);
         const renderSource = new RenderSource('scene');
         super(context, renderSource);
-        this.id = `SVGSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `svgsceneboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         
         // this.contextType = 'svg';
         // this.sourceType = 'scene';  
@@ -559,7 +559,7 @@ export class AudioLayerBoard extends Board {
         const context = new AudioContextWrapper(); // AudioContextWrapperという名前にしています
         const renderSource = new RenderSource('layer');
         super(context, renderSource);
-        this.id = `AudioLayerBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `audiolayerboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'audio';
         // this.sourceType = 'layer';  
@@ -619,7 +619,7 @@ export class AudioSceneBoard extends Board {
         const context = new AudioContextWrapper(); // AudioContextWrapperという名前にしています
         const renderSource = new RenderSource('scene');
         super(context, renderSource);
-        this.id = `AudioSceneBoard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        this.id = `audiosceneboard_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
         // this.contextType = 'audio';
         // this.sourceType = 'scene';  

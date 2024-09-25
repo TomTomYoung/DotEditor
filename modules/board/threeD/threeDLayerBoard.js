@@ -7,7 +7,7 @@ import { ThreeDCanvasLayer } from './threeDLayer.js';
 export class ThreeDLayerBoard extends CanvasLayerBoard {
     constructor(canvasWidth, canvasHeight, id) {
         super(canvasWidth, canvasHeight, id);
-        this.id = '3D_' + this.id;
+        this.id = '3d_' + this.id;
         this.boardType = '3d';
         this.classStructure = 'board';
 
