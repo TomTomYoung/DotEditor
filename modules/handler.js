@@ -94,95 +94,11 @@ export function initHandler(){
         windowManager.setBorderColor(value);
     });
 
-
     //#endregion GUI
 
     //#region I/O
 
-    //#region botu
-    // document.getElementById('inputTargetSelect').addEventListener('change', function() {
-    //     if (this.value.includes('layer')) {
-    //         document.getElementById('boardSelectorContainer').style.display = 'block';
-    //         BoardManager.updateBoardSelector();
-    //     } else {
-    //         document.getElementById('boardSelectorContainer').style.display = 'none';
-    //     }
-    // });
-
-    // document.getElementById('inputTargetSelect').addEventListener('change', function () {
-    //     const selectedValue = this.value;
-
-    //     // 既存のボードセレクタ表示制御
-    //     if (selectedValue.includes('layer')) {
-    //         document.getElementById('boardSelectorContainer').style.display = 'block';
-
-    //         const boardSelecterValue = document.getElementById('boardSelector').value;
-    //         // ラジオボタンの表示制御
-    //         if (boardSelecterValue.toLowerCase().includes('grid') || boardSelecterValue.toLowerCase().includes('raster')) {
-    //             document.getElementById('sizeRadioContainer').style.display = 'block';
-    //         } else {
-    //             document.getElementById('sizeRadioContainer').style.display = 'none';
-    //         }            
-    //         BoardManager.updateBoardSelector();
-    //     } else {
-    //         document.getElementById('boardSelectorContainer').style.display = 'none';
-    //     }
-    // });
-
-    // // ラジオボタンとボードセレクタの表示制御を行う関数
-    // function updateInputSizeDisplay() {
-    //     const selectedValue = document.getElementById('inputTargetSelect').value;
-
-    //     // 既存のボードセレクタ表示制御
-    //     if (selectedValue.includes('layer')) {
-    //         document.getElementById('boardSelectorContainer').style.display = 'block';
-
-    //         const boardSelecterValue = document.getElementById('boardSelector').value;
-    //         // ラジオボタンの表示制御
-    //         if (boardSelecterValue.toLowerCase().includes('grid') || boardSelecterValue.toLowerCase().includes('raster')) {
-    //             document.getElementById('sizeRadioContainer').style.display = 'block';
-    //         } else {
-    //             document.getElementById('sizeRadioContainer').style.display = 'none';                
-    //         }            
-    //         //BoardManager.updateBoardSelector();
-    //     } else {
-    //         document.getElementById('boardSelectorContainer').style.display = 'none';
-    //     }
-    // }
-    // updateInputSizeDisplay();
-
-    // // inputTargetSelect の変更時に発動
-    // document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
-
-    // document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
-
-    // // ラジオボタンの選択によってサイズコンテナを表示する
-    // document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
-    //     radio.addEventListener('change', function () {
-    //         if (this.value === 'input') {
-    //             const selectedValue = document.getElementById('boardSelector').value;
-    
-    //             // gridの場合
-    //             if (selectedValue.toLowerCase().includes('grid')) {
-    //                 document.getElementById('inputGridSizeContainer').style.display = 'block';
-    //                 document.getElementById('inputImageSizeContainer').style.display = 'none';
-    //             }
-    //             // rasterの場合
-    //             else if (selectedValue.toLowerCase().includes('raster')) {
-    //                 document.getElementById('inputImageSizeContainer').style.display = 'block';
-    //                 document.getElementById('inputGridSizeContainer').style.display = 'none';
-    //             }
-    //         } else {
-    //             // ラジオボタンが他の値の場合はどちらのサイズコンテナも非表示
-    //             document.getElementById('inputGridSizeContainer').style.display = 'none';
-    //             document.getElementById('inputImageSizeContainer').style.display = 'none';
-    //         }
-    //     });
-    // });
-    //#endregion botu    
-
-
-
+    //#region Input
     // 各セレクタとラジオボタンの変更時に同じ関数を呼び出す
     document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
     document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
@@ -216,11 +132,8 @@ export function initHandler(){
         document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
         document.getElementById(`${method}Params`).style.display = 'block';        
     });
-
-
-
-
-
+    
+    document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
 
     document.getElementById('loadStringButton').addEventListener('click', () => {
         const input = document.getElementById('stringInput').value.trim();
@@ -262,9 +175,6 @@ export function initHandler(){
                 if (mode === 'Current') {
                     // 現在のレイヤーに適用
                     const currentLayer = selectedGrid.currentLayer;
-                    
-                    //console.log(currentLayer);
-
                     if (currentLayer) {
                         for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
                             const row = Math.floor(i / currentLayer.cells[0].length);
@@ -305,6 +215,11 @@ export function initHandler(){
         }
     });
 
+    //#endregion Input
+
+
+
+
     document.getElementById('copyJsonBtn').addEventListener('click', () => {
         const output = document.getElementById('jsonOutput');
         output.select();
@@ -341,11 +256,6 @@ export function initHandler(){
         URL.revokeObjectURL(url);
     });
 
-    //#endregion I/O
-
-
-
-
     document.getElementById('exportBtn').addEventListener('click', () => {
     
         // グリッドセレクターから選択されたグリッドを取得
@@ -372,9 +282,7 @@ export function initHandler(){
         document.body.removeChild(link); // リンクをドキュメントから削除
     });
 
-    // Event listener for the process button
-    document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
-
+    //#endregion I/O
 
 
 
