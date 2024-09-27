@@ -22,22 +22,65 @@ export class IOManager {
         return IOManager.instance;
     }
 
-    exportGridLayerAsJson(gridLayer) {
-        const data = {
-            name: gridLayer.name,
-            visible: gridLayer.visible,
-            cells: gridLayer.cells.map(row => row.map(color => ({
+
+    //#region Object
+
+    // ヘルパー関数: レイヤーをエクスポート用データに変換
+    _exportLayerData(layer) {
+        return {
+            name: layer.name,
+            visible: layer.visible,
+            cells: layer.cells.map(row => row.map(color => ({
                 r: color.r,
                 g: color.g,
                 b: color.b,
                 a: color.a
             })))
         };
-        return JSON.stringify(data);
     }
 
+    // ヘルパー関数: レイヤーデータをインポート
+    _importLayerData(layerData, grid) {
+        const layerManager = LayerManager.getInstance();
+        const { newLayer } = layerManager.layerFactory.createPixelDataLayer(
+            grid,
+            layerData.cells.length,
+            layerData.cells[0].length,
+            layerData.name
+        );
+        newLayer.visible = layerData.visible;
+        newLayer.cells = layerData.cells.map(row => row.map(colorData => new Color(
+            colorData.r,
+            colorData.g,
+            colorData.b,
+            colorData.a
+        )));
+        return newLayer;
+    }
+
+    // レイヤー単位のエクスポート
+    exportGridLayerAsJson(gridLayer) {
+        const layerData = this._exportLayerData(gridLayer);
+
+        // ヘッダー情報を追加
+        const exportData = {
+            header: {
+                version: 1.0,
+                date: new Date().toISOString(),
+                layerType: 'GridLayer'
+            },
+            data: layerData
+        };
+
+        return JSON.stringify(exportData);
+    }
+
+    // レイヤー単位のインポート
     importJsonToGridLayer(gridLayer, jsonString) {
-        const data = JSON.parse(jsonString);
+        const parsedJson = JSON.parse(jsonString);
+        const data = parsedJson.data; // データ部分のみを取得
+
+        // 既存のレイヤーにデータを適用
         gridLayer.name = data.name;
         gridLayer.visible = data.visible;
         gridLayer.cells = data.cells.map(row => row.map(colorData => new Color(
@@ -48,6 +91,111 @@ export class IOManager {
         )));
     }
 
+    // ボードのエクスポート
+    exportBoardAsJson(gridBoard) {
+        const layerManager = LayerManager.getInstance();
+        const layers = layerManager.getLayers(gridBoard);
+
+        // 各レイヤーをエクスポート用データに変換
+        const data = layers.map(layer => this._exportLayerData(layer));
+
+        // ヘッダー情報を追加
+        const exportData = {
+            header: {
+                version: 1.0,
+                date: new Date().toISOString(),
+                gridSize: {
+                    width: gridBoard.width,
+                    height: gridBoard.height
+                }
+            },
+            data: data
+        };
+        return JSON.stringify(exportData);
+    }
+
+    // ボードのインポート
+    importBoardFromJson(gridBoard, jsonString) {
+        const parsedJson = JSON.parse(jsonString);
+        const data = parsedJson.data; // データ部分のみを取得
+
+        const layerManager = LayerManager.getInstance();
+        layerManager.clearLayers(gridBoard);
+
+        // 各レイヤーデータをインポート
+        data.forEach(layerData => {
+            this._importLayerData(layerData, gridBoard);
+        });
+
+        gridBoard.draw();
+    }
+
+    //#endregion Object
+
+    //#region Hex
+
+    // ヘルパー関数: レイヤーをHex形式のデータに変換
+    _exportLayerToHexArray(layer) {
+        return layer.cells.map(row => row.map(color => 
+            `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
+        ));
+    }
+
+    // レイヤー単位のHexエクスポート
+    exportGridLayerAsHexArray(gridLayer) {
+        const hexArray = this._exportLayerToHexArray(gridLayer);
+
+        // ヘッダー情報を追加
+        const exportData = {
+            header: {
+                version: 1.0,
+                date: new Date().toISOString(),
+                layerType: 'GridLayer',
+                gridSize: {
+                    width: gridLayer.cells[0].length,
+                    height: gridLayer.cells.length
+                }
+            },
+            data: hexArray
+        };
+
+        return JSON.stringify(exportData);
+    }
+
+    // Hex形式のインポート（レイヤー単位）
+    importHexArrayToGridLayer(gridLayer, hexArrayString) {
+        const parsedJson = JSON.parse(hexArrayString);
+        const hexArray = parsedJson.data; // データ部分のみを取得
+
+        // Hex値をColorオブジェクトに変換
+        gridLayer.cells = hexArray.map(row => row.map(hex => {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return new Color(r, g, b, 255);
+        }));
+    }
+
+    // 現在のレイヤーのHexエクスポート
+    exportBoardAsHexArray(gridBoard) {
+        const layerManager = LayerManager.getInstance();
+        const currentLayer = layerManager.getCurrentLayer(gridBoard);
+
+        return this.exportGridLayerAsHexArray(currentLayer);
+    }
+
+    // Hex形式のインポート（現在のレイヤーに適用）
+    importBoardFromHexArray(gridBoard, hexArrayString) {
+        const layerManager = LayerManager.getInstance();
+        const currentLayer = layerManager.getCurrentLayer(gridBoard);
+
+        this.importHexArrayToGridLayer(currentLayer, hexArrayString);
+        gridBoard.draw();
+    }
+
+    //#endregion Hex
+
+    
     exportGridLayerAsImage(gridLayer, scale = 1) {
         const canvas = document.createElement('canvas');
         canvas.width = gridLayer.colCount * scale;
@@ -65,6 +213,54 @@ export class IOManager {
         return canvas.toDataURL();
     }
 
+    exportBoardAsImage(gridBoard, scale = 1) {
+        const canvas = document.createElement('canvas');
+        canvas.width = gridBoard.width * scale;
+        canvas.height = gridBoard.height * scale;
+        const ctx = canvas.getContext('2d');
+
+        // スケーリングを適用
+        ctx.scale(scale, scale);
+
+        const layers = gridBoard.layerManager.getLayers(gridBoard);
+        layers.forEach(layer => {
+            if (layer.visible) {
+                // 各レイヤーのdrawメソッドを使用
+                layer.draw(ctx, gridBoard);
+            }
+        });
+
+        return canvas.toDataURL();
+    }    
+
+
+
+
+    // exportGridLayerAsJson(gridLayer) {
+    //     const data = {
+    //         name: gridLayer.name,
+    //         visible: gridLayer.visible,
+    //         cells: gridLayer.cells.map(row => row.map(color => ({
+    //             r: color.r,
+    //             g: color.g,
+    //             b: color.b,
+    //             a: color.a
+    //         })))
+    //     };
+    //     return JSON.stringify(data);
+    // }
+
+    // importJsonToGridLayer(gridLayer, jsonString) {
+    //     const data = JSON.parse(jsonString);
+    //     gridLayer.name = data.name;
+    //     gridLayer.visible = data.visible;
+    //     gridLayer.cells = data.cells.map(row => row.map(colorData => new Color(
+    //         colorData.r,
+    //         colorData.g,
+    //         colorData.b,
+    //         colorData.a
+    //     )));
+    // }
 
     // exportAsImage(grid, scale = 1) {
     //     const canvas = document.createElement('canvas');
@@ -88,85 +284,170 @@ export class IOManager {
     //     return canvas.toDataURL();
     // }
 
-    exportAsImage(grid, scale = 1) {
-        const canvas = document.createElement('canvas');
-        canvas.width = grid.width * scale;
-        canvas.height = grid.height * scale;
-        const ctx = canvas.getContext('2d');
+    // exportAsJson(grid) {
+    //     const layerManager = LayerManager.getInstance();
+    //     const data = layerManager.getLayers(grid).map(layer => ({
+    //         name: layer.name,
+    //         visible: layer.visible,
+    //         cells: layer.cells.map(row => row.map(color => ({
+    //             r: color.r,
+    //             g: color.g,
+    //             b: color.b,
+    //             a: color.a
+    //         })))
+    //     }));
+        
+    //     // ヘッダー情報を追加
+    //     const exportData = {
+    //         header: {
+    //             version: 1.0,
+    //             date: new Date().toISOString(),
+    //             gridSize: {
+    //                 width: grid.width,
+    //                 height: grid.height
+    //             }
+    //         },
+    //         data: data
+    //     };
+    //     return JSON.stringify(exportData);        
+    // }
+    
+    // importFromJson(grid, jsonString) {
+    //     const parsedJson = JSON.parse(jsonString);
+    //     const data = parsedJson.data; // データ部分のみを取得
+    
+    //     const layerManager = LayerManager.getInstance();
+    //     layerManager.clearLayers(grid);
+    //     data.forEach(layerData => {
+    //         const { newLayer } = layerManager.layerFactory.createPixelDataLayer(
+    //             grid,
+    //             layerData.cells.length,
+    //             layerData.cells[0].length,
+    //             layerData.name
+    //         );
+    //         newLayer.visible = layerData.visible;
+    //         newLayer.cells = layerData.cells.map(row => row.map(colorData => new Color(
+    //             colorData.r,
+    //             colorData.g,
+    //             colorData.b,
+    //             colorData.a
+    //         )));
+    //     });
+    //     grid.draw();
+    // }
 
-        // スケーリングを適用
-        ctx.scale(scale, scale);
+    // exportAsHexArray(grid) {
+    //     const layerManager = LayerManager.getInstance();
+    //     const currentLayer = layerManager.getCurrentLayer(grid);
+    
+    //     // 各セルの色をHex形式に変換
+    //     const hexArray = currentLayer.cells.map(row => row.map(color => 
+    //         `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
+    //     ));
+    
+    //     // ヘッダー情報を追加
+    //     const exportData = {
+    //         header: {
+    //             version: 1.0,
+    //             date: new Date().toISOString(),
+    //             gridSize: {
+    //                 width: grid.width,
+    //                 height: grid.height
+    //             }
+    //         },
+    //         data: hexArray
+    //     };
+    
+    //     return JSON.stringify(exportData);
+    // }
+    
+    // importFromHexArray(grid, hexArrayString) {
+    //     const parsedJson = JSON.parse(hexArrayString);
+    //     const hexArray = parsedJson.data; // データ部分のみを取得
+    
+    //     const colors = hexArray.flat().map(hex => {
+    //         const r = parseInt(hex.slice(1, 3), 16);
+    //         const g = parseInt(hex.slice(3, 5), 16);
+    //         const b = parseInt(hex.slice(5, 7), 16);
+    //         return new Color(r, g, b, 255);
+    //     });
+    
+    //     const layerManager = LayerManager.getInstance();
+    //     const layer = layerManager.getCurrentLayer(grid);
+    
+    //     // 色データをセルに適用
+    //     let index = 0;
+    //     for (let row = 0; row < layer.cells.length; row++) {
+    //         for (let col = 0; col < layer.cells[row].length; col++) {
+    //             if (index < colors.length) {
+    //                 layer.cells[row][col] = colors[index];
+    //                 index++;
+    //             }
+    //         }
+    //     }
+    //     grid.draw();
+    // }
+    
+    // exportAsJson(grid) {
+    //     const layerManager = LayerManager.getInstance();
+    //     const data = layerManager.getLayers(grid).map(layer => ({
+    //         name: layer.name,
+    //         visible: layer.visible,
+    //         cells: layer.cells.map(row => row.map(color => ({
+    //             r: color.r,
+    //             g: color.g,
+    //             b: color.b,
+    //             a: color.a
+    //         })))
+    //     }));
+    //     return JSON.stringify(data);        
+    // }
+    // //だめ
+    // importFromJson(grid, jsonString) {
+    //     const data = JSON.parse(jsonString);
+    //     const layerManager = LayerManager.getInstance();
+    //     layerManager.clearLayers(grid);
+    //     data.forEach(layerData => {
+    //         const layer = layerManager.layerFactory.createPixelDataLayer(grid, layerData.cells.length, layerData.cells[0].length, layerData.name).newLayer;
+    //         layer.visible = layerData.visible;
+    //         layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
+    //             colorData.r,
+    //             colorData.g,
+    //             colorData.b,
+    //             colorData.a
+    //         )));
+    //     });
+    //     grid.draw();
+    // }
 
-        const layers = grid.layerManager.getLayers(grid);
-        layers.forEach(layer => {
-            if (layer.visible) {
-                // 各レイヤーのdrawメソッドを使用
-                layer.draw(ctx, grid);
-            }
-        });
+    // exportAsHexArray(grid) {
+    //     const layerManager = LayerManager.getInstance();
+    //     const currentLayer = layerManager.getCurrentLayer(grid);
+    //     return JSON.stringify(currentLayer.cells.flat().map(color => 
+    //         `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
+    //     ));
+    // }
 
-        return canvas.toDataURL();
-    }    
+    // importFromHexArray(grid, hexArray) {
+    //     const colors = JSON.parse(hexArray).map(hex => {
+    //         const r = parseInt(hex.slice(1, 3), 16);
+    //         const g = parseInt(hex.slice(3, 5), 16);
+    //         const b = parseInt(hex.slice(5, 7), 16);
+    //         return new Color(r, g, b, 255);
+    //     });
 
-    exportAsJson(grid) {
-        const layerManager = LayerManager.getInstance();
-        const data = layerManager.getLayers(grid).map(layer => ({
-            name: layer.name,
-            visible: layer.visible,
-            cells: layer.cells.map(row => row.map(color => ({
-                r: color.r,
-                g: color.g,
-                b: color.b,
-                a: color.a
-            })))
-        }));
-        return JSON.stringify(data);
-    }
+    //     const layerManager = LayerManager.getInstance();
+    //     const layer = layerManager.getCurrentLayer(grid);
+    //     for (let i = 0; i < colors.length && i < layer.cells.length * layer.cells[0].length; i++) {
+    //         const row = Math.floor(i / layer.cells[0].length);
+    //         const col = i % layer.cells[0].length;
+    //         layer.cells[row][col] = colors[i];
+    //     }
+    //     grid.draw();
+    // }
 
 
-    //だめ
-    importFromJson(grid, jsonString) {
-        const data = JSON.parse(jsonString);
-        const layerManager = LayerManager.getInstance();
-        layerManager.clearLayers(grid);
-        data.forEach(layerData => {
-            const layer = layerManager.layerFactory.createPixelDataLayer(grid, layerData.cells.length, layerData.cells[0].length, layerData.name).newLayer;
-            layer.visible = layerData.visible;
-            layer.cells = layerData.cells.map(row => row.map(colorData => new Color(
-                colorData.r,
-                colorData.g,
-                colorData.b,
-                colorData.a
-            )));
-        });
-        grid.draw();
-    }
-
-    exportAsHexArray(grid) {
-        const layerManager = LayerManager.getInstance();
-        const currentLayer = layerManager.getCurrentLayer(grid);
-        return JSON.stringify(currentLayer.cells.flat().map(color => 
-            `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`
-        ));
-    }
-
-    importFromHexArray(grid, hexArray) {
-        const colors = JSON.parse(hexArray).map(hex => {
-            const r = parseInt(hex.slice(1, 3), 16);
-            const g = parseInt(hex.slice(3, 5), 16);
-            const b = parseInt(hex.slice(5, 7), 16);
-            return new Color(r, g, b, 255);
-        });
-
-        const layerManager = LayerManager.getInstance();
-        const layer = layerManager.getCurrentLayer(grid);
-        for (let i = 0; i < colors.length && i < layer.cells.length * layer.cells[0].length; i++) {
-            const row = Math.floor(i / layer.cells[0].length);
-            const col = i % layer.cells[0].length;
-            layer.cells[row][col] = colors[i];
-        }
-        grid.draw();
-    }
+    //#region Raster
 
     exportRasterLayerAsImage(rasterLayer) {
         // rasterLayer.canvasを直接使用
@@ -181,6 +462,7 @@ export class IOManager {
         img.src = imageData;
     }
 
+    //#endregion Raster
 
 }
 

@@ -42,7 +42,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        this.updateDOM();
+        
         this.draw();
 
         return true;

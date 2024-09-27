@@ -99,10 +99,6 @@ export class CanvasLayerBoard extends Board {
         this.defaultSurfaceLayerType = '';//surfaceに関しては手で作ったほうがまし説。
     }
 
-    get layers(){
-        return this.layerManager.getLayers(this);
-    }
-
     //これはBoardごとに必要に応じて作成する必要がある
     makeDefaultLayerArgs(){
         return {
@@ -202,6 +198,10 @@ export class CanvasLayerBoard extends Board {
         return this.renderSource.manager;
     }
 
+    get layers(){
+        return this.layerManager.getLayers(this);
+    }    
+
     get ctx(){
         return this.context.context;
     }
@@ -234,6 +234,7 @@ export class CanvasLayerBoard extends Board {
         this.drawLayers();
 
         this.surfaceDraw();
+
         // Surface layer drawing
         //this.surfaceLayer.draw(this.ctx, this);
         // Grid
@@ -242,6 +243,8 @@ export class CanvasLayerBoard extends Board {
         // }
 
         viewManager.restoreTransform(this.ctx);
+
+        this.updateDOM();
     }
 
     drawLayers() {

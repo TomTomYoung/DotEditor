@@ -97,7 +97,7 @@ export function generateHSBColorArray(hRowCount, sColCount, v = 100, hstart = 0,
         for (let s = 0; s < sColCount; s++) {
             const hValue = hstart + (h / (hRowCount - 1)) * (hend - hstart);
             const sValue = sstart + (s / (sColCount - 1)) * (send - sstart);
-            colorArray.push(hsbToRgb(hValue, sValue, v));
+            colorArray.push(hsbToRgbArray(hValue, sValue, v));
         }
     }
     return colorArray;
@@ -115,7 +115,7 @@ export function generateLabColorArray(lRowCount, abColCount, lstart = 0, lend = 
             const lValue = lstart + (l / (lRowCount - 1)) * (lend - lstart);
             const aValue = astart + (ab / (abColCount - 1)) * (aend - astart);
             const bValue = bstart + (ab / (abColCount - 1)) * (bend - bstart);
-            colorArray.push(labToRgb(lValue, aValue, bValue));
+            colorArray.push(labToRgbArray(lValue, aValue, bValue));
         }
     }
     return colorArray;
@@ -133,7 +133,7 @@ export function generateHslColorArray(hRowCount, slColCount, hstart = 0, hend = 
             const hValue = hstart + (h / (hRowCount - 1)) * (hend - hstart);
             const sValue = sstart + (sl / (slColCount - 1)) * (send - sstart);
             const lValue = lstart + (sl / (slColCount - 1)) * (lend - lstart);
-            colorArray.push(hslToRgb(hValue, sValue, lValue));
+            colorArray.push(hslToRgbArray(hValue, sValue, lValue));
         }
     }
     return colorArray;

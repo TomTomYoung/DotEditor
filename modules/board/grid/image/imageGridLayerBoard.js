@@ -39,7 +39,7 @@ export class ImageGridLayerBoard extends GridLayerBoard {
         };
         this.addToHistory(action);
         this.applyAction(action);
-        this.updateDOM();
+        
         this.draw();
 
         return true;

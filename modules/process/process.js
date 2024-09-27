@@ -1,5 +1,7 @@
 
 
+import { Color } from '../color.js';
+
 
 export class ProcessingTarget {
     constructor(id, name, type) {
@@ -236,6 +238,8 @@ export function resetSlider(sliderId) {
     updateSliderValue(sliderId);
 }
 
+
+
 export function applyColorAdjustment(targetObj) {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const rAdjust = parseInt(document.getElementById('redSlider').value);
@@ -244,6 +248,28 @@ export function applyColorAdjustment(targetObj) {
     const hAdjust = parseInt(document.getElementById('hueSlider').value);
     const sAdjust = parseInt(document.getElementById('saturationSlider').value);
     const vAdjust = parseInt(document.getElementById('brightnessSlider').value);
+
+    // RGB値を調整する関数
+    function adjustRGB(color, rAdjust, gAdjust, bAdjust) {
+        return new Color(
+            Math.max(0, Math.min(255, color.r + rAdjust)),
+            Math.max(0, Math.min(255, color.g + gAdjust)),
+            Math.max(0, Math.min(255, color.b + bAdjust)),
+            color.a
+        );
+    }
+
+    // HSB値を調整する関数
+    function adjustHSB(color, hAdjust, sAdjust, bAdjust) {
+        let [h, s, b] = rgbToHsbArray(color.r, color.g, color.b);
+
+        h = (h + hAdjust + 360) % 360;
+        s = Math.max(0, Math.min(100, s + sAdjust));
+        b = Math.max(0, Math.min(100, b + bAdjust));
+
+        const [r, g, b_] = hsbToRgbArray(h, s, b);
+        return new Color(r, g, b_, color.a);
+    }    
 
     function adjustColor(color) {
         color = adjustRGB(color, rAdjust, gAdjust, bAdjust);

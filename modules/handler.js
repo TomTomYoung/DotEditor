@@ -260,7 +260,7 @@ export function initHandler(){
     
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
+        const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
         const link = document.createElement('a');
         link.href = dataURL;
         link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
@@ -273,7 +273,7 @@ export function initHandler(){
         
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportAsImage(boardManager.currentBoard, 1);
+        const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, 1);
         const link = document.createElement('a');
         link.href = dataURL;
         link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定

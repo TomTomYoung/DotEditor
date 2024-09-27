@@ -84,6 +84,9 @@ export class GridLayerBoard extends CanvasLayerBoard{
         }
     }
 
+
+    //#region Grid線の描画
+
     //CanvasLayerDrawのdraw中で実行される
     surfaceDraw(){
         // Surface layer drawing
@@ -116,6 +119,8 @@ export class GridLayerBoard extends CanvasLayerBoard{
             this.drawGridLine(col * this.cellWidth, 0, col * this.cellWidth, he);
         }
     }
+
+    //#endregion Grid線の描画
 
     updateDOM(){
         super.updateDOM();

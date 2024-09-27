@@ -114,78 +114,6 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.draw(); // グリッドを再描画
     }
 
-    //#region get/set
-
-    // get rowCount(){
-    //     return this._rowCount;
-    // }
-
-    // get colCount(){
-    //     return this._colCount;
-    // }
-
-    // get lowerEdge() {
-    //     const cw = this.width / this.colCount;
-    //     const ch = this.height / this.rowCount;
-    //     return Math.min(cw, ch);
-    // }
-
-    // get cellWidth() {
-    //     return this.isSquareCell ? this.lowerEdge : this._cellWidth;
-    // }
-
-    // get cellHeight() {
-    //     return this.isSquareCell ? this.lowerEdge : this._cellHeight;
-    // }
-
-    // get gridWidth() { return this.cellWidth * this.colCount; }
-
-    // get gridHeight() { return this.cellHeight * this.rowCount; }
-
-    //#endregion get/set
-
-    //#region add / insert/ remove
-
-    // addLayer(name = "") {
-    //     const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayer(this, this.rowCount, this.colCount, name);
-    //     this.draw();
-    //     this.layerManager.updateLayerList(this);
-    //     return { newLayer, newLayerId };
-    // }
-
-    // insertLayer(index, name = "") {
-    //     const { newLayer, newLayerId } = this.layerManager.layerFactory.createPixelDataLayerAt(this, index, this.rowCount, this.colCount, name);
-    //     this.draw();
-    //     return { newLayer, newLayerId };
-    // }
-
-    // removeLayer(layerId) {
-    //     this.layerManager.removeLayer(this, layerId);
-    //     this.draw();
-    // }
-
-    // addLayerGroup(name = "") {
-    //     const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
-    //     this.draw();
-    //     this.layerManager.updateLayerList(this);
-    //     return { newGroup, newGroupId };
-    // }
-
-    // insertLayerGroup(index, name = "") {
-    //     const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
-    //     this.draw();
-    //     this.layerManager.updateLayerList(this);
-    //     return { newGroup, newGroupId };
-    // }
-
-    // removeLayerGroup(groupId) {
-    //     this.layerManager.removeLayer(this, groupId);
-    //     this.draw();
-    //     this.layerManager.updateLayerList(this);
-    // }    
-
-    //#endregion add / insert/ remove
-
     //#region History
 
     applyAction(action) {
@@ -258,27 +186,6 @@ export class PixelLayerBoard extends GridLayerBoard{
         return true;
     }
 
-    // setColorAtIndex(row, col, color) {       
-    //     const selectionManager = SelectionManager.getInstance();
-    //     if (!this.isValidIndex(row, col)) return false;        
-    //     if (selectionManager.getSelection(this).size > 0 && !selectionManager.isSelected(this, row, col)) return false;
-        
-    //     const action = {
-    //         type: 'setColor',            
-    //         layerId: this.layerManager.getCurrentLayerId(this),
-    //         row, col,
-    //         oldColor: this.layerManager.getCurrentLayer(this).cells[row][col],
-    //         newColor: color
-    //     };
-    //     this.addToHistory(action);
-    //     this.applyAction(action);
-    //     //this.updateGridOutput();
-    //     PixelLayerBoard.updateDOM(this);
-    //     this.draw();
-
-    //     return true;
-    // }
-
     getColorAtIndex(row, col) {
         if (!this.isValidIndex(row, col)) return null;
         return this.layerManager.getCurrentLayer(this).cells[row][col];
@@ -287,9 +194,6 @@ export class PixelLayerBoard extends GridLayerBoard{
     //#endregion draw
 
     setSurfaceAtIndex(row, col, color) {
-
-        //console.log('setSurfaceAtIndex');
-
         row = Math.floor(row);
         col = Math.floor(col);
     
@@ -379,8 +283,8 @@ export class PixelLayerBoard extends GridLayerBoard{
         super.updateDOM();
 
         const ioManager = IOManager.getInstance();
-        const jsonOutput = ioManager.exportAsJson(this);
-        const hexOutput = ioManager.exportAsHexArray(this);
+        const jsonOutput = ioManager.exportBoardAsJson(this);
+        const hexOutput = ioManager.exportBoardAsHexArray(this);
         document.getElementById('jsonOutput').value = jsonOutput;
         document.getElementById('hexOutput').value = hexOutput;
 

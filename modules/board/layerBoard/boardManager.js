@@ -31,13 +31,13 @@ export class BoardManager {
         return BoardManager.instance;
     }
 
-    get layerBoardFactory(){
+    get layerBoardFactory() {
         return new LayerBoardFactory(this);
     }
 
     createBoard(boardType, ...args) {
         const newBoard = this.makeNewBoard(boardType, ...args);
-        if(!newBoard){
+        if (!newBoard) {
             throw new Error("boardManager.createBoard: layerBoard lost");
         }
 
@@ -63,7 +63,7 @@ export class BoardManager {
             case '3d':
                 return new ThreeDLayerBoard(...args);
             case 'text':
-                return new TextLayerBoard(...args);                
+                return new TextLayerBoard(...args);
             default:
                 throw new Error('Unknown LayerBoard type');
         }
@@ -71,26 +71,26 @@ export class BoardManager {
 
     createBoardWithWindow(boardType, title, x, y, ...args) {
         const newBoard = this.createBoard(boardType, ...args);
-        if(!newBoard){
+        if (!newBoard) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard lost");
         }
-        if(!newBoard.canvasContainer){
+        if (!newBoard.canvasContainer) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard.canvasContainer lost");
-        }        
-        if(!newBoard.canvas){
+        }
+        if (!newBoard.canvas) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard.canvas lost");
         }
 
         // console.log(newBoard.canvas);
         // console.log(newBoard.canvas.id);
-        
-          
-        InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);        
+
+
+        InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);
         newBoard.updateDOM();
         // const window = GUIManager.getInstance().createWindowForElement(
         //     newLayerBoard.canvasContainer, `${boardType.charAt(0).toUpperCase() + boardType.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
         const window = GUIManager.getInstance().createWindowForElement(
-            newBoard.canvasContainer, args.name, title, x, y, newBoard.canvas.width, newBoard.canvas.height);        
+            newBoard.canvasContainer, args.name, title, x, y, newBoard.canvas.width, newBoard.canvas.height);
 
 
         //currentの切り替えをしたら以降のイベントを
@@ -98,17 +98,17 @@ export class BoardManager {
         //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
         //リスナの実行順は保証されていないため、一回たたっきる。
         const setCurrentBoardHandler = (event) => {
-            if(newBoard!==this.getCurrentBoard()){                
+            if (newBoard !== this.getCurrentBoard()) {
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentBoard(newBoard.id);
             }
         };
         newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
         window.element.addEventListener('mousedown', setCurrentBoardHandler);
-    
+
         this.windows.set(newBoard.id, window);
         return { layerBoard: newBoard, window };
-    }    
+    }
 
     destroyLayerBoardAndWindow(id) {
         const layerBoard = this.getBoard(id);
@@ -222,7 +222,7 @@ export class BoardManager {
         return this.boards.get(id);
     }
 
-    get currentBoard(){
+    get currentBoard() {
         return this.boards.get(this.currentBoardId);
     }
 
@@ -264,7 +264,7 @@ export class BoardManager {
             console.warn(`LayerBoard with id ${id} does not exist.`);
             return false;
         }
-    
+
         if (layerBoard instanceof PixelLayerBoard) {
             if (args.length === 4) {
                 // 引数が4つの場合 (newWidth, newHeight, newRowCount, newColCount)
@@ -288,7 +288,7 @@ export class BoardManager {
             }
         }
         return true;
-    }    
+    }
 
     clearLayerBoard(id) {
         const layerBoard = this.getBoard(id);
@@ -309,7 +309,7 @@ export class BoardManager {
             return false;
         }
         const targetLayerBoard = this.layerBoardFactory.createGrid(targetId, sourceLayerBoard.rowCount, sourceLayerBoard.colCount, sourceLayerBoard.width, sourceLayerBoard.height);
-        
+
         // Copy layers
         sourceLayerBoard.layers.forEach(layer => {
             const newLayer = targetLayerBoard.layerManager.createPixelDataLayer(layer.cells.length, layer.cells[0].length, layer.name);
@@ -359,38 +359,123 @@ export class BoardManager {
         this.boards.forEach(grid => action(grid));
     }
 
-    exportAllGrids() {
-        const exportData = {};
-        this.boards.forEach((grid, id) => {
-            exportData[id] = IOManager.getInstance().exportAsJson(grid);
-        });
-        return JSON.stringify(exportData);
+
+    // iomanagerがやる
+    // exportAllGrids() {
+    //     const exportData = {};
+    //     this.boards.forEach((grid, id) => {
+    //         exportData[id] = IOManager.getInstance().exportBoardAsJson(grid);
+    //     });
+    //     return JSON.stringify(exportData);
+    // }
+
+    // importAllGrids(jsonData) {
+    //     const importData = JSON.parse(jsonData);
+    //     Object.entries(importData).forEach(([id, gridData]) => {
+    //         const gridObject = JSON.parse(gridData);
+    //         const grid = this.layerBoardFactory.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
+    //         IOManager.getInstance().importBoardFromJson(grid, gridData);
+    //     });
+    // }
+
+    // updateAllGridsOutput() {
+    //     this.boards.forEach(gridBoard => gridBoard.updateDOM());
+    // }
+
+    // drawAllGrids() {
+    //     this.boards.forEach(gridBoard => gridBoard.draw());
+    // }
+
+
+
+    //Data統合
+    static mergeDataLayers(board) {
+        if (!(board instanceof CanvasLayerBoard)) {
+            throw new Error("Board must be an instance of CanvasLayerBoard");
+        }
+
+        const layers = board.layerManager.getLayers(board);
+        let mergedData = null;
+
+        for (const layer of layers) {
+            if (layer instanceof PixelDataLayer || layer instanceof PaletteDataLayer) {
+                if (!layer.visible) continue;
+
+                const layerData = layer.getData();
+
+                if (!mergedData) {
+                    // ディープコピーのテクニックらしい。
+                    // Initialize mergedData with the first visible layer's data
+                    mergedData = JSON.parse(JSON.stringify(layerData));
+                } else {
+                    // Merge the current layer's data with the accumulated data
+                    for (let i = 0; i < layerData.length; i++) {
+                        for (let j = 0; j < layerData[i].length; j++) {
+                            mergedData[i][j] = applyBlendMode(mergedData[i][j], layerData[i][j], layer.blendMode);
+                        }
+                    }
+                }
+            }
+        }
+
+        return mergedData;
     }
 
-    importAllGrids(jsonData) {
-        const importData = JSON.parse(jsonData);
-        Object.entries(importData).forEach(([id, gridData]) => {
-            const gridObject = JSON.parse(gridData);
-            const grid = this.layerBoardFactory.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
-            IOManager.getInstance().importFromJson(grid, gridData);
-        });
+    //ctx統合からData作成
+    //img->Data時はピクセルスキップ
+    static mergeCanvasLayers(board) {
+        if (!(board instanceof PixelLayerBoard || board instanceof PaletteLayerBoard)) {
+            throw new Error("Board must be an instance of PixelLayerBoard or PaletteLayerBoard");
+        }
+
+        const layers = board.layerManager.getLayers(board);
+        const { rowCount, colCount, width, height } = board;
+
+        // Create a temporary canvas for blending
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = width;
+        tempCanvas.height = height;
+        const tempCtx = tempCanvas.getContext('2d');
+
+        // Blend all visible canvas layers
+        for (const layer of layers) {
+            if (layer instanceof CanvasLayer && layer.visible) {
+                tempCtx.globalCompositeOperation = layer.blendMode;
+                tempCtx.globalAlpha = layer.opacity;
+                tempCtx.drawImage(layer.canvas, 0, 0);
+            }
+        }
+
+        // Create the final data array
+        const mergedData = [];
+        const imageData = tempCtx.getImageData(0, 0, width, height);
+
+        for (let row = 0; row < rowCount; row++) {
+            const rowData = [];
+            for (let col = 0; col < colCount; col++) {
+                const pixelIndex = (row * Math.floor(height / rowCount) * width + col * Math.floor(width / colCount)) * 4;
+                rowData.push(new Color(
+                    imageData.data[pixelIndex],
+                    imageData.data[pixelIndex + 1],
+                    imageData.data[pixelIndex + 2],
+                    imageData.data[pixelIndex + 3]
+                ));
+            }
+            mergedData.push(rowData);
+        }
+
+        return mergedData;
     }
 
-    updateAllGridsOutput() {
-        this.boards.forEach(gridBoard => gridBoard.updateDOM());
-    }
-
-    drawAllGrids() {
-        this.boards.forEach(gridBoard => gridBoard.draw());
-    }
+    
 
     //managerは全体のアップデートをする。
     //個々のupdateは個々のboardで
-    updateDOM(){
+    updateDOM() {
         this.boards.forEach(board => board.updateDOM());
         BoardManager.updateBoardSelector();
     }
-    
+
     static updateBoardSelector() {
         const boardSelector = document.getElementById('boardSelector')
         boardSelector.innerHTML = '';
@@ -398,8 +483,8 @@ export class BoardManager {
         const option = document.createElement('option');
         option.value = 'current_board';
         option.textContent = `Current Board`;
-        boardSelector.appendChild(option);        
-        
+        boardSelector.appendChild(option);
+
         const boardManager = BoardManager.getInstance();
         const gridIds = boardManager.getAllLayerBoardIds();
 
@@ -417,7 +502,7 @@ export class BoardManager {
         // 現在のグリッドを選択状態にする
         // const currentBoardId = boardManager.getCurrentBoard().id;
         // boardSelector.value = currentBoardId;
-    }   
+    }
 
 
 }
