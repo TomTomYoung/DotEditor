@@ -902,30 +902,58 @@ export class ImageProcessor {
             return;
         }
 
+        console.log('Determined dimensions:', dimensions);
+
         const targetBoard = this.determineTargetBoard(config);
         if (!targetBoard && config.target === 'layer') {
             console.error('ターゲットボードの決定に失敗しました');
             return;
         }
 
+        console.log('Target board:', targetBoard);
 
 
         if (config.target === 'layer') {
             this.resizeBoardIfNeeded(config, targetBoard, dimensions);
+            console.log('Board after potential resize:', 
+                { width: targetBoard.width, height: targetBoard.height });
         }
 
-        console.log(dimensions);
 
         const imageData = this.prepareImageData(img, dimensions, config);
+        if (!imageData || imageData.width === 0 || imageData.height === 0) {
+            throw new Error('画像データの準備に失敗しました');
+        }
+        console.log('Prepared image data:', 
+                    { width: imageData.width, height: imageData.height });
 
-        console.log(imageData);
+        // 画像データの内容をチェック
+        this.validateImageData(imageData);
         
 
         if (config.target === 'layer' && config.boardSelectorValue.includes('raster')) {
             this.applyRasterImage(config, imageData, targetBoard, dimensions);
         } else {
             const colors = this.extractColors(imageData, method, methodParams);
+            console.log('Extracted colors count:', colors.length);
             this.applyToTarget(config, colors, dimensions.width, dimensions.height);
+        }
+
+        console.log('Image processing completed successfully');
+    }    
+
+    static validateImageData(imageData) {
+        // ImageDataの内容をチェック
+        let nonEmptyPixels = 0;
+        for (let i = 0; i < imageData.data.length; i += 4) {
+            if (imageData.data[i] !== 0 || imageData.data[i+1] !== 0 || 
+                imageData.data[i+2] !== 0 || imageData.data[i+3] !== 0) {
+                nonEmptyPixels++;
+            }
+        }
+        console.log(`Non-empty pixels: ${nonEmptyPixels} out of ${imageData.width * imageData.height}`);
+        if (nonEmptyPixels === 0) {
+            throw new Error('画像データが空です');
         }
     }    
     
@@ -1079,7 +1107,7 @@ export class ImageProcessor {
             case 'original':
                 // 入力画像のサイズを使用する場合、必要ならリサイズする
                 if (needsResize) {
-                    this.resizeBoard(targetBoard, dimensions);
+                    this.resizeBoard(config, targetBoard, dimensions);
                 }
                 break;
     
@@ -1087,28 +1115,55 @@ export class ImageProcessor {
                 // ボードサイズを使用する場合
                 if (config.maintainAspectRatio && needsResize) {
                     // アスペクト比維持によってサイズが変更された場合のみリサイズ
-                    this.resizeBoard(targetBoard, dimensions);
+                    this.resizeBoard(config, targetBoard, dimensions);
                 }
                 break;
     
             case 'input':
                 // 入力サイズを使用する場合、必要ならリサイズする
                 if (needsResize) {
-                    this.resizeBoard(targetBoard, dimensions);
+                    this.resizeBoard(config, targetBoard, dimensions);
                 }
                 break;
         }
     }
     
-    static resizeBoard(targetBoard, dimensions) {
-        if (targetBoard.boardType === 'grid') {
-            const newRowCount = Math.round(dimensions.height / targetBoard.cellHeight);
-            const newColCount = Math.round(dimensions.width / targetBoard.cellWidth);
-            targetBoard.resize(dimensions.width, dimensions.height, newRowCount, newColCount);
+    // static resizeBoard(targetBoard, dimensions) {
+    //     if (targetBoard.boardType === 'grid') {
+    //         const newRowCount = Math.round(dimensions.height / targetBoard.cellHeight);
+    //         const newColCount = Math.round(dimensions.width / targetBoard.cellWidth);
+    //         targetBoard.resize(dimensions.width, dimensions.height, newRowCount, newColCount);
+    //     } else {
+    //         targetBoard.resize(dimensions.width, dimensions.height);
+    //     }
+    // }
+
+    static resizeBoard(config, targetBoard, dimensions) {
+        if (config.boardSelectorValue.includes('grid')){
+        //if (targetBoard.boardType === 'grid') {
+            console.log('Resizing grid board:', {
+                oldDimensions: { width: targetBoard.width, height: targetBoard.height, rows: targetBoard.rowCount, cols: targetBoard.colCount },
+                newDimensions: { rows: dimensions.height, cols: dimensions.width }
+            });
+            
+            // dimensions の width と height を行数と列数として使用
+            const newRowCount = dimensions.height;
+            const newColCount = dimensions.width;
+            
+            // 新しい幅と高さを計算
+            const newWidth = newColCount * targetBoard.cellWidth;
+            const newHeight = newRowCount * targetBoard.cellHeight;
+            
+            targetBoard.resize(newWidth, newHeight, newRowCount, newColCount);
         } else {
+            console.log('Resizing non-grid board:', {
+                oldDimensions: { width: targetBoard.width, height: targetBoard.height },
+                newDimensions: { width: dimensions.width, height: dimensions.height }
+            });
+            
             targetBoard.resize(dimensions.width, dimensions.height);
         }
-    }
+    }    
 
     // 画像データの準備（アスペクト比の維持を強化）
     // static prepareImageData(img, dimensions, config) {
@@ -1234,6 +1289,12 @@ export class ImageProcessor {
         const selectedGrid = boardManager.getCurrentBoard();
 
         if (config.mode === 'current') {
+
+            console.log('applyToGrid');
+            console.log(colors);
+            console.log(width);
+            console.log(height);
+            
             selectedGrid.applyColorsFromImg(colors, width, height);
         } else if (config.mode === 'new') {
             selectedGrid.addLayer("Image Layer");
