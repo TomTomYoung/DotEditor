@@ -672,7 +672,7 @@ export class ExtractFunctions{
 
 // ラジオボタンとボードセレクタの表示制御を行う関数
 export function updateInputSizeDisplay() {
-    const selectedValue = document.getElementById('inputTargetSelect').value;
+    const selectedValue = document.getElementById('applyTargetSelect').value;
 
     // ボードセレクタの表示制御 
     // ->layer
@@ -746,23 +746,31 @@ export function updateInputSizeDisplay() {
 //extractとるけどinstantは使わない
 function parseDOMInputs() {
     const config = {};
-    config.targetOption = document.getElementById('inputTargetSelect').value.toLowerCase();
+
+    //画像適用対象（Layer,(Primitive Palette））/ (current, new)
+    config.targetOption = document.getElementById('applyTargetSelect').value.toLowerCase();
     [config.target, config.mode] = config.targetOption.split('_');
+
+    //boardSelectorValueは最終的にBoardIDを含む
     config.boardSelectorValue = document.getElementById('boardSelector').value;
     if(config.boardSelectorValue === 'current_board'){
         const currentBoard = BoardManager.getInstance().getCurrentBoard();
         config.boardSelectorValue = currentBoard.id;
     }    
 
+    //糖衣
+    //こっちを使うこと
+    config.targetBoardID = config.boardSelectorValue;
+
     config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
     config.maintainAspectRatio = document.getElementById('maintainInputAspectRatio').checked;
     config.ignoreBoardResize = document.getElementById('ignoreBoardResize').checked;
 
     if (config.sizeOption === 'input') {
-        if (config.boardSelectorValue.includes('grid')) {
+        if (config.targetBoardID.includes('grid')) {
             config.inputRows = parseInt(document.getElementById('inputGridRows').value);
             config.inputCols = parseInt(document.getElementById('inputGridCols').value);
-        } else if (config.boardSelectorValue.includes('raster')) {
+        } else if (config.targetBoardID.includes('raster')) {
             config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
             config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
         }
@@ -856,82 +864,40 @@ export function handleHeldingImageProcess() {
 }
 
 export class ImageProcessor {
-    // static processImage(img, config) {
-    //     const { method, methodParams } = config;
-
-    //     // サイズの決定
-    //     const dimensions = this.determineDimensions(config, img);
-    //     if (!dimensions) {
-    //         console.error('サイズの決定に失敗しました');
-    //         return;
-    //     }
-
-    //     // 対象のボードを特定
-    //     const targetBoard = this.determineTargetBoard(config);
-    //     if (!targetBoard) {
-    //         console.error('ターゲットボードの決定に失敗しました');
-    //         return;
-    //     }
-
-    //     // 必要に応じてボードをリサイズ
-    //     this.resizeBoardIfNeeded(config, targetBoard, dimensions);
-
-    //     // 画像データの準備
-    //     const imageData = this.prepareImageData(img, dimensions, config);
-
-    //     // ラスターボードの場合、キャンバスを直接適用
-    //     if (config.boardSelectorValue.includes('raster')) {
-    //         this.applyCanvasToTarget(config, imageData, targetBoard, dimensions);
-    //     } else {
-    //         // 色を抽出して適用
-    //         const colors = this.extractColors(imageData, method, methodParams);
-    //         this.applyToTarget(config, colors, dimensions.width, dimensions.height);
-    //     }
-    // }
-
-
-    
-    // ターゲットボードを決定するメソッド
     
     static processImage(img, config) {
         const { method, methodParams } = config;
 
-        const dimensions = this.determineDimensions(config, img);
-        if (!dimensions) {
-            console.error('サイズの決定に失敗しました');
-            return;
-        }
 
-        console.log('Determined dimensions:', dimensions);
-
+        // 出力対象ボードを特定
         const targetBoard = this.determineTargetBoard(config);
         if (!targetBoard && config.target === 'layer') {
             console.error('ターゲットボードの決定に失敗しました');
             return;
         }
 
-        console.log('Target board:', targetBoard);
-
-
-        if (config.target === 'layer') {
-            this.resizeBoardIfNeeded(config, targetBoard, dimensions);
-            console.log('Board after potential resize:', 
-                { width: targetBoard.width, height: targetBoard.height });
+        // 最終出力サイズの決定
+        const dimensions = this.determineDimensions(config, img);
+        if (!dimensions) {
+            console.error('サイズの決定に失敗しました');
+            return;
         }
 
+        //必要ならリサイズ
+        if (config.target === 'layer') {
+            this.resizeBoardIfNeeded(config, targetBoard, dimensions);
+        }
 
+        //ImageData作成
         const imageData = this.prepareImageData(img, dimensions, config);
         if (!imageData || imageData.width === 0 || imageData.height === 0) {
             throw new Error('画像データの準備に失敗しました');
         }
-        console.log('Prepared image data:', 
-                    { width: imageData.width, height: imageData.height });
 
         // 画像データの内容をチェック
-        this.validateImageData(imageData);
+        //this.validateImageData(imageData);
         
-
-        if (config.target === 'layer' && config.boardSelectorValue.includes('raster')) {
+        if (config.target === 'layer' && config.targetBoardID.includes('raster')) {
             this.applyRasterImage(config, imageData, targetBoard, dimensions);
         } else {
             const colors = this.extractColors(imageData, method, methodParams);
@@ -959,7 +925,7 @@ export class ImageProcessor {
     
     static determineTargetBoard(config) {
         const boardManager = BoardManager.getInstance();
-        let selectedBoardId = config.boardSelectorValue;
+        let selectedBoardId = config.targetBoardID;
         if (selectedBoardId === 'current_board') {
             const currentBoard = boardManager.getCurrentBoard();
             selectedBoardId = currentBoard.id;
@@ -968,78 +934,12 @@ export class ImageProcessor {
         return targetBoard;
     }
 
-    // サイズの決定を改善
-    // static determineDimensions(config, img) {
-    //     let finalSize = {};
-
-    //     if (config.boardSelectorValue.includes('grid')) {
-    //         let rows, cols;
-
-    //         if (config.sizeOption === 'original') {
-    //             rows = img.height;
-    //             cols = img.width;
-    //         } else if (config.sizeOption === 'board') {
-    //             const targetBoard = this.determineTargetBoard(config);
-    //             rows = targetBoard.rowCount;
-    //             cols = targetBoard.colCount;
-    //         } else if (config.sizeOption === 'input') {
-    //             rows = config.inputRows;
-    //             cols = config.inputCols;
-    //         }
-
-    //         if (config.maintainAspectRatio) {
-    //             const imageAspectRatio = img.width / img.height;
-    //             const targetAspectRatio = cols / rows;
-    //             if (imageAspectRatio > targetAspectRatio) {
-    //                 rows = Math.round(cols / imageAspectRatio);
-    //             } else {
-    //                 cols = Math.round(rows * imageAspectRatio);
-    //             }
-    //         }
-
-    //         finalSize.width = cols;
-    //         finalSize.height = rows;
-    //     } else if (config.boardSelectorValue.includes('raster')) {
-    //         let width, height;
-
-    //         if (config.sizeOption === 'original') {
-    //             width = img.width;
-    //             height = img.height;
-    //         } else if (config.sizeOption === 'board') {
-    //             const targetBoard = this.determineTargetBoard(config);
-    //             width = targetBoard.width;
-    //             height = targetBoard.height;
-    //         } else if (config.sizeOption === 'input') {
-    //             width = config.inputWidth;
-    //             height = config.inputHeight;
-    //         }
-
-    //         if (config.maintainAspectRatio) {
-    //             const imageAspectRatio = img.width / img.height;
-    //             const targetAspectRatio = width / height;
-    //             if (imageAspectRatio > targetAspectRatio) {
-    //                 height = Math.round(width / imageAspectRatio);
-    //             } else {
-    //                 width = Math.round(height * imageAspectRatio);
-    //             }
-    //         }
-
-    //         finalSize.width = width;
-    //         finalSize.height = height;
-    //     } else {
-    //         console.error('サポートされていないボードタイプです');
-    //         return null;
-    //     }
-
-    //     return finalSize;
-    // }
-
     static determineDimensions(config, img) {
         let finalSize = {};
 
         if (config.target === 'layer') {
             const targetBoard = this.determineTargetBoard(config);
-            const isGrid = config.boardSelectorValue.includes('grid');
+            const isGrid = config.targetBoardID.includes('grid');
 
             if (config.sizeOption === 'original') {
                 finalSize = { width: img.width, height: img.height };
@@ -1080,19 +980,6 @@ export class ImageProcessor {
     }
 
 
-    // ボードのリサイズ
-    // static resizeBoardIfNeeded(config, targetBoard, dimensions) {
-    //     if (config.sizeOption === 'original') {
-    //         // 必要に応じて処理
-    //     } else if (config.sizeOption === 'input') {
-    //         if (config.boardSelectorValue.includes('grid')) {
-    //             targetBoard.resize(targetBoard.width, targetBoard.height, dimensions.height, dimensions.width);
-    //         } else if (config.boardSelectorValue.includes('raster')) {
-    //             targetBoard.resize(dimensions.width, dimensions.height, targetBoard.rowCount, targetBoard.colCount);
-    //         }
-    //     }
-    // }
-
     static resizeBoardIfNeeded(config, targetBoard, dimensions) {
         // ボードサイズを無視する場合はリサイズしない
         if (config.ignoreBoardResize) {
@@ -1101,8 +988,6 @@ export class ImageProcessor {
     
         const needsResize = targetBoard.width !== dimensions.width || targetBoard.height !== dimensions.height;
     
-        console.log('resizeBoardIfNeeded');
-
         switch (config.sizeOption) {
             case 'original':
                 // 入力画像のサイズを使用する場合、必要ならリサイズする
@@ -1127,19 +1012,9 @@ export class ImageProcessor {
                 break;
         }
     }
-    
-    // static resizeBoard(targetBoard, dimensions) {
-    //     if (targetBoard.boardType === 'grid') {
-    //         const newRowCount = Math.round(dimensions.height / targetBoard.cellHeight);
-    //         const newColCount = Math.round(dimensions.width / targetBoard.cellWidth);
-    //         targetBoard.resize(dimensions.width, dimensions.height, newRowCount, newColCount);
-    //     } else {
-    //         targetBoard.resize(dimensions.width, dimensions.height);
-    //     }
-    // }
 
     static resizeBoard(config, targetBoard, dimensions) {
-        if (config.boardSelectorValue.includes('grid')){
+        if (config.targetBoardID.includes('grid')){
         //if (targetBoard.boardType === 'grid') {
             console.log('Resizing grid board:', {
                 oldDimensions: { width: targetBoard.width, height: targetBoard.height, rows: targetBoard.rowCount, cols: targetBoard.colCount },

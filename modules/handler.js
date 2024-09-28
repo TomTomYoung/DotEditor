@@ -100,7 +100,7 @@ export function initHandler(){
 
     //#region Input
     // 各セレクタとラジオボタンの変更時に同じ関数を呼び出す
-    document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
+    document.getElementById('applyTargetSelect').addEventListener('change', updateInputSizeDisplay);
     document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
     document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
         radio.addEventListener('change', updateInputSizeDisplay);
@@ -137,7 +137,7 @@ export function initHandler(){
 
     document.getElementById('loadStringButton').addEventListener('click', () => {
         const input = document.getElementById('stringInput').value.trim();
-        const targetOption = document.getElementById('inputTargetSelect').value;
+        const targetOption = document.getElementById('applyTargetSelect').value;
 
         // グリッドセレクターから選択されたグリッドを取得
         const boardManager = BoardManager.getInstance();
