@@ -908,11 +908,18 @@ export class ImageProcessor {
             return;
         }
 
+
+
         if (config.target === 'layer') {
             this.resizeBoardIfNeeded(config, targetBoard, dimensions);
         }
 
+        console.log(dimensions);
+
         const imageData = this.prepareImageData(img, dimensions, config);
+
+        console.log(imageData);
+        
 
         if (config.target === 'layer' && config.boardSelectorValue.includes('raster')) {
             this.applyRasterImage(config, imageData, targetBoard, dimensions);
@@ -1066,6 +1073,8 @@ export class ImageProcessor {
     
         const needsResize = targetBoard.width !== dimensions.width || targetBoard.height !== dimensions.height;
     
+        console.log('resizeBoardIfNeeded');
+
         switch (config.sizeOption) {
             case 'original':
                 // 入力画像のサイズを使用する場合、必要ならリサイズする
@@ -1136,24 +1145,36 @@ export class ImageProcessor {
     // }
 
 
-    static prepareImageData(img, dimensions, config) {
+    // static prepareImageData(img, dimensions, config) {
+    //     const canvas = document.createElement('canvas');
+    //     const ctx = canvas.getContext('2d');
+    //     canvas.width = dimensions.width;
+    //     canvas.height = dimensions.height;
+
+    //     if (config.maintainAspectRatio) {
+    //         const scale = Math.min(dimensions.width / img.width, dimensions.height / img.height);
+    //         const scaledWidth = img.width * scale;
+    //         const scaledHeight = img.height * scale;
+    //         const offsetX = (dimensions.width - scaledWidth) / 2;
+    //         const offsetY = (dimensions.height - scaledHeight) / 2;
+
+    //         ctx.drawImage(img, offsetX, offsetY, scaledWidth, scaledHeight);
+    //     } else {
+    //         ctx.drawImage(img, 0, 0, dimensions.width, dimensions.height);
+    //     }
+
+    //     return ctx.getImageData(0, 0, dimensions.width, dimensions.height);
+    // }
+
+    static prepareImageData(img, dimensions) {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         canvas.width = dimensions.width;
         canvas.height = dimensions.height;
-
-        if (config.maintainAspectRatio) {
-            const scale = Math.min(dimensions.width / img.width, dimensions.height / img.height);
-            const scaledWidth = img.width * scale;
-            const scaledHeight = img.height * scale;
-            const offsetX = (dimensions.width - scaledWidth) / 2;
-            const offsetY = (dimensions.height - scaledHeight) / 2;
-
-            ctx.drawImage(img, offsetX, offsetY, scaledWidth, scaledHeight);
-        } else {
-            ctx.drawImage(img, 0, 0, dimensions.width, dimensions.height);
-        }
-
+    
+        // 画像を指定されたサイズにリサイズして描画
+        ctx.drawImage(img, 0, 0, dimensions.width, dimensions.height);
+    
         return ctx.getImageData(0, 0, dimensions.width, dimensions.height);
     }
 
