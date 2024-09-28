@@ -210,9 +210,13 @@ export class PixelLayerBoard extends GridLayerBoard{
 
     resize(newWidth, newHeight, newRowCount, newColCount) {  
         
+        console.log('PixelLayerBoard');
         console.log(this);
         console.log(this.layers);
-        
+        console.log(newWidth, newHeight);
+        console.log(newRowCount, newColCount);
+
+
         const oldLayers = this.layers;
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;

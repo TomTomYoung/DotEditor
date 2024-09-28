@@ -85,7 +85,7 @@
             <div id="inputControls" class="controlsBasisStyle">            
                 <div>
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
-                    <select id="inputTargetSelect">
+                    <select id="applyTargetSelect">
                         <option value="layer_Current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
                         <option value="palette_Current">Current Palette</option>
@@ -132,7 +132,11 @@
                     <div id="maintainInputAspectRatioContainer" style="display:none;">
                         <input type="checkbox" id="maintainInputAspectRatio" name="maintainInputAspectRatio" checked>
                         <label for="maintainInputAspectRatio">Maintain Input Aspect Ratio</label>
-                    </div>                     
+                    </div>            
+                    <div id="ignoreBoardResizeContainer" style="display:none;">
+                        <input type="checkbox" id="ignoreBoardResize" name="ignoreBoardResize" checked>
+                        <label for="ignoreBoardResize">Ignore Board Resize</label>
+                    </div>                                   
 
                     <!-- Image size container -->
                     <div id="inputImageSizeContainer" style="display:none;">

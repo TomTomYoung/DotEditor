@@ -107,7 +107,7 @@ export function initHandler(){
 
     //#region Input
     // 各セレクタとラジオボタンの変更時に同じ関数を呼び出す
-    document.getElementById('inputTargetSelect').addEventListener('change', updateInputSizeDisplay);
+    document.getElementById('applyTargetSelect').addEventListener('change', updateInputSizeDisplay);
     document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
     document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
         radio.addEventListener('change', updateInputSizeDisplay);
@@ -146,86 +146,6 @@ export function initHandler(){
     document.getElementById('loadString2CurrentLayerButton').addEventListener('click',handLoadString2CurrentLayer);
     document.getElementById('loadString2CurrentBoardButton').addEventListener('click',handleLoadString2CurrentBoard);
     document.getElementById('loadString2TargetButton').addEventListener('click',handleLoadString2Target);
-
-    // document.getElementById('loadString2TargetButton').addEventListener('click', () => {
-    //     const input = document.getElementById('stringInput').value.trim();
-    //     const targetOption = document.getElementById('inputTargetSelect').value;
-
-    //     // グリッドセレクターから選択されたグリッドを取得
-    //     const boardManager = BoardManager.getInstance();
-    //     const selectedGridId = document.getElementById('boardSelector').value;
-    //     const selectedGrid = boardManager.getBoard(selectedGridId);
-
-    //     let colors;
-    //     try {
-    //         const parsedInput = JSON.parse(input);
-
-    //         if (Array.isArray(parsedInput)) {
-    //             if (typeof parsedInput[0] === 'string') {
-    //                 // hex形式の配列
-    //                 colors = parsedInput.map(hexToColor);
-    //             } else if (typeof parsedInput[0] === 'number') {
-    //                 // 2値形式の配列
-    //                 colors = parsedInput.map(v => v === 0 ? new Color(255, 255, 255, 255) : new Color(0, 0, 0, 255));
-    //             } else if (typeof parsedInput[0] === 'object') {
-    //                 // オブジェクト形式の配列
-    //                 colors = parsedInput.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
-    //             } else {
-    //                 throw new Error('配列の要素が認識できない形式です。');
-    //             }
-    //         } else {
-    //             throw new Error('入力は配列形式である必要があります。');
-    //         }
-    //     } catch (e) {
-    //         alert('無効な入力形式です: ' + e.message);
-    //         return;
-    //     }
-    //     const [target, mode] = targetOption.split('_');
-
-    //     switch (target) {
-    //         case 'layer':
-    //             if (mode === 'Current') {
-    //                 // 現在のレイヤーに適用
-    //                 const currentLayer = selectedGrid.currentLayer;
-    //                 if (currentLayer) {
-    //                     for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
-    //                         const row = Math.floor(i / currentLayer.cells[0].length);
-    //                         const col = i % currentLayer.cells[0].length;
-    //                         currentLayer.cells[row][col] = colors[i];
-    //                     }
-    //                     selectedGrid.draw();
-    //                 }
-    //             } else if (mode === 'new') {
-    //                 // 新しいレイヤーを作成して色を適用
-    //                 const {newLayer, newLayerId} = selectedGrid.addLayer();                    
-    //                 for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
-    //                     const row = Math.floor(i / newLayer.cells[0].length);
-    //                     const col = i % newLayer.cells[0].length;
-    //                     newLayer.cells[row][col] = colors[i];
-    //                 }
-    //                 selectedGrid.draw();
-    //             }
-    //             break;
-
-    //         case 'palette':
-    //             const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-    //             if (mode === 'Current') {
-    //                 // 現在のパレットに適用                    
-    //                 const currentPalette = primitivePaletteManager.getCurrentPalette();
-    //                 if (currentPalette) {
-    //                     currentPalette.setColors(colors);
-    //                     primitivePaletteManager.updatePaletteDisplay();
-    //                 }
-    //             } else if (mode === 'new') {
-    //                 // 新しいパレットを作成して色を適用
-    //                 const rowCount = Math.ceil(Math.sqrt(colors.length));
-    //                 const colCount = Math.ceil(colors.length / rowCount);
-    //                 primitivePaletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
-    //                 primitivePaletteManager.updatePaletteDisplay();
-    //             }
-    //             break;
-    //     }
-    // });
 
     //#endregion Input
 
