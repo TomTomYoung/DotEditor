@@ -23,7 +23,7 @@ export class IOManager {
     }
 
 
-    //#region Object
+    //#region Object形式
 
     // ヘルパー関数: レイヤーをエクスポート用データに変換
     _exportLayerData(layer) {
@@ -97,6 +97,7 @@ export class IOManager {
         const layers = layerManager.getLayers(gridBoard);
 
         // 各レイヤーをエクスポート用データに変換
+        // オブジェクトのリストに
         const data = layers.map(layer => this._exportLayerData(layer));
 
         // ヘッダー情報を追加
@@ -195,7 +196,7 @@ export class IOManager {
 
     //#endregion Hex
 
-    
+    //レイヤーのcellsを新規ctxに描き込む
     exportGridLayerAsImage(gridLayer, scale = 1) {
         const canvas = document.createElement('canvas');
         canvas.width = gridLayer.colCount * scale;
@@ -213,6 +214,7 @@ export class IOManager {
         return canvas.toDataURL();
     }
 
+    //レイヤーをボードのctxに描き込む
     exportBoardAsImage(gridBoard, scale = 1) {
         const canvas = document.createElement('canvas');
         canvas.width = gridBoard.width * scale;
@@ -1104,4 +1106,143 @@ export class ImageProcessor {
     }
 }
 
+
+
+
+
+function parseInputToColors(input) {
+    try {
+        const parsedInput = JSON.parse(input);
+        if (Array.isArray(parsedInput)) {
+            if (typeof parsedInput[0] === 'string') {
+                return parsedInput.map(hexToColor);
+            } else if (typeof parsedInput[0] === 'number') {
+                return parsedInput.map(v => v === 0 ? new Color(255, 255, 255, 255) : new Color(0, 0, 0, 255));
+            } else if (typeof parsedInput[0] === 'object') {
+                return parsedInput.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
+            }
+        }
+        throw new Error('配列の要素が認識できない形式です。');
+    } catch (e) {
+        throw new Error('無効な入力形式です: ' + e.message);
+    }
+}
+
+export function handLoadString2CurrentLayer() {
+    const input = document.getElementById('stringInput').value.trim();
+    const boardManager = BoardManager.getInstance();
+    const currentBoard = boardManager.getCurrentBoard();
+
+    try {
+        const colors = parseInputToColors(input);
+        const currentLayer = currentBoard.getCurrentLayer();
+        if (currentLayer) {
+            for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
+                const row = Math.floor(i / currentLayer.cells[0].length);
+                const col = i % currentLayer.cells[0].length;
+                currentLayer.setColorAtIndex(row, col, colors[i]);
+            }
+            currentBoard.draw();
+            alert('現在のレイヤーに色が適用されました。');
+        } else {
+            alert('現在のレイヤーが見つかりません。');
+        }
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+export function handleLoadString2CurrentBoard() {
+    const input = document.getElementById('stringInput').value.trim();
+    const boardManager = BoardManager.getInstance();
+    const currentBoard = boardManager.getCurrentBoard();
+
+    try {
+        const colors = parseInputToColors(input);
+        const ioManager = IOManager.getInstance();
+        ioManager.importBoardFromJson(currentBoard, JSON.stringify({
+            header: {
+                version: 1.0,
+                date: new Date().toISOString(),
+                gridSize: {
+                    width: currentBoard.colCount,
+                    height: currentBoard.rowCount
+                }
+            },
+            data: [{
+                name: "Imported Layer",
+                visible: true,
+                cells: Array(currentBoard.rowCount).fill().map(() => 
+                    Array(currentBoard.colCount).fill().map(() => colors.shift() || new Color(255, 255, 255, 0))
+                )
+            }]
+        }));
+        currentBoard.draw();
+        alert('現在のボードに新しいレイヤーとして色が適用されました。');
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+export function handleLoadString2Target() {
+    const input = document.getElementById('stringInput').value.trim();
+    const targetOption = document.getElementById('inputTargetSelect').value;
+    const boardManager = BoardManager.getInstance();
+    const selectedGridId = document.getElementById('boardSelector').value;
+    const selectedGrid = boardManager.getBoard(selectedGridId === 'current_board' ? boardManager.getCurrentBoard().id : selectedGridId);
+
+    try {
+        const colors = parseInputToColors(input);
+        const [target, mode] = targetOption.split('_');
+
+        switch (target) {
+            case 'layer':
+                if (mode === 'Current') {
+                    const currentLayer = selectedGrid.getCurrentLayer();
+                    if (currentLayer) {
+                        for (let i = 0; i < colors.length && i < currentLayer.cells.length * currentLayer.cells[0].length; i++) {
+                            const row = Math.floor(i / currentLayer.cells[0].length);
+                            const col = i % currentLayer.cells[0].length;
+                            currentLayer.setColorAtIndex(row, col, colors[i]);
+                        }
+                        selectedGrid.draw();
+                        alert('現在のレイヤーに色が適用されました。');
+                    }
+                } else if (mode === 'new') {
+                    const { newLayer } = selectedGrid.addLayer();
+                    for (let i = 0; i < colors.length && i < newLayer.cells.length * newLayer.cells[0].length; i++) {
+                        const row = Math.floor(i / newLayer.cells[0].length);
+                        const col = i % newLayer.cells[0].length;
+                        newLayer.setColorAtIndex(row, col, colors[i]);
+                    }
+                    selectedGrid.draw();
+                    alert('新しいレイヤーが作成され、色が適用されました。');
+                }
+                break;
+
+            case 'palette':
+                const primitivePaletteManager = PrimitivePaletteManager.getInstance();
+                if (mode === 'Current') {
+                    const currentPalette = primitivePaletteManager.getCurrentPalette();
+                    if (currentPalette) {
+                        currentPalette.setColors(colors);
+                        primitivePaletteManager.updatePaletteDisplay();
+                        alert('現在のパレットに色が適用されました。');
+                    }
+                } else if (mode === 'new') {
+                    const rowCount = Math.ceil(Math.sqrt(colors.length));
+                    const colCount = Math.ceil(colors.length / rowCount);
+                    primitivePaletteManager.addPalette(rowCount, colCount, 200, 200, '新しいパレット', colors);
+                    primitivePaletteManager.updatePaletteDisplay();
+                    alert('新しいパレットが作成され、色が適用されました。');
+                }
+                break;
+
+            default:
+                throw new Error('無効なターゲットオプションです。');
+        }
+    } catch (error) {
+        alert(error.message);
+    }
+}
 
