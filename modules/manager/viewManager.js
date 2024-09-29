@@ -20,9 +20,6 @@ export class ViewManager {
         this.minScale = 0.1;
         this.maxScale = 10;
         this.animationDuration = 300; // ミリ秒
-
-
-
     }
     
     static getInstance() {

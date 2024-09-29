@@ -6,6 +6,7 @@ import { ToolManager } from '../../../tool/toolManager.js';
 
 //import { GUITool } from '../../../tool/viewTool.js';
 import { GUITool } from '../../../tool/tool.js';
+import { InputManager } from '../../../manager/inputManager.js';
 
 export class PaletteLayerBoard extends GridLayerBoard {
     constructor(canvasWidth, canvasHeight, colorCount, id) {
@@ -157,7 +158,11 @@ export class PaletteLayerBoard extends GridLayerBoard {
 
         const currentTool = ToolManager.getInstance().getCurrentTool();
         if(currentTool && currentTool instanceof GUITool){
-            ToolManager.getInstance().dispatchToTool(action, e, this, coodinate);
+            
+            console.log('paletteLayerBoard');
+
+            InputManager.getInstance().eventDispatcher.dispatchToTool(action, e, this, coordinate);
+            return;
         }
 
         const currentLayer = this.getCurrentLayer();

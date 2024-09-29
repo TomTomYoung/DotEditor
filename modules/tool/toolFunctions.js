@@ -39,7 +39,7 @@ export class ViewFunctions {
         const viewManager = ViewManager.getInstance();      
         const dx = e.clientX - ViewManager.lastX;
         const dy = e.clientY - ViewManager.lastY;
-        viewManager.pan(grid, -dx / viewManager.viewport.scale, -dy / viewManager.viewport.scale);
+        viewManager.pan(board, -dx / viewManager.getViewport(board).scale, -dy / viewManager.getViewport(board).scale);
         viewManager.updateViewportInfo(board);
         ViewManager.lastX = e.clientX;
         ViewManager.lastY = e.clientY;

@@ -25,6 +25,7 @@ async function loadModules() {
         './modules/blendMode.js',
 
 
+        './modules/manager/eventDispatcher.js',
         './modules/manager/inputManager.js',
         './modules/manager/ioManager.js',
         './modules/manager/selectionManager.js',
@@ -97,7 +98,6 @@ async function loadModules() {
         './modules/gui/guiManager.js',
         './modules/gui/window.js',
 
-        './modules/manager/eventDispatcher.js',
 
         './modules/handler.js',
         './modules/process/process.js',
