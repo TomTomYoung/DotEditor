@@ -1,6 +1,6 @@
 // modules/tool/viewTool.js
 
-import { BaseTool } from './tool.js';
+import { GUITool } from './tool.js';
 import { ViewFunctions } from './toolFunctions.js';
 
 
@@ -51,7 +51,14 @@ import { ViewFunctions } from './toolFunctions.js';
 //     }
 // }
 
-export class ZoomTool extends BaseTool {
+
+// export class GUITool extends BaseTool{
+//     constructor(name){
+//         super(name);
+//     }   
+// }
+
+export class ZoomTool extends GUITool {
     constructor() {
         super('zoom');
         this.zoomFactor = 1.1;
@@ -104,7 +111,7 @@ export class ZoomTool extends BaseTool {
     }
 }
 
-export class PanTool extends BaseTool {
+export class PanTool extends GUITool {
     constructor() {
         super('pan');
         this.actionTypes = ['LeftDown','LeftDrag','LeftUp','WheelDragStart', 'WheelDrag', 'WheelDragEnd'];
@@ -120,7 +127,7 @@ export class PanTool extends BaseTool {
     }
 }
 
-export class RotationTool extends BaseTool {
+export class RotationTool extends GUITool {
     constructor() {
         super('rotation');
         this.actionTypes = ['WheelScrollUp', 'LeftDragStart', 'LeftDrag', 'LeftDragEnd'];

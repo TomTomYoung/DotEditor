@@ -11,6 +11,7 @@ export class ImageGridLayerBoard extends GridLayerBoard {
         this.id = 'image_' + this.id;
 
         this.boardType = 'image';
+        
         this.defaultLayerType = 'image_data';
 
         this.layerManager.layerFactory.createImageDataLayer(this, rowCount, colCount, "Default Image");

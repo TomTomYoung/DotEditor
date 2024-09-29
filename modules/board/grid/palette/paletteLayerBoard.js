@@ -2,6 +2,10 @@ import { CanvasLayerBoard } from '../../layerBoard/layerBoard.js';
 import { GridLayerBoard } from '../gridLayerBoard.js';
 import { PaletteDataLayer } from './paletteLayer.js';
 import { generateRGColorArray, generateGBColorArray, generateBRColorArray, generateHSBColorArray, generateRandomColorArray, applyGaussianNoiseToColorArray } from './paletteGenerator.js';
+import { ToolManager } from '../../../tool/toolManager.js';
+
+//import { GUITool } from '../../../tool/viewTool.js';
+import { GUITool } from '../../../tool/tool.js';
 
 export class PaletteLayerBoard extends GridLayerBoard {
     constructor(canvasWidth, canvasHeight, colorCount, id) {
@@ -10,7 +14,9 @@ export class PaletteLayerBoard extends GridLayerBoard {
         super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
 
         this.id = 'palette_' + this.id;
-        //this.boardType = 'palette';
+        this.boardType = 'palette';
+        this.isPalette = true;
+
         this.classStructure = 'board';
 
         this.colorCount = colorCount;
@@ -141,4 +147,24 @@ export class PaletteLayerBoard extends GridLayerBoard {
     updateDOM() {
         // パレット特有のDOM更新処理をここに実装
     }
+
+
+
+    //GridLayerBoardのものをoverride    
+    //eventDispatcherが振り分けてくる
+    //tool, board, layerなどがハンドラをもつ。
+    handleBoardAction(action, e, coordinate) {
+
+        const currentTool = ToolManager.getInstance().getCurrentTool();
+        if(currentTool && currentTool instanceof GUITool){
+            ToolManager.getInstance().dispatchToTool(action, e, this, coodinate);
+        }
+
+        const currentLayer = this.getCurrentLayer();
+        if(currentLayer&&currentLayer.handleLayerAction){
+            currentLayer.handleLayerAction(action, e, coordinate);
+        }
+    }
+
+    
 }

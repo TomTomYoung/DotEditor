@@ -23,12 +23,17 @@ export class EventDispatcher {
         // console.log(context);
 
         switch (context) {
+
+            
             case 'normal':
                 this.dispatchToTool(action, e, target, coordinate);
                 break;
-            case 'grid':
+            case 'palette':
                 this.dispatchToGrid(action, e, target, coordinate);                
-                break;
+                break;                
+            // case 'grid':
+            //     this.dispatchToGrid(action, e, target, coordinate);                
+            //     break;
             // case 'layerBoard':
             //     this.dispatchToLayerBoard(action, e, target, coordinate);
             //     break;
@@ -46,6 +51,9 @@ export class EventDispatcher {
 
     //paletteだったらboardのハンドルを起動する
     dispatchToGrid(action, e, target, coordinate) {
+
+        // console.log('dispatchToGrid');
+
         if (target && target.handleBoardAction) {
             target.handleBoardAction(action, e, coordinate);
         }
@@ -62,7 +70,10 @@ export class EventDispatcher {
     }
 
     getCurrentContext(target) {
-        if (target && target.boardType === 'grid') {
+        if (target && target.isPalette) {
+            return 'palette';
+        }        
+        if (target && target.isGrid) {
             return 'grid';
         }
         // } else if (target && target instanceof CanvasLayerBoard) {

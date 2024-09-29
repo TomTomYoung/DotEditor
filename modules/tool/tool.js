@@ -67,6 +67,12 @@ export class BaseTool {
 
 }//BaseTool
 
+export class GUITool extends BaseTool{
+    constructor(name){
+        super(name);
+    }   
+}
+
 export class BaseColorTool extends BaseTool{
     constructor(name, mainColor = new Color(0, 0, 0), subColor = new Color(255,255,255)) {
         super(name);
