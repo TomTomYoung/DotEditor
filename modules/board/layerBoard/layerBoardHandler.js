@@ -3,8 +3,7 @@ import { Color } from '../../color.js';
 
 export function handleTargetChange(e) {
     const boardManager = BoardManager.getInstance();
-    boardManager.getCurrentBoard().updateDOM();
-    updateCommonControlsUI();
+    boardManager.getCurrentBoard().updateDOM();    
 }
 
 export function handleNewGrid() {

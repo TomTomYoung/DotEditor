@@ -1,6 +1,15 @@
 // modules/manager/viewManager.js
 
 export class ViewManager {
+
+    static lastX = 0;
+    static lastY = 0;
+    static zoomFactor = 1.2;
+    static panDistance = 20;
+    static startAngle = 0;
+    static rotationSensitivity = 0.01;//コロコロ基準
+    static rotationSnapAngle = Math.PI / 12;//15度固定
+
     constructor() {
         if (ViewManager.instance) {
             return ViewManager.instance;
@@ -11,6 +20,9 @@ export class ViewManager {
         this.minScale = 0.1;
         this.maxScale = 10;
         this.animationDuration = 300; // ミリ秒
+
+
+
     }
     
     static getInstance() {
@@ -53,6 +65,8 @@ export class ViewManager {
         
         viewport.x += (centerX / oldScale - centerX / viewport.scale);
         viewport.y += (centerY / oldScale - centerY / viewport.scale);
+
+        console.log('zoom', viewport.x);
         
         this.limitPan(board);
         board.draw();
@@ -80,11 +94,20 @@ export class ViewManager {
         const viewport = this.getViewport(board);
         viewport.x += dx / viewport.scale;
         viewport.y += dy / viewport.scale;
-        this.limitPan(board);
+
+        // zoom outしてる時しか機能しない
+        //this.limitPan(board);
+
         board.draw();
     }
 
-
+    limitPan(board) {
+        const viewport = this.getViewport(board);
+        const maxPanX = (board.width / viewport.scale - board.width) / 2;
+        const maxPanY = (board.height / viewport.scale - board.height) / 2;
+        viewport.x = Math.max(-maxPanX, Math.min(maxPanX, viewport.x));
+        viewport.y = Math.max(-maxPanY, Math.min(maxPanY, viewport.y));
+    }    
 
     panTo(board, x, y, animate = false) {
         const viewport = this.getViewport(board);
@@ -161,13 +184,7 @@ export class ViewManager {
         }
     }
 
-    limitPan(board) {
-        const viewport = this.getViewport(board);
-        const maxPanX = (board.width / viewport.scale - board.width) / 2;
-        const maxPanY = (board.height / viewport.scale - board.height) / 2;
-        viewport.x = Math.max(-maxPanX, Math.min(maxPanX, viewport.x));
-        viewport.y = Math.max(-maxPanY, Math.min(maxPanY, viewport.y));
-    }
+
 
     animate(updateFunc, duration) {
         const startTime = Date.now();

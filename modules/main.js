@@ -120,39 +120,34 @@ function createInitialBoards() {
     const { gridBoard, window: gridWindow } = lbfactory.createGridWithWindow(
         x, y, canvasWidth, canvasHeight, rowCount, colCount, 'initialGridContainer');
     gridBoard.draw();
-    //gridBoard.updateDOM();
     x += 20; y += 20;
 
     const { paletteBoard, window: paletteWindow } = lbfactory.createPaletteWithWindow(
         x, y, canvasWidth, canvasHeight, rowCount * colCount, 'initialPaletteContainer');
     paletteBoard.draw();
-    //paletteBoard.updateDOM();
     x += 20; y += 20;
 
     const { rasterBoard, window: canvasWindow } = lbfactory.createRasterWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialCanvasContainer');
     rasterBoard.draw();
-    //rasterBoard.updateDOM();
     x += 20; y += 20;
 
     const { vectorBoard, window: vectorWindow } = lbfactory.createVector2DWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialVectorContainer');
     vectorBoard.draw();
-    //vectorBoard.updateDOM();
     x += 20; y += 20;
 
     const { threeDBoard, window: threeDWindow } = lbfactory.createThreeDWithWindow(
         x, y, canvasWidth, canvasHeight, 'initial3dContainer');
     threeDBoard.draw();
-    //threeDBoard.updateDOM();
     x += 20; y += 20;
 
     const { textBoard, window: textWindow } = lbfactory.createTextWithWindow(
         x, y, canvasWidth, canvasHeight, 'initialTextContainer');
     textBoard.draw();
-    //textBoard.updateDOM();
 
     BoardManager.getInstance().updateDOM();
+    ViewManager.getInstance().updateViewportInfo(BoardManager.getInstance().getCurrentBoard());
 }
 
 function initializePalette() {

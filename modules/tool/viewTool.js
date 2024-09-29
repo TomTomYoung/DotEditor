@@ -1,7 +1,7 @@
 // modules/tool/viewTool.js
 
 import { BaseTool } from './tool.js';
-import { ToolFunctions } from './toolFunctions.js';
+import { ViewFunctions } from './toolFunctions.js';
 
 
 //#region View
@@ -95,12 +95,12 @@ export class ZoomTool extends BaseTool {
 
     setZoomFactor(factor) {
         if (factor > 1) {
-            ToolFunctions.zoomFactor = factor;
+            ViewManager.zoomFactor = factor;
         }
     }    
 
     initZoomFactor(){
-        ToolFunctions.zoomFactor = 1.1;
+        ViewManager.zoomFactor = 1.1;
     }
 }
 

@@ -10,7 +10,7 @@ import * as ViewTools from './viewTool.js';
 import * as TextTools from '../board/text/textTool.js';
 import * as VectorTools from '../board/vector/vectorTool.js';
 
-import { ToolFunctions } from './toolFunctions.js';
+import { ViewFunctions } from './toolFunctions.js';
 import { ToolFunction } from './toolFunctions.js';
 
 import { Color, colorToHex } from '../color.js';
@@ -90,21 +90,21 @@ export class ToolManager {
         //this.registerGlobalFunction('pickColor', ToolFunctions.pickColor, 'Pick color from grid');
 
         // 既存のパン関連の関数登録
-        this.registerGlobalFunction('startPan', ToolFunctions.startPan, 'Start panning');
-        this.registerGlobalFunction('pan', ToolFunctions.pan, 'Pan the view');
-        this.registerGlobalFunction('endPan', ToolFunctions.endPan, 'End panning');
+        this.registerGlobalFunction('startPan', ViewFunctions.startPan, 'Start panning');
+        this.registerGlobalFunction('pan', ViewFunctions.pan, 'Pan the view');
+        this.registerGlobalFunction('endPan', ViewFunctions.endPan, 'End panning');
 
         // ズーム関連の関数登録
-        this.registerGlobalFunction('zoomIn', ToolFunctions.zoomIn, 'Zoom in');
-        this.registerGlobalFunction('zoomOut', ToolFunctions.zoomOut, 'Zoom out');
+        this.registerGlobalFunction('zoomIn', ViewFunctions.zoomIn, 'Zoom in');
+        this.registerGlobalFunction('zoomOut', ViewFunctions.zoomOut, 'Zoom out');
 
         // 回転関連の関数登録
-        this.registerGlobalFunction('startRotate', ToolFunctions.startRotate, 'Start rotating');
-        this.registerGlobalFunction('rotate', ToolFunctions.rotate, 'Rotate the view');
-        this.registerGlobalFunction('endRotate', ToolFunctions.endRotate, 'End rotating');
+        this.registerGlobalFunction('startRotate', ViewFunctions.startRotate, 'Start rotating');
+        this.registerGlobalFunction('rotate', ViewFunctions.rotate, 'Rotate the view');
+        this.registerGlobalFunction('endRotate', ViewFunctions.endRotate, 'End rotating');
         
-        this.registerGlobalFunction('wheelUpRotate', ToolFunctions.wheelUpRotate, 'wheel rotating');
-        this.registerGlobalFunction('wheelDownRotate', ToolFunctions.wheelDownRotate, 'wheel rotating');
+        this.registerGlobalFunction('wheelUpRotate', ViewFunctions.wheelUpRotate, 'wheel rotating');
+        this.registerGlobalFunction('wheelDownRotate', ViewFunctions.wheelDownRotate, 'wheel rotating');
     }
 
     registerGlobalFunction(name, func, description = '') {

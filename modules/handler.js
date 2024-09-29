@@ -2,9 +2,11 @@
 
 import { WindowManager } from './gui/windowManager.js';
 import { ToolManager } from './tool/toolManager.js';
+import { ViewFunctions } from './tool/toolFunctions.js';
 import { BoardManager } from './board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from './primitivePalette/primitivePaletteManager.js';
 import { ViewManager } from './manager/viewManager.js';
+
 import { SelectionManager } from './manager/selectionManager.js';
 import { TransformManager } from './manager/transformManager.js';
 import { 
@@ -152,12 +154,78 @@ export function initHandler(){
 
 
 
+    // document.getElementById('exportBtn').addEventListener('click', () => {
+    
+    //     // グリッドセレクターから選択されたグリッドを取得
+    //     const boardManager = BoardManager.getInstance();
+    //     const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
+    //     const link = document.createElement('a');
+    //     link.href = dataURL;
+    //     link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
+    //     document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+    //     link.click(); // リンクをクリックしてダウンロードを開始
+    //     document.body.removeChild(link); // リンクをドキュメントから削除
+    // });
+    
+    // document.getElementById('exportPixelBtn').addEventListener('click', () => {
+        
+    //     // グリッドセレクターから選択されたグリッドを取得
+    //     const boardManager = BoardManager.getInstance();
+    //     const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, 1);
+    //     const link = document.createElement('a');
+    //     link.href = dataURL;
+    //     link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
+    //     document.body.appendChild(link); // リンクを一時的にドキュメントに追加
+    //     link.click(); // リンクをクリックしてダウンロードを開始
+    //     document.body.removeChild(link); // リンクをドキュメントから削除
+    // });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+        const boardManager = BoardManager.getInstance();
+        const currentBoard = boardManager.getCurrentBoard();
+        const dataURL = IOManager.getInstance().exportBoardAsGridPixel(currentBoard, currentBoard.cellWidth);
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = 'exported_image.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+    
+    document.getElementById('exportPixelBtn').addEventListener('click', () => {
+        const boardManager = BoardManager.getInstance();
+        const currentBoard = boardManager.getCurrentBoard();
+        // スケールを1に設定してグリッドサイズで出力
+        const dataURL = IOManager.getInstance().exportBoardAsGridPixel(currentBoard, 1);
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = 'exported_pixel_image.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });    
+
+    //非推奨
+    // document.getElementById('copyJsonBtn').addEventListener('click', () => {
+    //     const output = document.getElementById('jsonOutput');
+    //     output.select();
+    //     document.execCommand('copy');
+    //     //alert("カラーオブジェクトデータがクリップボードにコピーされました！");
+    // });
+
     document.getElementById('copyJsonBtn').addEventListener('click', () => {
         const output = document.getElementById('jsonOutput');
-        output.select();
-        document.execCommand('copy');
-        alert("カラーオブジェクトデータがクリップボードにコピーされました！");
-    });
+        
+        // テキストを選択してクリップボードにコピー
+        navigator.clipboard.writeText(output.value)
+            .then(() => {
+                console.log('カラーオブジェクトデータがクリップボードにコピーされました！');
+                // alert("カラーオブジェクトデータがクリップボードにコピーされました！");
+            })
+            .catch(err => {
+                console.error('コピーに失敗しました: ', err);
+            });
+    });    
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const output = document.getElementById('jsonOutput').value;
@@ -170,12 +238,27 @@ export function initHandler(){
         URL.revokeObjectURL(url);
     });
 
+    // 非推奨
+    // document.getElementById('copyHexBtn').addEventListener('click', () => {
+    //     const output = document.getElementById('hexOutput');
+    //     output.select();
+    //     document.execCommand('copy');
+    //     //alert("16進数配列データがクリップボードにコピーされました！");
+    // });
+
     document.getElementById('copyHexBtn').addEventListener('click', () => {
         const output = document.getElementById('hexOutput');
-        output.select();
-        document.execCommand('copy');
-        alert("16進数配列データがクリップボードにコピーされました！");
-    });
+    
+        // テキストをクリップボードにコピー
+        navigator.clipboard.writeText(output.value)
+            .then(() => {
+                console.log('16進数配列データがクリップボードにコピーされました！');
+                // alert("16進数配列データがクリップボードにコピーされました！");
+            })
+            .catch(err => {
+                console.error('コピーに失敗しました: ', err);
+            });
+    });    
 
     document.getElementById('exportHexBtn').addEventListener('click', () => {
         const output = document.getElementById('hexOutput').value;
@@ -188,31 +271,7 @@ export function initHandler(){
         URL.revokeObjectURL(url);
     });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
-    
-        // グリッドセレクターから選択されたグリッドを取得
-        const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
-        const link = document.createElement('a');
-        link.href = dataURL;
-        link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
-        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-        link.click(); // リンクをクリックしてダウンロードを開始
-        document.body.removeChild(link); // リンクをドキュメントから削除
-    });
-    
-    document.getElementById('exportPixelBtn').addEventListener('click', () => {
-        
-        // グリッドセレクターから選択されたグリッドを取得
-        const boardManager = BoardManager.getInstance();
-        const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, 1);
-        const link = document.createElement('a');
-        link.href = dataURL;
-        link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
-        document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-        link.click(); // リンクをクリックしてダウンロードを開始
-        document.body.removeChild(link); // リンクをドキュメントから削除
-    });
+
 
     //#endregion I/O
 
@@ -280,7 +339,7 @@ export function initHandler(){
 
     document.getElementById('zoomFactor').addEventListener('change', (e)=>{
         const zoomFactor = parseFloat(e.target.value); 
-        ToolFunctions.zoomFactor = zoomFactor;
+        ViewManager.zoomFactor = zoomFactor;
     });
 
     document.getElementById('zoomIn').addEventListener('click', () => {
@@ -307,14 +366,17 @@ export function initHandler(){
 
     document.getElementById('panDistance').addEventListener('change', (e)=>{
         const panDistance = parseInt(e.target.value); 
-        ToolFunctions.panDistance = panDistance;
+        ViewManager.panDistance = panDistance;
     });
 
     document.getElementById('panLeft').addEventListener('click', () => {
+
+        //console.log(ViewFunctions.panDistance);
+
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();        
         const board = boardManager.getCurrentBoard();
-        viewManager.pan(board, -ToolFunctions.panDistance, 0);
+        viewManager.pan(board, ViewManager.panDistance, 0);
         viewManager.updateViewportInfo(board);
     });
 
@@ -322,7 +384,7 @@ export function initHandler(){
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();
         const board = boardManager.getCurrentBoard();
-        viewManager.pan(board, ToolFunctions.panDistance, 0);
+        viewManager.pan(board, -ViewManager.panDistance, 0);
         viewManager.updateViewportInfo(board);
     });
 
@@ -330,7 +392,7 @@ export function initHandler(){
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();
         const board = boardManager.getCurrentBoard();
-        viewManager.pan(board, 0, -ToolFunctions.panDistance);
+        viewManager.pan(board, 0, -ViewManager.panDistance);
         viewManager.updateViewportInfo(board);
     });
 
@@ -338,7 +400,7 @@ export function initHandler(){
         const boardManager = BoardManager.getInstance();
         const viewManager = ViewManager.getInstance();
         const board = boardManager.getCurrentBoard();
-        viewManager.pan(board, 0, ToolFunctions.panDistance);
+        viewManager.pan(board, 0, ViewManager.panDistance);
         viewManager.updateViewportInfo(board);
     });
 
@@ -375,15 +437,15 @@ export function initHandler(){
     });
 
     document.getElementById('zoomTool').addEventListener('click', () => {
-        ToolManager.setCurrentTool('zoom');
+        ToolManager.getInstance().setCurrentTool('zoom');
     });
 
     document.getElementById('panTool').addEventListener('click', () => {
-        ToolManager.setCurrentTool('pan');
+        ToolManager.getInstance().setCurrentTool('pan');
     });
 
     document.getElementById('rotateTool').addEventListener('click', () => {
-        ToolManager.setCurrentTool('rotate');
+        ToolManager.getInstance().setCurrentTool('rotate');
     });
 
     //#endregion View Controls

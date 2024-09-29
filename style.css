@@ -333,6 +333,15 @@
 
 
 
-
+        #viewportInfo {
+            border: 1px solid black; /* 黒い枠を設定 */
+            margin: 0; /* マージンをなくす */
+            padding: 0; /* パディングをなくす */
+        }
+        
+        #viewportInfo p {
+            margin: 0; /* p要素のマージンをなくす */
+            padding: 0; /* p要素のパディングをなくす */
+        }
 
 

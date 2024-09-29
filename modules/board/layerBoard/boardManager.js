@@ -12,6 +12,7 @@ import { RasterLayerBoard } from '../raster/rasterLayerBoard.js';
 import { VectorLayerBoard } from '../vector/vectorLayerBoard.js';
 import { ThreeDLayerBoard } from '../threeD/threeDLayerBoard.js';
 import { TextLayerBoard } from '../text/textLayerBoard.js';
+import { ViewManager } from '../../manager/viewManager.js';
 
 export class BoardManager {
     constructor() {
@@ -41,6 +42,9 @@ export class BoardManager {
             throw new Error("boardManager.createBoard: layerBoard lost");
         }
 
+        //悩みどころ
+        //current設定しない、初回のみする、newするたびにする
+        //の選択肢がある。
         this.boards.set(newBoard.id, newBoard);
         if (!this.currentBoardId) {
             this.currentBoardId = newBoard.id;
@@ -70,6 +74,7 @@ export class BoardManager {
     }
 
     createBoardWithWindow(boardType, title, x, y, ...args) {
+
         const newBoard = this.createBoard(boardType, ...args);
         if (!newBoard) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard lost");
@@ -80,10 +85,6 @@ export class BoardManager {
         if (!newBoard.canvas) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard.canvas lost");
         }
-
-        // console.log(newBoard.canvas);
-        // console.log(newBoard.canvas.id);
-
 
         InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);
         newBoard.updateDOM();
@@ -98,11 +99,19 @@ export class BoardManager {
         //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
         //リスナの実行順は保証されていないため、一回たたっきる。
         const setCurrentBoardHandler = (event) => {
+            //console.log(newBoard);
             if (newBoard !== this.getCurrentBoard()) {
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentBoard(newBoard.id);
+
+                //transformもいるか？
+                ViewManager.getInstance().updateViewportInfo(newBoard);
+                //console.log(newBoard);
             }
         };
+        // console.log('BoardManager');
+        // console.log(newBoard);
+        
         newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
         window.element.addEventListener('mousedown', setCurrentBoardHandler);
 
@@ -145,13 +154,17 @@ export class BoardManager {
         return this.boards.get(id);
     }
 
+    get currentBoard() {
+        return this.boards.get(this.currentBoardId);
+    }    
+
     getCurrentBoard() {
         return this.boards.get(this.currentBoardId);
     }
 
     setCurrentBoard(id) {
         if (!this.boards.has(id)) {
-            console.warn(`LayerBoard with id ${id} does not exist.`);
+            console.warn(`Board with id ${id} does not exist.`);
             return false;
         }
         this.currentBoardId = id;
@@ -215,27 +228,6 @@ export class BoardManager {
         if (this.currentBoardId === id) {
             this.currentBoardId = this.boards.size > 0 ? this.boards.keys().next().value : null;
         }
-        return true;
-    }
-
-    getBoard(id) {
-        return this.boards.get(id);
-    }
-
-    get currentBoard() {
-        return this.boards.get(this.currentBoardId);
-    }
-
-    getCurrentBoard() {
-        return this.boards.get(this.currentBoardId);
-    }
-
-    setCurrentBoard(id) {
-        if (!this.boards.has(id)) {
-            console.warn(`Grid with id ${id} does not exist.`);
-            return false;
-        }
-        this.currentBoardId = id;
         return true;
     }
 
@@ -358,35 +350,6 @@ export class BoardManager {
     applyActionToAllGrids(action) {
         this.boards.forEach(grid => action(grid));
     }
-
-
-    // iomanagerがやる
-    // exportAllGrids() {
-    //     const exportData = {};
-    //     this.boards.forEach((grid, id) => {
-    //         exportData[id] = IOManager.getInstance().exportBoardAsJson(grid);
-    //     });
-    //     return JSON.stringify(exportData);
-    // }
-
-    // importAllGrids(jsonData) {
-    //     const importData = JSON.parse(jsonData);
-    //     Object.entries(importData).forEach(([id, gridData]) => {
-    //         const gridObject = JSON.parse(gridData);
-    //         const grid = this.layerBoardFactory.createGrid(id, gridObject.rowCount, gridObject.colCount, gridObject.width, gridObject.height);
-    //         IOManager.getInstance().importBoardFromJson(grid, gridData);
-    //     });
-    // }
-
-    // updateAllGridsOutput() {
-    //     this.boards.forEach(gridBoard => gridBoard.updateDOM());
-    // }
-
-    // drawAllGrids() {
-    //     this.boards.forEach(gridBoard => gridBoard.draw());
-    // }
-
-
 
     //Data統合
     static mergeDataLayers(board) {

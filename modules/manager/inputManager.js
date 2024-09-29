@@ -153,13 +153,28 @@ export class InputManager {
         const handleMouseDown = (e) => this.handleMouseDown(e, domID);
         const handleMouseMove = (e) => this.handleMouseMove(e, domID);
         const handleMouseUp = (e) => this.handleMouseUp(e, domID);
-        const handleWheel = (e) => this.handleWheel(e, domID);
+        // const handleWheel = (e) => this.handleWheel(e, domID);
     
+        const handleWheel = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.handleWheel(e, domID);
+        };
+
         domElement.addEventListener('mousedown', handleMouseDown);
         domElement.addEventListener('mousemove', handleMouseMove);
         domElement.addEventListener('mouseup', handleMouseUp);
-        domElement.addEventListener('wheel', handleWheel);
-    
+        // domElement.addEventListener('wheel', handleWheel);
+        domElement.addEventListener('wheel', handleWheel, { passive: false, capture: true });
+
+        // wheelイベントをwindowレベルでも捕捉
+        // window.addEventListener('wheel', (e) => {
+        //     if (e.target === domElement) {
+        //         e.preventDefault();
+        //         e.stopPropagation();
+        //     }
+        // }, { passive: false, capture: true });
+
         this.targetDomElementsMap.get(domID).eventListeners = {
             handleMouseDown,
             handleMouseMove,
