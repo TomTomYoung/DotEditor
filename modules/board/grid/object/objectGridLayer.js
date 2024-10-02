@@ -29,7 +29,7 @@ export class ObjectDataLayer extends GridMixin(BaseDataLayer) {
     }
 
     copyData() {
-        return this.cells.map(row => row.map(obj => obj ? {...obj} : null));
+        return this.cells.map(row => row.map(obj => obj ? obj.copy() : null));
     }
 
     isValidIndex(row, col) {
@@ -48,8 +48,12 @@ export class ObjectDataLayer extends GridMixin(BaseDataLayer) {
     }
 
     defaultRenderObject(ctx, obj, x, y, width, height) {
-        ctx.fillStyle = 'black';
-        ctx.fillText(JSON.stringify(obj), x, y + height / 2);
+        if (obj instanceof ObjectCell) {
+            obj.render(ctx, x, y, width, height);
+        } else {
+            ctx.fillStyle = 'black';
+            ctx.fillText(JSON.stringify(obj), x, y + height / 2);
+        }
     }
 
     setRenderMethod(renderMethod) {
@@ -119,7 +123,7 @@ export class ObjectCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }
 
     copyData() {
-        return this.cells.map(row => row.map(obj => obj ? {...obj} : null));
+        return this.cells.map(row => row.map(obj => obj ? obj.copy() : null));
     }
 
     isValidIndex(row, col) {
@@ -139,8 +143,12 @@ export class ObjectCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }
 
     defaultRenderObject(ctx, obj, x, y, width, height) {
-        ctx.fillStyle = 'black';
-        ctx.fillText(JSON.stringify(obj), x, y + height / 2);
+        if (obj instanceof ObjectCell) {
+            obj.render(ctx, x, y, width, height);
+        } else {
+            ctx.fillStyle = 'black';
+            ctx.fillText(JSON.stringify(obj), x, y + height / 2);
+        }
     }
 
     setRenderMethod(renderMethod) {
@@ -200,154 +208,126 @@ export class ObjectCanvasLayer extends GridMixin(BaseCanvasLayer) {
 }
 
 
-// import { BaseLayer } from './layer.js';
+export class ObjectCell {
+    constructor(obj) {
+        this.obj = obj;
+    }
 
-// export class ObjectDataLayer extends BaseLayer {
-//     constructor(name, width, height, rowCount, colCount, renderObject) {
-//         super(name);
+    render(ctx, x, y, width, height) {
+        // 基本的な描画メソッド（サブクラスでオーバーライド）
+        ctx.fillStyle = 'black';
+        ctx.fillText(JSON.stringify(this.obj), x, y + height / 2);
+    }
 
-//         this.id = `objectLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-//         this.layerType = 'object';
-//         this.classIdentifier = 'layer';
+    copy() {
+        return new ObjectCell({...this.obj});
+    }
+}
 
-//         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(null));
-        
-//         this.blendMode = 'normal';
-//         this.visible = true;
-//         this.opacity = 1;
-//         this.locked = false;        
+export class NumberCell extends ObjectCell {
+    constructor(number) {
+        super(number);
+        this.cellType = 'number';
+    }
 
-//         this._width = width;
-//         this._height = height;
-//         this._rowCount = rowCount;
-//         this._colCount = colCount;
-//         this._cellWidth = width / colCount;
-//         this._cellHeight = height / rowCount;
+    render(ctx, x, y, width, height) {
+        ctx.fillStyle = 'blue';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.obj.toString(), x + width / 2, y + height / 2);
+    }
 
-//         this.renderObject = renderObject || this.defaultRenderObject;
-//     }
+    copy() {
+        return new NumberCell(this.obj);
+    }
+}
 
-//     get width() { return this._width; }
-//     get height() { return this._height; }
-//     get rowCount() { return this._rowCount; }
-//     get colCount() { return this._colCount; }
-//     get cellWidth() { return this._cellWidth; }
-//     get cellHeight() { return this._cellHeight; }
+export class StringCell extends ObjectCell {
+    constructor(string) {
+        super(string);
+        this.cellType = 'string';
+    }
 
-//     isValidIndex(row, col) {
-//         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
-//     }
+    render(ctx, x, y, width, height) {
+        ctx.fillStyle = 'green';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.obj, x + 5, y + height / 2);
+    }
 
-//     setObjectAtIndex(row, col, obj) {
-//         if (!this.isValidIndex(row, col)) return false;   
-//         this.cells[row][col] = obj;
-//         return true;
-//     }
+    copy() {
+        return new StringCell(this.obj);
+    }
+}
 
-//     getObjectAtIndex(row, col) {
-//         if (!this.isValidIndex(row, col)) return null;
-//         return this.cells[row][col];
-//     }
+export class ImgCell extends ObjectCell {
+    constructor(imgSrc) {
+        super(imgSrc);
+        this.cellType = 'image';
+        this.img = new Image();
+        this.img.src = imgSrc;
+    }
 
-//     defaultRenderObject(ctx, obj, x, y, width, height) {
-//         // デフォルトの描画方法（例：オブジェクトを文字列として描画）
-//         ctx.fillStyle = 'black';
-//         ctx.fillText(JSON.stringify(obj), x, y + height / 2);
-//     }
+    render(ctx, x, y, width, height) {
+        if (this.img.complete) {
+            ctx.drawImage(this.img, x, y, width, height);
+        } else {
+            this.img.onload = () => {
+                ctx.drawImage(this.img, x, y, width, height);
+            };
+        }
+    }
 
-//     setRenderMethod(renderMethod) {
-//         this.renderObject = renderMethod;
-//     }
+    copy() {
+        return new ImgCell(this.obj);
+    }
+}
 
-//     draw(ctx, layerHolder) {
-//         ctx.globalAlpha = this.opacity;
-//         ctx.globalCompositeOperation = this.blendMode;
-//         for (let row = 0; row < this.rowCount; row++) {
-//             for (let col = 0; col < this.colCount; col++) {
-//                 const obj = this.cells[row][col];
-//                 if (obj !== null) {
-//                     const x = col * this.cellWidth;
-//                     const y = row * this.cellHeight;
-//                     this.renderObject(ctx, obj, x, y, this.cellWidth, this.cellHeight);
-//                 }
-//             }
-//         }
-//     }
+export class LayerCell extends ObjectCell {
+    constructor(layer) {
+        super(layer);
+        this.cellType = 'layer';
+    }
 
-//     clear() {
-//         this.cells = this.cells.map(row => row.map(() => null));
-//     }
+    render(ctx, x, y, width, height) {
+        if (this.obj && this.obj.canvas) {
+            ctx.drawImage(this.obj.canvas, x, y, width, height);
+        } else {
+            ctx.fillStyle = 'purple';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Layer', x + width / 2, y + height / 2);
+        }
+    }
 
-//     rename(newName) {
-//         this.name = newName;
-//     }
+    copy() {
+        return new LayerCell(this.obj ? this.obj.copy() : null);
+    }
+}
 
-//     copy() {
-//         const newLayer = new ObjectDataLayer(`${this.name} (Copy)`, this.width, this.height, this.rowCount, this.colCount, this.renderObject);
-//         newLayer.cells = this.cells.map(row => [...row]);
-//         newLayer.blendMode = this.blendMode;
-//         newLayer.visible = this.visible;
-//         newLayer.opacity = this.opacity;
-//         return newLayer;
-//     }
+export class BoardCell extends ObjectCell {
+    constructor(board) {
+        super(board);
+        this.cellType = 'board';
+    }
 
-//     resize(newWidth, newHeight, newRowCount, newColCount) {
-//         const newCells = Array(newRowCount).fill().map(() => Array(newColCount).fill(null));
-//         for (let row = 0; row < Math.min(this.rowCount, newRowCount); row++) {
-//             for (let col = 0; col < Math.min(this.colCount, newColCount); col++) {
-//                 newCells[row][col] = this.cells[row][col];
-//             }
-//         }
-//         this.cells = newCells;
-//         this._width = newWidth;
-//         this._height = newHeight;
-//         this._rowCount = newRowCount;
-//         this._colCount = newColCount;
-//         this._cellWidth = newWidth / newColCount;
-//         this._cellHeight = newHeight / newRowCount;
-//     }
+    render(ctx, x, y, width, height) {
+        if (this.obj && this.obj.canvas) {
+            ctx.drawImage(this.obj.canvas, x, y, width, height);
+        } else {
+            ctx.fillStyle = 'orange';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Board', x + width / 2, y + height / 2);
+        }
+    }
 
-//     toggleVisibility() {
-//         this.visible = !this.visible;
-//     }
+    copy() {
+        return new BoardCell(this.obj ? this.obj.copy() : null);
+    }
+}
 
-//     setOpacity(opacity) {
-//         this.opacity = Math.max(0, Math.min(1, opacity));
-//     }
-// }
-
-// export class ObjectCanvasLayer extends BaseLayer {
-//     constructor(name, width, height, rowCount, colCount, renderObject) {
-//         super(name);
-
-//         this.id = `objectLayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-//         this.layerType = 'object';
-//         this.classIdentifier = 'layer';
-
-//         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(null));
-        
-//         this.canvas = document.createElement('canvas');
-//         this.canvas.width = width;
-//         this.canvas.height = height;
-//         this.ctx = this.canvas.getContext('2d');        
-
-//         this.blendMode = 'normal';
-//         this.visible = true;
-//         this.opacity = 1;
-//         this.locked = false;
-
-//         this._rowCount = rowCount;
-//         this._colCount = colCount;
-//         this._cellWidth = width / colCount;
-//         this._cellHeight = height / rowCount;
-
-//         this.renderObject = renderObject || this.defaultRenderObject;
-//     }
-
-//     get width() { return this.canvas.width; }
-//     get height() { return this.canvas.height; }
-//     get rowCount() { return this._rowCount; }
-//     get colCount() { return this._colCount; }
-//     get cellWidth() { return this._cellWidth; }
-//     get cellHeight()
-// }
