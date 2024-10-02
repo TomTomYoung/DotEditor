@@ -24,7 +24,6 @@ export class Window {
         //fold, unfold
         //dock
 
-
         this.barHeight = 30;
         this.paddingBottom = 30;
 
@@ -114,32 +113,6 @@ export class Window {
 
 
     //#endregion get/set
-
-    // createWindowElement() {
-    //     this.element = document.createElement('div');
-    //     this.element.className = 'window';
-
-    //     const bar = document.createElement('div');
-    //     bar.className = 'window-bar';
-    //     bar.innerHTML = `<span>Window ${this.id}</span><span><button onclick="windowManager.toggleFold('${this.id}')">▼</button><button onclick="windowManager.removeWindow('${this.id}')">✖</button></span>`;
-    //     this.element.appendChild(bar);
-
-    //     const innerWindow = document.createElement('div');
-    //     innerWindow.className = 'inner-window';
-    //     this.element.appendChild(innerWindow);
-
-    //     const windowContent = document.createElement('div');
-    //     windowContent.className = 'window-content';
-    //     innerWindow.appendChild(windowContent);
-
-    //     const rightResize = document.createElement('div');
-    //     rightResize.className = 'resize-bar right-resize';
-    //     this.element.appendChild(rightResize);
-
-    //     const bottomResize = document.createElement('div');
-    //     bottomResize.className = 'resize-bar bottom-resize';
-    //     this.element.appendChild(bottomResize);
-    // }
 
     createWindowElement() {
         this.element = document.createElement('div');

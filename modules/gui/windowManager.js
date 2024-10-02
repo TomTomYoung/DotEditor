@@ -11,6 +11,7 @@ export class WindowManager {
         WindowManager.instance = this;
         this.container = document.getElementById('mainContainer');
         this.windows = [];
+        this.windowGroups = new Map();
         this.activeWindow = null;
         this.isDragging = false;
         this.isResizing = false;
@@ -40,7 +41,7 @@ export class WindowManager {
         return WindowManager.instance;
     }
 
-    createWindow(x, y, width, height, name, id) {
+    createWindow(x, y, width, height, name, id, groupName = null) {
         // const win = new Window(x, y, width, height, id);
         // this.windows.push(win);
         // this.container.appendChild(win.element);
@@ -54,8 +55,12 @@ export class WindowManager {
         this.container.appendChild(win.element);
         // 4. ZIndexManager を使用して新しいウィンドウの z-index を設定
         this.zIndexManager.addWindow(win.element);
-        // // 5. 新しいウィンドウを最前面に持ってくる
+        // 5. 新しいウィンドウを最前面に持ってくる
         this.bringToFront(win.element);
+
+        if (groupName) {
+            this.addWindowToGroup(win, groupName);
+        }
 
         // 6. 作成したウィンドウオブジェクトを返す
         return win;        
@@ -88,7 +93,6 @@ export class WindowManager {
             }            
         });
     }    
-
 
     setBarBackgroundColor(value) {
         if (/^#([0-9A-Fa-f]{3}){1,2}$/.test(value)) {
@@ -136,9 +140,6 @@ export class WindowManager {
             //alert('Please enter a valid hex color');
         }
     }
-
-
-
 
     //#endregion Style
 
@@ -351,10 +352,6 @@ export class WindowManager {
     }
 
     //#endregion Resize
-
-
-
-
 
     removeWindow(id) {
         const index = this.windows.findIndex(w => w.id === id);
@@ -684,5 +681,80 @@ export class WindowManager {
     }    
 
     //#endregion measure
+
+
+
+
+    //#region Group
+
+    createGroup(groupName) {
+        if (!this.windowGroups.has(groupName)) {
+            this.windowGroups.set(groupName, []);
+        } else {
+            console.warn(`Group "${groupName}" already exists.`);
+        }
+    }
+    
+    addWindowToGroup(window, groupName) {
+        if (!this.windowGroups.has(groupName)) {
+            this.createGroup(groupName);
+        }
+        const group = this.windowGroups.get(groupName);
+        if (!group.includes(window)) {
+            group.push(window);
+        }
+    }
+    
+    removeWindowFromGroup(window, groupName) {
+        if (this.windowGroups.has(groupName)) {
+            const group = this.windowGroups.get(groupName);
+            const index = group.indexOf(window);
+            if (index !== -1) {
+                group.splice(index, 1);
+            }
+        }
+    }
+    
+    getGroup(groupName) {
+        return this.windowGroups.get(groupName) || [];
+    }
+    
+    deleteGroup(groupName) {
+        this.windowGroups.delete(groupName);
+    }
+
+    bringGroupToFront(groupName) {
+        const group = this.getGroup(groupName);
+        group.forEach(window => this.bringToFront(window.element));
+    }
+    
+    arrangeGroup(groupName, arrangement) {
+        const group = this.getGroup(groupName);
+        if (arrangement === 'horizontal') {
+            this.arrangeWindowsHorizontally(group.map(w => w.name));
+        } else if (arrangement === 'vertical') {
+            this.arrangeWindowsVertically(group.map(w => w.name));
+        }
+    }
+    
+    foldGroup(groupName) {
+        const group = this.getGroup(groupName);
+        group.forEach(window => window.fold());
+    }
+    
+    unfoldGroup(groupName) {
+        const group = this.getGroup(groupName);
+        group.forEach(window => window.unfold());
+    }
+
+    moveGroup(groupName, dx, dy) {
+        const group = this.getGroup(groupName);
+        group.forEach(window => {
+            window.left += dx;
+            window.top += dy;
+        });
+    }
+    
+    //#endregion Group
 
 }

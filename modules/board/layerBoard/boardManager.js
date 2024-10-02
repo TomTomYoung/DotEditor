@@ -73,9 +73,9 @@ export class BoardManager {
         }
     }
 
-    createBoardWithWindow(boardType, title, x, y, ...args) {
+    createBoardWithWindow({boardType, title, x, y}, ...boardArgs) {
 
-        const newBoard = this.createBoard(boardType, ...args);
+        const newBoard = this.createBoard(boardType, ...boardArgs);
         if (!newBoard) {
             throw new Error("boardManager.createBoardWithWindow: layerBoard lost");
         }
@@ -88,10 +88,18 @@ export class BoardManager {
 
         InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);
         newBoard.updateDOM();
-        // const window = GUIManager.getInstance().createWindowForElement(
-        //     newLayerBoard.canvasContainer, `${boardType.charAt(0).toUpperCase() + boardType.slice(1)} Controls`, x, y, newLayerBoard.canvas.width, newLayerBoard.canvas.height);
-        const window = GUIManager.getInstance().createWindowForElement(
-            newBoard.canvasContainer, args.name, title, x, y, newBoard.canvas.width, newBoard.canvas.height);
+
+
+        //createWindowForElement({element = '', windowName = '', title = '', x = 0, y = 0, width = 400, height = 400, groupName = ''}={}) {
+        const window = GUIManager.getInstance().createWindowForElement({
+            element : newBoard.canvasContainer,
+            windowName : boardArgs.name,
+            title : title,
+            x : x,
+            y : y,
+            width : newBoard.canvas.width,
+            height : newBoard.canvas.height
+        });
 
 
         //currentの切り替えをしたら以降のイベントを

@@ -112,45 +112,7 @@ async function loadModules() {
     }
 }
 
-function createInitialBoards() {
-    const boardManager = BoardManager.getInstance();
-    const lbfactory = boardManager.layerBoardFactory;
-    let x = 200, y = 20;
-    const canvasWidth = 400, canvasHeight = 400;
-    const rowCount = 20, colCount = 20;
 
-    const { gridBoard, window: gridWindow } = lbfactory.createGridWithWindow(
-        x, y, canvasWidth, canvasHeight, rowCount, colCount, 'initialGridContainer');
-    gridBoard.draw();
-    x += 20; y += 20;
-
-    const { paletteBoard, window: paletteWindow } = lbfactory.createPaletteWithWindow(
-        x, y, canvasWidth, canvasHeight, rowCount * colCount, 'initialPaletteContainer');
-    paletteBoard.draw();
-    x += 20; y += 20;
-
-    const { rasterBoard, window: canvasWindow } = lbfactory.createRasterWithWindow(
-        x, y, canvasWidth, canvasHeight, 'initialCanvasContainer');
-    rasterBoard.draw();
-    x += 20; y += 20;
-
-    const { vectorBoard, window: vectorWindow } = lbfactory.createVector2DWithWindow(
-        x, y, canvasWidth, canvasHeight, 'initialVectorContainer');
-    vectorBoard.draw();
-    x += 20; y += 20;
-
-    const { threeDBoard, window: threeDWindow } = lbfactory.createThreeDWithWindow(
-        x, y, canvasWidth, canvasHeight, 'initial3dContainer');
-    threeDBoard.draw();
-    x += 20; y += 20;
-
-    const { textBoard, window: textWindow } = lbfactory.createTextWithWindow(
-        x, y, canvasWidth, canvasHeight, 'initialTextContainer');
-    textBoard.draw();
-
-    BoardManager.getInstance().updateDOM();
-    ViewManager.getInstance().updateViewportInfo(BoardManager.getInstance().getCurrentBoard());
-}
 
 function initializePalette() {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
@@ -161,7 +123,9 @@ function initializePalette() {
 
 export async function init() {
     await loadModules();
-    createInitialBoards();
+    //createInitialBoards();
+    GUIManager.getInstance().createInitialBoards();
+    GUIManager.getInstance().initializeDOMGUI();
     initializePalette();
     initHandler();
 
@@ -182,5 +146,5 @@ export async function init() {
     ];
     stampPalette.setStamp(0, exampleStamp);
 
-    GUIManager.getInstance().initializeGUI();
+    
 }

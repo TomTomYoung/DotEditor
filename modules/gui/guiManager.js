@@ -1,6 +1,8 @@
 // gui.js
 
 import { WindowManager } from './windowManager.js';
+import { ViewManager } from '../manager/viewManager.js';
+import { BoardManager } from '../board/layerBoard/boardManager.js';
 
 export class GUIManager {
     constructor() {
@@ -18,29 +20,89 @@ export class GUIManager {
         return GUIManager.instance;
     }
 
-    initializeGUI() {
+    createInitialBoards() {
+        const boardManager = BoardManager.getInstance();
+        const lbfactory = boardManager.layerBoardFactory;
+        let x = 200, y = 20;
+        const canvasWidth = 400, canvasHeight = 400;
+        const rowCount = 20, colCount = 20;
+    
+        const { gridBoard, window: gridWindow } = lbfactory.createGridWithWindow(
+            x, y, canvasWidth, canvasHeight, rowCount, colCount, 'initialGridContainer');
+        gridBoard.draw();
+        x += 20; y += 20;
+    
+        const { paletteBoard, window: paletteWindow } = lbfactory.createPaletteWithWindow(
+            x, y, canvasWidth, canvasHeight, rowCount * colCount, 'initialPaletteContainer');
+        paletteBoard.draw();
+        x += 20; y += 20;
+    
+        const { rasterBoard, window: canvasWindow } = lbfactory.createRasterWithWindow(
+            x, y, canvasWidth, canvasHeight, 'initialCanvasContainer');
+        rasterBoard.draw();
+        x += 20; y += 20;
+    
+        const { vectorBoard, window: vectorWindow } = lbfactory.createVector2DWithWindow(
+            x, y, canvasWidth, canvasHeight, 'initialVectorContainer');
+        vectorBoard.draw();
+        x += 20; y += 20;
+    
+        const { threeDBoard, window: threeDWindow } = lbfactory.createThreeDWithWindow(
+            x, y, canvasWidth, canvasHeight, 'initial3dContainer');
+        threeDBoard.draw();
+        x += 20; y += 20;
+    
+        const { textBoard, window: textWindow } = lbfactory.createTextWithWindow(
+            x, y, canvasWidth, canvasHeight, 'initialTextContainer');
+        textBoard.draw();
+    
+        BoardManager.getInstance().updateDOM();
+        ViewManager.getInstance().updateViewportInfo(BoardManager.getInstance().getCurrentBoard());
+    }
+
+    initializeDOMGUI() {
 
         //createWindowForElementById(elementId, windowName, title, x = 0, y = 0, width = 400, height = 400) {
 
         //createWindowForElement(elementId, title)
-        this.createWindowForElementById('guiControls', 'guiControls', 'GUI Controls');
-        this.createWindowForElementById('inputControls', 'inputControls', 'Input Controls');
-        this.createWindowForElementById('outputControls', 'outputControls', 'Output Controls');
+        // this.createWindowForElementById({elementId : 'guiControls', windowName : 'guiControls', title : 'GUI Controls', groupName : 'domgui' });
+        // this.createWindowForElementById('inputControls', 'inputControls', 'Input Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('outputControls', 'outputControlsg', 'Output Controls', { groupName : 'domgui' });
 
-        //this.createWindowForElementById('initialGridContainer', 'Grid');
-        this.createWindowForElementById('primitivePaletteContainer', 'primitivePaletteContainer', 'Primitive Palette');
+        // //this.createWindowForElementById('initialGridContainer', 'Grid');
+        // this.createWindowForElementById('primitivePaletteContainer', 'primitivePaletteContainer', 'Primitive Palette');
         
-        this.createWindowForElementById('viewControls', 'viewControls', 'View Controls');
-        this.createWindowForElementById('layerControls', 'layerControls', 'Layer Controls');        
-        this.createWindowForElementById('gridControls', 'gridControls', 'Grid Controls');
+        // this.createWindowForElementById('viewControls', 'viewControls', 'View Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('layerControls', 'layerControls', 'Layer Controls', { groupName : 'domgui' });        
+        // this.createWindowForElementById('gridControls', 'gridControls', 'Grid Controls', { groupName : 'domgui' });
 
-        this.createWindowForElementById('paletteControls', 'paletteControls', 'Palette Controls');
-        this.createWindowForElementById('toolControls', 'toolControls', 'Tool Controls');
-        this.createWindowForElementById('processingControls', 'processingControls', 'Processing Controls');
-        this.createWindowForElementById('transformControls', 'transformControls', 'Transform Controls');
+        // this.createWindowForElementById('paletteControls', 'paletteControls', 'Palette Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('toolControls', 'toolControls', 'Tool Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('processingControls', 'processingControls', 'Processing Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('transformControls', 'transformControls', 'Transform Controls', { groupName : 'domgui' });
 
-        this.createWindowForElementById('textControls', 'textControls', 'Text Controls');
-        this.createWindowForElementById('vectorControls', 'vectorControls', 'Vector Controls');
+        // this.createWindowForElementById('textControls', 'textControls', 'Text Controls', { groupName : 'domgui' });
+        // this.createWindowForElementById('vectorControls', 'vectorControls', 'Vector Controls', { groupName : 'domgui' });
+
+        this.createWindowForElementById({elementId: 'guiControls', windowName: 'guiControls', title: 'GUI Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'inputControls', windowName: 'inputControls', title: 'Input Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'outputControls', windowName: 'outputControls', title: 'Output Controls', groupName: 'domgui' });
+        
+        // this.createWindowForElementById({elementId: 'initialGridContainer', windowName: 'Grid'});
+        this.createWindowForElementById({elementId: 'primitivePaletteContainer', windowName: 'primitivePaletteContainer', title: 'Primitive Palette' });
+        
+        this.createWindowForElementById({elementId: 'viewControls', windowName: 'viewControls', title: 'View Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'layerControls', windowName: 'layerControls', title: 'Layer Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'gridControls', windowName: 'gridControls', title: 'Grid Controls', groupName: 'domgui' });
+        
+        this.createWindowForElementById({elementId: 'paletteControls', windowName: 'paletteControls', title: 'Palette Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'toolControls', windowName: 'toolControls', title: 'Tool Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'processingControls', windowName: 'processingControls', title: 'Processing Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'transformControls', windowName: 'transformControls', title: 'Transform Controls', groupName: 'domgui' });
+        
+        this.createWindowForElementById({elementId: 'textControls', windowName: 'textControls', title: 'Text Controls', groupName: 'domgui' });
+        this.createWindowForElementById({elementId: 'vectorControls', windowName: 'vectorControls', title: 'Vector Controls', groupName: 'domgui' });
+        
 
         this.defaultAlign();
     }
@@ -60,28 +122,31 @@ export class GUIManager {
         //     ['inputControls', 'gridContainer', 'paletteContainer']);
     }
 
-    createWindowForElementById(elementId, windowName, title, x = 0, y = 0, width = 400, height = 400) {
+    createWindowForElementById({
+        elementId = '',
+        windowName = '',
+        title = '',
+        groupName = '',
+        x = 0,
+        y = 0, 
+        width = 400,
+        height = 400
+    }={}) {
 
         //elementは基本的にはcontainerのdiv要素
         //(DOM)container.id===(Class)window.idとなる。
         //window.idはalignなどで用いる。
         const element = document.getElementById(elementId);        
         if (element) {
-            // const rect = element.getBoundingClientRect();
-            // const window = this.windowManager.createWindow(                
-            //     rect.left,
-            //     rect.top,
-            //     rect.width,
-            //     rect.height,
-            //     elementId
-            // );
 
-            // console.log(windowName);
-            // console.log(x);
-            // console.log(y);
-            
-
-            const window = this.windowManager.createWindow(x, y, width, height, windowName);
+            const window = this.windowManager.createWindow(
+                x, 
+                y, 
+                width,
+                height,
+                windowName,
+                groupName = groupName
+            );
             window.setTitle(title);
             window.setContent(element);
             return window;
@@ -92,8 +157,21 @@ export class GUIManager {
     }
 
     //window-contentにelementを格納する。
-    createWindowForElement(element, windowName, title, x = 0, y = 0, width = 400, height = 400) {
+    createWindowForElement({
+        element = null,
+        windowName = '',
+        title = '',
+        x = 0,
+        y = 0,
+        width = 400,
+        height = 400,
+        groupName = ''
+    }={}) {
         
+        if(element==null){
+            return null;
+        }
+
         //レンダリングされてないと0をだす可能性がある。
         //const rect = element.getBoundingClientRect();
 
@@ -105,7 +183,8 @@ export class GUIManager {
             y,  // top
             width,
             height,
-            windowName            
+            windowName,
+            groupName = groupName            
         );
         window.setTitle(title);
         window.setContent(element);
