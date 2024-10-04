@@ -19,7 +19,8 @@ export function handleNewGrid() {
     }
 
     const boardManager = BoardManager.getInstance();
-    const {grid: newGrid, window: newWindow} = boardManager.layerBoardFactory.createGridWithWindow(0, 0, canvasWidth, canvasHeight, rowCount, colCount);
+    const {grid: newGrid, window: newWindow} = boardManager.layerBoardFactory.createGridWithWindow({
+        x:0, y:0, canvasWidth:canvasWidth, canvasHeight:canvasHeight, rowCount:rowCount, colCount:colCount});
     newGrid.draw();
     newGrid.updateDOM();
 }

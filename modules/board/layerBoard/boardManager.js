@@ -73,7 +73,7 @@ export class BoardManager {
         }
     }
 
-    createBoardWithWindow({boardType, title, x, y}, ...boardArgs) {
+    createBoardWithWindow({boardType, title, groupName, x, y}, ...boardArgs) {
 
         const newBoard = this.createBoard(boardType, ...boardArgs);
         if (!newBoard) {
@@ -95,6 +95,7 @@ export class BoardManager {
             element : newBoard.canvasContainer,
             windowName : boardArgs.name,
             title : title,
+            groupName : groupName,
             x : x,
             y : y,
             width : newBoard.canvas.width,

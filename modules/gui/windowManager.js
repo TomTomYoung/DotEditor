@@ -41,7 +41,7 @@ export class WindowManager {
         return WindowManager.instance;
     }
 
-    createWindow(x, y, width, height, name, id, groupName = null) {
+    createWindow({x, y, width, height, name, id, groupName}) {
         // const win = new Window(x, y, width, height, id);
         // this.windows.push(win);
         // this.container.appendChild(win.element);
@@ -66,7 +66,7 @@ export class WindowManager {
         return win;        
     }
 
-    //#region Style
+    //#region Style変更
 
     updateWindowsStyle(property, value) {
         this.windows.forEach(window => {
@@ -413,77 +413,401 @@ export class WindowManager {
         });
     }
 
-    //#region Align
+    //#region 旧Align
 
-    //#region window id による整列
+    // //#region window id による整列
 
-    //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
-    arrangeWindowsHorizontally(windowNames, originX = undefined, originY = undefined, width, gap) {        
-        let currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
-        const currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
+    // //windowManager.arrangeWindowsHorizontally(['window1', 'window2', 'window3']);
+    // arrangeWindowsHorizontally(windowNames, originX = undefined, originY = undefined, width, gap) {        
+    //     let currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+    //     const currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
         
-        windowNames.forEach((name, index) => {
-            const window = this.windows.find(w => w.name === name);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
+    //     windowNames.forEach((name, index) => {
+    //         const window = this.windows.find(w => w.name === name);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
 
-                if (width !== undefined) {
-                    window.width = width;
-                }
+    //             if (width !== undefined) {
+    //                 window.width = width;
+    //             }
            
-                currentX += window.width;
-                if (index < windowNames.length - 1) {
-                    if (gap !== undefined) {
-                        currentX += gap;
-                    } else {
-                        //currentX += 10;  // Add a 10px gap between windows
-                    }
-                }
-            }
-        });
-    }
+    //             currentX += window.width;
+    //             if (index < windowNames.length - 1) {
+    //                 if (gap !== undefined) {
+    //                     currentX += gap;
+    //                 } else {
+    //                     //currentX += 10;  // Add a 10px gap between windows
+    //                 }
+    //             }
+    //         }
+    //     });
+    // }
 
-    arrangeWindowsVertically(windowNames, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
-        windowNames.forEach((name, index) => {
-            const window = this.windows.find(w => w.name === name);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
+    // arrangeWindowsVertically(windowNames, originX = undefined, originY = undefined, width) {
+    //     const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+    //     let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
+    //     windowNames.forEach((name, index) => {
+    //         const window = this.windows.find(w => w.name === name);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
 
-                if (width !== undefined) {
-                    window.width = width;
-                }
+    //             if (width !== undefined) {
+    //                 window.width = width;
+    //             }
 
-                currentY += window.height;
-                if (index < windowNames.length - 1) {
-                    currentY += 10;  // Add a 10px gap between windows
-                }
-            }
-        });
-    }
-    //畳んで並べる
-    arrangeWindowsVerticallyFolded(windowNames, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
-        windowNames.forEach((name, index) => {
-            const window = this.windows.find(w => w.name === name);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
+    //             currentY += window.height;
+    //             if (index < windowNames.length - 1) {
+    //                 currentY += 10;  // Add a 10px gap between windows
+    //             }
+    //         }
+    //     });
+    // }
+    // //畳んで並べる
+    // arrangeWindowsVerticallyFolded(windowNames, originX = undefined, originY = undefined, width) {
+    //     const currentX = originX !== undefined ? originX : this.windows.find(w => w.name === windowNames[0])?.left || 0;
+    //     let currentY = originY !== undefined ? originY : this.windows.find(w => w.name === windowNames[0])?.top || 0;
+    //     windowNames.forEach((name, index) => {
+    //         const window = this.windows.find(w => w.name === name);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
                 
-                window.width = width;
-                window.fold();
+    //             window.width = width;
+    //             window.fold();
 
-                currentY += window.barHeight
-                if (index < windowNames.length - 1) {
-                    currentY += 5;  // Add a smaller gap (5px) between folded windows
+    //             currentY += window.barHeight
+    //             if (index < windowNames.length - 1) {
+    //                 currentY += 5;  // Add a smaller gap (5px) between folded windows
+    //             }
+    //         }
+    //     });
+    // }
+
+    // dockWindowsHorizontally(windowNames) {
+    //     for (let i = 0; i < windowNames.length - 1; i++) {
+    //       const leftWindow = this.windows.find(w => w.name === windowNames[i]);
+    //       const rightWindow = this.windows.find(w => w.name === windowNames[i + 1]);
+          
+    //       if (leftWindow && rightWindow) {
+    //         rightWindow.left = leftWindow.right;
+    //         rightWindow.top = leftWindow.top;
+            
+    //         leftWindow.rightDock = rightWindow;
+    //         rightWindow.leftDock = leftWindow;
+    //       }
+    //     }
+    //   }
+    
+    // dockWindowsVertically(windowNames) {
+    // for (let i = 0; i < windowNames.length - 1; i++) {
+    //     const topWindow = this.windows.find(w => w.name === windowNames[i]);
+    //     const bottomWindow = this.windows.find(w => w.name === windowNames[i + 1]);
+        
+    //     if (topWindow && bottomWindow) {
+    //     bottomWindow.top = topWindow.bottom;
+    //     bottomWindow.left = topWindow.left;
+        
+    //     topWindow.bottomDock = bottomWindow;
+    //     bottomWindow.topDock = topWindow;
+    //     }
+    // }
+    // }
+
+    // //#endregion window id による整列
+
+    // //#region window-contentに格納したdomのidによる整列
+
+    // arrangeWindowsHorizontallyByContentId(contentIds, originX = undefined, originY = undefined, width, gap) {
+    //     let currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
+    //     const currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
+        
+    //     contentIds.forEach((contentId, index) => {
+    //         const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
+    
+    //             if (width !== undefined) {
+    //                 window.width = width;
+    //             }
+           
+    //             currentX += window.width;
+    //             if (index < contentIds.length - 1 && gap !== undefined) {
+    //                 currentX += gap;
+    //             }
+    //         }
+    //     });
+    // }
+    
+    // arrangeWindowsVerticallyByContentId(contentIds, originX = undefined, originY = undefined, width) {
+    //     const currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
+    //     let currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
+        
+    //     contentIds.forEach((contentId, index) => {
+    //         const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
+    
+    //             if (width !== undefined) {
+    //                 window.width = width;
+    //             }
+    
+    //             currentY += window.height;
+    //             if (index < contentIds.length - 1) {
+    //                 currentY += 10;  // Add a 10px gap between windows
+    //             }
+    //         }
+    //     });
+    // }
+    
+    // arrangeWindowsVerticallyFoldedByContentId(contentIds, originX = undefined, originY = undefined, width) {
+    //     const currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
+    //     let currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
+        
+    //     contentIds.forEach((contentId, index) => {
+    //         const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
+    //         if (window) {
+    //             window.left = currentX;
+    //             window.top = currentY;
+                
+    //             window.width = width;
+    //             window.fold();
+    
+    //             currentY += window.barHeight;
+    //             if (index < contentIds.length - 1) {
+    //                 currentY += 5;  // Add a smaller gap (5px) between folded windows
+    //             }
+    //         }
+    //     });
+    // }
+    
+    // dockWindowsHorizontallyByContentId(contentIds) {
+    //     for (let i = 0; i < contentIds.length - 1; i++) {
+    //         const leftWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i]);
+    //         const rightWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i + 1]);
+            
+    //         if (leftWindow && rightWindow) {
+    //             rightWindow.left = leftWindow.right;
+    //             rightWindow.top = leftWindow.top;
+                
+    //             leftWindow.rightDock = rightWindow;
+    //             rightWindow.leftDock = leftWindow;
+    //         }
+    //     }
+    // }
+    
+    // dockWindowsVerticallyByContentId(contentIds) {
+    //     for (let i = 0; i < contentIds.length - 1; i++) {
+    //         const topWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i]);
+    //         const bottomWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i + 1]);
+            
+    //         if (topWindow && bottomWindow) {
+    //             bottomWindow.top = topWindow.bottom;
+    //             bottomWindow.left = topWindow.left;
+                
+    //             topWindow.bottomDock = bottomWindow;
+    //             bottomWindow.topDock = topWindow;
+    //         }
+    //     }
+    // }    
+
+    // //#endregion window-contentに格納したdomのidによる整列
+
+    //#endregion Align
+
+
+
+    // arrangeWindows(windows, options) {
+    //     const {
+    //         direction = 'horizontal',
+    //         originX = 0,
+    //         originY = 0,
+    //         width,
+    //         height,
+    //         gap = 0,
+    //         folded = false
+    //     } = options;
+
+    //     let currentX = originX;
+    //     let currentY = originY;
+
+    //     windows.forEach((window, index) => {
+    //         window.left = currentX;
+    //         window.top = currentY;
+
+    //         if (width !== undefined) {
+    //             window.width = width;
+    //         }
+    //         if (height !== undefined) {
+    //             window.height = height;
+    //         }
+
+    //         if (folded) {
+    //             window.fold();
+    //         } else {
+    //             window.unfold();
+    //         }
+
+    //         if (direction === 'horizontal') {
+    //             currentX += window.width + gap;
+    //         } else if (direction === 'vertical') {
+    //             currentY += window.height + gap;
+    //         }
+    //     });
+    // }
+
+    arrangeWindows(windows, options) {
+        const {
+            direction = 'horizontal',
+            originX = 0,
+            originY = 0,
+            width,
+            height,
+            gap = 0,
+            folded = false,
+            col,    // 列数（horizontalの場合に使用）
+            row     // 行数（verticalの場合に使用）
+        } = options;
+
+        let currentX = originX;
+        let currentY = originY;
+        let count = 0;
+
+        windows.forEach((window, index) => {
+            if (width !== undefined) {
+                window.width = width;
+            }
+            if (height !== undefined) {
+                window.height = height;
+            }
+
+            window.left = currentX;
+            window.top = currentY;
+
+            if (folded) {
+                window.fold();
+            } else {
+                window.unfold();
+            }
+
+            count++;
+
+            if (direction === 'horizontal') {
+                currentX += window.width + gap;
+
+                if (col && count % col === 0) {
+                    currentX = originX;
+                    currentY += window.height + gap;
+                }
+            } else if (direction === 'vertical') {
+                currentY += window.height + gap;
+
+                if (row && count % row === 0) {
+                    currentY = originY;
+                    currentX += window.width + gap;
                 }
             }
         });
+    }    
+
+    dockWindows(windows, direction) {
+        for (let i = 0; i < windows.length - 1; i++) {
+            const currentWindow = windows[i];
+            const nextWindow = windows[i + 1];
+
+            if (direction === 'horizontal') {
+                nextWindow.left = currentWindow.right;
+                nextWindow.top = currentWindow.top;
+
+                currentWindow.rightDock = nextWindow;
+                nextWindow.leftDock = currentWindow;
+            } else if (direction === 'vertical') {
+                nextWindow.top = currentWindow.bottom;
+                nextWindow.left = currentWindow.left;
+
+                currentWindow.bottomDock = nextWindow;
+                nextWindow.topDock = currentWindow;
+            }
+        }
     }
+
+    getWindowsFromNames(windowNames) {
+        return windowNames.map(name => this.windows.find(w => w.name === name)).filter(w => w);
+    }
+
+    arrangeWindowsByNames(windowNames, options) {
+        const windows = this.getWindowsFromNames(windowNames);
+        this.arrangeWindows(windows, options);
+    }
+
+    arrangeGroup(groupName, options) {
+
+        const group = this.getGroup(groupName);
+
+        console.log('arrangeGroup');
+        console.log(groupName);
+        console.log(options);
+        console.log(group);
+
+        if (group.length > 0) {
+            this.arrangeWindows(group, options);
+        }
+    }
+
+    dockGroup(groupName, direction) {
+        const group = this.getGroup(groupName);
+        if (group.length > 0) {
+            this.dockWindows(group, direction);
+        }
+    }
+
+
+
+    // // arrangeWindowsHorizontallyの再実装
+    // arrangeWindowsHorizontally(windowNames, originX = 0, originY = 0, width, gap = 0) {
+    //     const windows = this.getWindowsFromNames(windowNames);
+    //     this.arrangeWindows(windows, {
+    //         direction: 'horizontal',
+    //         originX,
+    //         originY,
+    //         width,
+    //         gap,
+    //         folded: false
+    //     });
+    // }
+
+    // // arrangeWindowsVerticallyFoldedの再実装
+    // arrangeWindowsVerticallyFolded(windowNames, originX = 0, originY = 0, width, gap = 5) {
+    //     const windows = this.getWindowsFromNames(windowNames);
+    //     this.arrangeWindows(windows, {
+    //         direction: 'vertical',
+    //         originX,
+    //         originY,
+    //         width,
+    //         gap,
+    //         folded: true
+    //     });
+    // }    
+
+    arrangeWindowsHorizontally(windowNames, options = {}) {
+        const windows = this.getWindowsFromNames(windowNames);
+        this.arrangeWindows(windows, {
+            direction: 'horizontal',
+            ...options
+        });
+    }
+
+    arrangeWindowsVerticallyFolded(windowNames, options = {}) {
+        const windows = this.getWindowsFromNames(windowNames);
+        this.arrangeWindows(windows, {
+            direction: 'vertical',
+            folded: true,
+            ...options
+        });
+    }    
 
     dockWindowsHorizontally(windowNames) {
         for (let i = 0; i < windowNames.length - 1; i++) {
@@ -498,125 +822,22 @@ export class WindowManager {
             rightWindow.leftDock = leftWindow;
           }
         }
-      }
-    
+      }    
+
+    // dockWindowsVerticallyの再実装
     dockWindowsVertically(windowNames) {
-    for (let i = 0; i < windowNames.length - 1; i++) {
-        const topWindow = this.windows.find(w => w.name === windowNames[i]);
-        const bottomWindow = this.windows.find(w => w.name === windowNames[i + 1]);
-        
-        if (topWindow && bottomWindow) {
-        bottomWindow.top = topWindow.bottom;
-        bottomWindow.left = topWindow.left;
-        
-        topWindow.bottomDock = bottomWindow;
-        bottomWindow.topDock = topWindow;
+        const windows = this.getWindowsFromNames(windowNames);
+        for (let i = 0; i < windows.length - 1; i++) {
+            const topWindow = windows[i];
+            const bottomWindow = windows[i + 1];
+
+            bottomWindow.top = topWindow.bottom;
+            bottomWindow.left = topWindow.left;
+
+            topWindow.bottomDock = bottomWindow;
+            bottomWindow.topDock = topWindow;
         }
     }
-    }
-
-    //#endregion window id による整列
-
-    //#region window-contentに格納したdomのidによる整列
-
-    arrangeWindowsHorizontallyByContentId(contentIds, originX = undefined, originY = undefined, width, gap) {
-        let currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
-        const currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
-        
-        contentIds.forEach((contentId, index) => {
-            const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
-    
-                if (width !== undefined) {
-                    window.width = width;
-                }
-           
-                currentX += window.width;
-                if (index < contentIds.length - 1 && gap !== undefined) {
-                    currentX += gap;
-                }
-            }
-        });
-    }
-    
-    arrangeWindowsVerticallyByContentId(contentIds, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
-        
-        contentIds.forEach((contentId, index) => {
-            const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
-    
-                if (width !== undefined) {
-                    window.width = width;
-                }
-    
-                currentY += window.height;
-                if (index < contentIds.length - 1) {
-                    currentY += 10;  // Add a 10px gap between windows
-                }
-            }
-        });
-    }
-    
-    arrangeWindowsVerticallyFoldedByContentId(contentIds, originX = undefined, originY = undefined, width) {
-        const currentX = originX !== undefined ? originX : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.left || 0;
-        let currentY = originY !== undefined ? originY : this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[0])?.top || 0;
-        
-        contentIds.forEach((contentId, index) => {
-            const window = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentId);
-            if (window) {
-                window.left = currentX;
-                window.top = currentY;
-                
-                window.width = width;
-                window.fold();
-    
-                currentY += window.barHeight;
-                if (index < contentIds.length - 1) {
-                    currentY += 5;  // Add a smaller gap (5px) between folded windows
-                }
-            }
-        });
-    }
-    
-    dockWindowsHorizontallyByContentId(contentIds) {
-        for (let i = 0; i < contentIds.length - 1; i++) {
-            const leftWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i]);
-            const rightWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i + 1]);
-            
-            if (leftWindow && rightWindow) {
-                rightWindow.left = leftWindow.right;
-                rightWindow.top = leftWindow.top;
-                
-                leftWindow.rightDock = rightWindow;
-                rightWindow.leftDock = leftWindow;
-            }
-        }
-    }
-    
-    dockWindowsVerticallyByContentId(contentIds) {
-        for (let i = 0; i < contentIds.length - 1; i++) {
-            const topWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i]);
-            const bottomWindow = this.windows.find(w => w.element.querySelector('.window-content').firstElementChild?.id === contentIds[i + 1]);
-            
-            if (topWindow && bottomWindow) {
-                bottomWindow.top = topWindow.bottom;
-                bottomWindow.left = topWindow.left;
-                
-                topWindow.bottomDock = bottomWindow;
-                bottomWindow.topDock = topWindow;
-            }
-        }
-    }    
-
-    //#endregion window-contentに格納したdomのidによる整列
-
-    //#endregion Align
 
     //#region measure
 
@@ -728,14 +949,14 @@ export class WindowManager {
         group.forEach(window => this.bringToFront(window.element));
     }
     
-    arrangeGroup(groupName, arrangement) {
-        const group = this.getGroup(groupName);
-        if (arrangement === 'horizontal') {
-            this.arrangeWindowsHorizontally(group.map(w => w.name));
-        } else if (arrangement === 'vertical') {
-            this.arrangeWindowsVertically(group.map(w => w.name));
-        }
-    }
+    // arrangeGroup(groupName, arrangement) {
+    //     const group = this.getGroup(groupName);
+    //     if (arrangement === 'horizontal') {
+    //         this.arrangeWindowsHorizontally(group.map(w => w.name));
+    //     } else if (arrangement === 'vertical') {
+    //         this.arrangeWindowsVertically(group.map(w => w.name));
+    //     }
+    // }
     
     foldGroup(groupName) {
         const group = this.getGroup(groupName);
