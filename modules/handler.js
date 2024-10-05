@@ -50,6 +50,33 @@ export function initHandler(){
 
     //#region Top
 
+    function openNewTab() {
+        window.open(window.location.href, '_blank');
+    }
+    
+    function openNewInstance() {
+        if (typeof require !== 'undefined' && require('electron')) {
+            // Electron環境
+            const { BrowserWindow } = require('electron').remote;
+            let win = new BrowserWindow({
+                width: 800,
+                height: 600,
+                webPreferences: {
+                    nodeIntegration: true,
+                    contextIsolation: false
+                }
+            });
+            win.loadURL(window.location.href);
+        } else {
+            // ブラウザ環境
+            window.open(window.location.href, '_blank');
+        }
+    }
+
+    
+    // ボタンにイベントリスナーを追加
+    document.getElementById('openNewTabBtn').addEventListener('click', openNewInstance);
+
     document.getElementById('colorPicker').addEventListener('input', (event) => {
         const newColor = hexToColor(event.target.value);
         const toolManager = ToolManager.getInstance();
