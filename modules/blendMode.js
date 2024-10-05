@@ -1,5 +1,5 @@
 
-import { Color, rgbToHslObj, rgbToHslObj } from './color.js';
+import { Color, rgbToHslObj } from './color.js';
 
 
 //#region ブレンドモード

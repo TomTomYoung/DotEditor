@@ -38,48 +38,100 @@
 
             <div id="guiControls" class="controlsBasisStyle">
 
-                <div>
-                    <input type="text" id="barBackgroundColorInput" value="#ddd">
-                    <button id="setBarBackgroundColor">Set Bar Background Color</button>
-                </div>
-                <div>
-                    <input type="text" id="backgroundColorInput" value="#ffffff">
-                    <button id="setBackgroundColor">Set Background Color</button>
-                </div>
-                <div>
-                    <input type="text" id="borderWidthInput" value="1px">
-                    <button id="setBorderWidth">Set Border Width</button>
-                </div>
-                <!-- <div>
-                    <input type="text" id="borderStyleInput" value="solid">
-                    <button id="setBorderStyle">Set Border Style</button>
-                </div> -->
-                <div>
-                    <select id="borderStyleInput">
-                        <option value="none">None</option>
-                        <option value="solid" selected>Solid</option>
-                        <option value="dashed">Dashed</option>
-                        <option value="dotted">Dotted</option>
+                <div id="windowArrangeControls">
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">Window Arrange Controls</h4>
+                    
+                    <select id="groupSelect">
+                      <!-- グループオプションはJavaScriptで動的に追加されます -->
                     </select>
-                    <button id="setBorderStyle">Set Border Style</button>
-                </div>                
-                <div>
-                    <input type="text" id="borderColorInput" value="#000000">
-                    <button id="setBorderColor">Set Border Color</button>
-                </div>                
+                    <div>
+                      <label for="arrangeDirection">Direction:</label>
+                      <select id="arrangeDirection">
+                        <option value="horizontal">Horizontal</option>
+                        <option value="vertical">Vertical</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="arrangeOriginX">Origin X:</label>
+                      <input type="number" id="arrangeOriginX" value="0">
+                    </div>
+                    <div>
+                      <label for="arrangeOriginY">Origin Y:</label>
+                      <input type="number" id="arrangeOriginY" value="0">
+                    </div>
+                    <div>
+                      <label for="arrangeWidth">Width:</label>
+                      <input type="number" id="arrangeWidth">
+                    </div>
+                    <div>
+                      <label for="arrangeHeight">Height:</label>
+                      <input type="number" id="arrangeHeight">
+                    </div>
+                    <div>
+                      <label for="arrangeGap">Gap:</label>
+                      <input type="number" id="arrangeGap" value="0">
+                    </div>
+                    <div>
+                      <label for="arrangeFolded">Folded:</label>
+                      <input type="checkbox" id="arrangeFolded">
+                    </div>
+                    <div>
+                      <label for="arrangeCol">Columns:</label>
+                      <input type="number" id="arrangeCol" min="1">
+                    </div>
+                    <div>
+                      <label for="arrangeRow">Rows:</label>
+                      <input type="number" id="arrangeRow" min="1">
+                    </div>
+                    <button id="applyArrangeGroup">Apply Arrange Group</button>
+                </div><!-- windowArrangeControls -->
 
-                <div>
-                    <input type="checkbox" id="resizeBarVisibility" name="ResizeBarVisibility" checked>
-                    <label for="resizeBarVisibility">ResizeBar Visibility</label>
-                </div>             
-                <div>
-                    <input type="checkbox" id="resizeBarEnabled" name="ResizeBarEnabled" checked>
-                    <label for="resizeBarEnabled">ResizeBar Enable</label>
-                </div>                
+                <div id="domTester">
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">DOM Tester</h4>                    
+                    <div>
+                        <input type="text" id="barBackgroundColorInput" value="#ddd">
+                        <button id="setBarBackgroundColor">Set Bar Background Color</button>
+                    </div>
+                    <div>
+                        <input type="text" id="backgroundColorInput" value="#ffffff">
+                        <button id="setBackgroundColor">Set Background Color</button>
+                    </div>
+                    <div>
+                        <input type="text" id="borderWidthInput" value="1px">
+                        <button id="setBorderWidth">Set Border Width</button>
+                    </div>
+                    <!-- <div>
+                        <input type="text" id="borderStyleInput" value="solid">
+                        <button id="setBorderStyle">Set Border Style</button>
+                    </div> -->
+                    <div>
+                        <select id="borderStyleInput">
+                            <option value="none">None</option>
+                            <option value="solid" selected>Solid</option>
+                            <option value="dashed">Dashed</option>
+                            <option value="dotted">Dotted</option>
+                        </select>
+                        <button id="setBorderStyle">Set Border Style</button>
+                    </div>                
+                    <div>
+                        <input type="text" id="borderColorInput" value="#000000">
+                        <button id="setBorderColor">Set Border Color</button>
+                    </div>                
+
+                    <div>
+                        <input type="checkbox" id="resizeBarVisibility" name="ResizeBarVisibility" checked>
+                        <label for="resizeBarVisibility">ResizeBar Visibility</label>
+                    </div>             
+                    <div>
+                        <input type="checkbox" id="resizeBarEnabled" name="ResizeBarEnabled" checked>
+                        <label for="resizeBarEnabled">ResizeBar Enable</label>
+                    </div>                
                 
-                <div>
-                    <button id="domPickerBtn" class="toolSelectButton" data-tool="domPicker">DOM Picker</button>
-                </div>
+                    <div>
+                        <button id="domPickerBtn" class="toolSelectButton" data-tool="domPicker">DOM Picker</button>
+                    </div>
+
+                </div><!-- domTester -->
             </div><!-- guiControls -->
 
             <div id="inputControls" class="controlsBasisStyle">            

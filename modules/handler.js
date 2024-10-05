@@ -1,5 +1,6 @@
 // handler.js
 
+import { GUIManager, handleApplyArrangeGroup } from './gui/guiManager.js';
 import { WindowManager } from './gui/windowManager.js';
 import { ToolManager } from './tool/toolManager.js';
 import { ViewFunctions } from './tool/toolFunctions.js';
@@ -63,6 +64,10 @@ export function initHandler(){
     //#endregion Top
 
     //#region GUI
+
+
+    document.getElementById('applyArrangeGroup').addEventListener('click', handleApplyArrangeGroup);
+
 
     document.getElementById('resizeBarVisibility').addEventListener('change', (e) => {
         const windowManager = WindowManager.getInstance();

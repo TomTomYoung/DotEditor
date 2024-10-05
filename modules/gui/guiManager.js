@@ -126,7 +126,7 @@ export class GUIManager {
         this.windowManager.arrangeWindowsVerticallyFolded(
             ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
              'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'],
-            0,0,250);
+            {originX:0,originY:0,width:200});
         // this.windowManager.arrangeWindowsHorizontally(
         //     ['guiControls', 'initialGridContainer', 'primitivePaletteContainer']);
 
@@ -140,8 +140,8 @@ export class GUIManager {
         this.windowManager.arrangeGroup(
             'initialContainers',
              {direction: 'horizontal', 
-             originX:400, originY:0, 
-             width:300, height:200, 
+             originX:200, originY:0, 
+             width:200, height:200, 
              gap:0, folded:false, 
              col:4
             });
@@ -216,6 +216,39 @@ export class GUIManager {
         window.setContent(element);
         return window;
     }    
+
+
+    static updateDOM(){
+        GUIManager.updateGroupSelect();
+    }
+
+    static updateGroupSelect() {
+        const groupSelect = document.getElementById('groupSelect');
+        groupSelect.innerHTML = '';
+        const windowManager = WindowManager.getInstance();
+        windowManager.windowGroups.forEach((_, groupName) => {
+            const option = document.createElement('option');
+            option.value = groupName;
+            option.textContent = groupName;
+            groupSelect.appendChild(option);
+        });
+    }
 }
 
 
+export function handleApplyArrangeGroup() {
+    const windowManager = WindowManager.getInstance();
+    const groupName = document.getElementById('groupSelect').value;
+    const options = {
+        direction: document.getElementById('arrangeDirection').value,
+        originX: parseInt(document.getElementById('arrangeOriginX').value),
+        originY: parseInt(document.getElementById('arrangeOriginY').value),
+        width: parseInt(document.getElementById('arrangeWidth').value) || undefined,
+        height: parseInt(document.getElementById('arrangeHeight').value) || undefined,
+        gap: parseInt(document.getElementById('arrangeGap').value),
+        folded: document.getElementById('arrangeFolded').checked,
+        col: parseInt(document.getElementById('arrangeCol').value) || undefined,
+        row: parseInt(document.getElementById('arrangeRow').value) || undefined
+    };
+    windowManager.arrangeGroup(groupName, options);
+}

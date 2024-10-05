@@ -123,6 +123,8 @@ export class Window {
     
         // タイトルを追加
         const titleSpan = document.createElement('span');
+        //これしないとバーのドラッグイベント邪魔する
+        titleSpan.style.pointerEvents = 'none';
         titleSpan.textContent = `Window ${this.id}`;
         bar.appendChild(titleSpan);
     

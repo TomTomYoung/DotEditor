@@ -126,6 +126,8 @@ export async function init() {
     //createInitialBoards();
     GUIManager.getInstance().createInitialBoards();
     GUIManager.getInstance().initializeDOMGUI();
+    GUIManager.updateDOM();
+    
     initializePalette();
     initHandler();
 

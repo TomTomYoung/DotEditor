@@ -747,10 +747,10 @@ export class WindowManager {
 
         const group = this.getGroup(groupName);
 
-        console.log('arrangeGroup');
-        console.log(groupName);
-        console.log(options);
-        console.log(group);
+        // console.log('arrangeGroup');
+        // console.log(groupName);
+        // console.log(options);
+        // console.log(group);
 
         if (group.length > 0) {
             this.arrangeWindows(group, options);
@@ -800,6 +800,8 @@ export class WindowManager {
         });
     }
 
+    //optionsオブジェクトにdirectionやfoldedのkeyを格納していた場合、
+    //optionsのスプレッドの時点で上書きされる。
     arrangeWindowsVerticallyFolded(windowNames, options = {}) {
         const windows = this.getWindowsFromNames(windowNames);
         this.arrangeWindows(windows, {
