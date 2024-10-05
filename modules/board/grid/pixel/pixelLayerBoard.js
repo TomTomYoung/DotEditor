@@ -221,8 +221,8 @@ export class PixelLayerBoard extends GridLayerBoard{
         const oldRowCount = this.rowCount;
         const oldColCount = this.colCount;
 
-        this.rowCount = newRowCount;
-        this.colCount = newColCount;
+        this._rowCount = newRowCount;
+        this._colCount = newColCount;
         this.canvas.width = newWidth;
         this.canvas.height = newHeight;
         this._cellWidth = newWidth / newColCount;
