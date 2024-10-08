@@ -23,6 +23,7 @@ export class BaseTool {
         //toolControlsで使用される。GUI用
         this.actionTypes = null;
 
+        this.methodOptions = {};
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -34,18 +35,42 @@ export class BaseTool {
 
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
+        
     }
 
-    setActionMethod(action, functionName) {
+    // setActionMethod(action, functionName) {
+    //     if (this.functions[functionName]) {
+    //         this.actionMethods[action] = this.functions[functionName];
+    //     } else {
+    //         const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
+    //         if (globalFunction) {
+    //             this.actionMethods[action] = globalFunction;
+    //         }
+    //     }
+    // }
+
+    setActionMethod(action, functionName, options = {}) {
         if (this.functions[functionName]) {
             this.actionMethods[action] = this.functions[functionName];
+            this.methodOptions[functionName] = options;
         } else {
             const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
             if (globalFunction) {
                 this.actionMethods[action] = globalFunction;
+                this.methodOptions[functionName] = options;
             }
         }
+    }    
+
+    getMethodOptions(functionName) {
+        return this.methodOptions[functionName] || {};
     }
+
+    updateMethodOptions(functionName, newOptions) {
+        if (this.methodOptions[functionName]) {
+            Object.assign(this.methodOptions[functionName], newOptions);
+        }
+    }    
 
     executeAction(action, e, target, coordinate) {
         const method = this.actionMethods[action];
@@ -355,33 +380,60 @@ export class GridWidePenTool extends BaseColorTool {
     }
 
      //Tool交換時setCurrentTool時に動く
-     init(){
+    //  init(){
+    //     super.init();
+    //     //操作と関数の接続
+    //     //コンストラクタでやるとnew ToolManagerでループする
+    //     this.setActionMethod('LeftDown', 'widePenStart');
+    //     this.setActionMethod('LeftDrag', 'widePenDraw');
+    //     this.setActionMethod('LeftUp', 'widePenEnd');
+    //     this.setActionMethod('RightClick', 'pickColor');
+
+    //     this.setActionMethod('WheelScrollUp', 'thickTheLine');
+    //     this.setActionMethod('WheelScrollDown', 'thinTheLine');
+    // }   
+
+    //Tool交換時setCurrentTool時に動く
+    init() {
         super.init();
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftDown', 'widePenStart');
-        this.setActionMethod('LeftDrag', 'widePenDraw');
+        this.setActionMethod('LeftDown', 'widePenStart', { thickness: this.thickness });
+        this.setActionMethod('LeftDrag', 'widePenDraw', { thickness: this.thickness });
         this.setActionMethod('LeftUp', 'widePenEnd');
         this.setActionMethod('RightClick', 'pickColor');
+        this.setActionMethod('WheelScrollUp', 'thickTheLine', { increment: 1 });
+        this.setActionMethod('WheelScrollDown', 'thinTheLine', { increment: 1 });
+    }    
 
-        this.setActionMethod('WheelScrollUp', 'thickTheLine');
-        this.setActionMethod('WheelScrollDown', 'thinTheLine');
-    }   
+    // thickTheLine(){
+    //     this.thickness+=1;
+    // }
 
-    thickTheLine(){
-        this.thickness+=1;
+    // thinTheLine(){
+    //     this.thickness=Math.max(this.thickness-1,0);
+    // }
+
+    thickTheLine(e, layerHolder, cell, options) {
+        this.thickness += options.increment;
+        this.updateMethodOptions('widePenStart', { thickness: this.thickness });
+        this.updateMethodOptions('widePenDraw', { thickness: this.thickness });
     }
 
-    thinTheLine(){
-        this.thickness=Math.max(this.thickness-1,0);
-    }
+    thinTheLine(e, layerHolder, cell, options) {
+        this.thickness = Math.max(1, this.thickness - options.increment);
+        this.updateMethodOptions('widePenStart', { thickness: this.thickness });
+        this.updateMethodOptions('widePenDraw', { thickness: this.thickness });
+    }        
 
-    widePenStart(e, layerHolder, cell) {     
+    widePenStart(e, layerHolder, cell, options) {     
         if(!(layerHolder instanceof Board)) {
             console.log('penStart : layerHolder is not Board');
             return;
         }
         if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
+
+        this.thickness = options.thickness;
 
         const currentLayer = layerHolder.getCurrentLayer();
         if(currentLayer instanceof PixelDataLayer) {
@@ -403,10 +455,11 @@ export class GridWidePenTool extends BaseColorTool {
         }
     }
 
-    widePenDraw(e, layerHolder, cell) {
+    widePenDraw(e, layerHolder, cell, options) {
         if(!(layerHolder instanceof Board)) return;
         if(!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;            
 
+        this.thickness = options.thickness;
         const currentLayer = layerHolder.getCurrentLayer();
         if(currentLayer instanceof PixelDataLayer) {            
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
@@ -478,6 +531,8 @@ export class GridWidePenTool extends BaseColorTool {
     setThickness(thickness) {
         this.thickness = Math.max(1, thickness); // 最小値を1に設定
     }
+
+
 }
 
 // 消しゴムツール

@@ -4,6 +4,18 @@ import { ViewManager } from '../manager/viewManager.js';
 import { BoardManager } from '../board/layerBoard/boardManager.js';
 
 
+// export class ToolFunction {
+//     constructor(name, func, description = '') {
+//         this.name = name;
+//         this.func = func;
+//         this.description = description;
+//     }
+
+//     execute(e, target, coordinate) {
+//         return this.func(e, target, coordinate);
+//     }
+// }
+
 export class ToolFunction {
     constructor(name, func, description = '') {
         this.name = name;
@@ -11,8 +23,8 @@ export class ToolFunction {
         this.description = description;
     }
 
-    execute(e, target, coordinate) {
-        return this.func(e, target, coordinate);
+    execute(e, target, coordinate, options) {
+        return this.func(e, target, coordinate, options);
     }
 }
 

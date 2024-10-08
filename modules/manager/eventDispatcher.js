@@ -13,14 +13,8 @@ export class EventDispatcher {
     }
 
     dispatch(action, e, coordinate, targetDomId) {
-
-        //console.log('dispatch');
-
         const target = this.getTargetObject(targetDomId);
         const context = this.getCurrentContext(target);
-
-        // console.log(target);
-        // console.log(context);
 
         switch (context) {
 
@@ -42,12 +36,21 @@ export class EventDispatcher {
         }
     }
 
+    // dispatchToTool(action, e, target, coordinate) {
+    //     const currentTool = this.toolManager.getCurrentTool();
+    //     if (currentTool && currentTool.actionMethods[action]) {
+    //         currentTool.actionMethods[action].execute(e, target, coordinate);
+    //     }
+    // }
+
     dispatchToTool(action, e, target, coordinate) {
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[action]) {
-            currentTool.actionMethods[action].execute(e, target, coordinate);
+            const methodName = currentTool.actionMethods[action].name;
+            const options = currentTool.getMethodOptions(methodName);
+            currentTool.actionMethods[action].execute(e, target, coordinate, options);
         }
-    }
+    }    
 
     //paletteだったらboardのハンドルを起動する
     dispatchToGrid(action, e, target, coordinate) {

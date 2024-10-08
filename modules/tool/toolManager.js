@@ -196,13 +196,28 @@ export class ToolManager {
         }
 
         //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
+        // const actionTypes = this.currentTool.actionTypes;
+        // if(actionTypes){
+        //     actionTypes.forEach(actionType => {
+        //         html += `
+        //             <div>
+        //                 <label for="${actionType}Method">${actionType}:</label>
+        //                 <select id="${actionType}Method"></select>
+        //             </div>
+        //         `;
+        //     });
+        // }
+
         const actionTypes = this.currentTool.actionTypes;
         if(actionTypes){
             actionTypes.forEach(actionType => {
+                const methodName = this.currentTool.actionMethods[actionType]?.name;
+                const options = this.currentTool.getMethodOptions(methodName);
                 html += `
                     <div>
                         <label for="${actionType}Method">${actionType}:</label>
                         <select id="${actionType}Method"></select>
+                        <div id="${actionType}Options"></div>
                     </div>
                 `;
             });
@@ -285,22 +300,70 @@ export class ToolManager {
     //     });        
     // }//setupMethodSelectors
 
+    // setupMethodSelectors(tool) {
+    //     const actionTypes = tool.actionTypes;
+    //     if(!actionTypes) return;    
+    //     actionTypes.forEach(actionType => {
+    //         const selector = document.getElementById(`${actionType}Method`);
+    //         if (selector) {
+    //             selector.innerHTML = this.createOptionsList(tool, actionType);                
+    //             selector.addEventListener('change', (e) => {
+    //                 if (e.target.value) {
+    //                     tool.setActionMethod(actionType, e.target.value);
+    //                 } else {
+    //                     tool.setActionMethod(actionType, null); // メソッドをクリア
+    //                 }
+    //             });
+    //         }
+    //     });        
+    // }//setupMethodSelectors
     setupMethodSelectors(tool) {
         const actionTypes = tool.actionTypes;
-        if(!actionTypes) return;    
+        if(!actionTypes) return;
         actionTypes.forEach(actionType => {
             const selector = document.getElementById(`${actionType}Method`);
+            const optionsContainer = document.getElementById(`${actionType}Options`);
             if (selector) {
-                selector.innerHTML = this.createOptionsList(tool, actionType);                
+                selector.innerHTML = this.createOptionsList(tool, actionType);
                 selector.addEventListener('change', (e) => {
                     if (e.target.value) {
                         tool.setActionMethod(actionType, e.target.value);
+                        this.setupOptionsUI(tool, e.target.value, optionsContainer);
                     } else {
-                        tool.setActionMethod(actionType, null); // メソッドをクリア
+                        tool.setActionMethod(actionType, null);
+                        optionsContainer.innerHTML = '';
                     }
                 });
+                
+                // 初期設定のオプションを表示
+                const initialMethod = tool.actionMethods[actionType]?.name;
+                if (initialMethod) {
+                    this.setupOptionsUI(tool, initialMethod, optionsContainer);
+                }
             }
-        });        
-    }//setupMethodSelectors
+        });
+    }
 
+    setupOptionsUI(tool, methodName, container) {
+        container.innerHTML = '';
+        const options = tool.getMethodOptions(methodName);
+        for (const [key, value] of Object.entries(options)) {
+            const input = document.createElement('input');
+            input.type = typeof value === 'number' ? 'number' : 'text';
+            input.value = value;
+            input.id = `${methodName}_${key}`;
+            
+            const label = document.createElement('label');
+            label.htmlFor = input.id;
+            label.textContent = key;
+
+            input.addEventListener('change', (e) => {
+                const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
+                tool.updateMethodOptions(methodName, { [key]: newValue });
+            });
+
+            container.appendChild(label);
+            container.appendChild(input);
+        }
+    }    
 }
