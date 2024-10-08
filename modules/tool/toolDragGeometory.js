@@ -34,7 +34,7 @@ export class DragGeoTool extends BaseColorTool {
         this.addFunction('endEllipseOutline', this.endEllipseOutline.bind(this), 'end ellipse outline');         
     }    
 
-    startDrag(e, grid, cell) {
+    startDrag(e, layerHolder, cell, options) {
         this.isDragging = true;
         this.startCell = cell;        
     }
@@ -44,37 +44,37 @@ export class DragGeoTool extends BaseColorTool {
 
     //#region update rect
 
-    updateRect(e, grid, cell) {
+    updateRect(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
             //grid.draw(); // Redraw the grid to show the preview
-            grid.clearSurface();
-            this.drawSurfaceRect(grid, this.startCell, this.endCell, new Color(125,125,125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceRect(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+            layerHolder.draw();
         }
     }
 
-    endRect(e, grid, cell) {
+    endRect(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawRect(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawRect(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
 
-    updateRectOutline(e, grid, cell) {
+    updateRectOutline(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceRectOutline(grid, this.startCell, this.endCell, new Color(125,125,125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceRectOutline(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+            layerHolder.draw();
         }
     }
 
-    endRectOutline(e, grid, cell) {
+    endRectOutline(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawRectOutline(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawRectOutline(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
@@ -82,89 +82,89 @@ export class DragGeoTool extends BaseColorTool {
     //#endregion rect
 
     //#region update circle
-    updateCircle(e, grid, cell) {
+    updateCircle(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceCircle(grid, this.startCell, this.endCell, new Color(125, 125, 125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceCircle(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            layerHolder.draw();
         }
     }
     
-    endCircle(e, grid, cell) {
+    endCircle(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawCircle(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawCircle(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
 
-    updateCircleOutline(e, grid, cell) {
+    updateCircleOutline(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceCircleOutline(grid, this.startCell, this.endCell, new Color(125, 125, 125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceCircleOutline(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            layerHolder.draw();
         }
     }
     
-    endCircleOutline(e, grid, cell) {
+    endCircleOutline(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawCircleOutline(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawCircleOutline(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }    
 
-    updateLackCircle(e, grid, cell) {
+    updateLackCircle(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceLackCircle(grid, this.startCell, this.endCell, new Color(125, 125, 125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceLackCircle(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            layerHolder.draw();
         }
     }
     
-    endLackCircle(e, grid, cell) {
+    endLackCircle(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawLackCircle(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawLackCircle(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }    
     //#endregion circle
 
     //#region update ellipse
-    updateEllipse(e, grid, cell) {
+    updateEllipse(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceEllipse(grid, this.startCell, this.endCell, new Color(125, 125, 125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceEllipse(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            layerHolder.draw();
         }
     }
     
-    endEllipse(e, grid, cell) {
+    endEllipse(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawEllipse(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawEllipse(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
 
-    updateEllipseOutline(e, grid, cell) {
+    updateEllipseOutline(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            grid.clearSurface();
-            this.drawSurfaceEllipseOutline(grid, this.startCell, this.endCell, new Color(125, 125, 125));
-            grid.draw();
+            layerHolder.clearSurface();
+            this.drawSurfaceEllipseOutline(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            layerHolder.draw();
         }
     }
     
-    endEllipseOutline(e, grid, cell) {
+    endEllipseOutline(e, layerHolder, cell, options) {
         this.endCell = cell;
-        grid.clearSurface();
-        this.drawEllipseOutline(grid, this.startCell, this.endCell, this.getCurrentColor());
+        layerHolder.clearSurface();
+        this.drawEllipseOutline(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }    

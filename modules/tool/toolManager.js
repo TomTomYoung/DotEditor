@@ -27,8 +27,8 @@ export class ToolManager {
             gridPen: new Tools.GridPenTool(),
             gridWidePen: new Tools.GridWidePenTool(),
             gridEraser: new Tools.GridEraserTool(),
-            line: new Tools.LineTool(),
-            fill: new Tools.FillTool(),         
+            gridLine: new Tools.GridLineTool(),
+            gridFill: new Tools.GridFillTool(),         
             eyedropper: new Tools.EyedropperTool(),   
             stamp: new Tools.StampTool(),
             domPicker: new Tools.DOMPickerTool(),
@@ -344,26 +344,62 @@ export class ToolManager {
         });
     }
 
+    // setupOptionsUI(tool, methodName, container) {
+    //     container.innerHTML = '';
+    //     const options = tool.getMethodOptions(methodName);
+    //     for (const [key, value] of Object.entries(options)) {
+    //         const input = document.createElement('input');
+    //         input.type = typeof value === 'number' ? 'number' : 'text';
+    //         input.value = value;
+    //         input.id = `${methodName}_${key}`;
+            
+    //         const label = document.createElement('label');
+    //         label.htmlFor = input.id;
+    //         label.textContent = key;
+
+    //         input.addEventListener('change', (e) => {
+    //             const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
+    //             tool.updateMethodOptions(methodName, { [key]: newValue });
+    //         });
+
+    //         container.appendChild(label);
+    //         container.appendChild(input);
+    //     }
+    // }    
+
+ 
+    //Toolが独自のUIを設定していればそれを使用
+    //そうでなければデフォルトのUIを使用
     setupOptionsUI(tool, methodName, container) {
         container.innerHTML = '';
         const options = tool.getMethodOptions(methodName);
-        for (const [key, value] of Object.entries(options)) {
-            const input = document.createElement('input');
-            input.type = typeof value === 'number' ? 'number' : 'text';
-            input.value = value;
-            input.id = `${methodName}_${key}`;
-            
-            const label = document.createElement('label');
-            label.htmlFor = input.id;
-            label.textContent = key;
-
-            input.addEventListener('change', (e) => {
-                const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
-                tool.updateMethodOptions(methodName, { [key]: newValue });
+        const optionUI = tool.getOptionUI(methodName);
+        
+        if (optionUI) {
+            optionUI(container, options, (newOptions) => {
+                tool.updateMethodOptions(methodName, newOptions);
             });
+        } else {
+            // デフォルトのUI生成（以前の実装）
+            for (const [key, value] of Object.entries(options)) {
+                const input = document.createElement('input');
+                input.type = typeof value === 'number' ? 'number' : 'text';
+                input.value = value;
+                input.id = `${methodName}_${key}`;
+                
+                const label = document.createElement('label');
+                label.htmlFor = input.id;
+                label.textContent = key;
 
-            container.appendChild(label);
-            container.appendChild(input);
+                input.addEventListener('change', (e) => {
+                    const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
+                    tool.updateMethodOptions(methodName, { [key]: newValue });
+                });
+
+                container.appendChild(label);
+                container.appendChild(input);
+            }
         }
-    }    
+    }
+
 }

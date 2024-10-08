@@ -72,11 +72,17 @@ export class BaseTool {
         }
     }    
 
-    executeAction(action, e, target, coordinate) {
-        const method = this.actionMethods[action];
-        if (method) {
-            method.execute(e, target, coordinate);
-        }
+    // executeAction(action, e, target, coordinate) {
+    //     const method = this.actionMethods[action];
+    //     if (method) {
+    //         method.execute(e, target, coordinate);
+    //     }
+    // }
+
+    //メソッドに応じたDOM生成
+    getOptionUI(methodName) {
+        // デフォルトの実装。サブクラスでオーバーライドされることを期待
+        return null;
     }
 
     init(){
@@ -153,7 +159,7 @@ export class BaseColorTool extends BaseTool{
         this.subColor = temp;
     }
 
-    putCurrentColor(e, layerHolder, cellCoordinate){
+    putCurrentColor(e, layerHolder, cellCoordinate, options){
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();    
@@ -163,7 +169,7 @@ export class BaseColorTool extends BaseTool{
         }
     }
 
-    putBlack(e, layerHolder, cellCoordinate) {
+    putBlack(e, layerHolder, cellCoordinate, options) {
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
@@ -173,7 +179,7 @@ export class BaseColorTool extends BaseTool{
         }
     }
 
-    putWhite(e, layerHolder, cellCoordinate) {
+    putWhite(e, layerHolder, cellCoordinate, options) {
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}        
         const currentLayer = layerHolder.getCurrentLayer();
@@ -183,7 +189,7 @@ export class BaseColorTool extends BaseTool{
         }
     }
 
-    putTransparent(e, layerHolder, cellCoordinate) {
+    putTransparent(e, layerHolder, cellCoordinate, options) {
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
@@ -193,7 +199,7 @@ export class BaseColorTool extends BaseTool{
         }
     }
 
-    pickColor(e, layerHolder, cellCoordinate) {
+    pickColor(e, layerHolder, cellCoordinate, options) {
         if(!layerHolder.sourceType){return;}
         if(!layerHolder.sourceType==='layer'){return;}
         const currentLayer = layerHolder.getCurrentLayer();
@@ -260,7 +266,7 @@ export class GridPenTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }   
 
-    penStart(e, layerHolder, cell) {     
+    penStart(e, layerHolder, cell, options) {     
         //currentBoardの切り替えは
         //createBoardWithWindowにてハンドラを設定している
         if(!(layerHolder instanceof Board)){
@@ -286,7 +292,7 @@ export class GridPenTool extends BaseColorTool {
         }
     }
 
-    penDraw(e, layerHolder, cell) {
+    penDraw(e, layerHolder, cell, options) {
 
         console.log('PenTool');
         
@@ -356,7 +362,7 @@ export class GridPenTool extends BaseColorTool {
         }        
     }
 
-    penEnd(e, layerHolder, cell) {        
+    penEnd(e, layerHolder, cell, options) {        
         this.isDrawing = false;
         this.lastCell = null;
         layerHolder.draw();
@@ -483,7 +489,7 @@ export class GridWidePenTool extends BaseColorTool {
         }
     }
 
-    widePenEnd(e, layerHolder, cell) {        
+    widePenEnd(e, layerHolder, cell, options) {        
         this.isDrawing = false;
         this.lastCell = null;
         layerHolder.draw();
@@ -536,7 +542,7 @@ export class GridWidePenTool extends BaseColorTool {
 }
 
 // 消しゴムツール
-export class GridEraserTool extends GridPenTool {
+export class GridEraserTool extends GridWidePenTool {
     constructor(name = 'gridEraser', color = new Color(255, 255, 255, 0)) {
         super(name, color);
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];    
@@ -567,9 +573,102 @@ export class GridEraserTool extends GridPenTool {
 
 // 2点クリック
 // 線ツール
-export class LineTool extends BaseColorTool {
+// export class LineTool extends BaseColorTool {
+//     constructor() {
+//         super('line');
+//         this.startCell = null;
+//         this.subColor = new Color(125,125,125);
+//         this.actionTypes = ['LeftDown', 'Move', 'RightClick'];   
+
+//         this.addFunction('lineStart', this.lineStart.bind(this), 'Line start');
+//         this.addFunction('lineMove', this.lineMove.bind(this), 'process line');
+//     }
+
+//      //Tool交換時setCurrentTool時に動く
+//      init(){
+//         super.init();
+//         this.startCell = null;
+//         //操作と関数の接続
+//         //コンストラクタでやるとnew ToolManagerでループする
+//         this.setActionMethod('LeftDown', 'lineStart');
+//         this.setActionMethod('Move', 'lineMove');
+//         this.setActionMethod('RightClick', 'pickColor');
+//     }       
+
+//     lineStart(e, layerHolder, cell, options) {
+//         const currentLayer = layerHolder.getCurrentLayer();
+//         if(!(currentLayer instanceof PixelDataLayer)){return;}
+
+//         if (!this.startCell) {
+//             this.startCell = cell;
+//             layerHolder.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
+//             layerHolder.draw();//Surface系はdrawしないからすれ
+//         } else {
+//             layerHolder.clearSurface();
+//             this.drawGridLine(currentLayer, this.startCell, cell);
+//             this.startCell = null;         
+//             layerHolder.draw();
+//         }
+//     }
+
+//     drawGridLine(currentGridLayer, startCell, endCell) {
+//         const dx = Math.abs(endCell.col - startCell.col);
+//         const dy = Math.abs(endCell.row - startCell.row);
+//         const sx = startCell.col < endCell.col ? 1 : -1;
+//         const sy = startCell.row < endCell.row ? 1 : -1;
+//         let err = dx - dy;
+//         let currentCell = {...startCell};
+//         while (true) {
+//             currentGridLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);
+//             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+//             const e2 = 2 * err;
+//             if (e2 > -dy) {
+//                 err -= dy;
+//                 currentCell.col += sx;
+//             }
+//             if (e2 < dx) {
+//                 err += dx;
+//                 currentCell.row += sy;
+//             }
+//         }
+//     }
+
+//     drawSurfaceLine(layerHolder, startCell, endCell, color) {
+//         const dx = Math.abs(endCell.col - startCell.col);
+//         const dy = Math.abs(endCell.row - startCell.row);
+//         const sx = startCell.col < endCell.col ? 1 : -1;
+//         const sy = startCell.row < endCell.row ? 1 : -1;
+//         let err = dx - dy;
+
+//         let currentCell = {...startCell};
+
+//         while (true) {
+//             layerHolder.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+//             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+//             const e2 = 2 * err;
+//             if (e2 > -dy) {
+//                 err -= dy;
+//                 currentCell.col += sx;
+//             }
+//             if (e2 < dx) {
+//                 err += dx;
+//                 currentCell.row += sy;
+//             }
+//         }
+//     }       
+
+//     lineMove(e, layerHolder, cell, options) {
+//         if (this.startCell) {
+//             layerHolder.clearSurface();
+//             this.drawSurfaceLine(layerHolder, this.startCell, cell, this.subColor);
+//             layerHolder.draw();//Surface系はdrawしないからすれ
+//         }
+//     }
+// }
+
+export class GridLineTool extends BaseColorTool {
     constructor() {
-        super('line');
+        super('gridLine');
         this.startCell = null;
         this.subColor = new Color(125,125,125);
         this.actionTypes = ['LeftDown', 'Move', 'RightClick'];   
@@ -578,162 +677,371 @@ export class LineTool extends BaseColorTool {
         this.addFunction('lineMove', this.lineMove.bind(this), 'process line');
     }
 
-     //Tool交換時setCurrentTool時に動く
-     init(){
+    init(){
         super.init();
+        //initでsubColor継承される
+        this.subColor = new Color(125,125,125);
+
         this.startCell = null;
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftDown', 'lineStart');
-        this.setActionMethod('Move', 'lineMove');
+        this.setActionMethod('LeftDown', 'lineStart', { lineStyle: 'solid', dashLength: 2 });
+        this.setActionMethod('Move', 'lineMove', { lineStyle: 'solid', dashLength: 2 });
         this.setActionMethod('RightClick', 'pickColor');
     }       
 
-    lineStart(e, layerHolder, cell) {
+    lineStart(e, layerHolder, cell, options) {
         const currentLayer = layerHolder.getCurrentLayer();
         if(!(currentLayer instanceof PixelDataLayer)){return;}
 
         if (!this.startCell) {
             this.startCell = cell;
             layerHolder.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
-            layerHolder.draw();//Surface系はdrawしないからすれ
+            layerHolder.draw();
         } else {
             layerHolder.clearSurface();
-            this.drawGridLine(currentLayer, this.startCell, cell);
+            this.drawGridLine(currentLayer, this.startCell, cell, options);
             this.startCell = null;         
             layerHolder.draw();
         }
     }
 
-    drawGridLine(currentGridLayer, startCell, endCell) {
+    drawGridLine(currentGridLayer, startCell, endCell, options) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
         const sy = startCell.row < endCell.row ? 1 : -1;
         let err = dx - dy;
         let currentCell = {...startCell};
+        let dashCount = 0;
+
         while (true) {
-            currentGridLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);
+            if (options.lineStyle === 'solid' || (options.lineStyle === 'dashed' && Math.floor(dashCount / options.dashLength) % 2 === 0)) {
+                currentGridLayer.setColorAtIndex(currentCell.row, currentCell.col, this.currentColor);
+            }
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
                 err -= dy;
                 currentCell.col += sx;
+                dashCount++;
             }
             if (e2 < dx) {
                 err += dx;
                 currentCell.row += sy;
+                dashCount++;
             }
         }
     }
 
-    drawSurfaceLine(layerHolder, startCell, endCell, color) {
+    drawSurfaceLine(layerHolder, startCell, endCell, color, options) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
         const sy = startCell.row < endCell.row ? 1 : -1;
         let err = dx - dy;
-
         let currentCell = {...startCell};
+        let dashCount = 0;
 
         while (true) {
-            layerHolder.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+            if (options.lineStyle === 'solid' || (options.lineStyle === 'dashed' && Math.floor(dashCount / options.dashLength) % 2 === 0)) {
+                layerHolder.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+            }
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
                 err -= dy;
                 currentCell.col += sx;
+                dashCount++;
             }
             if (e2 < dx) {
                 err += dx;
                 currentCell.row += sy;
+                dashCount++;
             }
         }
     }       
 
-    lineMove(e, layerHolder, cell) {
+    lineMove(e, layerHolder, cell, options) {
         if (this.startCell) {
             layerHolder.clearSurface();
-            this.drawSurfaceLine(layerHolder, this.startCell, cell, this.subColor);
-            layerHolder.draw();//Surface系はdrawしないからすれ
+            this.drawSurfaceLine(layerHolder, this.startCell, cell, this.subColor, options);
+
+            console.log('lineMove');
+            console.log(layerHolder);
+
+            layerHolder.draw();
         }
     }
+
+    getOptionUI(methodName) {
+        if (methodName === 'lineStart' || methodName === 'lineMove') {
+            return (container, options, updateOptions) => {
+                container.innerHTML = '';
+                
+                // 線のスタイル選択
+                const styleSelect = document.createElement('select');
+                styleSelect.innerHTML = `
+                    <option value="solid" ${options.lineStyle === 'solid' ? 'selected' : ''}>Solid</option>
+                    <option value="dashed" ${options.lineStyle === 'dashed' ? 'selected' : ''}>Dashed</option>
+                `;
+                styleSelect.addEventListener('change', (e) => {
+                    updateOptions({ lineStyle: e.target.value });
+                });
+
+                // 破線の長さ入力
+                const dashLengthInput = document.createElement('input');
+                dashLengthInput.type = 'number';
+                dashLengthInput.value = options.dashLength;
+                dashLengthInput.addEventListener('change', (e) => {
+                    updateOptions({ dashLength: parseInt(e.target.value) });
+                });
+
+                const styleLabel = document.createElement('label');
+                styleLabel.textContent = 'Line Style:';
+
+                const dashLabel = document.createElement('label');
+                dashLabel.textContent = 'Dash Length:';
+
+                container.appendChild(styleLabel);
+                container.appendChild(styleSelect);
+                container.appendChild(dashLabel);
+                container.appendChild(dashLengthInput);
+            };
+        }
+        return null;
+    }
+
 }
 
 // 塗りつぶしツール
-export class FillTool extends BaseColorTool {
+// export class FillTool extends BaseColorTool {
+//     constructor() {
+//         super('fill');
+//         this.actionTypes = ['LeftDown', 'RightClick'];   
+//         this.addFunction('fill', this.fill.bind(this), 'fill');    
+//     }
+
+//     //Tool交換時setCurrentTool時に動く
+//     init(){
+//         super.init();
+//         //操作と関数の接続
+//         //コンストラクタでやるとnew ToolManagerでループする
+//         this.setActionMethod('LeftDown', 'fill');        
+//         this.setActionMethod('RightClick', 'pickColor');
+//     }         
+
+//     // fill(e, layerHolder, cell) {
+//     //     const row = cell.row;
+//     //     const col = cell.col;
+//     //     const targetColor = layerHolder.getColorAtIndex(row, col);
+//     //     const newColor = layerHolder.toolManager.getCurrentColor();
+//     //     const stack = [[row, col]];
+
+//     //     while (stack.length > 0) {
+//     //         const [r, c] = stack.pop();
+//     //         if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
+//     //         if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
+
+//     //         layerHolder.setColorAtIndex(r, c, newColor);
+
+//     //         stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+//     //     }
+//     // }    
+
+//     fill(e, layerHolder, cell, options) {
+//         const toolManager = ToolManager.getInstance();
+//         const row = cell.row;
+//         const col = cell.col;
+//         const targetColor = layerHolder.getColorAtIndex(row, col);
+//         const newColor = toolManager.getCurrentColor();
+    
+//         // targetColorとnewColorが同じ場合、何もする必要がないので終了
+//         if (this.colorEquals(targetColor, newColor)) return;
+    
+//         const stack = [[row, col]];
+//         const visited = new Set();  // 訪問済みセルを追跡
+    
+//         while (stack.length > 0) {
+//             const [r, c] = stack.pop();
+//             const key = `${r},${c}`;  // 行と列をキーとして使用
+    
+//             // 範囲外や訪問済みのセルはスキップ
+//             if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount || visited.has(key)) continue;
+    
+//             // 訪問済みに追加
+//             visited.add(key);
+    
+//             // ターゲット色と異なる場合はスキップ
+//             if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
+    
+//             // 色を新しい色に変更
+//             layerHolder.setColorAtIndex(r, c, newColor);
+    
+//             // 隣接セルをスタックに追加
+//             stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+//         }
+//     }
+    
+//     colorEquals(color1, color2) {
+//         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
+//     }    
+// }
+
+// 塗りつぶし方法（4方向、8方向、全体）
+// 色の一致条件（完全一致、近似色）
+// アルファチャンネルの扱い
+// 塗りつぶし範囲（連続的または非連続的）
+// 塗りつぶしの不透明度
+// 最大塗りつぶし面積の制限
+// パターン塗りつぶしの基本的なサポート（完全には実装していませんが、拡張可能な形で準備しています）
+export class GridFillTool extends BaseColorTool {
     constructor() {
-        super('fill');
+        super('gridFill');
         this.actionTypes = ['LeftDown', 'RightClick'];   
         this.addFunction('fill', this.fill.bind(this), 'fill');    
     }
 
-    //Tool交換時setCurrentTool時に動く
-    init(){
+    init() {
         super.init();
-        //操作と関数の接続
-        //コンストラクタでやるとnew ToolManagerでループする
-        this.setActionMethod('LeftDown', 'fill');        
+        this.setActionMethod('LeftDown', 'fill', {
+            fillMethod: '4-way',
+            colorMatchType: 'exact',
+            alphaThreshold: 0,
+            tolerance: 0,
+            contiguous: true,
+            respectAlpha: true,
+            fillOpacity: 1,
+            maxArea: Infinity,
+            pattern: null
+        });        
         this.setActionMethod('RightClick', 'pickColor');
     }         
 
-    // fill(e, layerHolder, cell) {
-    //     const row = cell.row;
-    //     const col = cell.col;
-    //     const targetColor = layerHolder.getColorAtIndex(row, col);
-    //     const newColor = layerHolder.toolManager.getCurrentColor();
-    //     const stack = [[row, col]];
-
-    //     while (stack.length > 0) {
-    //         const [r, c] = stack.pop();
-    //         if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount) continue;
-    //         if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
-
-    //         layerHolder.setColorAtIndex(r, c, newColor);
-
-    //         stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
-    //     }
-    // }    
-
-    fill(e, layerHolder, cell) {
+    fill(e, layerHolder, cell, options) {
         const toolManager = ToolManager.getInstance();
         const row = cell.row;
         const col = cell.col;
         const targetColor = layerHolder.getColorAtIndex(row, col);
         const newColor = toolManager.getCurrentColor();
     
-        // targetColorとnewColorが同じ場合、何もする必要がないので終了
-        if (this.colorEquals(targetColor, newColor)) return;
+        if (this.colorEquals(targetColor, newColor, options)) return;
     
         const stack = [[row, col]];
-        const visited = new Set();  // 訪問済みセルを追跡
+        const visited = new Set();
+        let filledArea = 0;
     
-        while (stack.length > 0) {
+        while (stack.length > 0 && filledArea < options.maxArea) {
             const [r, c] = stack.pop();
-            const key = `${r},${c}`;  // 行と列をキーとして使用
+            const key = `${r},${c}`;
     
-            // 範囲外や訪問済みのセルはスキップ
             if (r < 0 || r >= layerHolder.rowCount || c < 0 || c >= layerHolder.colCount || visited.has(key)) continue;
     
-            // 訪問済みに追加
             visited.add(key);
     
-            // ターゲット色と異なる場合はスキップ
-            if (!this.colorEquals(layerHolder.getColorAtIndex(r, c), targetColor)) continue;
+            const currentColor = layerHolder.getColorAtIndex(r, c);
+            if (!this.colorEquals(currentColor, targetColor, options)) continue;
     
-            // 色を新しい色に変更
-            layerHolder.setColorAtIndex(r, c, newColor);
+            const fillColor = this.getFillColor(newColor, options, r, c);
+            layerHolder.setColorAtIndex(r, c, fillColor);
+            filledArea++;
     
-            // 隣接セルをスタックに追加
-            stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+            if (options.fillMethod === '4-way' || options.fillMethod === '8-way') {
+                stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+                if (options.fillMethod === '8-way') {
+                    stack.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]);
+                }
+            } else if (options.fillMethod === 'global' && options.contiguous === false) {
+                for (let i = 0; i < layerHolder.rowCount; i++) {
+                    for (let j = 0; j < layerHolder.colCount; j++) {
+                        if (!visited.has(`${i},${j}`)) {
+                            stack.push([i, j]);
+                        }
+                    }
+                }
+            }
         }
+        
+        layerHolder.draw();
     }
     
+    colorEquals(color1, color2, options) {
+        if (options.colorMatchType === 'exact') {
+            return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && 
+                   (options.respectAlpha ? color1.a === color2.a : true);
+        } else if (options.colorMatchType === 'similar') {
+            const dr = Math.abs(color1.r - color2.r);
+            const dg = Math.abs(color1.g - color2.g);
+            const db = Math.abs(color1.b - color2.b);
+            const da = Math.abs(color1.a - color2.a);
+            return Math.sqrt(dr*dr + dg*dg + db*db + (options.respectAlpha ? da*da : 0)) <= options.tolerance;
+        }
+        return false;
+    }
 
-    colorEquals(color1, color2) {
-        return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
-    }    
+    getFillColor(baseColor, options, row, col) {
+        if (options.pattern) {
+            const patternRow = row % options.pattern.length;
+            const patternCol = col % options.pattern[0].length;
+            return options.pattern[patternRow][patternCol];
+        }
+        return new Color(
+            baseColor.r,
+            baseColor.g,
+            baseColor.b,
+            Math.round(baseColor.a * options.fillOpacity)
+        );
+    }
+
+    getOptionUI(methodName) {
+        if (methodName === 'fill') {
+            return (container, options, updateOptions) => {
+                container.innerHTML = `
+                    <label>Fill Method:
+                        <select id="fillMethod">
+                            <option value="4-way" ${options.fillMethod === '4-way' ? 'selected' : ''}>4-way</option>
+                            <option value="8-way" ${options.fillMethod === '8-way' ? 'selected' : ''}>8-way</option>
+                            <option value="global" ${options.fillMethod === 'global' ? 'selected' : ''}>Global</option>
+                        </select>
+                    </label>
+                    <label>Color Match:
+                        <select id="colorMatchType">
+                            <option value="exact" ${options.colorMatchType === 'exact' ? 'selected' : ''}>Exact</option>
+                            <option value="similar" ${options.colorMatchType === 'similar' ? 'selected' : ''}>Similar</option>
+                        </select>
+                    </label>
+                    <label>Tolerance:
+                        <input type="number" id="tolerance" value="${options.tolerance}" min="0" max="255">
+                    </label>
+                    <label>Contiguous:
+                        <input type="checkbox" id="contiguous" ${options.contiguous ? 'checked' : ''}>
+                    </label>
+                    <label>Respect Alpha:
+                        <input type="checkbox" id="respectAlpha" ${options.respectAlpha ? 'checked' : ''}>
+                    </label>
+                    <label>Fill Opacity:
+                        <input type="number" id="fillOpacity" value="${options.fillOpacity}" min="0" max="1" step="0.1">
+                    </label>
+                    <label>Max Area:
+                        <input type="number" id="maxArea" value="${options.maxArea === Infinity ? '' : options.maxArea}" min="1">
+                    </label>
+                `;
+
+                const updateOption = (key, value) => {
+                    updateOptions({ [key]: value });
+                };
+
+                container.querySelector('#fillMethod').addEventListener('change', (e) => updateOption('fillMethod', e.target.value));
+                container.querySelector('#colorMatchType').addEventListener('change', (e) => updateOption('colorMatchType', e.target.value));
+                container.querySelector('#tolerance').addEventListener('input', (e) => updateOption('tolerance', Number(e.target.value)));
+                container.querySelector('#contiguous').addEventListener('change', (e) => updateOption('contiguous', e.target.checked));
+                container.querySelector('#respectAlpha').addEventListener('change', (e) => updateOption('respectAlpha', e.target.checked));
+                container.querySelector('#fillOpacity').addEventListener('input', (e) => updateOption('fillOpacity', Number(e.target.value)));
+                container.querySelector('#maxArea').addEventListener('input', (e) => updateOption('maxArea', e.target.value === '' ? Infinity : Number(e.target.value)));
+            };
+        }
+        return null;
+    }
 }
+
 
 //#endregion Color
 
@@ -769,7 +1077,7 @@ export class StampTool extends BaseTool {
         this.stampData = data;
     }
 
-    handleMouseDown(e, layerHolder, cell) {
+    handleMouseDown(e, layerHolder, cell, options) {
         if (!this.stampData) return;
 
         const stampRows = this.stampData.length;
@@ -800,7 +1108,7 @@ export class GridCanvasDOMPickerTool extends BaseTool {
         this.isActive = true;
     }
 
-    handleMouseDown(e, layerHolder, cell) {
+    handleMouseDown(e, layerHolder, cell, options) {
         if (!this.isActive) return;
 
         const rect = layerHolder.canvas.getBoundingClientRect();
@@ -811,11 +1119,11 @@ export class GridCanvasDOMPickerTool extends BaseTool {
         this.showElementInfo(element);
     }
 
-    handleMouseMove(e, layerHolder, cell) {
+    handleMouseMove(e, layerHolder, cell, options) {
         // マウス移動時の処理（必要に応じて実装）
     }
 
-    handleMouseUp(e, layerHolder, cell) {
+    handleMouseUp(e, layerHolder, cell, options) {
         // マウスアップ時の処理（必要に応じて実装）
     }
 
@@ -1090,9 +1398,9 @@ export class RectPen extends BaseTool {
         // this.addFunction('penEnd', this.penEnd.bind(this), 'pen end');        
     }
 
-    handleMouseDown(e, grid, cell) {
+    handleMouseDown(e, layerHolder, cell, options) {
         this.origin = { x: cell.col, y: cell.row };
-        this.drawRect(grid);
+        this.drawRect(layerHolder);
     }
 
     drawRect(grid) {
@@ -1120,9 +1428,9 @@ export class CirclePen extends BaseTool {
         this.mode = 'fill'; // 'fill' or 'outline'
     }
 
-    handleMouseDown(e, grid, cell) {
+    handleMouseDown(e, layerHolder, cell, options) {
         this.origin = { x: cell.col, y: cell.row };
-        this.drawCircle(grid);
+        this.drawCircle(layerHolder);
     }
 
     drawCircle(grid) {
@@ -1181,8 +1489,8 @@ export class FilterPen extends BaseTool {
         this.mode = 'single'; // 'single' or 'multiple'
     }
 
-    handleMouseDown(e, grid, cell) {
-        this.applyFilter(grid, cell);
+    handleMouseDown(e, layerHolder, cell, options) {
+        this.applyFilter(layerHolder, cell);
     }
 
     applyFilter(grid, cell) {

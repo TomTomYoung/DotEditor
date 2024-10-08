@@ -194,6 +194,10 @@ export class PixelLayerBoard extends GridLayerBoard{
     //#endregion draw
 
     setSurfaceAtIndex(row, col, color) {
+
+        console.log('setSurfaceAtIndex');
+        console.log(color);
+
         row = Math.floor(row);
         col = Math.floor(col);
     
