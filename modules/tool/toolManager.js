@@ -22,11 +22,11 @@ export class ToolManager {
         }
         
         this.tools = {
-            point: new Tools.PointTool(),
+            gridPoint: new Tools.GridPointTool(),
 
-            pen: new Tools.PenTool(),
-            widePen: new Tools.WidePenTool(),
-            eraser: new Tools.EraserTool(),
+            gridPen: new Tools.GridPenTool(),
+            gridWidePen: new Tools.GridWidePenTool(),
+            gridEraser: new Tools.GridEraserTool(),
             line: new Tools.LineTool(),
             fill: new Tools.FillTool(),         
             eyedropper: new Tools.EyedropperTool(),   
@@ -66,7 +66,7 @@ export class ToolManager {
             rasterBrush: new BrushTools.RasterBrushTool()
         };
 
-        this.currentTool = this.tools.pen;        
+        this.currentTool = this.tools.gridPen;        
         this.prevTool = null;
 
         this.globalFunctions = {};

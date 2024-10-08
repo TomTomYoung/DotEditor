@@ -67,17 +67,22 @@ export class BaseTool {
 
 }//BaseTool
 
+//このツールは色を用いない
 export class GUITool extends BaseTool{
     constructor(name){
         super(name);
     }   
 }
 
+//色を用いるすべてのツールの元
 export class BaseColorTool extends BaseTool{
     constructor(name, mainColor = new Color(0, 0, 0), subColor = new Color(255,255,255)) {
         super(name);
         this.currentColor = mainColor;        
         this.subColor = subColor;
+
+        //ツール切り替えたときにcurrentColorを継承するか
+        //this.inheritColor = true;
 
         //functions[]への登録
         //addはしたがsetはしてない状態。setしないと使えない。
@@ -85,8 +90,7 @@ export class BaseColorTool extends BaseTool{
         this.addFunction('putBlack', this.putBlack.bind(this), 'Set cell color to black');
         this.addFunction('putWhite', this.putWhite.bind(this), 'Set cell color to white');
         this.addFunction('putTransparent', this.putTransparent.bind(this), 'Set cell color to transparent');
-        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid'); 
-                
+        this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');                 
     }    
 
     //Tool交換時setCurrentTool時に動く
@@ -97,12 +101,17 @@ export class BaseColorTool extends BaseTool{
         
         const prevTool = ToolManager.getInstance().getPrevTool();
         if(prevTool && prevTool instanceof BaseColorTool){
-
-            console.log('BaseColorTool');
-
             this.currentColor = prevTool.currentColor;
             this.subColor = prevTool.subColor;
-        }        
+        }   
+
+        // if(this.inheritColor){
+        //     const prevTool = ToolManager.getInstance().getPrevTool();
+        //     if(prevTool && prevTool instanceof BaseColorTool){
+        //         this.currentColor = prevTool.currentColor;
+        //         this.subColor = prevTool.subColor;
+        //     }        
+        // }
     }    
 
     setCurrentColor(color) {
@@ -181,14 +190,12 @@ export class BaseColorTool extends BaseTool{
     // }
 }//BaseColorTool
 
-
-
 //#region Color
 
 // ポイントツール
-export class PointTool extends BaseColorTool {
-    constructor() {
-        super('point');        
+export class GridPointTool extends BaseColorTool {
+    constructor(name = 'gridPoint', color = new Color(0, 0, 0)) {
+        super(name, color);        
         this.actionTypes = ['LeftClick', 'RightClick'];                  
     }
 
@@ -203,8 +210,8 @@ export class PointTool extends BaseColorTool {
 }
 
 // ペンツール
-export class PenTool extends BaseColorTool {
-    constructor(name = 'pen', color = new Color(0, 0, 0)) {
+export class GridPenTool extends BaseColorTool {
+    constructor(name = 'gridPen', color = new Color(0, 0, 0)) {
         super(name, color);
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];    
 
@@ -331,8 +338,8 @@ export class PenTool extends BaseColorTool {
     }
 }
 
-export class WidePenTool extends BaseColorTool {
-    constructor(name = 'widPen', color = new Color(0, 0, 0)) {
+export class GridWidePenTool extends BaseColorTool {
+    constructor(name = 'gridWidePen', color = new Color(0, 0, 0)) {
         super(name, color);
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick', 'WheelScrollUp', 'WheelScrollDown'];    
 
@@ -474,12 +481,29 @@ export class WidePenTool extends BaseColorTool {
 }
 
 // 消しゴムツール
-export class EraserTool extends PenTool {
-    constructor() {
-        super('eraser', new Color(255, 255, 255, 0));
+export class GridEraserTool extends GridPenTool {
+    constructor(name = 'gridEraser', color = new Color(255, 255, 255, 0)) {
+        super(name, color);
         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];    
         this.isDrawing = false;
         this.lastCell = null;     
+
+        //this.inheritColor = false;
+
+        this.prevColor = new Color(0,0,0);
+    }
+
+    init(){
+        //initすると基本的に前のツールの色を引き継いでしまう。
+        super.init();
+
+        this.prevColor = this.currentColor;
+        this.currentColor = new Color(255, 255, 255, 0)
+        //this.subColor = prevTool.subColor;                
+    }
+
+    finalize(){
+        this.currentColor = this.prevColor;
     }
 
     
