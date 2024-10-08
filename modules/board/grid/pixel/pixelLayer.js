@@ -1,6 +1,9 @@
 import { BaseLayer, BaseDataLayer, BaseCanvasLayer } from '../../layer/layer.js';
 import { Color } from '../../../color.js';
 import { GridMixin } from '../gridMixin.js';
+import { GridDrawMethod } from '../gridDrawMethod.js';
+
+
 
 //◎基本はこっち
 export class PixelDataLayer extends GridMixin(BaseDataLayer){
@@ -133,10 +136,39 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
         return null;
     }
 
-    drawCell(ctx, row, col, color) {
-        ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-        ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
-    }
+    // drawCell(ctx, row, col, color) {
+    //     ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+    //     ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
+    // }
+
+    //このメソッドはsetColorAtIndexで用いるため外部化に議論がある
+    // drawCell(ctx, row, col, color) {
+    //     GridDrawMethod.drawCell({
+    //         ctx,
+    //         row,
+    //         col,
+    //         color,
+    //         cellWidth: this.cellWidth,
+    //         cellHeight: this.cellHeight,
+    //         drawMethod,
+    //         drawBorder,
+    //         lineColor
+    //     });
+    // }    
+
+    drawCell(ctx, row, col, color, options = {}) {
+        GridDrawMethod.drawCell({
+            ctx,
+            row,
+            col,
+            color,
+            cellWidth: options.cellWidth || this.cellWidth,
+            cellHeight: options.cellHeight || this.cellHeight,
+            drawMethod: options.drawMethod || GridDrawMethod.drawSquareCell,
+            drawBorder: options.drawBorder || false,
+            lineColor: options.lineColor || 'black'
+        });
+    }    
 
     draw(ctx, layerBoard) {
         ctx.globalAlpha = this.opacity;
@@ -273,10 +305,11 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         return row >= 0 && row < this.rowCount && col >= 0 && col < this.colCount;
     }
 
-    setColorAtIndex(row, col, color) {
+    setColorAtIndex(row, col, color, options) {
         if (!this.isValidIndex(row, col)) return false;   
+
         this.cells[row][col] = color;
-        this.drawCell(row, col, color);
+        this.drawCell(row, col, color, options);
         return true;
     }    
 
@@ -285,9 +318,53 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         return this.cells[row][col];
     }
 
-    drawCell(row, col, color) {
-        this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
-        this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
+    // drawCell(row, col, color) {
+    //     this.ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
+    //     this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
+    // }
+
+    drawCell(row, col, color, options = {}) {
+        GridDrawMethod.drawCell({
+            ctx: options.ctx || this.ctx,
+            row,
+            col,
+            color,
+            cellWidth: options.cellWidth || this.cellWidth,
+            cellHeight: options.cellHeight || this.cellHeight,
+            drawMethod: options.drawMethod || GridDrawMethod.drawSquareCell,
+            drawBorder: options.drawBorder || false,
+            lineColor: options.lineColor || 'black'
+        });
+    }
+
+    //このメソッドはsetColorAtIndexで用いるため外部化に議論がある
+    drawCell(row, col, color, options) {
+        GridDrawMethod.drawCell({
+            ctx: this.ctx,
+            row,
+            col,
+            color,
+            cellWidth: this.cellWidth,
+            cellHeight: this.cellHeight,
+            drawMethod,
+            drawBorder,
+            lineColor
+        });
+    }
+
+    //このメソッドは不要である。toolはsetColorAtIndexを用いて
+    //ブレセンハムを組み立てれば良い。
+    drawLine(x0, y0, x1, y1, color) {
+        GridDrawMethod.drawLine({
+            ctx: this.ctx,
+            x0,
+            y0,
+            x1,
+            y1,
+            color,
+            cellWidth: this.cellWidth,
+            cellHeight: this.cellHeight
+        });
     }
 
     render() {
