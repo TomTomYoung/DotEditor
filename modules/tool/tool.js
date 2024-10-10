@@ -689,12 +689,18 @@ export class GridLineTool extends BaseColorTool {
     }       
 
     lineStart(e, layerHolder, cell, options) {
-        const currentLayer = layerHolder.getCurrentLayer();
+        const currentLayer = layerHolder.getCurrentLayer();        
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+
         if(!(currentLayer instanceof PixelDataLayer)){return;}
 
         if (!this.startCell) {
             this.startCell = cell;
-            layerHolder.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
+            
+            //layerHolder.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
+
+            surfaceLayer.drawCell(currentCell.row, currentCell.col, color);
+
             layerHolder.draw();
         } else {
             layerHolder.clearSurface();
@@ -733,6 +739,11 @@ export class GridLineTool extends BaseColorTool {
     }
 
     drawSurfaceLine(layerHolder, startCell, endCell, color, options) {
+
+        const currentLayer = layerHolder.getCurrentLayer();
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+        
+
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
@@ -743,7 +754,10 @@ export class GridLineTool extends BaseColorTool {
 
         while (true) {
             if (options.lineStyle === 'solid' || (options.lineStyle === 'dashed' && Math.floor(dashCount / options.dashLength) % 2 === 0)) {
-                layerHolder.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+                
+                //layerHolder.setSurfaceAtIndex(currentCell.row, currentCell.col, color);
+
+                surfaceLayer.drawCell(currentCell.row, currentCell.col, color);
             }
             if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
             const e2 = 2 * err;
