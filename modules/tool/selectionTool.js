@@ -88,9 +88,11 @@ export class BaseSelectionTool extends BaseColorTool{
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
         
+        const currentLayer = layerHolder.getCurrentLayer();
+
         selection.forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
-            layerHolder.setColorAtIndex(row, col, this.currentColor);
+            currentLayer.setColorAtIndex(row, col, this.currentColor);
         });
 
         layerHolder.draw();

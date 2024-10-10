@@ -338,19 +338,19 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
     }
 
     //このメソッドはsetColorAtIndexで用いるため外部化に議論がある
-    drawCell(row, col, color, options) {
-        GridDrawMethod.drawCell({
-            ctx: this.ctx,
-            row,
-            col,
-            color,
-            cellWidth: this.cellWidth,
-            cellHeight: this.cellHeight,
-            drawMethod,
-            drawBorder,
-            lineColor
-        });
-    }
+    // drawCell(row, col, color, options) {
+    //     GridDrawMethod.drawCell({
+    //         ctx: this.ctx,
+    //         row,
+    //         col,
+    //         color,
+    //         cellWidth: this.cellWidth,
+    //         cellHeight: this.cellHeight,
+    //         drawMethod,
+    //         drawBorder,
+    //         lineColor
+    //     });
+    // }
 
     //このメソッドは不要である。toolはsetColorAtIndexを用いて
     //ブレセンハムを組み立てれば良い。

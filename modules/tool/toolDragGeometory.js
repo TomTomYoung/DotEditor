@@ -46,18 +46,34 @@ export class DragGeoTool extends BaseColorTool {
 
     updateRect(e, layerHolder, cell, options) {
         if (this.isDragging) {
+
+            const currentLayer = layerHolder.getCurrentLayer();
+            const surfaceLayer = layerHolder.getSurfaceLayer();
+            
+
             this.endCell = cell;
+            
+            surfaceLayer.clearCanvas();
+            this.drawRect(surfaceLayer, this.startCell, this.endCell, new Color(125,125,125));
+
+
             //grid.draw(); // Redraw the grid to show the preview
-            layerHolder.clearSurface();
-            this.drawSurfaceRect(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+            //layerHolder.clearSurface();            
+            //this.drawSurfaceRect(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+            
             layerHolder.draw();
         }
     }
 
     endRect(e, layerHolder, cell, options) {
+
+        const currentLayer = layerHolder.getCurrentLayer();
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+        surfaceLayer.clearCanvas();
+
         this.endCell = cell;
-        layerHolder.clearSurface();
-        this.drawRect(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
+        //layerHolder.clearSurface();
+        this.drawRect(currentLayer, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
@@ -65,16 +81,28 @@ export class DragGeoTool extends BaseColorTool {
     updateRectOutline(e, layerHolder, cell, options) {
         if (this.isDragging) {
             this.endCell = cell;
-            layerHolder.clearSurface();
-            this.drawSurfaceRectOutline(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+
+            const currentLayer = layerHolder.getCurrentLayer();
+            const surfaceLayer = layerHolder.getSurfaceLayer();
+            
+            surfaceLayer.clearCanvas();
+            this.drawRectOutline(surfaceLayer, this.startCell, this.endCell, new Color(125,125,125));
+
+            // layerHolder.clearSurface();
+            // this.drawRectOutline(currentLayer, this.startCell, this.endCell, this.getCurrentColor());
+            //this.drawSurfaceRectOutline(layerHolder, this.startCell, this.endCell, new Color(125,125,125));
+
             layerHolder.draw();
         }
     }
 
     endRectOutline(e, layerHolder, cell, options) {
+        const currentLayer = layerHolder.getCurrentLayer();
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+
         this.endCell = cell;
         layerHolder.clearSurface();
-        this.drawRectOutline(layerHolder, this.startCell, this.endCell, this.getCurrentColor());
+        this.drawRectOutline(currentLayer, this.startCell, this.endCell, this.getCurrentColor());
         this.startCell = null;
         this.endCell = null;
     }
@@ -84,9 +112,10 @@ export class DragGeoTool extends BaseColorTool {
     //#region update circle
     updateCircle(e, layerHolder, cell, options) {
         if (this.isDragging) {
+            const currentLayer = layerHolder.getCurrentLayer();
             this.endCell = cell;
             layerHolder.clearSurface();
-            this.drawSurfaceCircle(layerHolder, this.startCell, this.endCell, new Color(125, 125, 125));
+            this.drawSurfaceCircle(currentLayer, this.startCell, this.endCell, new Color(125, 125, 125));
             layerHolder.draw();
         }
     }
@@ -174,7 +203,7 @@ export class DragGeoTool extends BaseColorTool {
     //#endregion update
 
     //#region rect
-    drawRect(grid, startCell, endCell, color, mode = 'fill') {
+    drawRect(gridLayer, startCell, endCell, color, mode = 'fill') {
 
         if(!startCell){return;}
         //左上が(minCol, minRow)
@@ -191,13 +220,13 @@ export class DragGeoTool extends BaseColorTool {
                     col === minCol || col === maxCol) {
                     //矩形内全てを走査し
                     //fill, あるいは四辺の場合だけ塗る
-                    grid.setColorAtIndex(row, col, color);
+                    gridLayer.setColorAtIndex(row, col, color);
                 }
             }
         }
     }
 
-    drawRectOutline(grid, startCell, endCell, color) {
+    drawRectOutline(gridLayer, startCell, endCell, color) {
         const minRow = Math.min(startCell.row, endCell.row);
         const maxRow = Math.max(startCell.row, endCell.row);
         const minCol = Math.min(startCell.col, endCell.col);
@@ -205,18 +234,18 @@ export class DragGeoTool extends BaseColorTool {
     
         // 上辺と下辺
         for (let col = minCol; col <= maxCol; col++) {
-            grid.setColorAtIndex(minRow, col, color); // 上辺
-            grid.setColorAtIndex(maxRow, col, color); // 下辺
+            gridLayer.setColorAtIndex(minRow, col, color); // 上辺
+            gridLayer.setColorAtIndex(maxRow, col, color); // 下辺
         }
     
         // 左辺と右辺
         for (let row = minRow; row <= maxRow; row++) {
-            grid.setColorAtIndex(row, minCol, color); // 左辺
-            grid.setColorAtIndex(row, maxCol, color); // 右辺
+            gridLayer.setColorAtIndex(row, minCol, color); // 左辺
+            gridLayer.setColorAtIndex(row, maxCol, color); // 右辺
         }
     }    
 
-    drawSurfaceRect(grid, startCell, endCell, color) {
+    drawSurfaceRect(gridLayer, startCell, endCell, color) {
         const minRow = Math.min(startCell.row, endCell.row);
         const maxRow = Math.max(startCell.row, endCell.row);
         const minCol = Math.min(startCell.col, endCell.col);
@@ -224,12 +253,12 @@ export class DragGeoTool extends BaseColorTool {
     
         for (let row = minRow; row <= maxRow; row++) {
             for (let col = minCol; col <= maxCol; col++) {
-                grid.setSurfaceAtIndex(row, col, color);
+                gridLayer.setSurfaceAtIndex(row, col, color);
             }
         }
     }
     
-    drawSurfaceRectOutline(grid, startCell, endCell, color) {
+    drawSurfaceRectOutline(gridLayer, startCell, endCell, color) {
         const minRow = Math.min(startCell.row, endCell.row);
         const maxRow = Math.max(startCell.row, endCell.row);
         const minCol = Math.min(startCell.col, endCell.col);
@@ -237,21 +266,21 @@ export class DragGeoTool extends BaseColorTool {
     
         // 上辺と下辺
         for (let col = minCol; col <= maxCol; col++) {
-            grid.setSurfaceAtIndex(minRow, col, color); // 上辺
-            grid.setSurfaceAtIndex(maxRow, col, color); // 下辺
+            gridLayer.setSurfaceAtIndex(minRow, col, color); // 上辺
+            gridLayer.setSurfaceAtIndex(maxRow, col, color); // 下辺
         }
     
         // 左辺と右辺
         for (let row = minRow; row <= maxRow; row++) {
-            grid.setSurfaceAtIndex(row, minCol, color); // 左辺
-            grid.setSurfaceAtIndex(row, maxCol, color); // 右辺
+            gridLayer.setSurfaceAtIndex(row, minCol, color); // 左辺
+            gridLayer.setSurfaceAtIndex(row, maxCol, color); // 右辺
         }
     }
     //#endregion rect
 
     //#region Circle
     //上下切れる
-    drawLackCircle(grid, startCell, endCell, color) {
+    drawLackCircle(gridLayer, startCell, endCell, color) {
         const radius = Math.round(Math.sqrt(
             Math.pow(endCell.col - startCell.col, 2) +
             Math.pow(endCell.row - startCell.row, 2)
@@ -265,12 +294,12 @@ export class DragGeoTool extends BaseColorTool {
             //-radiusから+radiusまでx++
             //それをy=0からradiusに至るまで
             for (let i = -x; i <= x; i++) {
-                grid.setColorAtIndex(startCell.row + y, startCell.col + i, color);
-                grid.setColorAtIndex(startCell.row - y, startCell.col + i, color);
+                gridLayer.setColorAtIndex(startCell.row + y, startCell.col + i, color);
+                gridLayer.setColorAtIndex(startCell.row - y, startCell.col + i, color);
             }
             for (let i = -y; i <= y; i++) {
-                grid.setColorAtIndex(startCell.row + i, startCell.col + x, color);
-                grid.setColorAtIndex(startCell.row + i, startCell.col - x, color);
+                gridLayer.setColorAtIndex(startCell.row + i, startCell.col + x, color);
+                gridLayer.setColorAtIndex(startCell.row + i, startCell.col - x, color);
             }
 
             y += 1;
@@ -283,7 +312,7 @@ export class DragGeoTool extends BaseColorTool {
     }    
 
     //上下切れる
-    drawSurfaceLackCircle(grid, startCell, endCell, color) {
+    drawSurfaceLackCircle(gridLayer, startCell, endCell, color) {
         const radius = Math.round(Math.sqrt(
             Math.pow(endCell.col - startCell.col, 2) +
             Math.pow(endCell.row - startCell.row, 2)
@@ -300,12 +329,12 @@ export class DragGeoTool extends BaseColorTool {
             if (this.mode === 'fill') {
                 // 円の内部を塗りつぶす処理
                 for (let i = -x; i <= x; i++) {
-                    grid.setSurfaceAtIndex(startCell.row + y, startCell.col + i, color);
-                    grid.setSurfaceAtIndex(startCell.row - y, startCell.col + i, color);
+                    gridLayer.setSurfaceAtIndex(startCell.row + y, startCell.col + i, color);
+                    gridLayer.setSurfaceAtIndex(startCell.row - y, startCell.col + i, color);
                 }
                 for (let i = -y; i <= y; i++) {
-                    grid.setSurfaceAtIndex(startCell.row + i, startCell.col + x, color);
-                    grid.setSurfaceAtIndex(startCell.row + i, startCell.col - x, color);
+                    gridLayer.setSurfaceAtIndex(startCell.row + i, startCell.col + x, color);
+                    gridLayer.setSurfaceAtIndex(startCell.row + i, startCell.col - x, color);
                 }
             }
     
@@ -318,20 +347,20 @@ export class DragGeoTool extends BaseColorTool {
         }
     }    
 
-    drawCircle(grid, startCell, endCell, color) {
-        this._drawCircle(grid.setColorAtIndex.bind(grid), startCell, endCell, color, true);
+    drawCircle(gridLayer, startCell, endCell, color) {
+        this._drawCircle(gridLayer.setColorAtIndex.bind(gridLayer), startCell, endCell, color, true);
     }
 
-    drawCircleOutline(grid, startCell, endCell, color) {
-        this._drawCircle(grid.setColorAtIndex.bind(grid), startCell, endCell, color, false);
+    drawCircleOutline(gridLayer, startCell, endCell, color) {
+        this._drawCircle(gridLayer.setColorAtIndex.bind(gridLayer), startCell, endCell, color, false);
     }
 
-    drawSurfaceCircle(grid, startCell, endCell, color) {
-        this._drawCircle(grid.setSurfaceAtIndex.bind(grid), startCell, endCell, color, true);
+    drawSurfaceCircle(gridLayer, startCell, endCell, color) {
+        this._drawCircle(gridLayer.setSurfaceAtIndex.bind(gridLayer), startCell, endCell, color, true);
     }
 
-    drawSurfaceCircleOutline(grid, startCell, endCell, color) {
-        this._drawCircle(grid.setSurfaceAtIndex.bind(grid), startCell, endCell, color, false);
+    drawSurfaceCircleOutline(gridLayer, startCell, endCell, color) {
+        this._drawCircle(gridLayer.setSurfaceAtIndex.bind(gridLayer), startCell, endCell, color, false);
     }
 
     _drawCircle(plotter, startCell, endCell, color, fill = true) {
@@ -540,20 +569,20 @@ export class DragGeoTool extends BaseColorTool {
 
     //#region Ellipse
 
-    drawEllipse(grid, startCell, endCell, color) {
-        this._drawEllipse(grid.setColorAtIndex.bind(grid), startCell, endCell, color, true);
+    drawEllipse(gridLayer, startCell, endCell, color) {
+        this._drawEllipse(gridLayer.setColorAtIndex.bind(gridLayer), startCell, endCell, color, true);
     }
 
-    drawEllipseOutline(grid, startCell, endCell, color) {
-        this._drawEllipse(grid.setColorAtIndex.bind(grid), startCell, endCell, color, false);
+    drawEllipseOutline(gridLayer, startCell, endCell, color) {
+        this._drawEllipse(gridLayer.setColorAtIndex.bind(gridLayer), startCell, endCell, color, false);
     }
 
-    drawSurfaceEllipse(grid, startCell, endCell, color) {
-        this._drawEllipse(grid.setSurfaceAtIndex.bind(grid), startCell, endCell, color, true);
+    drawSurfaceEllipse(gridLayer, startCell, endCell, color) {
+        this._drawEllipse(gridLayer.setSurfaceAtIndex.bind(gridLayer), startCell, endCell, color, true);
     }
 
-    drawSurfaceEllipseOutline(grid, startCell, endCell, color) {
-        this._drawEllipse(grid.setSurfaceAtIndex.bind(grid), startCell, endCell, color, false);
+    drawSurfaceEllipseOutline(gridLayer, startCell, endCell, color) {
+        this._drawEllipse(gridLayer.setSurfaceAtIndex.bind(gridLayer), startCell, endCell, color, false);
     }    
 
     _drawEllipse(plotter, startCell, endCell, color, fill = true) {

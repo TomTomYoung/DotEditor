@@ -9,7 +9,7 @@ import { ViewManager } from '../../../manager/viewManager.js';
 // import { SelectionManager } from '../../manager/selectionManager.js';
 import { IOManager } from '../../../manager/ioManager.js';
 
-import { PixelDataLayer } from './pixelLayer.js';
+import { PixelDataLayer, PixelCanvasLayer } from './pixelLayer.js';
 import { Color } from '../../../color.js';
 
 export class PixelLayerBoard extends GridLayerBoard{
@@ -35,7 +35,11 @@ export class PixelLayerBoard extends GridLayerBoard{
         
         this.layerManager.layerFactory.createPixelDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
+        
+        //this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
+
+        this.surfaceLayer = new PixelCanvasLayer("Surface Layer", this.width, this.height, rowCount, colCount);
+
     }
 
     // set rowCount(value){

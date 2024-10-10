@@ -699,7 +699,7 @@ export class GridLineTool extends BaseColorTool {
             
             //layerHolder.setSurfaceAtIndex(cell.row, cell.col, this.subColor);
 
-            surfaceLayer.drawCell(currentCell.row, currentCell.col, color);
+            surfaceLayer.drawCell(cell.row, cell.col, this.currentColor);
 
             layerHolder.draw();
         } else {
@@ -936,6 +936,8 @@ export class GridFillTool extends BaseColorTool {
         const col = cell.col;
         const targetColor = layerHolder.getColorAtIndex(row, col);
         const newColor = toolManager.getCurrentColor();
+
+        const currentLayer = layerHolder.getCurrentLayer();
     
         if (this.colorEquals(targetColor, newColor, options)) return;
     
@@ -955,7 +957,7 @@ export class GridFillTool extends BaseColorTool {
             if (!this.colorEquals(currentColor, targetColor, options)) continue;
     
             const fillColor = this.getFillColor(newColor, options, r, c);
-            layerHolder.setColorAtIndex(r, c, fillColor);
+            currentLayer.setColorAtIndex(r, c, fillColor);
             filledArea++;
     
             if (options.fillMethod === '4-way' || options.fillMethod === '8-way') {

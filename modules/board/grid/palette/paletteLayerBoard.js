@@ -1,6 +1,6 @@
 import { CanvasLayerBoard } from '../../layerBoard/layerBoard.js';
 import { GridLayerBoard } from '../gridLayerBoard.js';
-import { PaletteDataLayer } from './paletteLayer.js';
+import { PaletteDataLayer, PaletteCanvasLayer } from './paletteLayer.js';
 import { generateRGColorArray, generateGBColorArray, generateBRColorArray, generateHSBColorArray, generateRandomColorArray, applyGaussianNoiseToColorArray } from './paletteGenerator.js';
 import { ToolManager } from '../../../tool/toolManager.js';
 
@@ -26,7 +26,11 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.genLayer('initialPalette', 'RG');
 
         this.layerManager.updateLayerList(this);
-        this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
+        
+        //this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
+
+        this.surfaceLayer = new PaletteCanvasLayer("Surface Layer", this.width, this.height, colorCount);
+
     }
 
     makeDefaultLayerArgs() {

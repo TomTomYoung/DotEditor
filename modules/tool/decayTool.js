@@ -50,7 +50,7 @@ export class DecayBaseTool extends BaseColorTool {
         super.init();
     }
 
-    applyDecayColor(grid, centerX, centerY) {
+    applyDecayColor(gridLayer, centerX, centerY) {
         const matrixSize = this.decayMatrix.size;
         const halfSize = Math.floor(matrixSize / 2);
 
@@ -59,14 +59,14 @@ export class DecayBaseTool extends BaseColorTool {
                 const gridX = centerX - halfSize + x;
                 const gridY = centerY - halfSize + y;
 
-                if (grid.isValidIndex(gridY, gridX)) {
+                if (gridLayer.isValidIndex(gridY, gridX)) {
                     const decayFactor = this.decayMatrix.matrix[y][x];
                     const pressureFactor = Math.min(this.pressureTime / this.maxPressureTime, 1);
                     const finalDecay = 1 - (1 - decayFactor) * (1 - pressureFactor);
 
-                    const originalColor = grid.getColorAtIndex(gridY, gridX);
+                    const originalColor = gridLayer.getColorAtIndex(gridY, gridX);
                     const newColor = this.blendColors(originalColor, this.currentColor, finalDecay);
-                    grid.setColorAtIndex(gridY, gridX, newColor);
+                    gridLayer.setColorAtIndex(gridY, gridX, newColor);
                 }
             }
         }
@@ -109,8 +109,10 @@ export class DecayPointTool extends DecayBaseTool {
     }
 
     updateDecayPoint(e, layerHolder, cell, options) {
+        const currentLayer = layerHolder.getCurrentLayer();
+
         this.updatePressure(this.startTime);
-        this.applyDecayColor(layerHolder, cell.col, cell.row);
+        this.applyDecayColor(currentLayer, cell.col, cell.row);
         layerHolder.draw();
     }
 }
@@ -144,15 +146,18 @@ export class DecayPenTool extends DecayBaseTool {
     }
 
     updateDecayPoint(e, layerHolder, cell, options) {
+        const currentLayer = layerHolder.getCurrentLayer();
         this.updatePressure(this.startTime);
-        this.applyDecayColor(layerHolder, cell.col, cell.row);
+        this.applyDecayColor(currentLayer, cell.col, cell.row);
         layerHolder.draw();
     }
 
     drawDecayPen(e, layerHolder, cell, options) {
         if (this.isDrawing && this.lastCell) {
+            const currentLayer = layerHolder.getCurrentLayer();
+
             this.updatePressure(this.startTime);
-            this.drawDecayLine(layerHolder, this.lastCell, cell);
+            this.drawDecayLine(currentLayer, this.lastCell, cell);
             this.lastCell = cell;
             layerHolder.draw();
         }
@@ -163,7 +168,7 @@ export class DecayPenTool extends DecayBaseTool {
         this.lastCell = null;
     }
 
-    drawDecayLine(grid, startCell, endCell) {
+    drawDecayLine(gridLayer, startCell, endCell) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
         const sx = startCell.col < endCell.col ? 1 : -1;
@@ -174,7 +179,7 @@ export class DecayPenTool extends DecayBaseTool {
         let y = startCell.row;
 
         while (true) {
-            this.applyDecayColor(grid, x, y);
+            this.applyDecayColor(gridLayer, x, y);
 
             if (x === endCell.col && y === endCell.row) break;
 

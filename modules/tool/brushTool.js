@@ -35,7 +35,7 @@ export class BrushTool extends BaseColorTool {
         return matrix;
     }
 
-    applyBrush(target, x, y, matrix) {
+    applyBrush(targetLayer, x, y, matrix) {
 
         console.log('applyBrush');
 
@@ -44,9 +44,9 @@ export class BrushTool extends BaseColorTool {
             for (let bx = 0; bx < this.size; bx++) {
                 const targetX = x + bx - halfSize;
                 const targetY = y + by - halfSize;
-                if (this.isValidCoordinate(target, targetX, targetY)) {
+                if (this.isValidCoordinate(targetLayer, targetX, targetY)) {
                     const intensity = matrix[by][bx];
-                    this.blendColor(target, targetX, targetY, intensity);
+                    this.blendColor(targetLayer, targetX, targetY, intensity);
                 }
             }
         }
@@ -56,7 +56,7 @@ export class BrushTool extends BaseColorTool {
         return x >= 0 && x < target.width && y >= 0 && y < target.height;
     }
 
-    blendColor(target, x, y, intensity) {
+    blendColor(targetLayer, x, y, intensity) {
         // 実装はサブクラスで行う
     }
 
@@ -140,8 +140,8 @@ export class GridBrushTool extends BrushTool {
         grid.draw();
     }
 
-    blendColor(grid, x, y, intensity) {
-        const currentColor = grid.getColorAtIndex(y, x);
+    blendColor(gridLayer, x, y, intensity) {
+        const currentColor = gridLayer.getColorAtIndex(y, x);
         const newColor = new Color(
             Math.round(currentColor.r + (this.currentColor.r - currentColor.r) * intensity),
             Math.round(currentColor.g + (this.currentColor.g - currentColor.g) * intensity),
@@ -149,9 +149,9 @@ export class GridBrushTool extends BrushTool {
             Math.round(currentColor.a + (this.currentColor.a - currentColor.a) * intensity)
         );
 
-        console.log('blendColor');
+        //console.log('blendColor');
 
-        grid.setColorAtIndex(y, x, newColor);
+        gridLayer.setColorAtIndex(y, x, newColor);
     }
 }
 
@@ -173,13 +173,16 @@ export class RasterBrushTool extends BrushTool {
     }
 
     startBrush(e, layerHolder, point, options) {
+        const currentLayer = layerHolder.getCurrentLayer();
+
         this.lastPoint = point;
-        this.applyBrushStroke(layerHolder, point);
+        this.applyBrushStroke(currentLayer, point);
     }
 
     continueBrush(e, layerHolder, point, options) {
         if (this.lastPoint) {
-            this.applyBrushStroke(layerHolder, point);
+            const currentLayer = layerHolder.getCurrentLayer();
+            this.applyBrushStroke(currentLayer, point);
         }
     }
 
