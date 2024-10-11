@@ -70,10 +70,11 @@ export class DragGeoTool extends BaseColorTool {
     }
 
     updateRectOutline(e, layerHolder, cell, options) {
-        if (this.isDragging) {
-            this.endCell = cell;
+        if (this.isDragging) {            
             const currentLayer = layerHolder.getCurrentLayer();
             const surfaceLayer = layerHolder.getSurfaceLayer();
+
+            this.endCell = cell;
             surfaceLayer.clearCanvas();
             this.drawRectOutline(surfaceLayer, this.startCell, this.endCell, new Color(125,125,125));
             layerHolder.draw();
@@ -103,7 +104,6 @@ export class DragGeoTool extends BaseColorTool {
             this.endCell = cell;
             surfaceLayer.clearCanvas();
             this.drawCircle(surfaceLayer, this.startCell, this.endCell, new Color(125,125,125));
-
             layerHolder.draw();
         }
     }
@@ -115,7 +115,6 @@ export class DragGeoTool extends BaseColorTool {
         this.endCell = cell;
         surfaceLayer.clearCanvas();
         this.drawCircle(currentLayer, this.startCell, this.endCell, this.getCurrentColor());
-
         this.startCell = null;
         this.endCell = null;
         layerHolder.draw();
