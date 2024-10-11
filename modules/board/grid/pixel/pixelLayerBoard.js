@@ -197,18 +197,18 @@ export class PixelLayerBoard extends GridLayerBoard{
 
     //#endregion draw
 
-    setSurfaceAtIndex(row, col, color) {
+    // setSurfaceAtIndex(row, col, color) {
 
-        console.log('setSurfaceAtIndex');
-        console.log(color);
+    //     console.log('setSurfaceAtIndex');
+    //     console.log(color);
 
-        row = Math.floor(row);
-        col = Math.floor(col);
+    //     row = Math.floor(row);
+    //     col = Math.floor(col);
     
-        if (!this.isValidIndex(row, col)) return false; 
-        this.surfaceLayer.cells[row][col] = color;
-        return true;
-    }    
+    //     if (!this.isValidIndex(row, col)) return false; 
+    //     this.surfaceLayer.cells[row][col] = color;
+    //     return true;
+    // }    
 
     // //Surface系はdrawしない
     // clearSurface(){

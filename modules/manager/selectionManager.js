@@ -141,12 +141,20 @@ export class SelectionManager {
         if(!layerHolder.sourceType==='layer'){return;}
         const surfaceLayer = layerHolder.getSurfaceLayer();
 
-        surfaceLayer.cells = Array(layerHolder.rowCount).fill().map(() => Array(layerHolder.colCount).fill(new Color(255, 255, 255, 0)));
-        
+        //surfaceがctx持ち
+        surfaceLayer.clearCanvas();
         this.getSelection(layerHolder).forEach(cellKey => {
             const [row, col] = cellKey.split(',').map(Number);
-            surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
-        });
+            surfaceLayer.setColorAtIndex(row, col, new Color(0, 0, 0, 128));
+            //surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+        });        
+
+        // 以下surfaceがdatalayerであることが前提
+        // surfaceLayer.cells = Array(layerHolder.rowCount).fill().map(() => Array(layerHolder.colCount).fill(new Color(255, 255, 255, 0)));        
+        // this.getSelection(layerHolder).forEach(cellKey => {
+        //     const [row, col] = cellKey.split(',').map(Number);
+        //     surfaceLayer.cells[row][col] = new Color(0, 0, 0, 128);
+        // });
 
         layerHolder.draw();
     }    

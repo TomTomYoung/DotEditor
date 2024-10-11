@@ -7,7 +7,7 @@ import { Color } from '../color.js';
 //#region 選択ツール
 
 
-export class BaseSelectionTool extends BaseColorTool{
+export class BaseGridSelectionTool extends BaseColorTool{
     constructor(name){
         super(name);
         this.actionTypes = ['CtrlKeyDown', 'RightClick'];
@@ -393,7 +393,7 @@ export class BaseSelectionTool extends BaseColorTool{
 
 }//BaseSelectionTool
 
-export class PointSelectionTool extends BaseSelectionTool {
+export class PointSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('pointSelection');        
         //this.actionTypes = ['LeftClick', 'RightClick'];                  
@@ -410,7 +410,7 @@ export class PointSelectionTool extends BaseSelectionTool {
     }
 }
 
-export class PenSelectionTool extends BaseSelectionTool {
+export class PenSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('penSelection');
         this.actionTypes = [...this.actionTypes, 'LeftDown', 'LeftDrag', 'LeftUp'];
@@ -463,7 +463,7 @@ export class PenSelectionTool extends BaseSelectionTool {
 }
 
 // 矩形選択ツール
-export class RectangleSelectionTool extends BaseSelectionTool {
+export class RectangleSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('rectangleSelection');
         //this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];    
@@ -484,7 +484,7 @@ export class RectangleSelectionTool extends BaseSelectionTool {
 }
 
 // 個別セル選択ツール(toggle)
-export class IndividualSelectionTool extends BaseSelectionTool {
+export class IndividualSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('individualSelection');
         this.actionTypes = ['LeftDown'];  
@@ -501,7 +501,7 @@ export class IndividualSelectionTool extends BaseSelectionTool {
     }   
 }
 
-export class RasterLassoSelectionTool extends BaseSelectionTool {
+export class RasterLassoSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('lassoSelection');
         //this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
@@ -626,7 +626,7 @@ export class RasterLassoSelectionTool extends BaseSelectionTool {
     }
 }
 
-export class LassoSelectionTool extends BaseSelectionTool {
+export class LassoSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('lassoSelection');
         //this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
@@ -685,14 +685,15 @@ export class LassoSelectionTool extends BaseSelectionTool {
     }
 
     drawLassoPath(layerHolder) {
-        layerHolder.surfaceLayer.clear();
+        const surfaceLayer = layerHolder.getSurfaceLayer();
+        surfaceLayer.clearCanvas();
         for (let i = 1; i < this.lassoPoints.length; i++) {
-            this.drawBresenhamLine(layerHolder, this.lassoPoints[i-1], this.lassoPoints[i]);
+            this.drawBresenhamLine(surfaceLayer, this.lassoPoints[i-1], this.lassoPoints[i]);
         }
         layerHolder.draw();
     }
 
-    drawBresenhamLine(layerHolder, start, end) {
+    drawBresenhamLine(gridLayer, start, end) {
         let x0 = start.col, y0 = start.row;
         let x1 = end.col, y1 = end.row;
         let dx = Math.abs(x1 - x0);
@@ -702,7 +703,10 @@ export class LassoSelectionTool extends BaseSelectionTool {
         let err = dx - dy;
 
         while(true) {
-            layerHolder.surfaceLayer.cells[y0][x0] = new Color(255, 0, 0, 128);
+            gridLayer.setColorAtIndex(y0, x0, new Color(255, 0, 0, 128));
+
+            //gridLayer.surfaceLayer.cells[y0][x0] = new Color(255, 0, 0, 128);
+
             this.strokeCells.add(`${y0},${x0}`);
 
             if ((x0 === x1) && (y0 === y1)) break;
@@ -711,6 +715,36 @@ export class LassoSelectionTool extends BaseSelectionTool {
             if (e2 < dx) { err += dx; y0 += sy; }
         }
     }
+
+
+    //datalayer版
+    // drawLassoPath(layerHolder) {
+    //     layerHolder.surfaceLayer.clear();
+    //     for (let i = 1; i < this.lassoPoints.length; i++) {
+    //         this.drawBresenhamLine(layerHolder, this.lassoPoints[i-1], this.lassoPoints[i]);
+    //     }
+    //     layerHolder.draw();
+    // }
+
+    // drawBresenhamLine(layerHolder, start, end) {
+    //     let x0 = start.col, y0 = start.row;
+    //     let x1 = end.col, y1 = end.row;
+    //     let dx = Math.abs(x1 - x0);
+    //     let dy = Math.abs(y1 - y0);
+    //     let sx = (x0 < x1) ? 1 : -1;
+    //     let sy = (y0 < y1) ? 1 : -1;
+    //     let err = dx - dy;
+
+    //     while(true) {
+    //         layerHolder.surfaceLayer.cells[y0][x0] = new Color(255, 0, 0, 128);
+    //         this.strokeCells.add(`${y0},${x0}`);
+
+    //         if ((x0 === x1) && (y0 === y1)) break;
+    //         let e2 = 2 * err;
+    //         if (e2 > -dy) { err -= dy; x0 += sx; }
+    //         if (e2 < dx) { err += dx; y0 += sy; }
+    //     }
+    // }
 
     closeLassoEndToStart() {
         return [...this.lassoPoints, this.lassoPoints[0]];
@@ -846,7 +880,7 @@ export class LassoSelectionTool extends BaseSelectionTool {
 }
 
 // 塗りつぶし選択ツール
-export class FillSelectionTool extends BaseSelectionTool {
+export class FillSelectionTool extends BaseGridSelectionTool {
     constructor() {
         super('fillSelection');
         this.actionTypes = [...this.actionTypes, 'LeftDown'];                         
