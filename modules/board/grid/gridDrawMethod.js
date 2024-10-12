@@ -346,9 +346,20 @@ export class GridDrawMethod {
                 return { centerRow, centerCol, radiusX, radiusY };
             case GridDrawMethod.drawEdgeArc:
                 if (points.length < 3) return {};
+
+
+
                 const ccp = points.slice(-3);
-                const center = GridDrawMethod.calculateArcCenter(ccp[0], ccp[Math.floor(ccp.length / 2)], ccp[ccp.length - 1]);
+                const center = GridDrawMethod.calculateArcCenter(ccp[0], ccp[1], ccp[2]);
                 const radius = GridDrawMethod.calculateDistance(center, ccp[0]);
+
+                console.log('GridDrawMethod.drawEdgeArc');
+                console.log(center);
+                //console.log(points);
+                console.table(points);                
+                
+                console.log(ccp);
+
                 const startAngle = Math.atan2(ccp[0].row - center.row, ccp[0].col - center.col);
                 const endAngle = Math.atan2(ccp[ccp.length - 1].row - center.row, ccp[ccp.length - 1].col - center.col);
                 return { centerRow: center.row, centerCol: center.col, radius, startAngle, endAngle };
@@ -359,24 +370,24 @@ export class GridDrawMethod {
                 return {
                     startRow: qcp[0].row,
                     startCol: qcp[0].col,
-                    controlRow: qcp[Math.floor(qcp.length / 2)].row,
-                    controlCol: qcp[Math.floor(qcp.length / 2)].col,
-                    endRow: qcp[qcp.length - 1].row,
-                    endCol: qcp[qcp.length - 1].col
+                    controlRow: qcp[1].row,
+                    controlCol: qcp[1].col,
+                    endRow: qcp[2].row,
+                    endCol: qcp[2].col
                 };
             case GridDrawMethod.drawEdgeBezierCurve:
             case GridDrawMethod.drawEdgeCubicCurve:
                 if (points.length < 4) return {};
-                const bcp = points.slice(-3);
+                const bcp = points.slice(-4);
                 return {
                     startRow: bcp[0].row,
                     startCol: bcp[0].col,
-                    control1Row: bcp[Math.floor(bcp.length / 3)].row,
-                    control1Col: bcp[Math.floor(bcp.length / 3)].col,
-                    control2Row: bcp[Math.floor(bcp.length * 2 / 3)].row,
-                    control2Col: bcp[Math.floor(bcp.length * 2 / 3)].col,
-                    endRow: bcp[bcp.length - 1].row,
-                    endCol: bcp[bcp.length - 1].col
+                    control1Row: bcp[1].row,
+                    control1Col: bcp[1].col,
+                    control2Row: bcp[2].row,
+                    control2Col: bcp[2].col,
+                    endRow: bcp[3].row,
+                    endCol: bcp[3].col
                 };
             case GridDrawMethod.drawEdgePolygon:
                 return { points };

@@ -1408,8 +1408,14 @@ export class GridEdgeTool extends BaseGridTool {
     continueEdgePen(e, layerHolder, cell, options) {
         if (this.isDrawing) {
             this.endCell = cell;
-            this.points.push(cell);
+            //this.points.push(cell);
 
+            // if (!this.points.includes(cell)) {
+            //     this.points.push(cell);
+            // }
+            if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
+                this.points.push(cell);
+            }
             // this.drawTempEdge(layerHolder, options);
 
             const currentLayer = layerHolder.getCurrentLayer();
@@ -1423,8 +1429,14 @@ export class GridEdgeTool extends BaseGridTool {
     endEdgePen(e, layerHolder, cell, options) {
         if (this.isDrawing) {
             this.endCell = cell;
-            this.points.push(cell);
+            //this.points.push(cell);
             
+            // if (!this.points.includes(cell)) {
+            //     this.points.push(cell);
+            // }
+            if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
+                this.points.push(cell);
+            }
             //this.drawFinalEdge(layerHolder, options);
 
             const currentLayer = layerHolder.getCurrentLayer();
