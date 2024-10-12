@@ -23,8 +23,15 @@ export class ToolManager {
         
         this.tools = {
             gridPoint: new Tools.GridPointTool(),
-
             gridPen: new Tools.GridPenTool(),
+
+            gridEdge: new Tools.GridEdgeTool(),
+            gridEdgePen: new Tools.GridEdgePenTool(),
+            gridEdgeTwoPoint: new Tools.GridEdgeTwoPointTool(),//2点
+            gridEdgeThreePoint: new Tools.GridEdgeThreePointTool(),//3点
+            gridEdgeFourPoint: new Tools.GridEdgeFourPointTool(),//4点
+            gridEdgeNPoint: new Tools.GridEdgeNPointTool(),//N点
+
             gridWidePen: new Tools.GridWidePenTool(),
             gridEraser: new Tools.GridEraserTool(),
             gridLine: new Tools.GridLineTool(),

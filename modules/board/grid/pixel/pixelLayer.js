@@ -355,7 +355,7 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
     //このメソッドは不要である。toolはsetColorAtIndexを用いて
     //ブレセンハムを組み立てれば良い。
     drawLine(x0, y0, x1, y1, color) {
-        GridDrawMethod.drawLine({
+        GridDrawMethod.drawGridLine({
             ctx: this.ctx,
             x0,
             y0,

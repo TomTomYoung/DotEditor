@@ -24,7 +24,9 @@ export class PixelLayerBoard extends GridLayerBoard{
 
         this.boardType = 'pixel';
         this.classStructure = 'board';
-        this.defaultLayerType = 'pixel_data';//'pixel_data'など
+        //this.defaultLayerType = 'pixel_data';//'pixel_data'など
+        this.defaultLayerType = 'pixel_canvas';//
+        
 
         this.cellInitColor = new Color(255, 255, 255, 0);
 
@@ -33,11 +35,11 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.history = [];
         this.historyIndex = -1;
         
-        this.layerManager.layerFactory.createPixelDataLayer(this, rowCount, colCount, "Background");
+        //this.layerManager.layerFactory.createPixelDataLayer(this, rowCount, colCount, "Background");
+        this.layerManager.layerFactory.createPixelCanvasLayer(this, rowCount, colCount, "Background");
         this.layerManager.updateLayerList(this);
         
         //this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
-
         this.surfaceLayer = new PixelCanvasLayer("Surface Layer", this.width, this.height, rowCount, colCount);
 
     }
@@ -286,7 +288,6 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.draw();
     }    
 
-
     //#region DOM update
 
     //ボードを捕捉するDOMの情報を更新する
@@ -312,11 +313,10 @@ export class PixelLayerBoard extends GridLayerBoard{
     //     document.getElementById('cellHeight').value = (grid.height / grid.rowCount).toFixed(2);
     // }    
 
- 
-
     //#endregion DOM update
 
     // appendTo(container) {
     //     container.appendChild(this.canvas);
     // }
+
 }//Grid
