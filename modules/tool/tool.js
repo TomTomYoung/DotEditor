@@ -18,13 +18,18 @@ export class BaseTool {
         this.describe = '';
 
         this.functions = {};//関数名文字とToolFunctionの辞書
-        this.actionMethods = {};//操作種文字列とToolFunctionの辞書
+        this.actionMethods = {};//入力操作の種類を示す文字列とToolFunctionの辞書
 
         //操作種文字列配列
         //toolControlsで使用される。GUI用
         this.actionTypes = null;
 
-        this.methodOptions = {};
+        //functionと紐付くoptions
+        //ToolFunctionの関数名文字とoptionの辞書
+        this.functionOptions = {};
+
+        //Tool自体が持つoptions
+        this.toolOptions = {};
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -33,10 +38,8 @@ export class BaseTool {
         //コンストラクタでやるとnew ToolManagerでループする
     }
 
-
     addFunction(name, func, description = '') {
         this.functions[name] = new ToolFunction(name, func, description);
-
     }
 
     // setActionMethod(action, functionName) {
@@ -50,28 +53,39 @@ export class BaseTool {
     //     }
     // }
 
-    setActionMethod(action, functionName, options = {}) {
+    setActionMethod(action, functionName, functionOptions = {}) {
         if (this.functions[functionName]) {
             this.actionMethods[action] = this.functions[functionName];
-            this.methodOptions[functionName] = options;
+            this.functionOptions[functionName] = functionOptions;
         } else {
             const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
             if (globalFunction) {
                 this.actionMethods[action] = globalFunction;
-                this.methodOptions[functionName] = options;
+                this.functionOptions[functionName] = functionOptions;
             }
         }
     }
 
-    getMethodOptions(functionName) {
-        return this.methodOptions[functionName] || {};
+    //ハンドラ毎の設定
+    getFunctionOptions(functionName) {
+        return this.functionOptions[functionName] || {};
     }
 
-    updateMethodOptions(functionName, newOptions) {
-        if (this.methodOptions[functionName]) {
-            Object.assign(this.methodOptions[functionName], newOptions);
+    updateFunctionOptions(functionName, newFunctionOptions) {
+        if (this.functionOptions[functionName]) {
+            Object.assign(this.functionOptions[functionName], newFunctionOptions);
         }
     }
+
+    //toolに固有の設定
+    getToolSettings() {
+        return this.toolOptions;
+    }
+
+    applySettings(settings) {
+        this.toolOptions = { ...this.toolOptions, ...settings };
+        //this.updateActionMethods();
+    }    
 
     // executeAction(action, e, target, coordinate) {
     //     const method = this.actionMethods[action];
@@ -1379,15 +1393,15 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
 
-        this.edgeOptions = {
-            type: 'line',
+        this.toolOptions = {
+            //type: 'line',
             fill: false,
             fillColor: 'rgba(255, 255, 255, 0.5)',
             lineWidth: 1,
             segmentCount: 20,
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
-        };        
+        };                
     }
 
     init() {
@@ -1403,69 +1417,48 @@ export class GridEdgeTool extends BaseGridTool {
         // this.setActionMethod('LeftUp', 'endEdgePen', defaultOptions);
         // this.setActionMethod('RightClick', 'pickColor');
 
-        this.setActionMethod('LeftDown', 'startEdgePen', this.edgeOptions);
-        this.setActionMethod('LeftDrag', 'continueEdgePen', this.edgeOptions);
-        this.setActionMethod('LeftUp', 'endEdgePen', this.edgeOptions);
+        this.setActionMethod('LeftDown', 'startEdgePen', this.toolOptions);
+        this.setActionMethod('LeftDrag', 'continueEdgePen', this.toolOptions);
+        this.setActionMethod('LeftUp', 'endEdgePen', this.toolOptions);
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    getToolSettings() {
-        return this.edgeOptions;
-    }
-
-    applySettings(settings) {
-        this.edgeOptions = { ...this.edgeOptions, ...settings };
-        this.updateActionMethods();
-    }
-
-    updateActionMethods() {
-        const options = {            
-            ...this.edgeOptions
-        };
-        this.setActionMethod('LeftDown', 'startEdgePen', options);
-        this.setActionMethod('LeftDrag', 'continueEdgePen', options);
-        this.setActionMethod('LeftUp', 'endEdgePen', options);
-    }    
-
- 
 
 
+    //#region Claude3が出したゴミ
 
-    getMethodOptions(methodName) {
-        return {
-            edgeType: this.edgeOptions.type,
-            fill: this.edgeOptions.fill,
-            fillColor: this.edgeOptions.fillColor,
-            lineWidth: this.edgeOptions.lineWidth,
-            segmentCount: this.edgeOptions.segmentCount,
-            tension: this.edgeOptions.tension
-        };
-    }
+    // //tool毎のセッティング。
+    // getToolSettings() {
+    //     return this.toolOptions;
+    // }
 
+    // applySettings(settings) {
+    //     this.toolOptions = { ...this.toolOptions, ...settings };
+    //     this.updateActionMethods();
+    // }
 
-    // Color を RGBA 文字列に変換するメソッド
-    colorToRGBAString(color) {
-        return `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-    }
+    // updateActionMethods() {
+    //     // const options = {            
+    //     //     ...this.edgeOptions
+    //     // };
+    //     // this.setActionMethod('LeftDown', 'startEdgePen', options);
+    //     // this.setActionMethod('LeftDrag', 'continueEdgePen', options);
+    //     // this.setActionMethod('LeftUp', 'endEdgePen', options);
+    //     this.setActionMethod('LeftDown', 'startEdgePen', this.handlerOptions);
+    //     this.setActionMethod('LeftDrag', 'continueEdgePen', this.handlerOptions);
+    //     this.setActionMethod('LeftUp', 'endEdgePen', this.handlerOptions);        
+    // }    
 
-    startEdgePen(e, layerHolder, cell, options) {
-        this.isDrawing = true;
-        this.startCell = cell;
-        this.currentCell = cell;
-        //this.endCell = cell;
-
-        this.points.splice(0, this.points.length);
-        this.points.push(cell);
-
-        this.lastDrawingCell = null; 
-        this.lastDrawingCellIndex = null;
-        
-        //this.drawTempEdge(layerHolder, options);
-
-        const currentLayer = layerHolder.getCurrentLayer();
-        this.drawEdgeOnLayer(currentLayer, options);
-        layerHolder.draw();        
-    }
+    // getMethodOptions(methodName) {
+    //     return {
+    //         //edgeType: this.edgeOptions.type,
+    //         fill: this.edgeOptions.fill,
+    //         fillColor: this.edgeOptions.fillColor,
+    //         lineWidth: this.edgeOptions.lineWidth,
+    //         segmentCount: this.edgeOptions.segmentCount,
+    //         tension: this.edgeOptions.tension
+    //     };
+    // }
 
     // continueEdgePen(e, layerHolder, cell, options) {
     //     if (this.isDrawing) {
@@ -1513,65 +1506,9 @@ export class GridEdgeTool extends BaseGridTool {
     //         // this.drawTempEdge(layerHolder, options);
     //         //this.points.shift();            
     //     }
-    // }
+    // }    
 
-
-    continueEdgePen(e, layerHolder, cell, options) {
-        if (this.isDrawing) {
-            this.prevCell = this.currentCell;
-            this.currentCell = cell;
-
-            if (this.points.length === 0 || 
-                (this.points[this.points.length - 1].row !== cell.row || 
-                 this.points[this.points.length - 1].col !== cell.col)) {
-                this.points.push(cell);
-            } else {
-                return;
-            }
-
-            const currentLayer = layerHolder.getCurrentLayer();
-            const result = this.drawEdgeOnLayer(currentLayer, options);
-
-            if (!result || (result && !result.isReadyToDraw)) {
-                return;
-            }
-
-            layerHolder.draw();
-            this.lastDrawingCell = cell;
-            this.lastDrawingCellIndex = this.points.length - 1;
-        }
-    }    
-
-    endEdgePen(e, layerHolder, cell, options) {
-        if (this.isDrawing) {
-
-            this.prevCell = this.currentCell;
-            this.currentCell = cell;            
-            this.endCell = cell;
-            //this.points.push(cell);
-            
-            // if (!this.points.includes(cell)) {
-            //     this.points.push(cell);
-            // }
-            if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
-                this.points.push(cell);
-            }
-            //this.drawFinalEdge(layerHolder, options);
-
-            const currentLayer = layerHolder.getCurrentLayer();
-            this.drawEdgeOnLayer(currentLayer, options);
-            layerHolder.draw();               
-
-            this.points.splice(0, this.points.length);
-            this.isDrawing = false;
-            this.startCell = null;
-            this.endCell = null;
-            this.prevCell = null;
-            this.currentCell = null;
-            this.lastDrawingCell = null; 
-            this.lastDrawingCellIndex = null;
-        }
-    }
+    //#region ゴミ
 
     // drawTempEdge(layerHolder, options) {
     //     const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -1580,14 +1517,12 @@ export class GridEdgeTool extends BaseGridTool {
     //     layerHolder.draw();
     // }
 
-    drawFinalEdge(layerHolder, options) {
-        const currentLayer = layerHolder.getCurrentLayer();
-        this.drawEdgeOnLayer(currentLayer, options);
-        layerHolder.getSurfaceLayer().clearCanvas();
-        layerHolder.draw();
-    }
-
-    //#region ゴミ
+    // drawFinalEdge(layerHolder, options) {
+    //     const currentLayer = layerHolder.getCurrentLayer();
+    //     this.drawEdgeOnLayer(currentLayer, options);
+    //     layerHolder.getSurfaceLayer().clearCanvas();
+    //     layerHolder.draw();
+    // }    
     // drawEdgeOnLayer(layer, options) {
     //     if (this.startCell && this.endCell) {
     //         GridDrawMethod.drawEdge({
@@ -1904,6 +1839,100 @@ export class GridEdgeTool extends BaseGridTool {
     // }
     //#endregion ゴミ
 
+    //#endregion Claude3が出したゴミ
+
+
+
+    // Color を RGBA 文字列に変換するメソッド
+    colorToRGBAString(color) {
+        return `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
+    }
+
+    startEdgePen(e, layerHolder, cell, options) {
+        this.isDrawing = true;
+        this.startCell = cell;
+        this.currentCell = cell;
+        //this.endCell = cell;
+
+        this.points.splice(0, this.points.length);
+        this.points.push(cell);
+
+        this.lastDrawingCell = null; 
+        this.lastDrawingCellIndex = null;
+        
+        //this.drawTempEdge(layerHolder, options);
+
+        const currentLayer = layerHolder.getCurrentLayer();
+        this.drawEdgeOnLayer(currentLayer, options);
+        layerHolder.draw();        
+    }
+
+    continueEdgePen(e, layerHolder, cell, options) {
+        if (this.isDrawing) {
+            this.prevCell = this.currentCell;
+            this.currentCell = cell;
+
+            //要素が存在したらpushしない（この方法は既存のpointと交差できない）
+            // if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
+            //     this.points.push(cell);
+            // } else {
+            //     return;
+            // }
+
+            //末尾と同じならpushしない
+            if (this.points.length === 0 || 
+                (this.points[this.points.length - 1].row !== cell.row || 
+                 this.points[this.points.length - 1].col !== cell.col)) {
+                this.points.push(cell);
+            } else {
+                return;
+            }
+
+            const currentLayer = layerHolder.getCurrentLayer();
+            const result = this.drawEdgeOnLayer(currentLayer, options);
+
+            if (!result || (result && !result.isReadyToDraw)) {
+                return;
+            }
+
+            layerHolder.draw();
+            this.lastDrawingCell = cell;
+            this.lastDrawingCellIndex = this.points.length - 1;
+        }
+    }    
+
+    endEdgePen(e, layerHolder, cell, options) {
+        if (this.isDrawing) {
+
+            this.prevCell = this.currentCell;
+            this.currentCell = cell;            
+            this.endCell = cell;
+            //this.points.push(cell);
+            
+            // if (!this.points.includes(cell)) {
+            //     this.points.push(cell);
+            // }
+            if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
+                this.points.push(cell);
+            }
+            //this.drawFinalEdge(layerHolder, options);
+
+            const currentLayer = layerHolder.getCurrentLayer();
+            this.drawEdgeOnLayer(currentLayer, options);
+            layerHolder.draw();               
+
+            this.points.splice(0, this.points.length);
+            this.isDrawing = false;
+            this.startCell = null;
+            this.endCell = null;
+            this.prevCell = null;
+            this.currentCell = null;
+            this.lastDrawingCell = null; 
+            this.lastDrawingCellIndex = null;
+        }
+    }
+
+
     drawEdgeOnLayer(layer, options) {
         if (this.points.length > 1) {
             const baseParams = {
@@ -1911,23 +1940,23 @@ export class GridEdgeTool extends BaseGridTool {
                 cellWidth: layer.cellWidth,
                 cellHeight: layer.cellHeight,
                 lineColor: options.lineColor || this.colorToRGBAString(this.currentColor),
-                lineWidth: options.lineWidth || this.edgeOptions.lineWidth,
-                fill: options.fill || this.edgeOptions.fill,
-                fillColor: options.fillColor || this.edgeOptions.fillColor,
+                lineWidth: options.lineWidth || this.toolOptions.lineWidth,
+                fill: options.fill || this.toolOptions.fill,
+                fillColor: options.fillColor || this.toolOptions.fillColor,
             };
     
             const additionalOptions = {
                 isReadyToDraw: false,
                 lastDrawingCell: this.lastDrawingCell,
                 lastDrawingCellIndex: this.lastDrawingCellIndex,
-                segmentCount: options.segmentCount || this.edgeOptions.segmentCount
+                segmentCount: options.segmentCount || this.toolOptions.segmentCount
             };
     
-            const combinedOptions = {...this.edgeOptions, ...options, ...additionalOptions};
+            const combinedOptions = {...this.toolOptions, ...options, ...additionalOptions};
             
             console.log("Combined Options:", combinedOptions);  // デバッグ用ログ
             
-            const edgeMethod = combinedOptions.edgeMethod || this.edgeOptions.edgeMethod;
+            const edgeMethod = combinedOptions.edgeMethod || this.toolOptions.edgeMethod;
             const methodParams = GridDrawMethod.createMethodSpecificParams(edgeMethod, this.points, combinedOptions);
     
             if (!methodParams.isReadyToDraw) {
@@ -3053,14 +3082,14 @@ export class GridWidePenTool extends BaseColorTool {
 
     thickTheLine(e, layerHolder, cell, options) {
         this.thickness += options.increment;
-        this.updateMethodOptions('widePenStart', { thickness: this.thickness });
-        this.updateMethodOptions('widePenDraw', { thickness: this.thickness });
+        this.updateFunctionOptions('widePenStart', { thickness: this.thickness });
+        this.updateFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
     thinTheLine(e, layerHolder, cell, options) {
         this.thickness = Math.max(1, this.thickness - options.increment);
-        this.updateMethodOptions('widePenStart', { thickness: this.thickness });
-        this.updateMethodOptions('widePenDraw', { thickness: this.thickness });
+        this.updateFunctionOptions('widePenStart', { thickness: this.thickness });
+        this.updateFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
     widePenStart(e, layerHolder, cell, options) {

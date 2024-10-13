@@ -520,12 +520,12 @@ export class ToolManager {
     //そうでなければデフォルトのUIを使用
     setupOptionsUI(tool, methodName, container) {
         container.innerHTML = '';
-        const options = tool.getMethodOptions(methodName);
+        const options = tool.getFunctionOptions(methodName);
         const optionUI = tool.getOptionUI(methodName);
         
         if (optionUI) {
             optionUI(container, options, (newOptions) => {
-                tool.updateMethodOptions(methodName, newOptions);
+                tool.updateFunctionOptions(methodName, newOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
@@ -541,7 +541,7 @@ export class ToolManager {
 
                 input.addEventListener('change', (e) => {
                     const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
-                    tool.updateMethodOptions(methodName, { [key]: newValue });
+                    tool.updateFunctionOptions(methodName, { [key]: newValue });
                 });
 
                 container.appendChild(label);

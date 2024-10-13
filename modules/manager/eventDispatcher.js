@@ -47,7 +47,7 @@ export class EventDispatcher {
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[action]) {
             const methodName = currentTool.actionMethods[action].name;
-            const options = currentTool.getMethodOptions(methodName);
+            const options = currentTool.getFunctionOptions(methodName);
             currentTool.actionMethods[action].execute(e, target, coordinate, options);
         }
     }    
