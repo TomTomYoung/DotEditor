@@ -328,14 +328,34 @@ export class GridDrawMethod {
         console.log(method);
 
         switch (method) {
-            case GridDrawMethod.drawEdgeLine:
-            case GridDrawMethod.drawEdgeRect:{
-                if (points.length < 2) return {};                
+            case GridDrawMethod.drawEdgeLine:{
+
+                console.log('drawEdgeLine if前');
+                
+                if (points.length < 2) return {};
+                
+                console.log('drawEdgeLine if後');
+                console.table(points);
+
+                const cp = points.slice(-2);
+
+                return {
+                    startRow: cp[0].row,
+                    startCol: cp[0].col,
+                    endRow: cp[1].row,
+                    endCol: cp[1].col,
+                    isReadyToDraw: true
+                };
+            }
+
+            case GridDrawMethod.drawEdgeRect:{                
+                if (points.length < 2) return {};
                 return {
                     startRow: points[0].row,
                     startCol: points[0].col,
                     endRow: points[points.length - 1].row,
                     endCol: points[points.length - 1].col,
+                    isReadyToDraw: true,
                     fill: options.fill || false,
                     fillColor: options.fillColor || 'black',
                 };
@@ -347,31 +367,45 @@ export class GridDrawMethod {
                 const centerCol = (minCol + maxCol) / 2;
                 const radiusX = (maxCol - minCol) / 2;
                 const radiusY = (maxRow - minRow) / 2;
-                return { centerRow, centerCol, radiusX, radiusY };
+                return { 
+                    centerRow,
+                    centerCol,
+                    radiusX,
+                    radiusY,
+                    isReadyToDraw: true
+                };
             }
             case GridDrawMethod.drawEdgeArc:{
                 if (points.length < 3) return {};
 
                 const cp = points.slice(-3);
-                const sp = options.lastDrawingCell || cp[0];
-                const center = GridDrawMethod.calculateArcCenter(sp, cp[1], cp[2]);
+                // const sp = options.lastDrawingCell || cp[0];
+                // const center = GridDrawMethod.calculateArcCenter(sp, cp[1], cp[2]);
 
-                // const sp = options.lastDrawingCell || ccp[0];
-                // const center = GridDrawMethod.calculateCircleFromDiameter(sp, ccp[2]);
+                const sp = options.lastDrawingCell || cp[0];
+                const center = GridDrawMethod.calculateCircleFromDiameter(sp, cp[2]);
 
                 const radius = GridDrawMethod.calculateDistance(center, sp);
 
-                console.log('GridDrawMethod.drawEdgeArc');
-                console.log('center', center);
-                console.log('radius', radius);
+                // console.log('GridDrawMethod.drawEdgeArc');
+                // console.log('center', center);
+                // console.log('radius', radius);
 
-                //console.log(points);
-                console.table(points);                                
-                console.log(cp);
+                // //console.log(points);
+                // console.table(points);                                
+                // console.log(cp);
 
                 const startAngle = Math.atan2(sp.row - center.row, sp.col - center.col);
                 const endAngle = Math.atan2(cp[2].row - center.row, cp[2].col - center.col);
-                return { centerRow: center.row, centerCol: center.col, radius, startAngle, endAngle };
+                
+                return {
+                    centerRow: center.row,
+                    centerCol: center.col,
+                    radius,
+                    startAngle,
+                    endAngle,
+                    isReadyToDraw: true
+                };
             }
             case GridDrawMethod.drawEdgeQuadraticCurve:
             case GridDrawMethod.drawEdgeQuadraticBezierCurve:{
@@ -395,11 +429,17 @@ export class GridDrawMethod {
                     // 前回の描画から新しい点が十分に追加されているか確認
                     // if (points.length - options.lastDrawingCellIndex < 2) return {};
                     
+                    console.log('drawEdgeQuadraticBezierCurve');
+                    console.log('options.segmentCount', options.segmentCount);
+                    // console.log('points.length', points.length);
+                    // console.log('options.lastDrawingCellIndex', options.lastDrawingCellIndex);
+
                     const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
 
 
-                    if (newPointsCount < 2) {
+                    if (newPointsCount < options.segmentCount) {
                         console.log('Not enough new points');
+                        console.log('options.segmentCount', options.segmentCount);
                         console.log('points.length', points.length);
                         console.log('options.lastDrawingCellIndex', options.lastDrawingCellIndex);
 
@@ -413,7 +453,14 @@ export class GridDrawMethod {
                     startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex] || cp[0];
                     controlPoint = cp[Math.floor(cp.length / 2)];      
                     //controlPoint = cp[cp.length - 2];                                        
-                    endPoint = cp[cp.length - 1];                    
+                    endPoint = cp[cp.length - 1];                   
+
+                    console.log('cp', cp);
+                    console.log('newPointsCount', newPointsCount);
+                    console.log('startPoint', startPoint);
+                    console.log('controlPoint', controlPoint);
+                    console.log('endPoint', endPoint);
+                    
 
                     // startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex];
                     // //controlPoint = points[Math.floor(points.length / 2)];
@@ -453,10 +500,14 @@ export class GridDrawMethod {
                     control2Row: bcp[2].row,
                     control2Col: bcp[2].col,
                     endRow: bcp[3].row,
-                    endCol: bcp[3].col
+                    endCol: bcp[3].col,
+                    isReadyToDraw: true
                 };
             case GridDrawMethod.drawEdgePolygon:
-                return { points };
+                return {
+                    points,
+                    isReadyToDraw: true
+                 };
             case GridDrawMethod.drawBSpline:
                 return {
                     points,
@@ -464,6 +515,7 @@ export class GridDrawMethod {
                     numSegments: options.numSegments || 100,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
+                    isReadyToDraw: true
                 };
             case GridDrawMethod.drawHermiteSpline:
                 return {
@@ -472,6 +524,7 @@ export class GridDrawMethod {
                     numSegments: options.numSegments || 16,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
+                    isReadyToDraw: true
                 };
             case GridDrawMethod.drawCardinalSpline:
                 return {
@@ -480,6 +533,7 @@ export class GridDrawMethod {
                     numSegments: options.numSegments || 16,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
+                    isReadyToDraw: true
                 };
             case GridDrawMethod.drawNURBS:
                 return {
@@ -489,6 +543,7 @@ export class GridDrawMethod {
                     numSegments: options.numSegments || 100,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
+                    isReadyToDraw: true
                 };
             default:
                 console.error('Unsupported edge method:', method);
@@ -648,6 +703,10 @@ export class GridDrawMethod {
         
         const { drawMethod = GridDrawMethod.drawEdgeLine } = params;
         drawMethod(params);
+
+        //drawMethodにedgeMethod代入するのはbaseParams作るときにやってる
+        // const { edgeMethod = GridDrawMethod.drawEdgeLine } = params;
+        // edgeMethod(params);
     }
 
     static drawEdgeLine({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
