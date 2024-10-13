@@ -4,6 +4,10 @@
 
 
 export class GridDrawMethod {
+
+
+    //#region drawCell
+
     static drawCell({ ctx, row, col, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, lineColor = 'black' }) {
         drawMethod({ ctx, row, col, color, cellWidth, cellHeight, drawBorder, lineColor });
     }
@@ -176,7 +180,7 @@ export class GridDrawMethod {
         };
     }
 
-
+    //#endregion drawCell
 
     // static drawEdge({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawEdgeLine, lineColor = 'black', lineWidth = 1, ...additionalParams }) {
     //     drawMethod({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth, ...additionalParams });
@@ -326,19 +330,18 @@ export class GridDrawMethod {
         switch (method) {
             case GridDrawMethod.drawEdgeLine:
             case GridDrawMethod.drawEdgeRect:
-                if (points.length < 2) return {};
-                const lcp = points.slice(-2);
+                if (points.length < 2) return {};                
                 return {
-                    startRow: lcp[0].row,
-                    startCol: lcp[0].col,
-                    endRow: lcp[lcp.length - 1].row,
-                    endCol: lcp[lcp.length - 1].col,
+                    startRow: points[0].row,
+                    startCol: points[0].col,
+                    endRow: points[points.length - 1].row,
+                    endCol: points[points.length - 1].col,
                     fill: options.fill || false,
                     fillColor: options.fillColor || 'black',
                 };
             case GridDrawMethod.drawEdgeEllipse:                
-                const [minRow, maxRow] = this.getMinMax(points, 'row');
-                const [minCol, maxCol] = this.getMinMax(points, 'col');
+                const [minRow, maxRow] = GridDrawMethod.getMinMax(points, 'row');
+                const [minCol, maxCol] = GridDrawMethod.getMinMax(points, 'col');
                 const centerRow = (minRow + maxRow) / 2;
                 const centerCol = (minCol + maxCol) / 2;
                 const radiusX = (maxCol - minCol) / 2;
@@ -347,22 +350,29 @@ export class GridDrawMethod {
             case GridDrawMethod.drawEdgeArc:
                 if (points.length < 3) return {};
 
-
-
                 const ccp = points.slice(-3);
-                const center = GridDrawMethod.calculateArcCenter(ccp[0], ccp[1], ccp[2]);
-                const radius = GridDrawMethod.calculateDistance(center, ccp[0]);
+                
+
+                const sp = options.drawingLastCell || ccp[0];
+                const center = GridDrawMethod.calculateArcCenter(sp, ccp[1], ccp[2]);
+
+                // const sp = options.drawingLastCell || ccp[0];
+                // const center = GridDrawMethod.calculateCircleFromDiameter(sp, ccp[2]);
+
+                const radius = GridDrawMethod.calculateDistance(center, sp);
 
                 console.log('GridDrawMethod.drawEdgeArc');
-                console.log(center);
+                console.log('center', center);
+                console.log('radius', radius);
+
                 //console.log(points);
-                console.table(points);                
-                
+                console.table(points);                                
                 console.log(ccp);
 
-                const startAngle = Math.atan2(ccp[0].row - center.row, ccp[0].col - center.col);
-                const endAngle = Math.atan2(ccp[ccp.length - 1].row - center.row, ccp[ccp.length - 1].col - center.col);
+                const startAngle = Math.atan2(sp.row - center.row, sp.col - center.col);
+                const endAngle = Math.atan2(ccp[2].row - center.row, ccp[2].col - center.col);
                 return { centerRow: center.row, centerCol: center.col, radius, startAngle, endAngle };
+
             case GridDrawMethod.drawEdgeQuadraticCurve:
             case GridDrawMethod.drawEdgeQuadraticBezierCurve:
                 if (points.length < 3) return {};
@@ -431,26 +441,150 @@ export class GridDrawMethod {
 
     }
 
+    static getMinMax(points, prop) {
+        const values = points.map(p => p[prop]);
+        return [Math.min(...values), Math.max(...values)];
+    }
+
+
+    //#region 円と円周
+
+    //2つの直線の垂直二等分線の交点を計算して円の中心を求めています。
+    // static calculateArcCenter(startCell, midCell, endCell) {
+    //     // Simple circle center calculation, can be improved for better accuracy
+    //     const x1 = startCell.col, y1 = startCell.row;
+    //     const x2 = midCell.col, y2 = midCell.row;
+    //     const x3 = endCell.col, y3 = endCell.row;
+
+    //     //傾き
+    //     const ma = (y2 - y1) / (x2 - x1);
+    //     const mb = (y3 - y2) / (x3 - x2);
+
+    //     const centerX = (ma * mb * (y1 - y3) + mb * (x1 + x2) - ma * (x2 + x3)) / (2 * (mb - ma));
+    //     const centerY = -1 / ma * (centerX - (x1 + x2) / 2) + (y1 + y2) / 2;
+
+    //     return { row: centerY, col: centerX };
+    //     //return { row: Math.round(centerY), col: Math.round(centerX) };
+    // }
+
+    //2つの直線の垂直二等分線の交点を計算して円の中心を求めています。
+    //ゼロ除算対応
+    // static calculateArcCenter(startCell, midCell, endCell) {
+    //     const x1 = startCell.col, y1 = startCell.row;
+    //     const x2 = midCell.col, y2 = midCell.row;
+    //     const x3 = endCell.col, y3 = endCell.row;
+    
+    //     // 傾きを計算
+    //     const ma = (x2 - x1) !== 0 ? (y2 - y1) / (x2 - x1) : Number.MAX_VALUE; // x2 - x1 が 0 の場合に非常に大きな値を代入
+    //     const mb = (x3 - x2) !== 0 ? (y3 - y2) / (x3 - x2) : Number.MAX_VALUE; // x3 - x2 が 0 の場合に非常に大きな値を代入
+    
+    //     // 分母が 0 になる場合の処理
+    //     if (Math.abs(mb - ma) < 1e-10) {
+    //         // mb - ma がゼロに非常に近い場合、特殊なケース（平行な場合など）
+    //         // ここでは円の中心を単純に平均点にする
+    //         const centerX = (x1 + x2 + x3) / 3;
+    //         const centerY = (y1 + y2 + y3) / 3;
+    //         return { row: centerY, col: centerX };
+    //     }
+    
+    //     // 円の中心を計算
+    //     const centerX = (ma * mb * (y1 - y3) + mb * (x1 + x2) - ma * (x2 + x3)) / (2 * (mb - ma));
+    //     const centerY = -1 / ma * (centerX - (x1 + x2) / 2) + (y1 + y2) / 2;
+    
+    //     return { row: centerY, col: centerX };
+    // }    
+
     static calculateArcCenter(startCell, midCell, endCell) {
-        // Simple circle center calculation, can be improved for better accuracy
         const x1 = startCell.col, y1 = startCell.row;
         const x2 = midCell.col, y2 = midCell.row;
         const x3 = endCell.col, y3 = endCell.row;
+    
+        const a = x1 - x2;
+        const b = y1 - y2;
+        const c = x1 - x3;
+        const d = y1 - y3;
+    
+        const e = ((x1 ** 2 - x2 ** 2) + (y1 ** 2 - y2 ** 2)) / 2.0;
+        const f = ((x1 ** 2 - x3 ** 2) + (y1 ** 2 - y3 ** 2)) / 2.0;
+    
+        const denominator = a * d - b * c;
+    
+        if (Math.abs(denominator) < 1e-10) {
+            // 3点がほぼ一直線上にある場合、中心を平均点とする
+            const centerX = (x1 + x2 + x3) / 3;
+            const centerY = (y1 + y2 + y3) / 3;
+            return { row: centerY, col: centerX };
+        }
+    
+        const centerX = (d * e - b * f) / denominator;
+        const centerY = (-c * e + a * f) / denominator;
+    
+        return { row: centerY, col: centerX };
+    }
 
-        const ma = (y2 - y1) / (x2 - x1);
-        const mb = (y3 - y2) / (x3 - x2);
+    //3点が円周上
+    static calculateArcCenter3p(startCell, midCell, endCell) {
+        // 3点の座標
+        const x1 = startCell.col, y1 = startCell.row;
+        const x2 = midCell.col, y2 = midCell.row;
+        const x3 = endCell.col, y3 = endCell.row;
+    
+        // 分母の計算
+        const denominator = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+    
+        // 分母が 0 の場合（点が一直線上にある場合）は中心を計算できない
+        if (Math.abs(denominator) < 1e-10) {
+            throw new Error("3点は一直線上にあるため、円を定義できません。");
+        }
+    
+        // 中心の x 座標 (h) の計算
+        const h = (
+            (x2 * x2 + y2 * y2) * (y1 - y3) +
+            (x1 * x1 + y1 * y1) * (y3 - y2) +
+            (x3 * x3 + y3 * y3) * (y2 - y1)
+        ) / denominator;
+    
+        // 中心の y 座標 (k) の計算
+        const k = (
+            (x2 * x2 + y2 * y2) * (x3 - x1) +
+            (x1 * x1 + y1 * y1) * (x2 - x3) +
+            (x3 * x3 + y3 * y3) * (x1 - x2)
+        ) / denominator;
+    
+        // 結果を返す
+        return { row: k, col: h };
+    }
 
-        const centerX = (ma * mb * (y1 - y3) + mb * (x1 + x2) - ma * (x2 + x3)) / (2 * (mb - ma));
-        const centerY = -1 / ma * (centerX - (x1 + x2) / 2) + (y1 + y2) / 2;
-
-        return { row: Math.round(centerY), col: Math.round(centerX) };
+    //円を2点定義。2点は直径の両端
+    static calculateCircleFromDiameter(point1, point2) {
+        // 2点の座標
+        const x1 = point1.col, y1 = point1.row;
+        const x2 = point2.col, y2 = point2.row;
+    
+        // 円の中心を計算（2点の中点）
+        const centerX = (x1 + x2) / 2;
+        const centerY = (y1 + y2) / 2;
+    
+        // 半径を計算（2点間の距離の半分）
+        const radius = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) / 2;
+    
+        // 結果を返す
+        return {row: centerY, col: centerX};
     }
 
     static calculateDistance(cell1, cell2) {
+
+        // console.log('cell1', cell1);
+        // console.log('cell2', cell2);        
+        // console.log('Math.pow(cell1.row - cell2.row, 2', Math.pow(cell1.row - cell2.row, 2));
+        // console.log('Math.pow(cell1.col - cell2.col, 2)',Math.pow(cell1.col - cell2.col, 2));
+        // console.log('Math.sqrt(Math.pow(cell1.row - cell2.row, 2) + Math.pow(cell1.col - cell2.col, 2))', Math.sqrt(Math.pow(cell1.row - cell2.row, 2) + Math.pow(cell1.col - cell2.col, 2)));
+
         return Math.sqrt(Math.pow(cell1.row - cell2.row, 2) + Math.pow(cell1.col - cell2.col, 2));
     }    
-    
 
+    //#endregion 円と円周
+    
     static drawEdge(params) {
 
         console.log('params');
@@ -483,6 +617,13 @@ export class GridDrawMethod {
         const centerX = (centerCol + 0.5) * cellWidth;
         const centerY = (centerRow + 0.5) * cellHeight;
         const radiusPixels = radius * Math.min(cellWidth, cellHeight);
+
+        console.log('centerCol', centerCol, centerRow);
+        console.log('cellWidth', cellWidth, cellHeight);                
+        console.log('centerX', centerX, centerY);
+        console.log(radiusPixels);
+        
+
         ctx.beginPath();
         ctx.arc(centerX, centerY, radiusPixels, startAngle, endAngle);
         if (fill) {
