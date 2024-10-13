@@ -1417,9 +1417,14 @@ export class GridEdgeTool extends BaseGridTool {
         // this.setActionMethod('LeftUp', 'endEdgePen', defaultOptions);
         // this.setActionMethod('RightClick', 'pickColor');
 
-        this.setActionMethod('LeftDown', 'startEdgePen', this.toolOptions);
-        this.setActionMethod('LeftDrag', 'continueEdgePen', this.toolOptions);
-        this.setActionMethod('LeftUp', 'endEdgePen', this.toolOptions);
+        // this.setActionMethod('LeftDown', 'startEdgePen', this.toolOptions);
+        // this.setActionMethod('LeftDrag', 'continueEdgePen', this.toolOptions);
+        // this.setActionMethod('LeftUp', 'endEdgePen', this.toolOptions);
+        // this.setActionMethod('RightClick', 'pickColor');
+
+        this.setActionMethod('LeftDown', 'startEdgePen');
+        this.setActionMethod('LeftDrag', 'continueEdgePen');
+        this.setActionMethod('LeftUp', 'endEdgePen');
         this.setActionMethod('RightClick', 'pickColor');
     }
 

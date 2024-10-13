@@ -370,7 +370,10 @@ export class ToolManager {
         html += '<div id="toolSettingsContainer"></div>';
 
         toolInfoElement.innerHTML = html;
-        this.setupMethodSelectors(this.currentTool);
+        
+        //アクション毎のfunctionセレクタを作成
+        //functionに紐付いたoptionsもここで作成される。
+        this.setupFunctionSelectors(this.currentTool);
     }
 
 
@@ -402,28 +405,7 @@ export class ToolManager {
     //     return options.join('');
     // }//createOptionsList
 
-    createOptionsList(tool, actionType) {
-        const options = [];
-        
-        // デフォルトのオプションを追加
-        options.push(`<option value="">Select a method</option>`);
-    
-        const currentMethod = tool.actionMethods[actionType];
-    
-        // ツール固有の関数を追加
-        for (const [name, func] of Object.entries(tool.functions)) {
-            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
-            options.push(`<option value="${name}" ${selected}>${name} - ${func.description}</option>`);
-        }
-        
-        // グローバル関数を追加
-        for (const [name, func] of Object.entries(this.globalFunctions)) {
-            const selected = currentMethod && currentMethod.name === name ? 'selected' : '';
-            options.push(`<option value="${name}" ${selected}>${name} - ${func.description} (Global)</option>`);
-        }
-        
-        return options.join('');
-    }    
+
 
     // setupMethodSelectors(tool) {
         
@@ -465,18 +447,18 @@ export class ToolManager {
     //         }
     //     });        
     // }//setupMethodSelectors
-    setupMethodSelectors(tool) {
+    setupFunctionSelectors(tool) {
         const actionTypes = tool.actionTypes;
         if(!actionTypes) return;
         actionTypes.forEach(actionType => {
             const selector = document.getElementById(`${actionType}Method`);
             const optionsContainer = document.getElementById(`${actionType}Options`);
             if (selector) {
-                selector.innerHTML = this.createOptionsList(tool, actionType);
+                selector.innerHTML = this.createSelecterItemsList(tool, actionType);
                 selector.addEventListener('change', (e) => {
                     if (e.target.value) {
                         tool.setActionMethod(actionType, e.target.value);
-                        this.setupOptionsUI(tool, e.target.value, optionsContainer);
+                        this.setupFunctionOptionsUI(tool, e.target.value, optionsContainer);
                     } else {
                         tool.setActionMethod(actionType, null);
                         optionsContainer.innerHTML = '';
@@ -486,11 +468,35 @@ export class ToolManager {
                 // 初期設定のオプションを表示
                 const initialMethod = tool.actionMethods[actionType]?.name;
                 if (initialMethod) {
-                    this.setupOptionsUI(tool, initialMethod, optionsContainer);
+                    this.setupFunctionOptionsUI(tool, initialMethod, optionsContainer);
                 }
             }
         });
     }
+
+    //セレクターのリストItemを作成
+    createSelecterItemsList(tool, actionType) {
+        const selecterItems = [];
+        
+        // デフォルトのオプションを追加
+        selecterItems.push(`<option value="">Select a method</option>`);
+    
+        const currentFunction = tool.actionMethods[actionType];
+    
+        // ツール固有の関数を追加
+        for (const [name, func] of Object.entries(tool.functions)) {
+            const selected = currentFunction && currentFunction.name === name ? 'selected' : '';
+            selecterItems.push(`<option value="${name}" ${selected}>${name} - ${func.description}</option>`);
+        }
+        
+        // グローバル関数を追加
+        for (const [name, func] of Object.entries(this.globalFunctions)) {
+            const selected = currentFunction && currentFunction.name === name ? 'selected' : '';
+            selecterItems.push(`<option value="${name}" ${selected}>${name} - ${func.description} (Global)</option>`);
+        }
+        
+        return selecterItems.join('');
+    }    
 
     // setupOptionsUI(tool, methodName, container) {
     //     container.innerHTML = '';
@@ -515,21 +521,27 @@ export class ToolManager {
     //     }
     // }    
 
+
+
+    setupToolOptionsUI(tool, container){
+
+    }
+
  
-    //Toolが独自のUIを設定していればそれを使用
+    //Toolがハンドラのオプションごとに独自のUIを設定していればそれを使用
     //そうでなければデフォルトのUIを使用
-    setupOptionsUI(tool, methodName, container) {
+    setupFunctionOptionsUI(tool, methodName, container) {
         container.innerHTML = '';
-        const options = tool.getFunctionOptions(methodName);
-        const optionUI = tool.getOptionUI(methodName);
+        const functionOptions = tool.getFunctionOptions(methodName);
+        const functionOptionsUI = tool.getOptionUI(methodName);
         
-        if (optionUI) {
-            optionUI(container, options, (newOptions) => {
+        if (functionOptionsUI) {
+            functionOptionsUI(container, functionOptions, (newOptions) => {
                 tool.updateFunctionOptions(methodName, newOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
-            for (const [key, value] of Object.entries(options)) {
+            for (const [key, value] of Object.entries(functionOptions)) {
                 const input = document.createElement('input');
                 input.type = typeof value === 'number' ? 'number' : 'text';
                 input.value = value;
