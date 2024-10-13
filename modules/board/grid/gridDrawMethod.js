@@ -329,7 +329,7 @@ export class GridDrawMethod {
 
         switch (method) {
             case GridDrawMethod.drawEdgeLine:
-            case GridDrawMethod.drawEdgeRect:
+            case GridDrawMethod.drawEdgeRect:{
                 if (points.length < 2) return {};                
                 return {
                     startRow: points[0].row,
@@ -339,7 +339,8 @@ export class GridDrawMethod {
                     fill: options.fill || false,
                     fillColor: options.fillColor || 'black',
                 };
-            case GridDrawMethod.drawEdgeEllipse:                
+            }
+            case GridDrawMethod.drawEdgeEllipse:{
                 const [minRow, maxRow] = GridDrawMethod.getMinMax(points, 'row');
                 const [minCol, maxCol] = GridDrawMethod.getMinMax(points, 'col');
                 const centerRow = (minRow + maxRow) / 2;
@@ -347,16 +348,15 @@ export class GridDrawMethod {
                 const radiusX = (maxCol - minCol) / 2;
                 const radiusY = (maxRow - minRow) / 2;
                 return { centerRow, centerCol, radiusX, radiusY };
-            case GridDrawMethod.drawEdgeArc:
+            }
+            case GridDrawMethod.drawEdgeArc:{
                 if (points.length < 3) return {};
 
-                const ccp = points.slice(-3);
-                
+                const cp = points.slice(-3);
+                const sp = options.lastDrawingCell || cp[0];
+                const center = GridDrawMethod.calculateArcCenter(sp, cp[1], cp[2]);
 
-                const sp = options.drawingLastCell || ccp[0];
-                const center = GridDrawMethod.calculateArcCenter(sp, ccp[1], ccp[2]);
-
-                // const sp = options.drawingLastCell || ccp[0];
+                // const sp = options.lastDrawingCell || ccp[0];
                 // const center = GridDrawMethod.calculateCircleFromDiameter(sp, ccp[2]);
 
                 const radius = GridDrawMethod.calculateDistance(center, sp);
@@ -367,24 +367,80 @@ export class GridDrawMethod {
 
                 //console.log(points);
                 console.table(points);                                
-                console.log(ccp);
+                console.log(cp);
 
                 const startAngle = Math.atan2(sp.row - center.row, sp.col - center.col);
-                const endAngle = Math.atan2(ccp[2].row - center.row, ccp[2].col - center.col);
+                const endAngle = Math.atan2(cp[2].row - center.row, cp[2].col - center.col);
                 return { centerRow: center.row, centerCol: center.col, radius, startAngle, endAngle };
-
+            }
             case GridDrawMethod.drawEdgeQuadraticCurve:
-            case GridDrawMethod.drawEdgeQuadraticBezierCurve:
-                if (points.length < 3) return {};
-                const qcp = points.slice(-3);
+            case GridDrawMethod.drawEdgeQuadraticBezierCurve:{
+                // if (points.length < 3) return {};
+                // if(options.lastDrawingCellIndex)return{}
+                // if(points.length - options.lastDrawingCellIndex < 2)return{}
+                // const cp = points.slice(-3);
+                // const sp = options.lastDrawingCell || cp[0];
+                // return {
+                //     startRow: sp.row,
+                //     startCol: sp.col,
+                //     controlRow: cp[1].row,
+                //     controlCol: cp[1].col,
+                //     endRow: cp[2].row,
+                //     endCol: cp[2].col
+                // };
+
+                if (points.length < 3) return {};                
+                let startPoint, controlPoint, endPoint;        
+                if (options.lastDrawingCellIndex) {
+                    // 前回の描画から新しい点が十分に追加されているか確認
+                    // if (points.length - options.lastDrawingCellIndex < 2) return {};
+                    
+                    const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
+
+
+                    if (newPointsCount < 2) {
+                        console.log('Not enough new points');
+                        console.log('points.length', points.length);
+                        console.log('options.lastDrawingCellIndex', options.lastDrawingCellIndex);
+
+                        return {
+                          isReadyToDraw: false,
+                          reason: 'Not enough new points'
+                        };
+                    }
+
+                    const cp = points.slice(-(newPointsCount+1));
+                    startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex] || cp[0];
+                    controlPoint = cp[Math.floor(cp.length / 2)];      
+                    //controlPoint = cp[cp.length - 2];                                        
+                    endPoint = cp[cp.length - 1];                    
+
+                    // startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex];
+                    // //controlPoint = points[Math.floor(points.length / 2)];
+                    // controlPoint = points[points.length - 2];                    
+                    // endPoint = points[points.length - 1];
+                } else {
+
+                    console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
+                    console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
+
+                    // 初回描画時や lastDrawingCellIndex が設定されていない場合
+                    const cp = points.slice(-3);
+                    startPoint = options.lastDrawingCell || cp[0];
+                    controlPoint = cp[1];
+                    endPoint = cp[2];
+                }
+            
                 return {
-                    startRow: qcp[0].row,
-                    startCol: qcp[0].col,
-                    controlRow: qcp[1].row,
-                    controlCol: qcp[1].col,
-                    endRow: qcp[2].row,
-                    endCol: qcp[2].col
-                };
+                    startRow: startPoint.row,
+                    startCol: startPoint.col,
+                    controlRow: controlPoint.row,
+                    controlCol: controlPoint.col,
+                    endRow: endPoint.row,
+                    endCol: endPoint.col,
+                    isReadyToDraw: true
+                };                
+            }
             case GridDrawMethod.drawEdgeBezierCurve:
             case GridDrawMethod.drawEdgeCubicCurve:
                 if (points.length < 4) return {};

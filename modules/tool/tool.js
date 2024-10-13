@@ -1373,6 +1373,7 @@ export class GridEdgeTool extends BaseGridTool {
         this.currentCell = null;
         
         this.lastDrawingCell = null;
+        this.lastDrawingCellIndex = null;
 
         this.addFunction('startEdgePen', this.startEdgePen.bind(this), 'Start drawing edge');
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
@@ -1402,7 +1403,12 @@ export class GridEdgeTool extends BaseGridTool {
         this.startCell = cell;
         this.currentCell = cell;
         //this.endCell = cell;
+
+        this.points.splice(0, this.points.length);
         this.points.push(cell);
+
+        this.lastDrawingCell = null; 
+        this.lastDrawingCellIndex = null;
         
         //this.drawTempEdge(layerHolder, options);
 
@@ -1422,13 +1428,24 @@ export class GridEdgeTool extends BaseGridTool {
             // }
             if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
                 this.points.push(cell);
-
-                const currentLayer = layerHolder.getCurrentLayer();
-                this.drawEdgeOnLayer(currentLayer, options);
-                layerHolder.draw();   
-    
-                this.lastDrawingCell = cell; 
+            } else {
+                return;
             }
+
+            const currentLayer = layerHolder.getCurrentLayer();
+            const result = this.drawEdgeOnLayer(currentLayer, options);
+
+            if (!result || (result && !result.isReadyToDraw)) {
+                console.log('continueEdgePen!methodParams.isReadyToDraw');
+                return;
+            }
+
+            console.log('continueEdgePen');
+
+            layerHolder.draw();       
+            this.lastDrawingCell = cell; 
+            this.lastDrawingCellIndex = this.points[this.points.length -1];
+        
             // this.drawTempEdge(layerHolder, options);
             //this.points.shift();            
         }
@@ -1461,6 +1478,7 @@ export class GridEdgeTool extends BaseGridTool {
             this.prevCell = null;
             this.currentCell = null;
             this.lastDrawingCell = null; 
+            this.lastDrawingCellIndex = null;
         }
     }
 
@@ -1986,6 +2004,10 @@ export class GridEdgeTool extends BaseGridTool {
 
     drawEdgeOnLayer(layer, options) {
         if (this.points.length > 1) {
+
+            console.log('drawEdgeOnLayer');
+            console.log('lastDrawingCellIndex', this.lastDrawingCellIndex);
+
             const baseParams = {
                 ctx: layer.ctx,
                 cellWidth: layer.cellWidth,
@@ -1994,18 +2016,22 @@ export class GridEdgeTool extends BaseGridTool {
                 lineWidth: options.lineWidth,
                 fill: options.fill,
                 fillColor: options.fillColor,
-                drawMethod: options.edgeMethod,
-                lastDrawingCell: this.lastDrawingCell
+                drawMethod: options.edgeMethod,                
             };
 
-            const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, options);
+            options = {...options, ...{isReadyToDraw: false, lastDrawingCell: this.lastDrawingCell, lastDrawingCellIndex: this.lastDrawingCellIndex}}
 
+            const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, options);
+            if (!methodParams.isReadyToDraw) {
+                return methodParams;
+            }
 
             console.log('methodParams', methodParams)
 
             const params = { ...baseParams, ...methodParams };
 
             GridDrawMethod.drawEdge(params);
+            return params;
         }
     }
 
