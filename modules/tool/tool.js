@@ -1378,21 +1378,70 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('startEdgePen', this.startEdgePen.bind(this), 'Start drawing edge');
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
+
+        this.edgeOptions = {
+            type: 'line',
+            fill: false,
+            fillColor: 'rgba(255, 255, 255, 0.5)',
+            lineWidth: 1,
+            segmentCount: 20,
+            tension: 0.5,
+            edgeMethod: GridDrawMethod.drawEdgeLine
+        };        
     }
 
     init() {
         super.init();
-        const defaultOptions = {
-            edgeMethod: GridDrawMethod.drawEdgeLine,
-            lineColor: this.colorToRGBAString(this.currentColor),
-            lineWidth: 1,
-            segmentCount: 5  // デフォルト値を設定
-        };
-        this.setActionMethod('LeftDown', 'startEdgePen', defaultOptions);
-        this.setActionMethod('LeftDrag', 'continueEdgePen', defaultOptions);
-        this.setActionMethod('LeftUp', 'endEdgePen', defaultOptions);
+        // const defaultOptions = {
+        //     edgeMethod: GridDrawMethod.drawEdgeLine,
+        //     lineColor: this.colorToRGBAString(this.currentColor),
+        //     lineWidth: 1,
+        //     segmentCount: 5  // デフォルト値を設定
+        // };
+        // this.setActionMethod('LeftDown', 'startEdgePen', defaultOptions);
+        // this.setActionMethod('LeftDrag', 'continueEdgePen', defaultOptions);
+        // this.setActionMethod('LeftUp', 'endEdgePen', defaultOptions);
+        // this.setActionMethod('RightClick', 'pickColor');
+
+        this.setActionMethod('LeftDown', 'startEdgePen', this.edgeOptions);
+        this.setActionMethod('LeftDrag', 'continueEdgePen', this.edgeOptions);
+        this.setActionMethod('LeftUp', 'endEdgePen', this.edgeOptions);
         this.setActionMethod('RightClick', 'pickColor');
     }
+
+    getToolSettings() {
+        return this.edgeOptions;
+    }
+
+    applySettings(settings) {
+        this.edgeOptions = { ...this.edgeOptions, ...settings };
+        this.updateActionMethods();
+    }
+
+    updateActionMethods() {
+        const options = {            
+            ...this.edgeOptions
+        };
+        this.setActionMethod('LeftDown', 'startEdgePen', options);
+        this.setActionMethod('LeftDrag', 'continueEdgePen', options);
+        this.setActionMethod('LeftUp', 'endEdgePen', options);
+    }    
+
+ 
+
+
+
+    getMethodOptions(methodName) {
+        return {
+            edgeType: this.edgeOptions.type,
+            fill: this.edgeOptions.fill,
+            fillColor: this.edgeOptions.fillColor,
+            lineWidth: this.edgeOptions.lineWidth,
+            segmentCount: this.edgeOptions.segmentCount,
+            tension: this.edgeOptions.tension
+        };
+    }
+
 
     // Color を RGBA 文字列に変換するメソッド
     colorToRGBAString(color) {
@@ -1418,53 +1467,80 @@ export class GridEdgeTool extends BaseGridTool {
         layerHolder.draw();        
     }
 
+    // continueEdgePen(e, layerHolder, cell, options) {
+    //     if (this.isDrawing) {
+    //         this.prevCell = this.currentCell;
+    //         this.currentCell = cell;
+    //         //this.points.push(cell);
+
+    //         // if (!this.points.includes(cell)) {
+    //         //     this.points.push(cell);
+    //         // }
+
+    //         //要素が存在したらpushしない（交差できない）
+    //         // if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
+    //         //     this.points.push(cell);
+    //         // } else {
+    //         //     return;
+    //         // }
+
+    //         //末尾と同じならpushしない
+    //         if (this.points.length === 0 || (this.points[this.points.length - 1].row !== cell.row || this.points[this.points.length - 1].col !== cell.col)) {
+    //             this.points.push(cell);
+    //         } else {
+    //             return;
+    //         }
+
+
+
+    //         const currentLayer = layerHolder.getCurrentLayer();
+    //         const result = this.drawEdgeOnLayer(currentLayer, options);
+
+    //         console.log('continueEdgePen.drawEdgeOnLayerresult後');
+    //         console.log(result);
+
+    //         if (!result || (result && !result.isReadyToDraw)) {
+    //             //console.log('continueEdgePen!methodParams.isReadyToDraw');
+    //             return;
+    //         }
+
+    //         //console.log('continueEdgePen');
+
+    //         layerHolder.draw();       
+    //         this.lastDrawingCell = cell; 
+    //         this.lastDrawingCellIndex = this.points.length -1;
+        
+    //         // this.drawTempEdge(layerHolder, options);
+    //         //this.points.shift();            
+    //     }
+    // }
+
+
     continueEdgePen(e, layerHolder, cell, options) {
         if (this.isDrawing) {
             this.prevCell = this.currentCell;
             this.currentCell = cell;
-            //this.points.push(cell);
 
-            // if (!this.points.includes(cell)) {
-            //     this.points.push(cell);
-            // }
-
-            //要素が存在したらpushしない（交差できない）
-            // if (!this.points.some(point => point.row === cell.row && point.col === cell.col)) {
-            //     this.points.push(cell);
-            // } else {
-            //     return;
-            // }
-
-            //末尾と同じならpushしない
-            if (this.points.length === 0 || (this.points[this.points.length - 1].row !== cell.row || this.points[this.points.length - 1].col !== cell.col)) {
+            if (this.points.length === 0 || 
+                (this.points[this.points.length - 1].row !== cell.row || 
+                 this.points[this.points.length - 1].col !== cell.col)) {
                 this.points.push(cell);
             } else {
                 return;
             }
 
-
-
             const currentLayer = layerHolder.getCurrentLayer();
             const result = this.drawEdgeOnLayer(currentLayer, options);
 
-            console.log('continueEdgePen.drawEdgeOnLayerresult後');
-            console.log(result);
-
             if (!result || (result && !result.isReadyToDraw)) {
-                //console.log('continueEdgePen!methodParams.isReadyToDraw');
                 return;
             }
 
-            //console.log('continueEdgePen');
-
-            layerHolder.draw();       
-            this.lastDrawingCell = cell; 
-            this.lastDrawingCellIndex = this.points.length -1;
-        
-            // this.drawTempEdge(layerHolder, options);
-            //this.points.shift();            
+            layerHolder.draw();
+            this.lastDrawingCell = cell;
+            this.lastDrawingCellIndex = this.points.length - 1;
         }
-    }
+    }    
 
     endEdgePen(e, layerHolder, cell, options) {
         if (this.isDrawing) {
@@ -1511,6 +1587,7 @@ export class GridEdgeTool extends BaseGridTool {
         layerHolder.draw();
     }
 
+    //#region ゴミ
     // drawEdgeOnLayer(layer, options) {
     //     if (this.startCell && this.endCell) {
     //         GridDrawMethod.drawEdge({
@@ -1825,6 +1902,48 @@ export class GridEdgeTool extends BaseGridTool {
     //         GridDrawMethod.drawEdge(params);
     //     }
     // }
+    //#endregion ゴミ
+
+    drawEdgeOnLayer(layer, options) {
+        if (this.points.length > 1) {
+            const baseParams = {
+                ctx: layer.ctx,
+                cellWidth: layer.cellWidth,
+                cellHeight: layer.cellHeight,
+                lineColor: options.lineColor || this.colorToRGBAString(this.currentColor),
+                lineWidth: options.lineWidth || this.edgeOptions.lineWidth,
+                fill: options.fill || this.edgeOptions.fill,
+                fillColor: options.fillColor || this.edgeOptions.fillColor,
+            };
+    
+            const additionalOptions = {
+                isReadyToDraw: false,
+                lastDrawingCell: this.lastDrawingCell,
+                lastDrawingCellIndex: this.lastDrawingCellIndex,
+                segmentCount: options.segmentCount || this.edgeOptions.segmentCount
+            };
+    
+            const combinedOptions = {...this.edgeOptions, ...options, ...additionalOptions};
+            
+            console.log("Combined Options:", combinedOptions);  // デバッグ用ログ
+            
+            const edgeMethod = combinedOptions.edgeMethod || this.edgeOptions.edgeMethod;
+            const methodParams = GridDrawMethod.createMethodSpecificParams(edgeMethod, this.points, combinedOptions);
+    
+            if (!methodParams.isReadyToDraw) {
+                return { ...baseParams, ...methodParams };
+            }
+    
+            const params = { ...baseParams, ...methodParams };
+            
+            console.log("Final Params:", params);  // デバッグ用ログ
+            
+            GridDrawMethod.drawEdge(params);
+            return params;
+        }
+    }
+
+
 
     // getOptionUI(methodName) {
     //     if (['startEdge', 'drawEdge', 'endEdge'].includes(methodName)) {
@@ -2017,244 +2136,419 @@ export class GridEdgeTool extends BaseGridTool {
     //     return null;
     // }
 
-    drawEdgeOnLayer(layer, options) {
-        if (this.points.length > 1) {
+    // drawEdgeOnLayer(layer, options) {
+    //     if (this.points.length > 1) {
 
-            console.log('drawEdgeOnLayer');
-            console.log('lastDrawingCellIndex', this.lastDrawingCellIndex);
+    //         console.log('drawEdgeOnLayer');
+    //         console.log('lastDrawingCellIndex', this.lastDrawingCellIndex);
 
-            const baseParams = {
-                ctx: layer.ctx,
-                cellWidth: layer.cellWidth,
-                cellHeight: layer.cellHeight,
-                lineColor: options.lineColor,
-                lineWidth: options.lineWidth,
-                fill: options.fill,
-                fillColor: options.fillColor,
-                drawMethod: options.edgeMethod,                
-            };
+    //         const baseParams = {
+    //             ctx: layer.ctx,
+    //             cellWidth: layer.cellWidth,
+    //             cellHeight: layer.cellHeight,
+    //             lineColor: options.lineColor,
+    //             lineWidth: options.lineWidth,
+    //             fill: options.fill,
+    //             fillColor: options.fillColor,
+    //             drawMethod: options.edgeMethod,                
+    //         };
 
-            const aditionalOptions = {
-                isReadyToDraw: false,
-                lastDrawingCell: this.lastDrawingCell,
-                lastDrawingCellIndex: this.lastDrawingCellIndex
-            };
+    //         const aditionalOptions = {
+    //             isReadyToDraw: false,
+    //             lastDrawingCell: this.lastDrawingCell,
+    //             lastDrawingCellIndex: this.lastDrawingCellIndex
+    //         };
 
-            options = {...options, ...aditionalOptions};
+    //         options = {...options, ...aditionalOptions};
 
-            const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, options);
-            if (!methodParams.isReadyToDraw) {
+    //         const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, options);
+    //         if (!methodParams.isReadyToDraw) {
 
-                console.log('!methodParams.isReadyToDraw', methodParams.isReadyToDraw)
-                return { ...baseParams, ...methodParams };;
-            }
+    //             console.log('!methodParams.isReadyToDraw', methodParams.isReadyToDraw)
+    //             return { ...baseParams, ...methodParams };;
+    //         }
 
-            console.log('methodParams', methodParams)
+    //         console.log('methodParams', methodParams)
 
-            const params = { ...baseParams, ...methodParams };
+    //         const params = { ...baseParams, ...methodParams };
 
-            GridDrawMethod.drawEdge(params);
-            return params;
-        }
-    }
+    //         GridDrawMethod.drawEdge(params);
+    //         return params;
+    //     }
+    // }
+
+    // drawEdgeOnLayer(layer, options) {
+    //     if (this.points.length > 1) {
+    //         const baseParams = {
+    //             ctx: layer.ctx,
+    //             cellWidth: layer.cellWidth,
+    //             cellHeight: layer.cellHeight,
+    //             lineColor: options.lineColor || this.colorToRGBAString(this.currentColor),
+    //             lineWidth: options.lineWidth,
+    //             fill: options.fill,
+    //             fillColor: options.fillColor,
+    //             drawMethod: options.edgeMethod,
+    //         };
+
+    //         const additionalOptions = {
+    //             isReadyToDraw: false,
+    //             lastDrawingCell: this.lastDrawingCell,
+    //             lastDrawingCellIndex: this.lastDrawingCellIndex,
+    //             segmentCount: options.segmentCount
+    //         };
+
+    //         const combinedOptions = {...options, ...additionalOptions};
+    //         const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, combinedOptions);
+
+    //         if (!methodParams.isReadyToDraw) {
+    //             return { ...baseParams, ...methodParams };
+    //         }
+
+    //         const params = { ...baseParams, ...methodParams };
+    //         GridDrawMethod.drawEdge(params);
+    //         return params;
+    //     }
+    // }
+
+
+
+
+    // getOptionUI(methodName) {
+    //     if (['startEdgePen', 'continueEdgePen', 'endEdgePen'].includes(methodName)) {
+    //         return (container, options, updateOptions) => {
+    //             container.innerHTML = '';
+
+    //             const updateAllOptions = (newOptions) => {
+    //                 ['startEdgePen', 'continueEdgePen', 'endEdgePen'].forEach(method => {
+                        
+    //                     //メソッド名:{オプション名:値}の形式でアップデート
+    //                     this.updateMethodOptions(method, newOptions);
+    //                 });
+    //                 updateOptions(newOptions);
+    //             };
+
+    //             // Curve type selector
+    //             const curveTypeLabel = document.createElement('label');
+    //             curveTypeLabel.textContent = 'Curve Type:';
+    //             const curveTypeSelect = document.createElement('select');
+    //             curveTypeSelect.innerHTML = `
+    //                 <option value="drawEdgeLine" ${options.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
+    //                 <option value="drawEdgeArc" ${options.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
+    //                 <option value="drawEdgeQuadraticCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
+    //                 <option value="drawEdgeCubicCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeCubicCurve ? 'selected' : ''}>Cubic Curve</option>
+    //                 <option value="drawEdgeQuadraticBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticBezierCurve ? 'selected' : ''}>Quadratic Bezier</option>
+    //                 <option value="drawEdgeBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Cubic Bezier</option>
+    //                 <option value="drawEdgeRect" ${options.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
+    //                 <option value="drawEdgeEllipse" ${options.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
+    //                 <option value="drawEdgePolygon" ${options.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
+    //                 <option value="drawBSpline" ${options.edgeMethod === GridDrawMethod.drawBSpline ? 'selected' : ''}>B-Spline</option>
+    //                 <option value="drawHermiteSpline" ${options.edgeMethod === GridDrawMethod.drawHermiteSpline ? 'selected' : ''}>Hermite Spline</option>
+    //                 <option value="drawCardinalSpline" ${options.edgeMethod === GridDrawMethod.drawCardinalSpline ? 'selected' : ''}>Cardinal Spline</option>
+    //                 <option value="drawNURBS" ${options.edgeMethod === GridDrawMethod.drawNURBS ? 'selected' : ''}>NURBS</option>
+    //             `;
+
+    //             // 追加要素を表示するコンテナ
+    //             const additionalOptionsContainer = document.createElement('div');
+
+    //             // セグメント数の入力フィールドを作成
+    //             const segmentCountLabel = document.createElement('label');
+    //             segmentCountLabel.textContent = 'Segment Count:';
+    //             const segmentCountInput = document.createElement('input');
+    //             segmentCountInput.type = 'number';
+    //             segmentCountInput.min = '1';
+    //             segmentCountInput.max = '10';
+    //             segmentCountInput.value = options.segmentCount || 5;
+
+    //             const segmentCurves = [
+    //                 'drawEdgeQuadraticCurve',
+    //                 'drawEdgeCubicCurve',
+    //                 'drawEdgeQuadraticBezierCurve',
+    //                 'drawEdgeBezierCurve',
+    //             ];
+
+    //             curveTypeSelect.addEventListener('change', (e) => {
+    //                 // 追加要素をクリア
+    //                 additionalOptionsContainer.innerHTML = '';
+
+    //                 if (segmentCurves.includes(e.target.value)) {
+    //                     additionalOptionsContainer.appendChild(segmentCountLabel);
+    //                     additionalOptionsContainer.appendChild(segmentCountInput);
+    //                 }
+
+    //                 updateAllOptions({ 
+    //                     edgeMethod: GridDrawMethod[e.target.value],
+    //                     segmentCount: parseInt(segmentCountInput.value)
+    //                 });
+    //             });
+
+
+    //             // // 追加要素を表示するコンテナ
+    //             // const additionalOptionsContainer = document.createElement('div');
+
+    //             // curveTypeSelect.addEventListener('change', (e) => {
+    //             //     // 追加要素をクリア
+    //             //     additionalOptionsContainer.innerHTML = '';
+
+    //             //     const segmentCurves = [
+    //             //         'drawEdgeQuadraticCurve',
+    //             //         'drawEdgeCubicCurve',
+    //             //         'drawEdgeQuadraticBezierCurve',
+    //             //         'drawEdgeBezierCurve',
+    //             //     ];
+
+    //             //     if (segmentCurves.includes(e.target.value)){
+    //             //     //if (e.target.value === 'drawEdgeQuadraticCurve') {
+    //             //         const segmentCountLabel = document.createElement('label');
+    //             //         segmentCountLabel.textContent = 'Segment Count:';
+    //             //         const segmentCountInput = document.createElement('input');
+    //             //         segmentCountInput.type = 'number';
+    //             //         segmentCountInput.min = '1';
+    //             //         segmentCountInput.max = '10';
+    //             //         segmentCountInput.value = options.sementCount || 5;
+                        
+    //             //         updateAllOptions({ sementCount: parseInt(segmentCountInput.value) });
+
+    //             //         segmentCountInput.addEventListener('change', (e) => {
+    //             //             updateAllOptions({ sementCount: parseInt(e.target.value) });
+    //             //         });
+    //             //         additionalOptionsContainer.appendChild(segmentCountLabel);
+    //             //         additionalOptionsContainer.appendChild(segmentCountInput);
+    //             //     }                 
+                       
+    //             //     updateAllOptions({ edgeMethod: GridDrawMethod[e.target.value] });
+    //             // });
+
+    //             // 最後にコンテナに追加
+    //             //container.appendChild(additionalOptionsContainer);   
+                
+    //             segmentCountInput.addEventListener('change', (e) => {
+    //                 updateAllOptions({ segmentCount: parseInt(e.target.value) });
+    //             });
+    
+    //             // 初期状態でセグメント数の入力フィールドを表示するかどうかを決定
+    //             if (segmentCurves.includes(options.edgeMethod.name)) {
+    //                 additionalOptionsContainer.appendChild(segmentCountLabel);
+    //                 additionalOptionsContainer.appendChild(segmentCountInput);
+    //             }
+    
+    //             container.appendChild(curveTypeLabel);
+    //             container.appendChild(curveTypeSelect);
+    //             container.appendChild(additionalOptionsContainer);
+                
+                
+
+    //             // Line color input
+    //             const lineColorLabel = document.createElement('label');
+    //             lineColorLabel.textContent = 'Line Color:';
+    //             const lineColorInput = document.createElement('input');
+    //             lineColorInput.type = 'color';
+    //             lineColorInput.value = colorToHex(this.currentColor);
+    //             lineColorInput.addEventListener('change', (e) => {
+    //                 const newColor = hexToColor(e.target.value);
+    //                 this.currentColor = newColor;
+    //                 updateAllOptions({ lineColor: this.colorToRGBAString(newColor) });
+    //             });
+
+    //             // Line width input
+    //             const lineWidthLabel = document.createElement('label');
+    //             lineWidthLabel.textContent = 'Line Width:';
+    //             const lineWidthInput = document.createElement('input');
+    //             lineWidthInput.type = 'number';
+    //             lineWidthInput.min = '1';
+    //             lineWidthInput.max = '10';
+    //             lineWidthInput.value = options.lineWidth || 1;
+    //             lineWidthInput.addEventListener('change', (e) => {
+    //                 updateAllOptions({ lineWidth: parseInt(e.target.value) });
+    //             });
+
+    //             // Smoothing input
+    //             const smoothingLabel = document.createElement('label');
+    //             smoothingLabel.textContent = 'Smoothing:';
+    //             const smoothingInput = document.createElement('input');
+    //             smoothingInput.type = 'range';
+    //             smoothingInput.min = '0';
+    //             smoothingInput.max = '1';
+    //             smoothingInput.step = '0.1';
+    //             smoothingInput.value = options.smoothing || 0;
+    //             smoothingInput.addEventListener('input', (e) => {
+    //                 updateAllOptions({ smoothing: parseFloat(e.target.value) });
+    //             });
+
+    //             // // Fill checkbox
+    //             // const fillLabel = document.createElement('label');
+    //             // fillLabel.textContent = 'Fill:';
+    //             // const fillCheckbox = document.createElement('input');
+    //             // fillCheckbox.type = 'checkbox';
+    //             // fillCheckbox.checked = options.fill || false;
+    //             // fillCheckbox.addEventListener('change', (e) => {
+    //             //     updateAllOptions({ fill: e.target.checked });
+    //             // });
+
+    //             // // Fill color input
+    //             // const fillColorLabel = document.createElement('label');
+    //             // fillColorLabel.textContent = 'Fill Color:';
+    //             // const fillColorInput = document.createElement('input');
+    //             // fillColorInput.type = 'color';
+    //             // fillColorInput.value = colorToHex(hexToColor(options.fillColor));
+    //             // fillColorInput.addEventListener('change', (e) => {
+    //             //     updateAllOptions({ fillColor: this.colorToRGBAString(hexToColor(e.target.value)) });
+    //             // });
+
+    //             container.appendChild(curveTypeLabel);
+    //             container.appendChild(curveTypeSelect);
+    //             container.appendChild(lineColorLabel);
+    //             container.appendChild(lineColorInput);
+    //             container.appendChild(lineWidthLabel);
+    //             container.appendChild(lineWidthInput);
+    //             container.appendChild(smoothingLabel);
+    //             container.appendChild(smoothingInput);
+    //             // container.appendChild(fillLabel);
+    //             // container.appendChild(fillCheckbox);
+    //             // container.appendChild(fillColorLabel);
+    //             // container.appendChild(fillColorInput);
+    //         };
+    //     }
+    //     return null;
+    // }   
 
     getOptionUI(methodName) {
-        if (['startEdgePen', 'continueEdgePen', 'endEdgePen'].includes(methodName)) {
-            return (container, options, updateOptions) => {
-                container.innerHTML = '';
+        return (container, options, updateOptions) => {
+            container.innerHTML = '';
 
-                const updateAllOptions = (newOptions) => {
-                    ['startEdgePen', 'continueEdgePen', 'endEdgePen'].forEach(method => {
-                        
-                        //メソッド名:{オプション名:値}の形式でアップデート
-                        this.updateMethodOptions(method, newOptions);
-                    });
-                    updateOptions(newOptions);
-                };
+            // エッジ描画メソッドの選択
+            const methodSelect = document.createElement('select');
+            methodSelect.innerHTML = `
+                <option value="drawEdgeLine" ${options.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
+                <option value="drawEdgeRect" ${options.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
+                <option value="drawEdgeEllipse" ${options.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
+                <option value="drawEdgeArc" ${options.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
+                <option value="drawEdgeQuadraticCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
+                <option value="drawEdgeBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
+                <option value="drawEdgePolygon" ${options.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
+            `;
+            methodSelect.addEventListener('change', (e) => {
+                updateOptions({ edgeMethod: GridDrawMethod[e.target.value] });
+            });
 
-                // Curve type selector
-                const curveTypeLabel = document.createElement('label');
-                curveTypeLabel.textContent = 'Curve Type:';
-                const curveTypeSelect = document.createElement('select');
-                curveTypeSelect.innerHTML = `
-                    <option value="drawEdgeLine" ${options.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
-                    <option value="drawEdgeArc" ${options.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
-                    <option value="drawEdgeQuadraticCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
-                    <option value="drawEdgeCubicCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeCubicCurve ? 'selected' : ''}>Cubic Curve</option>
-                    <option value="drawEdgeQuadraticBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticBezierCurve ? 'selected' : ''}>Quadratic Bezier</option>
-                    <option value="drawEdgeBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Cubic Bezier</option>
-                    <option value="drawEdgeRect" ${options.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
-                    <option value="drawEdgeEllipse" ${options.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
-                    <option value="drawEdgePolygon" ${options.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
-                    <option value="drawBSpline" ${options.edgeMethod === GridDrawMethod.drawBSpline ? 'selected' : ''}>B-Spline</option>
-                    <option value="drawHermiteSpline" ${options.edgeMethod === GridDrawMethod.drawHermiteSpline ? 'selected' : ''}>Hermite Spline</option>
-                    <option value="drawCardinalSpline" ${options.edgeMethod === GridDrawMethod.drawCardinalSpline ? 'selected' : ''}>Cardinal Spline</option>
-                    <option value="drawNURBS" ${options.edgeMethod === GridDrawMethod.drawNURBS ? 'selected' : ''}>NURBS</option>
-                `;
+            // 線の色
+            const lineColorInput = document.createElement('input');
+            lineColorInput.type = 'color';
+            lineColorInput.value = options.lineColor || '#000000';
+            lineColorInput.addEventListener('change', (e) => {
+                updateOptions({ lineColor: e.target.value });
+            });
 
-                // 追加要素を表示するコンテナ
-                const additionalOptionsContainer = document.createElement('div');
+            // 線の幅
+            const lineWidthInput = document.createElement('input');
+            lineWidthInput.type = 'number';
+            lineWidthInput.min = '1';
+            lineWidthInput.value = options.lineWidth || 1;
+            lineWidthInput.addEventListener('change', (e) => {
+                updateOptions({ lineWidth: parseInt(e.target.value) });
+            });
 
-                // セグメント数の入力フィールドを作成
-                const segmentCountLabel = document.createElement('label');
-                segmentCountLabel.textContent = 'Segment Count:';
-                const segmentCountInput = document.createElement('input');
-                segmentCountInput.type = 'number';
-                segmentCountInput.min = '1';
-                segmentCountInput.max = '10';
-                segmentCountInput.value = options.segmentCount || 5;
+            // 塗りつぶし
+            const fillCheckbox = document.createElement('input');
+            fillCheckbox.type = 'checkbox';
+            fillCheckbox.checked = options.fill || false;
+            fillCheckbox.addEventListener('change', (e) => {
+                updateOptions({ fill: e.target.checked });
+            });
 
-                const segmentCurves = [
-                    'drawEdgeQuadraticCurve',
-                    'drawEdgeCubicCurve',
-                    'drawEdgeQuadraticBezierCurve',
-                    'drawEdgeBezierCurve',
-                ];
+            // 塗りつぶしの色
+            const fillColorInput = document.createElement('input');
+            fillColorInput.type = 'color';
+            fillColorInput.value = options.fillColor || '#ffffff';
+            fillColorInput.addEventListener('change', (e) => {
+                updateOptions({ fillColor: e.target.value });
+            });
 
-                curveTypeSelect.addEventListener('change', (e) => {
-                    // 追加要素をクリア
-                    additionalOptionsContainer.innerHTML = '';
-
-                    if (segmentCurves.includes(e.target.value)) {
-                        additionalOptionsContainer.appendChild(segmentCountLabel);
-                        additionalOptionsContainer.appendChild(segmentCountInput);
-                    }
-
-                    updateAllOptions({ 
-                        edgeMethod: GridDrawMethod[e.target.value],
-                        segmentCount: parseInt(segmentCountInput.value)
-                    });
-                });
+            container.appendChild(document.createTextNode('Edge Method: '));
+            container.appendChild(methodSelect);
+            container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode('Line Color: '));
+            container.appendChild(lineColorInput);
+            container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode('Line Width: '));
+            container.appendChild(lineWidthInput);
+            container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode('Fill: '));
+            container.appendChild(fillCheckbox);
+            container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode('Fill Color: '));
+            container.appendChild(fillColorInput);
+        };
+    }
 
 
-                // // 追加要素を表示するコンテナ
-                // const additionalOptionsContainer = document.createElement('div');
+    createSettingsUI(container, settings, updateCallback) {
+        const typeSelect = document.createElement('select');
+        typeSelect.innerHTML = `
+            <option value="line" ${settings.type === 'line' ? 'selected' : ''}>Line</option>
+            <option value="rect" ${settings.type === 'rect' ? 'selected' : ''}>Rectangle</option>
+            <option value="ellipse" ${settings.type === 'ellipse' ? 'selected' : ''}>Ellipse</option>
+            <option value="arc" ${settings.type === 'arc' ? 'selected' : ''}>Arc</option>
+            <option value="quadraticCurve" ${settings.type === 'quadraticCurve' ? 'selected' : ''}>Quadratic Curve</option>
+            <option value="bezierCurve" ${settings.type === 'bezierCurve' ? 'selected' : ''}>Bezier Curve</option>
+            <option value="polygon" ${settings.type === 'polygon' ? 'selected' : ''}>Polygon</option>
+        `;
+        typeSelect.addEventListener('change', (e) => {
+            settings.type = e.target.value;
+            updateCallback(settings);
+        });
 
-                // curveTypeSelect.addEventListener('change', (e) => {
-                //     // 追加要素をクリア
-                //     additionalOptionsContainer.innerHTML = '';
+        const fillCheckbox = document.createElement('input');
+        fillCheckbox.type = 'checkbox';
+        fillCheckbox.checked = settings.fill;
+        fillCheckbox.addEventListener('change', (e) => {
+            settings.fill = e.target.checked;
+            updateCallback(settings);
+        });
 
-                //     const segmentCurves = [
-                //         'drawEdgeQuadraticCurve',
-                //         'drawEdgeCubicCurve',
-                //         'drawEdgeQuadraticBezierCurve',
-                //         'drawEdgeBezierCurve',
-                //     ];
+        const fillColorInput = document.createElement('input');
+        fillColorInput.type = 'color';
+        fillColorInput.value = settings.fillColor;
+        fillColorInput.addEventListener('change', (e) => {
+            settings.fillColor = e.target.value;
+            updateCallback(settings);
+        });
 
-                //     if (segmentCurves.includes(e.target.value)){
-                //     //if (e.target.value === 'drawEdgeQuadraticCurve') {
-                //         const segmentCountLabel = document.createElement('label');
-                //         segmentCountLabel.textContent = 'Segment Count:';
-                //         const segmentCountInput = document.createElement('input');
-                //         segmentCountInput.type = 'number';
-                //         segmentCountInput.min = '1';
-                //         segmentCountInput.max = '10';
-                //         segmentCountInput.value = options.sementCount || 5;
-                        
-                //         updateAllOptions({ sementCount: parseInt(segmentCountInput.value) });
+        const lineWidthInput = document.createElement('input');
+        lineWidthInput.type = 'number';
+        lineWidthInput.min = '1';
+        lineWidthInput.value = settings.lineWidth;
+        lineWidthInput.addEventListener('change', (e) => {
+            settings.lineWidth = parseInt(e.target.value);
+            updateCallback(settings);
+        });
 
-                //         segmentCountInput.addEventListener('change', (e) => {
-                //             updateAllOptions({ sementCount: parseInt(e.target.value) });
-                //         });
-                //         additionalOptionsContainer.appendChild(segmentCountLabel);
-                //         additionalOptionsContainer.appendChild(segmentCountInput);
-                //     }                 
-                       
-                //     updateAllOptions({ edgeMethod: GridDrawMethod[e.target.value] });
-                // });
+        container.appendChild(document.createTextNode('Edge Type: '));
+        container.appendChild(typeSelect);
+        container.appendChild(document.createElement('br'));
+        container.appendChild(document.createTextNode('Fill: '));
+        container.appendChild(fillCheckbox);
+        container.appendChild(document.createElement('br'));
+        container.appendChild(document.createTextNode('Fill Color: '));
+        container.appendChild(fillColorInput);
+        container.appendChild(document.createElement('br'));
+        container.appendChild(document.createTextNode('Line Width: '));
+        container.appendChild(lineWidthInput);
 
-                // 最後にコンテナに追加
-                //container.appendChild(additionalOptionsContainer);   
-                
-                segmentCountInput.addEventListener('change', (e) => {
-                    updateAllOptions({ segmentCount: parseInt(e.target.value) });
-                });
-    
-                // 初期状態でセグメント数の入力フィールドを表示するかどうかを決定
-                if (segmentCurves.includes(options.edgeMethod.name)) {
-                    additionalOptionsContainer.appendChild(segmentCountLabel);
-                    additionalOptionsContainer.appendChild(segmentCountInput);
-                }
-    
-                container.appendChild(curveTypeLabel);
-                container.appendChild(curveTypeSelect);
-                container.appendChild(additionalOptionsContainer);
-                
-                
+        if (['quadraticCurve', 'bezierCurve'].includes(settings.type)) {
+            const segmentCountInput = document.createElement('input');
+            segmentCountInput.type = 'number';
+            segmentCountInput.min = '2';
+            segmentCountInput.value = settings.segmentCount;
+            segmentCountInput.addEventListener('change', (e) => {
+                settings.segmentCount = parseInt(e.target.value);
+                updateCallback(settings);
+            });
 
-                // Line color input
-                const lineColorLabel = document.createElement('label');
-                lineColorLabel.textContent = 'Line Color:';
-                const lineColorInput = document.createElement('input');
-                lineColorInput.type = 'color';
-                lineColorInput.value = colorToHex(this.currentColor);
-                lineColorInput.addEventListener('change', (e) => {
-                    const newColor = hexToColor(e.target.value);
-                    this.currentColor = newColor;
-                    updateAllOptions({ lineColor: this.colorToRGBAString(newColor) });
-                });
-
-                // Line width input
-                const lineWidthLabel = document.createElement('label');
-                lineWidthLabel.textContent = 'Line Width:';
-                const lineWidthInput = document.createElement('input');
-                lineWidthInput.type = 'number';
-                lineWidthInput.min = '1';
-                lineWidthInput.max = '10';
-                lineWidthInput.value = options.lineWidth || 1;
-                lineWidthInput.addEventListener('change', (e) => {
-                    updateAllOptions({ lineWidth: parseInt(e.target.value) });
-                });
-
-                // Smoothing input
-                const smoothingLabel = document.createElement('label');
-                smoothingLabel.textContent = 'Smoothing:';
-                const smoothingInput = document.createElement('input');
-                smoothingInput.type = 'range';
-                smoothingInput.min = '0';
-                smoothingInput.max = '1';
-                smoothingInput.step = '0.1';
-                smoothingInput.value = options.smoothing || 0;
-                smoothingInput.addEventListener('input', (e) => {
-                    updateAllOptions({ smoothing: parseFloat(e.target.value) });
-                });
-
-                // // Fill checkbox
-                // const fillLabel = document.createElement('label');
-                // fillLabel.textContent = 'Fill:';
-                // const fillCheckbox = document.createElement('input');
-                // fillCheckbox.type = 'checkbox';
-                // fillCheckbox.checked = options.fill || false;
-                // fillCheckbox.addEventListener('change', (e) => {
-                //     updateAllOptions({ fill: e.target.checked });
-                // });
-
-                // // Fill color input
-                // const fillColorLabel = document.createElement('label');
-                // fillColorLabel.textContent = 'Fill Color:';
-                // const fillColorInput = document.createElement('input');
-                // fillColorInput.type = 'color';
-                // fillColorInput.value = colorToHex(hexToColor(options.fillColor));
-                // fillColorInput.addEventListener('change', (e) => {
-                //     updateAllOptions({ fillColor: this.colorToRGBAString(hexToColor(e.target.value)) });
-                // });
-
-                container.appendChild(curveTypeLabel);
-                container.appendChild(curveTypeSelect);
-                container.appendChild(lineColorLabel);
-                container.appendChild(lineColorInput);
-                container.appendChild(lineWidthLabel);
-                container.appendChild(lineWidthInput);
-                container.appendChild(smoothingLabel);
-                container.appendChild(smoothingInput);
-                // container.appendChild(fillLabel);
-                // container.appendChild(fillCheckbox);
-                // container.appendChild(fillColorLabel);
-                // container.appendChild(fillColorInput);
-            };
+            container.appendChild(document.createElement('br'));
+            container.appendChild(document.createTextNode('Segment Count: '));
+            container.appendChild(segmentCountInput);
         }
-        return null;
-    }   
+    }    
 
 }
 

@@ -323,7 +323,10 @@ export class GridDrawMethod {
 
 
     static createMethodSpecificParams(method, points, options) {
-
+        if (!method) {
+            console.error("Method is undefined in createMethodSpecificParams", options);
+            return { isReadyToDraw: false };
+        }
         console.log('createMethodSpecificParams');
         console.log(method);
 
