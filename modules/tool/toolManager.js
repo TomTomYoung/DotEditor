@@ -498,6 +498,14 @@ export class ToolManager {
         return selecterItems.join('');
     }    
 
+
+    setupToolOptionsUI(tool, container){
+
+        //つくらなければならないやつ。
+    }
+
+ 
+
     // setupOptionsUI(tool, methodName, container) {
     //     container.innerHTML = '';
     //     const options = tool.getMethodOptions(methodName);
@@ -523,17 +531,12 @@ export class ToolManager {
 
 
 
-    setupToolOptionsUI(tool, container){
-
-    }
-
- 
     //Toolがハンドラのオプションごとに独自のUIを設定していればそれを使用
     //そうでなければデフォルトのUIを使用
     setupFunctionOptionsUI(tool, methodName, container) {
         container.innerHTML = '';
         const functionOptions = tool.getFunctionOptions(methodName);
-        const functionOptionsUI = tool.getOptionUI(methodName);
+        const functionOptionsUI = tool.getFunctionOptionsUI(methodName);
         
         if (functionOptionsUI) {
             functionOptionsUI(container, functionOptions, (newOptions) => {
