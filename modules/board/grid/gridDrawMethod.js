@@ -751,6 +751,40 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
+    static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        
+        console.log('drawEdgeRect');
+
+        const startX = startCol * cellWidth;
+        const startY = startRow * cellHeight;
+        const width = (endCol - startCol + 1) * cellWidth;
+        const height = (endRow - startRow + 1) * cellHeight;
+        if (fill) {
+            ctx.fillStyle = fillColor;
+            ctx.fillRect(startX, startY, width, height);
+        }
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = lineWidth;
+        ctx.strokeRect(startX, startY, width, height);
+    }
+
+    static drawEdgeEllipse({ ctx, centerRow, centerCol, radiusX, radiusY, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        const centerX = (centerCol + 0.5) * cellWidth;
+        const centerY = (centerRow + 0.5) * cellHeight;
+        const radiusXPixels = radiusX * cellWidth;
+        const radiusYPixels = radiusY * cellHeight;
+        ctx.beginPath();
+        ctx.ellipse(centerX, centerY, radiusXPixels, radiusYPixels, 0, 0, 2 * Math.PI);
+        if (fill) {
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+        }
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+    }
+
+
     //二次曲線
     static drawEdgeQuadraticCurve({ ctx, startRow, startCol, controlRow, controlCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
         const startX = (startCol + 0.5) * cellWidth;
@@ -819,38 +853,7 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
-        
-        console.log('drawEdgeRect');
 
-        const startX = startCol * cellWidth;
-        const startY = startRow * cellHeight;
-        const width = (endCol - startCol + 1) * cellWidth;
-        const height = (endRow - startRow + 1) * cellHeight;
-        if (fill) {
-            ctx.fillStyle = fillColor;
-            ctx.fillRect(startX, startY, width, height);
-        }
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = lineWidth;
-        ctx.strokeRect(startX, startY, width, height);
-    }
-
-    static drawEdgeEllipse({ ctx, centerRow, centerCol, radiusX, radiusY, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
-        const centerX = (centerCol + 0.5) * cellWidth;
-        const centerY = (centerRow + 0.5) * cellHeight;
-        const radiusXPixels = radiusX * cellWidth;
-        const radiusYPixels = radiusY * cellHeight;
-        ctx.beginPath();
-        ctx.ellipse(centerX, centerY, radiusXPixels, radiusYPixels, 0, 0, 2 * Math.PI);
-        if (fill) {
-            ctx.fillStyle = fillColor;
-            ctx.fill();
-        }
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-    }
 
     static drawEdgePolygon({ ctx, points, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         if (points.length < 3) return;

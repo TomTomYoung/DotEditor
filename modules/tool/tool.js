@@ -1459,7 +1459,7 @@ export class GridEdgeTool extends BaseGridTool {
             fillColor: 'rgba(255, 255, 255, 0.5)',
             lineWidth: 1,
             lineColor: this.colorToRGBAString(this.currentColor),
-            segmentCount: 20,
+            segmentCount: 5,
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
@@ -1583,12 +1583,9 @@ export class GridEdgeTool extends BaseGridTool {
 
     drawEdgeOnLayer(layer, functionOptions) {
 
-
         console.log('drawEdgeOnLayer');
         console.log('this.toolOptions', this.toolOptions);
-        console.log('options', functionOptions);
-        
-
+        console.log('options', functionOptions);     
 
         if (this.points.length > 1) {
             const baseParams = {
@@ -2186,12 +2183,22 @@ export class GridEdgeTool extends BaseGridTool {
         const methodSelect = document.createElement('select');
         methodSelect.innerHTML = `
             <option value="drawEdgeLine" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
+            <option value="drawEdgeArc" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
             <option value="drawEdgeRect" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
             <option value="drawEdgeEllipse" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
-            <option value="drawEdgeArc" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
+            
             <option value="drawEdgeQuadraticCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
+            <option value="drawEdgeCubicCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeCubicCurve ? 'selected' : ''}>Cubic Curve</option>
+
+            <option value="drawEdgeQuadraticBezierCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeQuadraticBezierCurve ? 'selected' : ''}>Quad Bezier Curve</option>
             <option value="drawEdgeBezierCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
             <option value="drawEdgePolygon" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
+
+
+            <option value="drawBSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawBSpline ? 'selected' : ''}>BSpline</option>
+            <option value="drawHermiteSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawHermiteSpline ? 'selected' : ''}>HermiteSpline</option>
+            <option value="drawCardinalSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawCardinalSpline ? 'selected' : ''}>CardinalSpline</option>
+            <option value="drawNURBS" ${toolOptions.edgeMethod === GridDrawMethod.drawNURBS ? 'selected' : ''}>NURBS</option>
         `;
         methodSelect.addEventListener('change', (e) => {
 
@@ -2223,9 +2230,18 @@ export class GridEdgeTool extends BaseGridTool {
         const lineWidthInput = document.createElement('input');
         lineWidthInput.type = 'number';
         lineWidthInput.min = '1';
-        lineWidthInput.value = toolOptions.lineWidth;
+        lineWidthInput.value = toolOptions.lineWidth||1;
         lineWidthInput.addEventListener('change', (e) => {
             toolOptions.lineWidth = parseInt(e.target.value);
+            updateCallback(toolOptions);
+        });
+
+        const segmentCountInput = document.createElement('input');
+        segmentCountInput.type = 'number';
+        segmentCountInput.min = '1';
+        segmentCountInput.value = toolOptions.segmentCount||5;
+        segmentCountInput.addEventListener('change', (e) => {
+            toolOptions.segmentCount = parseInt(e.target.value);
             updateCallback(toolOptions);
         });
 
@@ -2241,20 +2257,28 @@ export class GridEdgeTool extends BaseGridTool {
         container.appendChild(document.createTextNode('Line Width: '));
         container.appendChild(lineWidthInput);
 
-        if (['quadraticCurve', 'bezierCurve'].includes(toolOptions.type)) {
-            const segmentCountInput = document.createElement('input');
-            segmentCountInput.type = 'number';
-            segmentCountInput.min = '2';
-            segmentCountInput.value = toolOptions.segmentCount;
-            segmentCountInput.addEventListener('change', (e) => {
-                toolOptions.segmentCount = parseInt(e.target.value);
-                updateCallback(toolOptions);
-            });
+        container.appendChild(document.createTextNode('Segment Count: '));
+        container.appendChild(segmentCountInput);
 
-            container.appendChild(document.createElement('br'));
-            container.appendChild(document.createTextNode('Segment Count: '));
-            container.appendChild(segmentCountInput);
-        }
+        
+
+        // できてない
+        // if (['quadraticCurve', 'bezierCurve'].includes(toolOptions.type)) {
+        //     const segmentCountInput = document.createElement('input');
+        //     segmentCountInput.type = 'number';
+        //     segmentCountInput.min = '2';
+        //     segmentCountInput.value = toolOptions.segmentCount;
+        //     segmentCountInput.addEventListener('change', (e) => {
+        //         toolOptions.segmentCount = parseInt(e.target.value);
+        //         updateCallback(toolOptions);
+        //     });
+
+        //     container.appendChild(document.createElement('br'));
+        //     container.appendChild(document.createTextNode('Segment Count: '));
+        //     container.appendChild(segmentCountInput);
+        // }
+
+
     }    
 
 
