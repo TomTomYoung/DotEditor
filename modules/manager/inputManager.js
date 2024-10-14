@@ -408,9 +408,9 @@ export class InputManager {
         const currentTool = this.toolManager.getCurrentTool();
         if (currentTool && currentTool.actionMethods[fullAction]) {
             const methodName = currentTool.actionMethods[fullAction].name;
-            const options = currentTool.getFunctionOptions(methodName);
+            const functionOptions = currentTool.getFunctionOptions(methodName);
             const target = this.getTargetObject(targetDomId);
-            currentTool.actionMethods[fullAction].execute(e, target, coordinate, options);
+            currentTool.actionMethods[fullAction].execute(e, target, coordinate, functionOptions);
         }
     }
 

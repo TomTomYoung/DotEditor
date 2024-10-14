@@ -2110,20 +2110,35 @@ export class GridEdgeTool extends BaseGridTool {
 
 
     getToolOptionsUI(container, toolOptions, updateCallback) {
-        const typeSelect = document.createElement('select');
-        typeSelect.innerHTML = `
-            <option value="line" ${toolOptions.type === 'line' ? 'selected' : ''}>Line</option>
-            <option value="rect" ${toolOptions.type === 'rect' ? 'selected' : ''}>Rectangle</option>
-            <option value="ellipse" ${toolOptions.type === 'ellipse' ? 'selected' : ''}>Ellipse</option>
-            <option value="arc" ${toolOptions.type === 'arc' ? 'selected' : ''}>Arc</option>
-            <option value="quadraticCurve" ${toolOptions.type === 'quadraticCurve' ? 'selected' : ''}>Quadratic Curve</option>
-            <option value="bezierCurve" ${toolOptions.type === 'bezierCurve' ? 'selected' : ''}>Bezier Curve</option>
-            <option value="polygon" ${toolOptions.type === 'polygon' ? 'selected' : ''}>Polygon</option>
+        // const typeSelect = document.createElement('select');
+        // typeSelect.innerHTML = `
+        //     <option value="line" ${toolOptions.type === 'line' ? 'selected' : ''}>Line</option>
+        //     <option value="rect" ${toolOptions.type === 'rect' ? 'selected' : ''}>Rectangle</option>
+        //     <option value="ellipse" ${toolOptions.type === 'ellipse' ? 'selected' : ''}>Ellipse</option>
+        //     <option value="arc" ${toolOptions.type === 'arc' ? 'selected' : ''}>Arc</option>
+        //     <option value="quadraticCurve" ${toolOptions.type === 'quadraticCurve' ? 'selected' : ''}>Quadratic Curve</option>
+        //     <option value="bezierCurve" ${toolOptions.type === 'bezierCurve' ? 'selected' : ''}>Bezier Curve</option>
+        //     <option value="polygon" ${toolOptions.type === 'polygon' ? 'selected' : ''}>Polygon</option>
+        // `;
+        // typeSelect.addEventListener('change', (e) => {
+        //     toolOptions.type = e.target.value;
+        //     updateCallback(toolOptions);
+        // });
+
+        // エッジ描画メソッドの選択
+        const methodSelect = document.createElement('select');
+        methodSelect.innerHTML = `
+            <option value="drawEdgeLine" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
+            <option value="drawEdgeRect" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
+            <option value="drawEdgeEllipse" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
+            <option value="drawEdgeArc" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
+            <option value="drawEdgeQuadraticCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
+            <option value="drawEdgeBezierCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
+            <option value="drawEdgePolygon" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
         `;
-        typeSelect.addEventListener('change', (e) => {
-            toolOptions.type = e.target.value;
-            updateCallback(toolOptions);
-        });
+        methodSelect.addEventListener('change', (e) => {
+            updateOptions({ edgeMethod: GridDrawMethod[e.target.value] });
+        });        
 
         const fillCheckbox = document.createElement('input');
         fillCheckbox.type = 'checkbox';
@@ -2151,7 +2166,7 @@ export class GridEdgeTool extends BaseGridTool {
         });
 
         container.appendChild(document.createTextNode('Edge Type: '));
-        container.appendChild(typeSelect);
+        container.appendChild(methodSelect);
         container.appendChild(document.createElement('br'));
         container.appendChild(document.createTextNode('Fill: '));
         container.appendChild(fillCheckbox);
