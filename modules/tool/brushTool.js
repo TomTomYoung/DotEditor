@@ -99,18 +99,18 @@ export class GridBrushTool extends BrushTool {
         this.setActionMethod('LeftUp', 'endBrush');
     }
 
-    startBrush(e, layerHolder, cell, options) {
+    startBrush(e, layerHolder, cell, functionOptions) {
         this.lastPoint = cell;
         this.applyBrushStroke(layerHolder, cell);
     }
 
-    continueBrush(e, layerHolder, cell, options) {
+    continueBrush(e, layerHolder, cell, functionOptions) {
         if (this.lastPoint) {
             this.applyBrushStroke(layerHolder, cell);
         }
     }
 
-    endBrush(e, layerHolder, cell, options) {
+    endBrush(e, layerHolder, cell, functionOptions) {
         this.lastPoint = null;
     }
 
@@ -172,21 +172,21 @@ export class RasterBrushTool extends BrushTool {
         this.setActionMethod('LeftUp', 'endBrush');
     }
 
-    startBrush(e, layerHolder, point, options) {
+    startBrush(e, layerHolder, point, functionOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
 
         this.lastPoint = point;
         this.applyBrushStroke(currentLayer, point);
     }
 
-    continueBrush(e, layerHolder, point, options) {
+    continueBrush(e, layerHolder, point, functionOptions) {
         if (this.lastPoint) {
             const currentLayer = layerHolder.getCurrentLayer();
             this.applyBrushStroke(currentLayer, point);
         }
     }
 
-    endBrush(e, layerHolder, point, options) {
+    endBrush(e, layerHolder, point, functionOptions) {
         this.lastPoint = null;
     }
 

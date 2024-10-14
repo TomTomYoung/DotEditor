@@ -103,12 +103,12 @@ export class DecayPointTool extends DecayBaseTool {
         this.setActionMethod('LeftDrag', 'updateDecayPoint');
     }
 
-    startDecayPoint(e, layerHolder, cell, options) {
+    startDecayPoint(e, layerHolder, cell, functionOptions) {
         this.startTime = Date.now();
         this.updateDecayPoint(e, layerHolder, cell);
     }
 
-    updateDecayPoint(e, layerHolder, cell, options) {
+    updateDecayPoint(e, layerHolder, cell, functionOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
 
         this.updatePressure(this.startTime);
@@ -138,21 +138,21 @@ export class DecayPenTool extends DecayBaseTool {
         this.setActionMethod('LeftUp', 'endDecayPen');
     }
 
-    startDecayPen(e, layerHolder, cell, options) {
+    startDecayPen(e, layerHolder, cell, functionOptions) {
         this.isDrawing = true;
         this.lastCell = cell;
         this.startTime = Date.now();
-        this.updateDecayPoint(e, layerHolder, cell);
+        this.updateDecayPoint(e, layerHolder, cell, functionOptions);
     }
 
-    updateDecayPoint(e, layerHolder, cell, options) {
+    updateDecayPoint(e, layerHolder, cell, functionOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
         this.updatePressure(this.startTime);
         this.applyDecayColor(currentLayer, cell.col, cell.row);
         layerHolder.draw();
     }
 
-    drawDecayPen(e, layerHolder, cell, options) {
+    drawDecayPen(e, layerHolder, cell, functionOptions) {
         if (this.isDrawing && this.lastCell) {
             const currentLayer = layerHolder.getCurrentLayer();
 
@@ -163,7 +163,7 @@ export class DecayPenTool extends DecayBaseTool {
         }
     }
 
-    endDecayPen(e, layerHolder, cell, options) {
+    endDecayPen(e, layerHolder, cell, functionOptions) {
         this.isDrawing = false;
         this.lastCell = null;
     }

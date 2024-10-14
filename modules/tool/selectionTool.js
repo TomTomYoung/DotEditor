@@ -62,7 +62,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         //         this.actionMethods[action] = this.functions[functionName];      
     }
 
-    handleKeyDown(e, layerHolder, cellCoordinate, options){
+    handleKeyDown(e, layerHolder, cellCoordinate, functionOptions){
         switch (e.key) {
             case 'f':
                 this.fillColor(e, layerHolder, cellCoordinate);
@@ -73,7 +73,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         }
     }
 
-    clearSelection(e, layerHolder, cellCoordinate, options){
+    clearSelection(e, layerHolder, cellCoordinate, functionOptions){
 
         // Board単位かレイヤー単位か
         // const currentLayer = layerHolder.getCurrentLayer();    
@@ -84,7 +84,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
     }
 
     //選択領域に色塗る
-    fillColor(e, layerHolder, cellCoordinate, options) {
+    fillColor(e, layerHolder, cellCoordinate, functionOptions) {
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
         
@@ -98,25 +98,25 @@ export class BaseGridSelectionTool extends BaseColorTool{
         layerHolder.draw();
     }        
 
-    addCell(e, layerHolder, cellCoordinate, options){    
+    addCell(e, layerHolder, cellCoordinate, functionOptions){    
         const selectionManager = SelectionManager.getInstance();
         selectionManager.addCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);        
     }
 
-    subCell(e, layerHolder, cellCoordinate, options){     
+    subCell(e, layerHolder, cellCoordinate, functionOptions){     
         const selectionManager = SelectionManager.getInstance();
         selectionManager.subCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);
     }
 
-    toggleCell(e, layerHolder, cellCoordinate, options){  
+    toggleCell(e, layerHolder, cellCoordinate, functionOptions){  
         const selectionManager = SelectionManager.getInstance();
         selectionManager.toggleCell(layerHolder, cellCoordinate.row, cellCoordinate.col);
         selectionManager.drawSelectionOverlay(layerHolder);
     }  
 
-    startSelection(e, layerHolder, cellCoordinate, options) {
+    startSelection(e, layerHolder, cellCoordinate, functionOptions) {
         this.isSelecting = true;
         this.startCell = cellCoordinate;
         this.lastCell = cellCoordinate;
@@ -127,7 +127,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         selectionManager.drawSelectionOverlay(layerHolder);        
     }         
 
-    endSelection(e, layerHolder, cellCoordinate, options) {
+    endSelection(e, layerHolder, cellCoordinate, functionOptions) {
         this.isSelecting = false;
         this.endCell = cellCoordinate;
         const selectionManager = SelectionManager.getInstance();
@@ -138,7 +138,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         this.lastCell = cellCoordinate;
     }    
 
-    updateRectangleSelection(e, layerHolder, cellCoordinate, options) {
+    updateRectangleSelection(e, layerHolder, cellCoordinate, functionOptions) {
         this.endCell = cellCoordinate;
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
@@ -155,7 +155,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         selectionManager.drawSelectionOverlay(layerHolder);
     }
 
-    fillSelection(e, layerHolder, cellCoordinate, options) {
+    fillSelection(e, layerHolder, cellCoordinate, functionOptions) {
         const row = cellCoordinate.row;
         const col = cellCoordinate.col;     
         const selectionManager = SelectionManager.getInstance();
@@ -177,7 +177,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
     }
 
     //選択領域をみたfill
-    fillAreaSelection(e, layerHolder, cellCoordinate, options) {
+    fillAreaSelection(e, layerHolder, cellCoordinate, functionOptions) {
 
         const row = cellCoordinate.row;
         const col = cellCoordinate.col;
@@ -211,7 +211,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         return color1.r === color2.r && color1.g === color2.g && color1.b === color2.b && color1.a === color2.a;
     }    
 
-    erodeSelection(e, layerHolder, cellCoordinate, options) {
+    erodeSelection(e, layerHolder, cellCoordinate, functionOptions) {
         const erosionLevel = 1;
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
@@ -242,7 +242,7 @@ export class BaseGridSelectionTool extends BaseColorTool{
         selectionManager.drawSelectionOverlay(layerHolder);
     }
 
-    dilateSelection(e, layerHolder, cellCoordinate, options) {
+    dilateSelection(e, layerHolder, cellCoordinate, functionOptions) {
         const dilationLevel = 1
         const selectionManager = SelectionManager.getInstance();
         const selection = selectionManager.getSelection(layerHolder);
@@ -426,7 +426,7 @@ export class PenSelectionTool extends BaseGridSelectionTool {
         //this.setActionMethod('RightClick', 'clearSelection');
     }
 
-    continuePenSelection(e, layerHolder, cell, options) {
+    continuePenSelection(e, layerHolder, cell, functionOptions) {
         if (this.isSelecting && this.lastCell) {
             if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                 this.addSelectionLine(layerHolder, this.lastCell, cell);
@@ -523,19 +523,19 @@ export class RasterLassoSelectionTool extends BaseGridSelectionTool {
         
     }
 
-    startLasso(e, layerHolder, cellCoordinate, options) {
+    startLasso(e, layerHolder, cellCoordinate, functionOptions) {
         this.lassoPoints = [cellCoordinate];
         this.isSelecting = true;
     }
 
-    updateLasso(e, layerHolder, cellCoordinate, options) {
+    updateLasso(e, layerHolder, cellCoordinate, functionOptions) {
         if (this.isSelecting) {
             this.lassoPoints.push(cellCoordinate);
             this.drawLassoPath(layerHolder);
         }
     }
 
-    endLasso(e, layerHolder, cellCoordinate, options) {
+    endLasso(e, layerHolder, cellCoordinate, functionOptions) {
         if (this.isSelecting) {
             this.isSelecting = false;
             let closedPath;
@@ -648,7 +648,7 @@ export class LassoSelectionTool extends BaseGridSelectionTool {
         this.setActionMethod('LeftUp', 'endLasso');
     }
 
-    startLasso(e, layerHolder, cellCoordinate, options) {
+    startLasso(e, layerHolder, cellCoordinate, functionOptions) {
         this.lassoPoints = [cellCoordinate];
         this.strokeCells.clear();
         this.strokeCells.add(`${cellCoordinate.row},${cellCoordinate.col}`);
@@ -656,14 +656,14 @@ export class LassoSelectionTool extends BaseGridSelectionTool {
         this.drawLassoPath(layerHolder);
     }
 
-    updateLasso(e, layerHolder, cellCoordinate, options) {
+    updateLasso(e, layerHolder, cellCoordinate, functionOptions) {
         if (this.isSelecting && !this.isSameAsLastPoint(cellCoordinate)) {
             this.lassoPoints.push(cellCoordinate);
             this.drawLassoPath(layerHolder);
         }
     }
 
-    endLasso(e, layerHolder, cellCoordinate, options) {
+    endLasso(e, layerHolder, cellCoordinate, functionOptions) {
         if (this.isSelecting) {
             this.isSelecting = false;
             let closedPath;
