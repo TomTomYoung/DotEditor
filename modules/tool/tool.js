@@ -29,7 +29,8 @@ export class BaseTool {
         this.functionOptions = {};
 
         //Tool自体が持つoptions
-        this.toolOptions = {};
+        //ToolManagerにあります。
+        //this.toolOptions = {};
     }
 
     //Tool交換時setCurrentTool時に動く
@@ -37,6 +38,25 @@ export class BaseTool {
         //操作と関数の接続
         //コンストラクタでやるとnew ToolManagerでループする
     }
+
+
+    // この実装だとthisでBaseToolが渡る
+    // get toolOptions(){
+    //     ToolManager.getInstance().getToolOptions(this);
+    // }
+
+    // この実装だとthisでBaseToolが渡る
+    // set toolOptions(newOptions){
+    //     ToolManager.getInstance().setToolOptions(this, newOptions);
+    // }
+
+    get toolOptions() {
+        return ToolManager.getInstance().getToolOptions(this.constructor.name);
+    }
+    
+    set toolOptions(newOptions) {
+        ToolManager.getInstance().setToolOptions(this.constructor.name, newOptions);
+    }    
 
     //関数名と関数の辞書
     addFunction(name, func, description = '') {
@@ -84,12 +104,12 @@ export class BaseTool {
 
     //上書き
     updateToolOptions(newOptions) {
-        Object.assign(this.toolOptions, newOptions);
+        Object.assign(this.toolOptions, newOptions);        
     }    
 
     //置換
     applyToolOptions(newOptions) {
-        this.toolOptions = { ...this.toolOptions, ...newOptions };
+        this.toolOptions = { ...this.toolOptions, ...newOptions };        
         //this.updateActionMethods();
     }    
 
@@ -150,7 +170,7 @@ export class BaseColorTool extends BaseTool {
         this.addFunction('pickColor', this.pickColor.bind(this), 'Pick color from grid');
 
 
-        this.toolOptions = {};
+        //this.toolOptions = {};
 
         //functionOptionsはtool側からハンドラ共通で強制したいなら持てば良い
         //そうでないならinputManagerやeventDispatcherから渡されたものを使う。
@@ -1422,6 +1442,17 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
 
+          
+        
+        this.functionOptions = {};
+    }
+
+    init() {
+        super.init();
+
+        //ToolManagerで管理。
+        //getter setterはBaseTool
+        //コンストラクタでやると無限ループ
         this.toolOptions = {
             //type: 'line',
             fill: false,
@@ -1431,13 +1462,9 @@ export class GridEdgeTool extends BaseGridTool {
             segmentCount: 20,
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
-        };               
+        };     
         
-        this.functionOptions = {};
-    }
-
-    init() {
-        super.init();
+        
         // const defaultOptions = {
         //     edgeMethod: GridDrawMethod.drawEdgeLine,
         //     lineColor: this.colorToRGBAString(this.currentColor),
@@ -1486,6 +1513,9 @@ export class GridEdgeTool extends BaseGridTool {
 
     continueEdgePen(e, layerHolder, cell, functionOptions) {
         if (this.isDrawing) {
+
+            console.log('continueEdgePen');
+
             this.prevCell = this.currentCell;
             this.currentCell = cell;
 
@@ -1521,6 +1551,8 @@ export class GridEdgeTool extends BaseGridTool {
     endEdgePen(e, layerHolder, cell, functionOptions) {
         if (this.isDrawing) {
 
+            console.log('endEdgePen');
+
             this.prevCell = this.currentCell;
             this.currentCell = cell;            
             this.endCell = cell;
@@ -1549,31 +1581,40 @@ export class GridEdgeTool extends BaseGridTool {
         }
     }
 
+    drawEdgeOnLayer(layer, functionOptions) {
 
-    drawEdgeOnLayer(layer, options) {
+
+        console.log('drawEdgeOnLayer');
+        console.log('this.toolOptions', this.toolOptions);
+        console.log('options', functionOptions);
+        
+
+
         if (this.points.length > 1) {
             const baseParams = {
                 ctx: layer.ctx,
                 cellWidth: layer.cellWidth,
                 cellHeight: layer.cellHeight,
-                lineColor: options.lineColor || this.colorToRGBAString(this.currentColor),
-                lineWidth: options.lineWidth || this.toolOptions.lineWidth,
-                fill: options.fill || this.toolOptions.fill,
-                fillColor: options.fillColor || this.toolOptions.fillColor,
+                lineColor: functionOptions.lineColor || this.colorToRGBAString(this.currentColor),
+                lineWidth: functionOptions.lineWidth || this.toolOptions.lineWidth,
+                fill: functionOptions.fill || this.toolOptions.fill,
+                fillColor: functionOptions.fillColor || this.toolOptions.fillColor,
+                segmentCount: functionOptions.segmentCount || this.toolOptions.segmentCount,
+                edgeMethod: functionOptions.edgeMethod || this.toolOptions.edgeMethod
             };
     
             const additionalOptions = {
                 isReadyToDraw: false,
                 lastDrawingCell: this.lastDrawingCell,
-                lastDrawingCellIndex: this.lastDrawingCellIndex,
-                segmentCount: options.segmentCount || this.toolOptions.segmentCount
+                lastDrawingCellIndex: this.lastDrawingCellIndex,                
             };
     
-            const combinedOptions = {...this.toolOptions, ...options, ...additionalOptions};
+            const combinedOptions = {...functionOptions, ...this.toolOptions, ...additionalOptions};
             
             console.log("Combined Options:", combinedOptions);  // デバッグ用ログ
             
-            const edgeMethod = combinedOptions.edgeMethod || this.toolOptions.edgeMethod;
+            //const edgeMethod = combinedOptions.edgeMethod || this.toolOptions.edgeMethod;
+            const edgeMethod = combinedOptions.edgeMethod;
             const methodParams = GridDrawMethod.createMethodSpecificParams(edgeMethod, this.points, combinedOptions);
     
             if (!methodParams.isReadyToDraw) {
@@ -1588,8 +1629,6 @@ export class GridEdgeTool extends BaseGridTool {
             return params;
         }
     }
-
-
 
     // getOptionUI(methodName) {
     //     if (['startEdge', 'drawEdge', 'endEdge'].includes(methodName)) {
@@ -2058,8 +2097,8 @@ export class GridEdgeTool extends BaseGridTool {
     // }   
 
     getFunctionOptionsUI(methodName) {
-        return (container, functionOptions, updateOptions) => {
-            container.innerHTML = '';
+        return (container, functionOptions, updateCallBack) => {
+            // container.innerHTML = '';
 
             // // エッジ描画メソッドの選択
             // const methodSelect = document.createElement('select');
@@ -2073,7 +2112,7 @@ export class GridEdgeTool extends BaseGridTool {
             //     <option value="drawEdgePolygon" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
             // `;
             // methodSelect.addEventListener('change', (e) => {
-            //     updateOptions({ edgeMethod: GridDrawMethod[e.target.value] });
+            //     updateCallBack({ edgeMethod: GridDrawMethod[e.target.value] });
             // });
 
             // // 線の色
@@ -2081,7 +2120,7 @@ export class GridEdgeTool extends BaseGridTool {
             // lineColorInput.type = 'color';
             // lineColorInput.value = functionOptions.lineColor || '#000000';
             // lineColorInput.addEventListener('change', (e) => {
-            //     updateOptions({ lineColor: e.target.value });
+            //     updateCallBack({ lineColor: e.target.value });
             // });
 
             // // 線の幅
@@ -2090,7 +2129,7 @@ export class GridEdgeTool extends BaseGridTool {
             // lineWidthInput.min = '1';
             // lineWidthInput.value = functionOptions.lineWidth || 1;
             // lineWidthInput.addEventListener('change', (e) => {
-            //     updateOptions({ lineWidth: parseInt(e.target.value) });
+            //     updateCallBack({ lineWidth: parseInt(e.target.value) });
             // });
 
             // // 塗りつぶし
@@ -2098,7 +2137,7 @@ export class GridEdgeTool extends BaseGridTool {
             // fillCheckbox.type = 'checkbox';
             // fillCheckbox.checked = functionOptions.fill || false;
             // fillCheckbox.addEventListener('change', (e) => {
-            //     updateOptions({ fill: e.target.checked });
+            //     updateCallBack({ fill: e.target.checked });
             // });
 
             // // 塗りつぶしの色
@@ -2106,7 +2145,7 @@ export class GridEdgeTool extends BaseGridTool {
             // fillColorInput.type = 'color';
             // fillColorInput.value = functionOptions.fillColor || '#ffffff';
             // fillColorInput.addEventListener('change', (e) => {
-            //     updateOptions({ fillColor: e.target.value });
+            //     updateCallBack({ fillColor: e.target.value });
             // });
 
             // container.appendChild(document.createTextNode('Edge Method: '));
@@ -2125,7 +2164,7 @@ export class GridEdgeTool extends BaseGridTool {
             // container.appendChild(fillColorInput);
         };
     }
-
+    
 
     getToolOptionsUI(container, toolOptions, updateCallback) {
         // const typeSelect = document.createElement('select');
@@ -2155,7 +2194,14 @@ export class GridEdgeTool extends BaseGridTool {
             <option value="drawEdgePolygon" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
         `;
         methodSelect.addEventListener('change', (e) => {
-            updateOptions({ edgeMethod: GridDrawMethod[e.target.value] });
+
+            //ここに入ってくるupdateCallBackはtoolManagerのこれ
+            // (newOptions) => {
+            //     this.toolOptions.set(toolName, newOptions);
+            //     tool.applyToolOptions(newOptions);}
+            console.log('updateCallback', updateCallback);
+
+            updateCallback({ edgeMethod: GridDrawMethod[e.target.value] });
         });        
 
         const fillCheckbox = document.createElement('input');

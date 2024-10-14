@@ -15,10 +15,6 @@ export class GridDrawMethod {
     static drawSquareCell({ ctx, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
-        
-        // console.log('drawSquareCell');
-        // console.log(row, col);
-        // console.log(color, cellWidth);
 
         if (drawBorder) {
             ctx.strokeStyle = lineColor;
@@ -432,8 +428,8 @@ export class GridDrawMethod {
                     // 前回の描画から新しい点が十分に追加されているか確認
                     // if (points.length - options.lastDrawingCellIndex < 2) return {};
                     
-                    console.log('drawEdgeQuadraticBezierCurve');
-                    console.log('options.segmentCount', options.segmentCount);
+                    // console.log('drawEdgeQuadraticBezierCurve');
+                    // console.log('options.segmentCount', options.segmentCount);
                     // console.log('points.length', points.length);
                     // console.log('options.lastDrawingCellIndex', options.lastDrawingCellIndex);
 
@@ -458,11 +454,11 @@ export class GridDrawMethod {
                     //controlPoint = cp[cp.length - 2];                                        
                     endPoint = cp[cp.length - 1];                   
 
-                    console.log('cp', cp);
-                    console.log('newPointsCount', newPointsCount);
-                    console.log('startPoint', startPoint);
-                    console.log('controlPoint', controlPoint);
-                    console.log('endPoint', endPoint);
+                    // console.log('cp', cp);
+                    // console.log('newPointsCount', newPointsCount);
+                    // console.log('startPoint', startPoint);
+                    // console.log('controlPoint', controlPoint);
+                    // console.log('endPoint', endPoint);
                     
 
                     // startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex];
@@ -704,9 +700,11 @@ export class GridDrawMethod {
         console.log('params');
         console.log(params);
         
-        const { drawMethod = GridDrawMethod.drawEdgeLine } = params;
-        drawMethod(params);
+        const { edgeMethod = GridDrawMethod.drawEdgeLine } = params;
+        edgeMethod(params);
 
+
+        // なんかぐちゃぐちゃしてたら以下の操作消えた
         //drawMethodにedgeMethod代入するのはbaseParams作るときにやってる
         // const { edgeMethod = GridDrawMethod.drawEdgeLine } = params;
         // edgeMethod(params);
@@ -736,10 +734,10 @@ export class GridDrawMethod {
         const centerY = (centerRow + 0.5) * cellHeight;
         const radiusPixels = radius * Math.min(cellWidth, cellHeight);
 
-        console.log('centerCol', centerCol, centerRow);
-        console.log('cellWidth', cellWidth, cellHeight);                
-        console.log('centerX', centerX, centerY);
-        console.log(radiusPixels);
+        // console.log('centerCol', centerCol, centerRow);
+        // console.log('cellWidth', cellWidth, cellHeight);                
+        // console.log('centerX', centerX, centerY);
+        // console.log(radiusPixels);
         
 
         ctx.beginPath();
@@ -822,6 +820,9 @@ export class GridDrawMethod {
     }
 
     static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        
+        console.log('drawEdgeRect');
+
         const startX = startCol * cellWidth;
         const startY = startRow * cellHeight;
         const width = (endCol - startCol + 1) * cellWidth;

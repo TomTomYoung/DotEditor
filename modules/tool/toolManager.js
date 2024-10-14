@@ -104,6 +104,15 @@ export class ToolManager {
         }
     }    
 
+    setToolOptions(tool, toolOptions) {
+        // tool.nameをキーとして、toolOptionsを保存する
+        this.toolOptions.set(tool.name, toolOptions);
+    }
+
+    getToolOptions(tool){
+        return this.toolOptions.get(tool.name)||{};
+    }
+
     initGlobalFunctions(){        
 
         //this.registerGlobalFunction('pickColor', ToolFunctions.pickColor, 'Pick color from grid');
@@ -152,10 +161,6 @@ export class ToolManager {
     //         this.currentTool = this.tools[toolName];
     //     }
     // }
-
-
-
- 
 
     getCurrentTool() {
         return this.currentTool;
@@ -527,6 +532,7 @@ export class ToolManager {
 
 
 
+    //入力操作毎にDOMを作成する
     setupFunctionSelectors(tool) {
         const actionTypes = tool.actionTypes;
         if(!actionTypes) return;
@@ -537,8 +543,12 @@ export class ToolManager {
                 selector.innerHTML = this.createSelecterItemsList(tool, actionType);
                 selector.addEventListener('change', (e) => {
                     if (e.target.value) {
+
+                        //最終的にやってるのはこれ。
+                        //操作と関数の再接続
                         tool.setActionMethod(actionType, e.target.value);
                         this.updateFunctionOptionsUI(tool, e.target.value, optionsContainer);
+
                     } else {
                         tool.setActionMethod(actionType, null);
                         optionsContainer.innerHTML = '';
