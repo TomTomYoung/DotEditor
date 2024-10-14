@@ -511,7 +511,7 @@ export class GridDrawMethod {
                 return {
                     points,
                     degree: options.degree || 3,
-                    numSegments: options.numSegments || 100,
+                    numSegments: options.numSegments || 10,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
@@ -539,7 +539,7 @@ export class GridDrawMethod {
                     points,
                     weights: options.weights || points.map(() => 1),
                     degree: options.degree || 3,
-                    numSegments: options.numSegments || 100,
+                    numSegments: options.numSegments || 10,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
@@ -877,63 +877,422 @@ export class GridDrawMethod {
     }
 
 
+    // static drawBSpline({ ctx, points, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
+    //     const n = points.length - 1;
+    //     const knots = [];
+    //     const m = n + degree + 1;
+    
+    //     // ノットベクトルの生成
+    //     for (let i = 0; i <= m; i++) {
+    //         if (i <= degree) {
+    //             knots.push(0);
+    //         } else if (i <= n) {
+    //             knots.push(i - degree);
+    //         } else {
+    //             knots.push(n - degree + 1);
+    //         }
+    //     }    
+    
+    //     function bspline(t) {
+    //         let x = 0;
+    //         let y = 0;
+    
+    //         for (let i = 0; i <= n; i++) {
+    //             const coeff = N(i, degree, t);
+    //             x += coeff * points[i][0];
+    //             y += coeff * points[i][1];
+    //         }
+    
+    //         return [x, y];
+    //     }
+    
+    //     function N(i, d, t) {
+    //         if (d === 0) {
+    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
+    //         } else {
+    //             const denom1 = knots[i + d] - knots[i];
+    //             const denom2 = knots[i + d + 1] - knots[i + 1];
+    //             let term1 = 0, term2 = 0;
+    
+    //             if (denom1 !== 0) {
+    //                 term1 = (t - knots[i]) / denom1 * N(i, d - 1, t);
+    //             }
+    //             if (denom2 !== 0) {
+    //                 term2 = (knots[i + d + 1] - t) / denom2 * N(i + 1, d - 1, t);
+    //             }
+    //             return term1 + term2;
+    //         }
+    //     }
+    
+    //     ctx.beginPath();
+    //     const tmin = knots[degree];
+    //     const tmax = knots[knots.length - degree - 1];
+    //     let [x0, y0] = bspline(tmin);
+
+    //     console.log('bspline');
+    //     console.log('knots', knots);        
+    //     console.log('x,y', x0, y0);
+
+    //     ctx.moveTo(x0, y0);
+    
+    //     for (let i = 1; i <= numSegments; i++) {
+    //         const t = tmin + (i / numSegments) * (tmax - tmin);
+    //         const [x, y] = bspline(t);
+    //         ctx.lineTo(x, y);
+    //     }
+    
+    //     ctx.strokeStyle = lineColor;
+    //     ctx.lineWidth = lineWidth;
+    //     ctx.stroke();
+    // }
+
+    // static drawBSpline({ ctx, points, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
+    //     const n = points.length - 1;
+    //     const knots = [];
+    
+    //     // Generate knot vector
+    //     for (let i = 0; i <= points.length + degree; i++) {
+    //         if (i < degree) {
+    //             knots.push(0);
+    //         } else if (i <= points.length) {
+    //             knots.push(i - degree);
+    //         } else {
+    //             knots.push(points.length - degree + 1);
+    //         }
+    //     }
+    
+    //     function bspline(t) {
+    //         let x = 0;
+    //         let y = 0;
+    
+    //         for (let i = 0; i <= n; i++) {
+    //             const coeff = N(i, degree, t);
+    //             x += coeff * points[i][0];
+    //             y += coeff * points[i][1];
+    //         }
+    
+    //         return [x, y];
+    //     }
+    
+    //     function N(i, d, t) {
+    //         if (d === 0) {
+    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
+    //         } else {
+    //             const w1 = (t - knots[i]) / (knots[i + d] - knots[i]);
+    //             const w2 = (knots[i + d + 1] - t) / (knots[i + d + 1] - knots[i + 1]);
+    //             return (isNaN(w1 * N(i, d - 1, t)) ? 0 : w1 * N(i, d - 1, t)) +
+    //                    (isNaN(w2 * N(i + 1, d - 1, t)) ? 0 : w2 * N(i + 1, d - 1, t));
+    //         }
+    //     }
+    
+    //     ctx.beginPath();
+    //     let [x0, y0] = bspline(knots[degree]);
 
 
-    static drawBSpline({ ctx, points, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
-        const n = points.length - 1;
-        const knots = [];
+    //     console.log('bspline');
+    //     console.log('knots', knots);        
+    //     console.log('x,y', x0, y0);
+
+    //     ctx.moveTo(x0, y0);
     
-        // Generate knot vector
-        for (let i = 0; i <= points.length + degree; i++) {
-            if (i < degree) {
-                knots.push(0);
-            } else if (i <= points.length) {
-                knots.push(i - degree);
-            } else {
-                knots.push(points.length - degree + 1);
-            }
-        }
+    //     for (let i = 1; i <= numSegments; i++) {
+    //         const t = (i * (knots[n + 1] - knots[degree])) / numSegments + knots[degree];
+    //         const [x, y] = bspline(t);
+    //         ctx.lineTo(x, y);
+    //     }
     
-        function bspline(t) {
-            let x = 0;
-            let y = 0;
+    //     ctx.strokeStyle = lineColor;
+    //     ctx.lineWidth = lineWidth;
+    //     ctx.stroke();
+    // }
     
-            for (let i = 0; i <= n; i++) {
-                const coeff = N(i, degree, t);
-                x += coeff * points[i][0];
-                y += coeff * points[i][1];
-            }
+    //エルミート
     
-            return [x, y];
-        }
     
-        function N(i, d, t) {
-            if (d === 0) {
-                return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-            } else {
-                const w1 = (t - knots[i]) / (knots[i + d] - knots[i]);
-                const w2 = (knots[i + d + 1] - t) / (knots[i + d + 1] - knots[i + 1]);
-                return (isNaN(w1 * N(i, d - 1, t)) ? 0 : w1 * N(i, d - 1, t)) +
-                       (isNaN(w2 * N(i + 1, d - 1, t)) ? 0 : w2 * N(i + 1, d - 1, t));
-            }
-        }
-    
+    //#region Spline
+
+
+
+
+
+    // Bスプライン曲線を描画する関数
+    static drawBSpline({ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2}) {
+        // 制御点を Vector インスタンスに変換
+        //let spline_cp = points.map(p => new Vector(p[0], p[1]));
+        let spline_cp = points.map(p => new Vector(p.col, p.row));
+
+        // 解像度を計算
+        const resolution = 1.0 / numSegments;
+
+        // 既存の PxSpline 関数を使用してスプライン曲線上の点を計算
+        const splinePoints = GridDrawMethod.PxSpline(spline_cp, degree, resolution);
+
+        console.table(splinePoints);
+
+        // Canvas に描画
         ctx.beginPath();
-        let [x0, y0] = bspline(knots[degree]);
-        ctx.moveTo(x0, y0);
-    
-        for (let i = 1; i <= numSegments; i++) {
-            const t = (i * (knots[n + 1] - knots[degree])) / numSegments + knots[degree];
-            const [x, y] = bspline(t);
-            ctx.lineTo(x, y);
+        if (splinePoints.length > 0) {
+            // 最初の点に移動
+            ctx.moveTo(splinePoints[0].x*cellWidth, splinePoints[0].y*cellHeight);
+
+            // 残りの点を結ぶ
+            for (let i = 1; i < splinePoints.length; i++) {
+                ctx.lineTo(splinePoints[i].x*cellWidth, splinePoints[i].y*cellHeight);
+            }
         }
-    
+
         ctx.strokeStyle = lineColor;
         ctx.lineWidth = lineWidth;
         ctx.stroke();
     }
+
+    // 標準Bスプライン（新版）
+    static PxSpline(spline_cp, degree, resolution) {
+        let d = degree;
+        let knots = GridDrawMethod.make_knots_b(spline_cp, degree);
+        return GridDrawMethod.PxSplineWithKnots(spline_cp, knots, degree, resolution);
+    }
+
+    static PxSplineWithKnots(spline_cp, knots, degree, resolution) {
+        let n = spline_cp.length;
+        let d = degree;
+        let k = d + 1;
+        let m = n + d + 1; // ノットの個数
+
+        let ret = [];
+        for (let t = knots[d]; t < knots[m - d - 1]; t += resolution) {
+            let v = GridDrawMethod.Bx(spline_cp, knots, k, t);
+            ret.push(v);
+        }
+
+        // ノットの終端値 t = knots[m - d - 1] を追加する場合
+        // let v = Bx(spline_cp, knots, k, knots[m - d - 1]);
+        // ret.push(v);
+
+        return ret;
+    }
+
+    // ノットベクトルの生成
+    static make_knots_b(spline_cp, degree) {
+        let n = spline_cp.length;
+        let d = degree;
+        let m = n + d + 1;
+
+        let knots = [];
+        for (let i = 0; i < m; i++) {
+            knots[i] = i;
+        }
+        return knots;
+    }
+
+    static Bx(spline_cp, knots, degree, t) {
+        degree = Math.floor(degree); 
+        let sum = new Vector(0, 0);
+        for (let i = 0; i < spline_cp.length; i++) {
+            let v = spline_cp[i].copy();
+            let val = GridDrawMethod.Nik(knots, i, degree, t);
+
+            console.log('v前', v);
+            console.log('val前', val);
+
+            v.mult(val);
+
+            console.log('v後', v);
+            console.log('val後', val);
+
+            sum.add(v);
+        }
+        return sum;
+    }
+
+    // static Nik(knots, i, k, t) {
+    //     if (k === 1) {
+    //         // 特別に最終区間の処理をする場合はここでする
+    //         // 開スプラインのNikO関数を参照
+    //         if (knots[i] <= t && t < knots[i + 1]) {
+    //             return 1;
+    //         } else {
+    //             return 0;
+    //         }
+    //     }
+
+    //     let al = 0;
+    //     if (knots[i + k - 1] - knots[i] !== 0) {
+    //         al = ((t - knots[i]) / (knots[i + k - 1] - knots[i])) * GridDrawMethod.Nik(knots, i, k - 1, t);
+    //     }
+    //     let ar = 0;
+    //     if (knots[i + k] - knots[i + 1] !== 0) {
+    //         ar = ((knots[i + k] - t) / (knots[i + k] - knots[i + 1])) * GridDrawMethod.Nik(knots, i + 1, k - 1, t);
+    //     }
+    //     return al + ar;
+    // }
+
+    static Nik(knots, i, k, t) {
+        i = Math.floor(i);  // i を整数に変換
+        k = Math.floor(k);  // k を整数に変換
     
-    //エルミート
+        if (k === 1) {
+            // 特別に最終区間の処理をする場合はここでする
+            if (knots[i] <= t && t < knots[i + 1]) {
+                return 1;
+            } else {
+                return 0;
+            }
+        }
+    
+        let al = 0;
+        if (knots[i + k - 1] - knots[i] !== 0) {
+            al = ((t - knots[i]) / (knots[i + k - 1] - knots[i])) * GridDrawMethod.Nik(knots, i, k - 1, t);
+        }
+        let ar = 0;
+        if (knots[i + k] - knots[i + 1] !== 0) {
+            ar = ((knots[i + k] - t) / (knots[i + k] - knots[i + 1])) * GridDrawMethod.Nik(knots, i + 1, k - 1, t);
+        }
+        return al + ar;
+    }
+    
+
+    // 開スプライン
+    // 両端点を通る開スプライン（端点を通過させるために両端のノットを重ねる）
+    static CalcuOpenSpline(spline_cp, degree, accuracy) {
+        let knots = GridDrawMethod.make_knots_o(spline_cp, degree);
+        return GridDrawMethod.OSpline(spline_cp, knots, degree, accuracy);
+    }
+
+    // 開スプライン用ノットの生成
+    static make_knots_o(spline_cp, degree) {
+        let cp_count = spline_cp.length;
+        let n = cp_count - 1;
+        let d = degree;
+        let m = n + d + 1;
+
+        let q = [];
+        // 始端のノットを重ねる
+        for (let i = 0; i <= d; i++) {
+            q[i] = 0;
+        }
+        // 内部ノットを等間隔に配置
+        for (let i = 0; i <= n - d; i++) {
+            q[d + 1 + i] = i + 1;
+        }
+        // 終端のノットを重ねる
+        for (let i = m - d; i <= m; i++) {
+            q[i] = n - d + 1;
+        }
+        return q;
+    }
+
+    // 開スプラインの計算
+    static OSpline(spline_cp, knots, degree, accuracy) {
+        let ret = [];
+        let m = knots.length - 1;
+        let d = degree;
+
+        for (let t = knots[d]; t < knots[m - d]; t += accuracy) {
+            let v = GridDrawMethod.Ox(spline_cp, knots, degree, t);
+            ret.push(v);
+        }
+        // 終端の点を追加
+        let v = GridDrawMethod.Ox(spline_cp, knots, degree, knots[m - d]);
+        ret.push(v);
+        return ret;
+    }
+
+    static Ox(spline_cp, knots, degree, t) {
+        let sum = new Vector(0, 0);
+        for (let i = 0; i < spline_cp.length; i++) {
+            let v = spline_cp[i].copy();
+            let val = GridDrawMethod.NikO(knots, degree, i, degree, t);
+            v.mult(val);
+            sum.add(v);
+        }
+        return sum;
+    }
+
+    static NikO(knots, degree, i, k, t) {
+        let m = knots.length - 1;
+        let d = degree;
+
+        if (k === 0) {
+            // 最終区間の処理
+            if (i === m - d - 1) {
+                if (knots[m - d - 1] <= t && t <= knots[m - d]) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            }
+            // 通常区間
+            else if (knots[i] <= t && t < knots[i + 1]) {
+                return 1;
+            } else {
+                return 0;
+            }
+        }
+
+        let al = 0;
+        if (knots[i + k] - knots[i] !== 0) {
+            al = ((t - knots[i]) / (knots[i + k] - knots[i])) * GridDrawMethod.NikO(knots, degree, i, k - 1, t);
+        }
+        let ar = 0;
+        if (knots[i + k + 1] - knots[i + 1] !== 0) {
+            ar = ((knots[i + k + 1] - t) / (knots[i + k + 1] - knots[i + 1])) * GridDrawMethod.NikO(knots, degree, i + 1, k - 1, t);
+        }
+        return al + ar;
+    }
+
+    // 周期的スプライン
+    static CalcuCyclicSpline(spline_cp, degree, accuracy) {
+        let d = degree;
+        let n = spline_cp.length - 1;
+
+        let new_vectors = GridDrawMethod.SetUPCyclicVectors(spline_cp, degree);
+        let knots = GridDrawMethod.make_knots_cyclic(spline_cp, degree);
+        return GridDrawMethod.PxSplineWithKnots(new_vectors, knots, degree, accuracy);
+    }
+
+    // 一時的に座標を追加（計算用）
+    static SetUPCyclicVectors(spline_cp, degree) {
+        let d = degree;
+        let ret = spline_cp.map(v => v.copy());
+
+        // 追加分
+        for (let i = 0; i < d; i++) {
+            ret.push(spline_cp[i].copy());
+        }
+        return ret;
+    }
+
+    static make_knots_cyclic(spline_cp, degree) {
+        let n = spline_cp.length - 1;
+        let d = degree;
+
+        let knots = [];
+        let totalKnots = n + 2 * d + 2;
+
+        // 最初の部分
+        for (let i = 0; i <= n + 1; i++) {
+            knots[i] = i;
+        }
+
+        // 後半の部分
+        for (let i = 1; i <= 2 * d; i++) {
+            knots[n + 1 + i] = knots[n + i] + (knots[i] - knots[i - 1]);
+        }
+
+        return knots;
+    }
+
+    // 周期スプラインの計算（knot省略）
+    static Cx(spline_cp, degree, t) {
+        let knots = GridDrawMethod.make_knots_cyclic(spline_cp, degree);
+        return GridDrawMethod.Ox(spline_cp, knots, degree, t);
+    }
+
+
+    //#endregion Spline
+
+    
     static drawHermiteSpline({ ctx, points, tangents = null, numSegments = 16, lineColor = 'blue', lineWidth = 2 }) {
         if (!tangents) {
             tangents = points.map((p, i) => (i === 0 || i === points.length - 1) ? [0, 0] : [(points[i + 1][0] - points[i - 1][0]) / 2, (points[i + 1][1] - points[i - 1][1]) / 2]);
@@ -1031,7 +1390,7 @@ export class GridDrawMethod {
     }
         
     //NURBS
-    static drawNURBS({ ctx, points, weights, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
+    static drawNURBS({ ctx, points, weights, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2 }) {
         const n = points.length - 1;
         const m = n + degree + 1;
         const knots = [];
@@ -1086,6 +1445,29 @@ export class GridDrawMethod {
     
 
 }
+
+
+    //ベクトルクラスの定義
+    class Vector {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        copy() {
+            return new Vector(this.x, this.y);
+        }
+
+        mult(scalar) {
+            this.x *= scalar;
+            this.y *= scalar;
+        }
+
+        add(v) {
+            this.x += v.x;
+            this.y += v.y;
+        }
+    }
 
 
 

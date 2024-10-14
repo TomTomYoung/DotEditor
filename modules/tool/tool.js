@@ -1441,8 +1441,6 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('startEdgePen', this.startEdgePen.bind(this), 'Start drawing edge');
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
-
-          
         
         this.functionOptions = {};
     }
@@ -2162,7 +2160,6 @@ export class GridEdgeTool extends BaseGridTool {
         };
     }
     
-
     getToolOptionsUI(container, toolOptions, updateCallback) {
         // const typeSelect = document.createElement('select');
         // typeSelect.innerHTML = `
@@ -2281,17 +2278,7 @@ export class GridEdgeTool extends BaseGridTool {
 
     }    
 
-
-
-
-
 }
-
-
-
-
-
-
 
 
 export class GridEdgePenTool extends GridEdgeTool {
