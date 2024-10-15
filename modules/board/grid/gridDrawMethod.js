@@ -1615,12 +1615,6 @@ export class GridDrawMethod {
         ctx.lineWidth = lineWidth;
         ctx.stroke();
     }
-    
-    
-  
-            
-
-
 
     // static drawHermiteSpline({ ctx, points, tangents = null, numSegments = 16, lineColor = 'blue', lineWidth = 2 }) {
     //     if (!tangents) {
@@ -1772,7 +1766,6 @@ export class GridDrawMethod {
     //     ctx.stroke();
     // }
     
-
 }
 
 
