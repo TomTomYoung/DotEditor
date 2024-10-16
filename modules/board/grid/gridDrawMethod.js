@@ -2,6 +2,18 @@
 
 
 
+//配列の要素から抜き出す。
+export class ArrayElementPicker{
+
+    static fromStart(array, n){
+
+    }
+
+    static fromEnd(array, n){
+        
+    }
+}
+
 
 export class GridDrawMethod {
 
@@ -178,146 +190,10 @@ export class GridDrawMethod {
 
     //#endregion drawCell
 
-    // static drawEdge({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawEdgeLine, lineColor = 'black', lineWidth = 1, ...additionalParams }) {
-    //     drawMethod({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth, ...additionalParams });
-    // }
-
-    // static drawEdgeLine({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth }) {
-    //     const startX = (startCol + 0.5) * cellWidth;
-    //     const startY = (startRow + 0.5) * cellHeight;
-    //     const endX = (endCol + 0.5) * cellWidth;
-    //     const endY = (endRow + 0.5) * cellHeight;
-
-    //     ctx.beginPath();
-    //     ctx.moveTo(startX, startY);
-    //     ctx.lineTo(endX, endY);
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawEdgeArc({ ctx, centerRow, centerCol, radius, startAngle, endAngle, cellWidth, cellHeight, lineColor, lineWidth, fill = false, fillColor = 'black' }) {
-    //     const centerX = (centerCol + 0.5) * cellWidth;
-    //     const centerY = (centerRow + 0.5) * cellHeight;
-    //     const radiusPixels = radius * Math.min(cellWidth, cellHeight);
-
-    //     ctx.beginPath();
-    //     ctx.arc(centerX, centerY, radiusPixels, startAngle, endAngle);
-        
-    //     if (fill) {
-    //         ctx.fillStyle = fillColor;
-    //         ctx.fill();
-    //     }
-
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawEdgeQuadraticCurve({ ctx, startRow, startCol, controlRow, controlCol, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth }) {
-    //     const startX = (startCol + 0.5) * cellWidth;
-    //     const startY = (startRow + 0.5) * cellHeight;
-    //     const controlX = (controlCol + 0.5) * cellWidth;
-    //     const controlY = (controlRow + 0.5) * cellHeight;
-    //     const endX = (endCol + 0.5) * cellWidth;
-    //     const endY = (endRow + 0.5) * cellHeight;
-
-    //     ctx.beginPath();
-    //     ctx.moveTo(startX, startY);
-    //     ctx.quadraticCurveTo(controlX, controlY, endX, endY);
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawEdgeBezierCurve({ ctx, startRow, startCol, control1Row, control1Col, control2Row, control2Col, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth }) {
-    //     const startX = (startCol + 0.5) * cellWidth;
-    //     const startY = (startRow + 0.5) * cellHeight;
-    //     const control1X = (control1Col + 0.5) * cellWidth;
-    //     const control1Y = (control1Row + 0.5) * cellHeight;
-    //     const control2X = (control2Col + 0.5) * cellWidth;
-    //     const control2Y = (control2Row + 0.5) * cellHeight;
-    //     const endX = (endCol + 0.5) * cellWidth;
-    //     const endY = (endRow + 0.5) * cellHeight;
-
-    //     ctx.beginPath();
-    //     ctx.moveTo(startX, startY);
-    //     ctx.bezierCurveTo(control1X, control1Y, control2X, control2Y, endX, endY);
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor, lineWidth, fill = false, fillColor = 'black' }) {
-    //     const startX = startCol * cellWidth;
-    //     const startY = startRow * cellHeight;
-    //     const width = (endCol - startCol + 1) * cellWidth;
-    //     const height = (endRow - startRow + 1) * cellHeight;
-
-    //     if (fill) {
-    //         ctx.fillStyle = fillColor;
-    //         ctx.fillRect(startX, startY, width, height);
-    //     }
-
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.strokeRect(startX, startY, width, height);
-    // }
-
-    // static drawEdgeEllipse({ ctx, centerRow, centerCol, radiusX, radiusY, cellWidth, cellHeight, lineColor, lineWidth, fill = false, fillColor = 'black' }) {
-        
-    //     const centerX = (centerCol + 0.5) * cellWidth;
-    //     const centerY = (centerRow + 0.5) * cellHeight;
-    //     const radiusXPixels = radiusX * cellWidth;
-    //     const radiusYPixels = radiusY * cellHeight;
 
 
-    //     console.log('drawEdgeEllipse');
-    //     console.log(centerCol);
-    //     console.log(cellWidth);
-    //     console.log(centerX);
-    //     console.log(radiusXPixels);
 
-    //     ctx.beginPath();
-    //     ctx.ellipse(centerX, centerY, radiusXPixels, radiusYPixels, 0, 0, 2 * Math.PI);
-        
-    //     if (fill) {
-    //         ctx.fillStyle = fillColor;
-    //         ctx.fill();
-    //     }
-
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawEdgePolygon({ ctx, points, cellWidth, cellHeight, lineColor, lineWidth, fill = false, fillColor = 'black' }) {
-    //     if (points.length < 3) return;
-
-    //     ctx.beginPath();
-    //     const startX = (points[0].col + 0.5) * cellWidth;
-    //     const startY = (points[0].row + 0.5) * cellHeight;
-    //     ctx.moveTo(startX, startY);
-
-    //     for (let i = 1; i < points.length; i++) {
-    //         const x = (points[i].col + 0.5) * cellWidth;
-    //         const y = (points[i].row + 0.5) * cellHeight;
-    //         ctx.lineTo(x, y);
-    //     }
-
-    //     ctx.closePath();
-
-    //     if (fill) {
-    //         ctx.fillStyle = fillColor;
-    //         ctx.fill();
-    //     }
-
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-
+    // Edgeペン系、drawメソッドに対するパラメータの自動作成
     static createMethodSpecificParams(method, points, options) {
         if (!method) {
             console.error("Method is undefined in createMethodSpecificParams", options);
@@ -328,14 +204,9 @@ export class GridDrawMethod {
 
         switch (method) {
             case GridDrawMethod.drawEdgeLine:{
-
-                console.log('drawEdgeLine if前');
                 
                 if (points.length < 2) return {};
                 
-                console.log('drawEdgeLine if後');
-                console.table(points);
-
                 const cp = points.slice(-2);
 
                 return {
@@ -877,288 +748,12 @@ export class GridDrawMethod {
     }
 
 
-    // static drawBSpline({ ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
-    //     const n = points.length - 1;
-    //     const knots = [];
-    //     const m = n + degree + 1;
-    
-    //     // ノットベクトルの生成
-    //     for (let i = 0; i <= m; i++) {
-    //         if (i <= degree) {
-    //             knots.push(0);
-    //         } else if (i <= n) {
-    //             knots.push(i - degree);
-    //         } else {
-    //             knots.push(n - degree + 1);
-    //         }
-    //     }    
-    
-    //     function bspline(t) {
-    //         let x = 0;
-    //         let y = 0;
-    
-    //         for (let i = 0; i <= n; i++) {
-    //             const coeff = N(i, degree, t);
-    //             x += coeff * points[i][0];
-    //             y += coeff * points[i][1];
-    //         }
-    
-    //         return [x, y];
-    //     }
-    
-    //     function N(i, d, t) {
-    //         if (d === 0) {
-    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-    //         } else {
-    //             const denom1 = knots[i + d] - knots[i];
-    //             const denom2 = knots[i + d + 1] - knots[i + 1];
-    //             let term1 = 0, term2 = 0;
-    
-    //             if (denom1 !== 0) {
-    //                 term1 = (t - knots[i]) / denom1 * N(i, d - 1, t);
-    //             }
-    //             if (denom2 !== 0) {
-    //                 term2 = (knots[i + d + 1] - t) / denom2 * N(i + 1, d - 1, t);
-    //             }
-    //             return term1 + term2;
-    //         }
-    //     }
-    
-    //     ctx.beginPath();
-    //     const tmin = knots[degree];
-    //     const tmax = knots[knots.length - degree - 1];
-    //     let [x0, y0] = bspline(tmin);
-
-    //     console.log('bspline');
-    //     console.log('knots', knots);        
-    //     console.log('x,y', x0, y0);
-
-    //     ctx.moveTo(x0, y0);
-    
-    //     for (let i = 1; i <= numSegments; i++) {
-    //         const t = tmin + (i / numSegments) * (tmax - tmin);
-    //         const [x, y] = bspline(t);
-    //         ctx.lineTo(x * cellWidth, y * cellHeight);
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // static drawBSpline({ ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
-    //     const n = points.length - 1;
-    //     const knots = [];
-    
-    //     // Generate knot vector
-    //     for (let i = 0; i <= points.length + degree; i++) {
-    //         if (i < degree) {
-    //             knots.push(0);
-    //         } else if (i <= points.length) {
-    //             knots.push(i - degree);
-    //         } else {
-    //             knots.push(points.length - degree + 1);
-    //         }
-    //     }
-    
-    //     function bspline(t) {
-    //         let x = 0;
-    //         let y = 0;
-    
-    //         for (let i = 0; i <= n; i++) {
-    //             const coeff = N(i, degree, t);
-    //             x += coeff * points[i][0];
-    //             y += coeff * points[i][1];
-    //         }
-    
-    //         return [x, y];
-    //     }
-    
-    //     function N(i, d, t) {
-    //         if (d === 0) {
-    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-    //         } else {
-    //             const w1 = (t - knots[i]) / (knots[i + d] - knots[i]);
-    //             const w2 = (knots[i + d + 1] - t) / (knots[i + d + 1] - knots[i + 1]);
-    //             return (isNaN(w1 * N(i, d - 1, t)) ? 0 : w1 * N(i, d - 1, t)) +
-    //                    (isNaN(w2 * N(i + 1, d - 1, t)) ? 0 : w2 * N(i + 1, d - 1, t));
-    //         }
-    //     }
-    
-    //     ctx.beginPath();
-    //     let [x0, y0] = bspline(knots[degree]);
 
 
-    //     console.log('bspline');
-    //     console.log('knots', knots);        
-    //     console.log('x,y', x0, y0);
-
-    //     ctx.moveTo(x0 * cellWidth, y0 * cellHeight);
-    
-    //     for (let i = 1; i <= numSegments; i++) {
-    //         const t = (i * (knots[n + 1] - knots[degree])) / numSegments + knots[degree];
-    //         const [x, y] = bspline(t);
-    //         ctx.lineTo(x * cellWidth, y * cellHeight);
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-        
-    // static drawBSpline({ ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 100, lineColor = 'blue', lineWidth = 2 }) {
-    //     const n = points.length - 1;
-    //     const d = degree;
-    //     const k = d + 1;
-    //     const m = n + k + 1; // ノットベクトルの総数
-    
-    //     // ノットベクトルの生成
-    //     const knots = [];
-    //     for (let i = 0; i < m; i++) {
-    //         knots.push(i);
-    //     }
-    
-    //     // Bスプライン基底関数
-    //     function N(i, k, t) {
-    //         if (k === 1) {
-    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-    //         } else {
-    //             const denom1 = knots[i + k - 1] - knots[i];
-    //             const denom2 = knots[i + k] - knots[i + 1];
-    //             let al = 0;
-    //             let ar = 0;
-    //             if (denom1 !== 0) {
-    //                 al = ((t - knots[i]) / denom1) * N(i, k - 1, t);
-    //             }
-    //             if (denom2 !== 0) {
-    //                 ar = ((knots[i + k] - t) / denom2) * N(i + 1, k - 1, t);
-    //             }
-    //             return al + ar;
-    //         }
-    //     }
-    
-    //     // Bスプライン曲線の計算
-    //     function bspline(t) {
-    //         let x = 0;
-    //         let y = 0;
-    
-    //         for (let i = 0; i <= n; i++) {
-    //             const coeff = N(i, k, t);
-    //             x += coeff * points[i][0];
-    //             y += coeff * points[i][1];
-    //         }
-    
-    //         return [x, y];
-    //     }
-    
-    //     // t の範囲を設定
-    //     const tStart = knots[k - 1];
-    //     const tEnd = knots[m - k];
-    //     const tIncrement = (tEnd - tStart) / numSegments;
-    
-    //     ctx.beginPath();
-    //     const [x0, y0] = bspline(tStart);
-    //     ctx.moveTo(x0 * cellWidth, y0 * cellHeight);
-    
-    //     for (let i = 1; i <= numSegments; i++) {
-    //         const t = tStart + i * tIncrement;
-    //         const [x, y] = bspline(t);
-    //         ctx.lineTo(x * cellWidth, y * cellHeight);
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-    
-    static drawBSpline({ ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2 }) {
-        const n = Math.floor(points.length - 1);  // 整数化
-        const knots = [];
-        const m = Math.floor(n + degree + 1);  // 整数化
-    
-        // ノットベクトルの生成
-        for (let i = 0; i <= m; i++) {
-            if (i <= degree) {
-                knots.push(0);
-            } else if (i <= n) {
-                knots.push(Math.floor(i - degree));  // 整数化
-            } else {
-                knots.push(Math.floor(n - degree + 1));  // 整数化
-            }
-        }    
-    
-        function bspline(t) {
-            let x = 0;
-            let y = 0;
-    
-            for (let i = 0; i <= n; i++) {
-                const coeff = N(Math.floor(i), degree, t);  // 整数化
-
-                // console.log('coeff', coeff);
-                // console.table(points);
-
-                x += coeff * points[Math.floor(i)].col;  // 整数化
-                y += coeff * points[Math.floor(i)].row;  // 整数化
-
-                // console.log('x', x);
-                // console.log('y', y);
-            }
-    
-            return [x, y];
-        }
-    
-        function N(i, d, t) {
-            i = Math.floor(i);  // 整数化
-            d = Math.floor(d);  // 整数化
-    
-            if (d === 0) {
-                return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-            } else {
-                const denom1 = knots[i + d] - knots[i];
-                const denom2 = knots[i + d + 1] - knots[i + 1];
-                let term1 = 0, term2 = 0;
-    
-                if (denom1 !== 0) {
-                    term1 = ((t - knots[i]) / denom1) * N(i, d - 1, t);
-                }
-                if (denom2 !== 0) {
-                    term2 = ((knots[i + d + 1] - t) / denom2) * N(i + 1, d - 1, t);
-                }
-                return term1 + term2;
-            }
-        }
-    
-        ctx.beginPath();
-        const tmin = Math.floor(knots[degree]);  // 整数化
-        const tmax = Math.floor(knots[knots.length - degree - 1]);  // 整数化
-        let [x0, y0] = bspline(tmin);
-    
-        console.log('bspline');
-        console.log('knots', knots);        
-        console.log('x0,y0', x0, y0);
-    
-        ctx.moveTo(Math.floor(x0 * cellWidth), Math.floor(y0 * cellHeight));  // 整数化
-    
-        for (let i = 1; i < numSegments; i++) {
-            const t = tmin + (i / numSegments) * (tmax - tmin);
-            const [x, y] = bspline(t);
-
-            console.log('x,y', x, y);
-            ctx.lineTo(Math.floor(x * cellWidth), Math.floor(y * cellHeight));  // 整数化
-        }
-    
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = lineWidth;
-        ctx.stroke();
-    }
-    
-        
-
-
-    //#region Spline
+    //#region Sharaku Spline
 
     // Bスプライン曲線を描画する関数
-    // static drawBSpline({ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2}) {
+    // static sharakuBSpline({ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2}) {
     //     // 制御点を Vector インスタンスに変換
     //     //let spline_cp = points.map(p => new Vector(p[0], p[1]));
     //     let spline_cp = points.map(p => new Vector(p.col, p.row));
@@ -1433,8 +1028,87 @@ export class GridDrawMethod {
 
 
     //#endregion Spline
-
     
+    static drawBSpline({ ctx, points, cellWidth, cellHeight, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2 }) {
+        const n = Math.floor(points.length - 1);  // 整数化
+        const knots = [];
+        const m = Math.floor(n + degree + 1);  // 整数化
+    
+        // ノットベクトルの生成
+        for (let i = 0; i <= m; i++) {
+            if (i <= degree) {
+                knots.push(0);
+            } else if (i <= n) {
+                knots.push(Math.floor(i - degree));  // 整数化
+            } else {
+                knots.push(Math.floor(n - degree + 1));  // 整数化
+            }
+        }    
+    
+        function bspline(t) {
+            let x = 0;
+            let y = 0;
+    
+            for (let i = 0; i <= n; i++) {
+                const coeff = N(Math.floor(i), degree, t);  // 整数化
+
+                // console.log('coeff', coeff);
+                // console.table(points);
+
+                x += coeff * points[Math.floor(i)].col;  // 整数化
+                y += coeff * points[Math.floor(i)].row;  // 整数化
+
+                // console.log('x', x);
+                // console.log('y', y);
+            }
+    
+            return [x, y];
+        }
+    
+        function N(i, d, t) {
+            i = Math.floor(i);  // 整数化
+            d = Math.floor(d);  // 整数化
+    
+            if (d === 0) {
+                return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
+            } else {
+                const denom1 = knots[i + d] - knots[i];
+                const denom2 = knots[i + d + 1] - knots[i + 1];
+                let term1 = 0, term2 = 0;
+    
+                if (denom1 !== 0) {
+                    term1 = ((t - knots[i]) / denom1) * N(i, d - 1, t);
+                }
+                if (denom2 !== 0) {
+                    term2 = ((knots[i + d + 1] - t) / denom2) * N(i + 1, d - 1, t);
+                }
+                return term1 + term2;
+            }
+        }
+    
+        ctx.beginPath();
+        const tmin = Math.floor(knots[degree]);  // 整数化
+        const tmax = Math.floor(knots[knots.length - degree - 1]);  // 整数化
+        let [x0, y0] = bspline(tmin);
+    
+        console.log('bspline');
+        console.log('knots', knots);        
+        console.log('x0,y0', x0, y0);
+    
+        ctx.moveTo(Math.floor(x0 * cellWidth), Math.floor(y0 * cellHeight));  // 整数化
+    
+        for (let i = 1; i < numSegments; i++) {
+            const t = tmin + (i / numSegments) * (tmax - tmin);
+            const [x, y] = bspline(t);
+
+            console.log('x,y', x, y);
+            ctx.lineTo(Math.floor(x * cellWidth), Math.floor(y * cellHeight));  // 整数化
+        }
+    
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+    }
 
     static drawHermiteSpline({ ctx, points, tangents = null, numSegments = 16, cellWidth = 1, cellHeight = 1, lineColor = 'blue', lineWidth = 2 }) {
         console.log('drawHermiteSpline called with:', { points, tangents, numSegments, cellWidth, cellHeight });
@@ -1493,8 +1167,7 @@ export class GridDrawMethod {
         }
         return result;
     }
-    
-    
+      
     static drawCardinalSpline({ ctx, points, tension = 0.5, numSegments = 16, cellWidth = 1, cellHeight = 1, lineColor = 'blue', lineWidth = 2 }) {
         console.log('drawCardinalSpline called with:', { points, tension, numSegments, cellWidth, cellHeight });
         
@@ -1616,158 +1289,7 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    // static drawHermiteSpline({ ctx, points, tangents = null, numSegments = 16, lineColor = 'blue', lineWidth = 2 }) {
-    //     if (!tangents) {
-    //         tangents = points.map((p, i) => (i === 0 || i === points.length - 1) ? [0, 0] : [(points[i + 1][0] - points[i - 1][0]) / 2, (points[i + 1][1] - points[i - 1][1]) / 2]);
-    //     }
-    
-    //     const splinePoints = hermiteSpline(points, tangents, numSegments);
-    
-    //     function hermiteSpline(points, tangents, numSegments) {
-    //         const result = [];
-    //         for (let i = 0; i < points.length - 1; i++) {
-    //             const p0 = points[i];
-    //             const p1 = points[i + 1];
-    //             const t0 = tangents[i];
-    //             const t1 = tangents[i + 1];
-    
-    //             for (let t = 0; t <= numSegments; t++) {
-    //                 const s = t / numSegments;
-    //                 const s2 = s * s;
-    //                 const s3 = s2 * s;
-    
-    //                 const h00 = 2 * s3 - 3 * s2 + 1;
-    //                 const h10 = s3 - 2 * s2 + s;
-    //                 const h01 = -2 * s3 + 3 * s2;
-    //                 const h11 = s3 - s2;
-    
-    //                 const x = h00 * p0[0] + h10 * t0[0] + h01 * p1[0] + h11 * t1[0];
-    //                 const y = h00 * p0[1] + h10 * t0[1] + h01 * p1[1] + h11 * t1[1];
-    
-    //                 result.push([x, y]);
-    //             }
-    //         }
-    //         return result;
-    //     }
-    
-    //     ctx.beginPath();
-    //     ctx.moveTo(splinePoints[0][0], splinePoints[0][1]);
-    //     for (let i = 1; i < splinePoints.length; i++) {
-    //         ctx.lineTo(splinePoints[i][0], splinePoints[i][1]);
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-
-    // //カーディナル
-    // static drawCardinalSpline({ ctx, points, tension = 0.5, numSegments = 16, lineColor = 'blue', lineWidth = 2 }) {
-    //     const splinePoints = cardinalSpline(points, tension, numSegments);
-    
-    //     function cardinalSpline(points, tension, numSegments) {
-    //         const result = [];
-    //         for (let i = 0; i < points.length - 1; i++) {
-    //             const p0 = i > 0 ? points[i - 1] : points[i];
-    //             const p1 = points[i];
-    //             const p2 = points[i + 1];
-    //             const p3 = i !== points.length - 2 ? points[i + 2] : points[i + 1];
-    
-    //             for (let t = 0; t <= numSegments; t++) {
-    //                 const s = t / numSegments;
-    //                 const s2 = s * s;
-    //                 const s3 = s2 * s;
-    
-    //                 const m1 = [
-    //                     tension * (p2[0] - p0[0]),
-    //                     tension * (p2[1] - p0[1])
-    //                 ];
-    //                 const m2 = [
-    //                     tension * (p3[0] - p1[0]),
-    //                     tension * (p3[1] - p1[1])
-    //                 ];
-    
-    //                 const a = 2 * s3 - 3 * s2 + 1;
-    //                 const b = s3 - 2 * s2 + s;
-    //                 const c = s3 - s2;
-    //                 const d = -2 * s3 + 3 * s2;
-    
-    //                 const x = a * p1[0] + b * m1[0] + c * m2[0] + d * p2[0];
-    //                 const y = a * p1[1] + b * m1[1] + c * m2[1] + d * p2[1];
-    
-    //                 result.push([x, y]);
-    //             }
-    //         }
-    //         return result;
-    //     }
-    
-    //     ctx.beginPath();
-    //     ctx.moveTo(splinePoints[0][0], splinePoints[0][1]);
-    //     for (let i = 1; i < splinePoints.length; i++) {
-    //         ctx.lineTo(splinePoints[i][0], splinePoints[i][1]);
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-        
-    // //NURBS
-    // static drawNURBS({ ctx, points, weights, degree = 3, numSegments = 10, lineColor = 'blue', lineWidth = 2 }) {
-    //     const n = points.length - 1;
-    //     const m = n + degree + 1;
-    //     const knots = [];
-    
-    //     // Generate knot vector
-    //     for (let i = 0; i <= m; i++) {
-    //         if (i <= degree) {
-    //             knots.push(0);
-    //         } else if (i >= m - degree) {
-    //             knots.push(n - degree + 1);
-    //         } else {
-    //             knots.push(i - degree);
-    //         }
-    //     }
-    
-    //     function N(i, k, t) {
-    //         if (k === 0) {
-    //             return (knots[i] <= t && t < knots[i + 1]) ? 1 : 0;
-    //         } else {
-    //             const den1 = knots[i + k] - knots[i];
-    //             const den2 = knots[i + k + 1] - knots[i + 1];
-    //             const a = den1 !== 0 ? (t - knots[i]) / den1 : 0;
-    //             const b = den2 !== 0 ? (knots[i + k + 1] - t) / den2 : 0;
-    //             return a * N(i, k - 1, t) + b * N(i + 1, k - 1, t);
-    //         }
-    //     }
-    
-    //     ctx.beginPath();
-    
-    //     for (let s = 0; s <= numSegments; s++) {
-    //         const t = (s / numSegments) * (knots[n + 1] - knots[degree]) + knots[degree];
-    //         let x = 0;
-    //         let y = 0;
-    //         let w = 0;
-    //         for (let i = 0; i <= n; i++) {
-    //             const basis = N(i, degree, t) * weights[i];
-    //             x += basis * points[i][0];
-    //             y += basis * points[i][1];
-    //             w += basis;
-    //         }
-    //         if (s === 0) {
-    //             ctx.moveTo(x / w, y / w);
-    //         } else {
-    //             ctx.lineTo(x / w, y / w);
-    //         }
-    //     }
-    
-    //     ctx.strokeStyle = lineColor;
-    //     ctx.lineWidth = lineWidth;
-    //     ctx.stroke();
-    // }
-    
 }
-
 
     //ベクトルクラスの定義
     class Vector {
