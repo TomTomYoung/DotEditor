@@ -3,14 +3,18 @@
 
 
 //配列の要素から抜き出す。
-export class ArrayElementPicker{
+export class SegmentPicker{
 
     static fromStart(array, n){
-
+        if (array.length < n) return null;        
+        const cp = array.slice(2);
+        return cp;
     }
 
     static fromEnd(array, n){
-        
+        if (array.length < n) return null;        
+        const cp = array.slice(-2);
+        return cp;
     }
 }
 
@@ -205,17 +209,29 @@ export class GridDrawMethod {
         switch (method) {
             case GridDrawMethod.drawEdgeLine:{
                 
-                if (points.length < 2) return {};
-                
-                const cp = points.slice(-2);
+                // if (points.length < 2) return {};                
+                // const cp = points.slice(-2);
 
-                return {
-                    startRow: cp[0].row,
-                    startCol: cp[0].col,
-                    endRow: cp[1].row,
-                    endCol: cp[1].col,
-                    isReadyToDraw: true
-                };
+                const cp = SegmentPicker.fromEnd(points, 2);
+                if(!cp){
+                    return {};
+                }else{
+                    return {
+                        startRow: cp[0].row,
+                        startCol: cp[0].col,
+                        endRow: cp[1].row,
+                        endCol: cp[1].col,
+                        isReadyToDraw: true
+                    };                    
+                }
+
+                // return {
+                //     startRow: cp[0].row,
+                //     startCol: cp[0].col,
+                //     endRow: cp[1].row,
+                //     endCol: cp[1].col,
+                //     isReadyToDraw: true
+                // };
             }
 
             case GridDrawMethod.drawEdgeRect:{                

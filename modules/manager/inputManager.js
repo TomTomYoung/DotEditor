@@ -391,29 +391,6 @@ export class InputManager {
 
     //#region Dispatch
 
-    // dispatchToolAction(action, e, coordinate, targetDomId) {
-    //     const modifier = this.getModifierPrefix(targetDomId);
-    //     const fullAction = `${modifier}${action}`;
-    //     const currentTool = this.toolManager.getCurrentTool();
-    //     if (currentTool && currentTool.actionMethods[fullAction]) {
-    //         //getTargetObjectは基本的にはLayerBoardを返すが
-    //         //原理的にはDOMでもなんでも返せる
-    //         currentTool.actionMethods[fullAction].execute(e, this.getTargetObject(targetDomId), coordinate);
-    //     }
-    // }
-
-    dispatchToolAction(action, e, coordinate, targetDomId) {
-        const modifier = this.getModifierPrefix(targetDomId);
-        const fullAction = `${modifier}${action}`;
-        const currentTool = this.toolManager.getCurrentTool();
-        if (currentTool && currentTool.actionMethods[fullAction]) {
-            const methodName = currentTool.actionMethods[fullAction].name;
-            const functionOptions = currentTool.getFunctionOptions(methodName);
-            const target = this.getTargetObject(targetDomId);
-            currentTool.actionMethods[fullAction].execute(e, target, coordinate, functionOptions);
-        }
-    }
-
     dispatchKeyAction(action, e, targetId) {
         const modifier = this.getModifierPrefix(targetId);
         const fullAction = `${modifier}${action}`;

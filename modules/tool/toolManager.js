@@ -597,7 +597,12 @@ export class ToolManager {
         if (tool && tool.getToolOptionsUI) {
             const toolOptions = this.toolOptions.get(toolName) || tool.getToolOptions();
             tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {
-                this.toolOptions.set(toolName, newOptions);
+                
+                //いらんと思う
+                //mapの値を置き換えちゃう
+                //this.toolOptions.set(toolName, newOptions);
+                
+                //applyはスプレッド構文で上書きする
                 tool.applyToolOptions(newOptions);
             });
         }
