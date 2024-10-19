@@ -84,9 +84,51 @@ export class ToolManager {
         //initがToolManagerを呼びだした時にシングルトンが完成せずループする。
         this.currentTool.init();
 
-        this.toolOptions = new Map(); // ツールの設定を保存するMap
+        this.toolOptions = new Map(); // ツールの設定を保存するMap        
         this.initializeToolOptions();        
+
+
+        this.toolMethodOptions = new Map();
     }
+
+
+    getMethodOptions(toolName, methodName) {
+        const methodMap = toolMethodOptions.get(toolName);
+        if (!methodMap) {
+            console.error(`Tool "${toolName}" not found.`);
+            return null;
+        }
+    
+        const options = methodMap.get(methodName);
+        if (!options) {
+            console.error(`Method "${methodName}" not found in tool "${toolName}".`);
+            return null;
+        }
+    
+        return options;
+    }    
+
+    setMethodOptions(toolName, methodName, newOptions) {
+        const methodMap = toolMethodOptions.get(toolName);
+        // ツールが存在しない場合は新しく作成
+        if (!methodMap) {
+            methodMap = new Map();
+            toolMethodOptions.set(toolName, methodMap);
+            //console.log(`Created new tool "${toolName}".`);
+        }
+    
+        //これだとオブジェクトごと換装
+        //methodMap.set(methodName, options);
+        //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);
+
+        // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
+        const existingOptions = methodMap.get(methodName) || {};
+        const updatedOptions = { ...existingOptions, ...newOptions };
+        
+        // 更新したオプションを設定
+        methodMap.set(methodName, updatedOptions);
+        //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);        
+    }    
 
     static getInstance() {
         if (!ToolManager.instance) {
