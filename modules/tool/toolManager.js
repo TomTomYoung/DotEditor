@@ -148,6 +148,11 @@ export class ToolManager {
     }
 
     setToolOptionsByName(toolName, toolOptions) {
+
+        console.log('toolmanager_setToolOptionsByName');
+        console.log(toolName);
+        console.log(toolOptions);
+
         this.toolOptions[toolName] = toolOptions;     
     }    
 
@@ -599,7 +604,7 @@ export class ToolManager {
             
             this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
                 this.toolOptions[this.currentTool.name] = newOptions;
-                this.currentTool.spreadMergeToolOptions(newOptions);
+                //this.currentTool.spreadMergeToolOptions(newOptions);
             });
         }
 
@@ -806,7 +811,9 @@ export class ToolManager {
 
                 //optionの上書き
                 //BaseTool.updateFunctionOptions(functionName, newFunctionOptions)
-                tool.assignFunctionOptions(methodName, newOptions);
+                //tool.assignFunctionOptions(methodName, newOptions);
+
+                tool.spreadMergeFunctionOptions(methodName, newOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
@@ -822,7 +829,10 @@ export class ToolManager {
 
                 input.addEventListener('change', (e) => {
                     const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
-                    tool.assignFunctionOptions(methodName, { [key]: newValue });
+                    
+                    tool.spreadMergeToolOptionsFunctionOptions(methodName, { [key]: newValue });
+                    //tool.assignFunctionOptions(methodName, { [key]: newValue });
+
                 });
 
                 container.appendChild(label);

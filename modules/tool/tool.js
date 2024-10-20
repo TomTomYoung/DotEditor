@@ -54,14 +54,22 @@ export class BaseTool {
         //return ToolManager.getInstance().getToolOptions(this.constructor.name);
         //return ToolManager.getInstance().getToolOptions(this);
 
-        return ToolManager.getInstance().getToolOptionsByName(this.constructor.name);
+
+        console.log('basetool_get_tooloptions');
+        console.log(this.name);
+
+        //return ToolManager.getInstance().getToolOptionsByName(this.constructor.name);
+        return ToolManager.getInstance().getToolOptionsByName(this.name);
     }
     
     set toolOptions(newOptions) {
         //ToolManager.getInstance().setToolOptions(this.constructor.name, newOptions);
         //ToolManager.getInstance().setToolOptions(this, newOptions);
 
-        ToolManager.getInstance().setToolOptionsByName(this.constructor.name, newOptions);
+        //console.log('basetool_tooloptions');
+
+        //ToolManager.getInstance().setToolOptionsByName(this.constructor.name, newOptions);
+        ToolManager.getInstance().setToolOptionsByName(this.name, newOptions);
     }    
 
     //関数名と関数の辞書
@@ -587,7 +595,7 @@ export class GridEdgeTool extends BaseGridTool {
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
 
-        //失敗しとる
+        
         const opt = ToolManager.getInstance().getToolOptions(this);
         console.log(opt);
 
@@ -722,6 +730,7 @@ export class GridEdgeTool extends BaseGridTool {
     drawEdgeOnLayer(layer, functionOptions) {
 
         console.log('drawEdgeOnLayer');
+        console.log(this.name);
         console.log('this.toolOptions', this.toolOptions);
         console.log('options', functionOptions);     
 
