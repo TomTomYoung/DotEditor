@@ -84,22 +84,34 @@ export class ToolManager {
         //initがToolManagerを呼びだした時にシングルトンが完成せずループする。
         this.currentTool.init();
 
-        this.toolOptions = new Map(); // ツールの設定を保存するMap        
+        //this.toolOptions = new Map(); // ツールの設定を保存するMap      
+        this.toolOptions = {};
         this.initializeToolOptions();        
 
 
-        this.toolMethodOptions = new Map();
+        //操作に紐付いたハンドラ
+        this.toolFunctions = {};
+        //ツールとメソッド（2値）に紐付いたハンドラ
+        this.toolMethodOptions = {};
     }
 
 
+    getToolFunctions(){
+
+    }
+
+    setToolFunctions(tool, newFunction){
+        this.toolFunctions[tool.name] = newFunction;
+    }
+
     getMethodOptions(toolName, methodName) {
-        const methodMap = toolMethodOptions.get(toolName);
+        const methodMap = toolMethodOptions[toolName];
         if (!methodMap) {
             console.error(`Tool "${toolName}" not found.`);
             return null;
         }
     
-        const options = methodMap.get(methodName);
+        const options = methodMap[methodName];
         if (!options) {
             console.error(`Method "${methodName}" not found in tool "${toolName}".`);
             return null;
@@ -109,11 +121,11 @@ export class ToolManager {
     }    
 
     setMethodOptions(toolName, methodName, newOptions) {
-        const methodMap = toolMethodOptions.get(toolName);
+        const methodMap = toolMethodOptions[toolName];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
-            methodMap = new Map();
-            toolMethodOptions.set(toolName, methodMap);
+            methodMap = {};
+            toolMethodOptions[toolName] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
     
@@ -122,11 +134,11 @@ export class ToolManager {
         //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);
 
         // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
-        const existingOptions = methodMap.get(methodName) || {};
+        const existingOptions = methodMap[methodName] || {};
         const updatedOptions = { ...existingOptions, ...newOptions };
         
         // 更新したオプションを設定
-        methodMap.set(methodName, updatedOptions);
+        methodMap[methodName] = updatedOptions;
         //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);        
     }    
 
@@ -140,19 +152,38 @@ export class ToolManager {
     //tool毎の設定を保存
     initializeToolOptions() {
         for (const [toolName, tool] of Object.entries(this.tools)) {
+            //tool側が設定を持ってる場合
             if (tool.getToolOptions) {
-                this.toolOptions.set(toolName, tool.getToolOptions());
+                // Map
+                // this.toolOptions.set(toolName, tool.getToolOptions());
+
+                this.toolOptions[toolName] = tool.getToolOptions();
             }
         }
     }    
 
     setToolOptions(tool, toolOptions) {
+
+        // Mapの場合
         // tool.nameをキーとして、toolOptionsを保存する
-        this.toolOptions.set(tool.name, toolOptions);
+        // this.toolOptions.set(tool.name, toolOptions);
+
+        //this.toolOptions[tool.name] = toolOptions;
+
+        // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
+        const existingOptions = this.toolOptions[tool.name] || {};
+        const updatedOptions = { ...existingOptions, ...toolOptions };
+        
+        // 更新したオプションを設定
+        this.toolOptions[tool.name] = updatedOptions;        
     }
 
     getToolOptions(tool){
-        return this.toolOptions.get(tool.name)||{};
+
+        // Mapの場合
+        //return this.toolOptions.get(tool.name)||{};
+
+        return this.toolOptions[tool.name]||{}
     }
 
     initGlobalFunctions(){        
@@ -485,14 +516,26 @@ export class ToolManager {
         
   
         // ツール固有の設定UIを追加
+
+        // Map用
+        // const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
+        // if (this.currentTool.getToolOptionsUI) {
+        //     const toolOptions = this.toolOptions.get(this.currentTool.name) || this.currentTool.getToolOptions();
+        //     this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
+        //         this.toolOptions.set(this.currentTool.name, newOptions);
+        //         this.currentTool.applyToolOptions(newOptions);
+        //     });
+        // }
+
         const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
         if (this.currentTool.getToolOptionsUI) {
-            const toolOptions = this.toolOptions.get(this.currentTool.name) || this.currentTool.getToolOptions();
+            const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
             this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
-                this.toolOptions.set(this.currentTool.name, newOptions);
-                this.currentTool.applyToolOptions(newOptions);
+                this.toolOptions[this.currentTool.name] = newOptions;
+                this.currentTool.spreadMergeToolOptions(newOptions);
             });
         }
+
 
         // アクション毎のfunctionセレクタを作成
         this.setupFunctionSelectors(this.currentTool);
@@ -645,7 +688,7 @@ export class ToolManager {
                 //this.toolOptions.set(toolName, newOptions);
                 
                 //applyはスプレッド構文で上書きする
-                tool.applyToolOptions(newOptions);
+                tool.spreadMergeToolOptions(newOptions);
             });
         }
     }
@@ -693,7 +736,7 @@ export class ToolManager {
 
                 //optionの上書き
                 //BaseTool.updateFunctionOptions(functionName, newFunctionOptions)
-                tool.updateFunctionOptions(methodName, newOptions);
+                tool.assignFunctionOptions(methodName, newOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
@@ -709,7 +752,7 @@ export class ToolManager {
 
                 input.addEventListener('change', (e) => {
                     const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
-                    tool.updateFunctionOptions(methodName, { [key]: newValue });
+                    tool.assignFunctionOptions(methodName, { [key]: newValue });
                 });
 
                 container.appendChild(label);

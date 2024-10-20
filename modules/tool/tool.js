@@ -82,15 +82,20 @@ export class BaseTool {
         return this.functionOptions[functionName] || {};
     }
 
-    //上書き
-    updateFunctionOptions(functionName, newFunctionOptions) {
+    //完全なる置換、換装
+    setFunctionOptions(functionName, newFunctionOptions) {
+        this.functionOptions[functionName] = newFunctionOptions;
+    }
+
+    //その参照にあるオブジェクトに対して上書き
+    assignFunctionOptions(functionName, newFunctionOptions) {
         if (this.functionOptions[functionName]) {
             Object.assign(this.functionOptions[functionName], newFunctionOptions);
         }
     }
 
-    //置換
-    applyFunctionOptions(functionName, newFunctionOptions) {
+    //上書きした新規オブジェクトで置換
+    spreadMergeFunctionOptions(functionName, newFunctionOptions) {
         this.functionOptions[functionName] = {
             ...this.functionOptions[functionName],  // 既存のオプション
             ...newFunctionOptions                  // 新しいオプションをマージ
@@ -102,13 +107,18 @@ export class BaseTool {
         return this.toolOptions;
     }
 
-    //上書き
-    updateToolOptions(newOptions) {
+    //完全なる置換、換装
+    setToolOptions(newOptions){
+        this.toolOptions = newOptions
+    }
+
+    //その参照にあるオブジェクトに対して上書き
+    assignToolOptions(newOptions) {
         Object.assign(this.toolOptions, newOptions);        
     }    
 
-    //置換
-    applyToolOptions(newOptions) {
+    //上書きした新規オブジェクトで置換
+    spreadMergeToolOptions(newOptions) {
         this.toolOptions = { ...this.toolOptions, ...newOptions };        
         //this.updateActionMethods();
     }    
@@ -1862,14 +1872,14 @@ export class GridWidePenTool extends BaseColorTool {
 
     thickTheLine(e, layerHolder, cell, functionOptions) {
         this.thickness += functionOptions.increment;
-        this.updateFunctionOptions('widePenStart', { thickness: this.thickness });
-        this.updateFunctionOptions('widePenDraw', { thickness: this.thickness });
+        this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
+        this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
     thinTheLine(e, layerHolder, cell, functionOptions) {
         this.thickness = Math.max(1, this.thickness - functionOptions.increment);
-        this.updateFunctionOptions('widePenStart', { thickness: this.thickness });
-        this.updateFunctionOptions('widePenDraw', { thickness: this.thickness });
+        this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
+        this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
     widePenStart(e, layerHolder, cell, functionOptions) {
