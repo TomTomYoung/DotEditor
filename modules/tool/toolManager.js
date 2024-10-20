@@ -96,36 +96,127 @@ export class ToolManager {
     }
 
 
-    getToolFunctions(){
 
+
+    //#region ToolOptions
+
+    //tool毎の設定を保存
+    initializeToolOptions() {
+        for (const [toolName, tool] of Object.entries(this.tools)) {
+            //tool側が設定を持ってる場合
+            if (tool.getToolOptions) {
+                // Map
+                // this.toolOptions.set(toolName, tool.getToolOptions());
+
+                this.toolOptions[toolName] = tool.getToolOptions();
+            }
+        }
+    }    
+
+    getToolOptions(tool){
+
+        // Mapの場合
+        //return this.toolOptions.get(tool.name)||{};
+
+        return this.toolOptions[tool.name]||{}
+    }
+
+    //完全なる置換、換装
+    setToolOptions(tool, toolOptions) {
+
+        // Mapの場合
+        // tool.nameをキーとして、toolOptionsを保存する
+        // this.toolOptions.set(tool.name, toolOptions);
+
+        this.toolOptions[tool.name] = toolOptions;
+
+        // // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
+        // const existingOptions = this.toolOptions[tool.name] || {};
+        // const updatedOptions = { ...existingOptions, ...toolOptions };
+        
+        // // 更新したオプションを設定
+        // this.toolOptions[tool.name] = updatedOptions;        
+    }
+
+    //その参照にあるオブジェクトに対して上書き
+    assignToolOptions(tool, newOptions) {
+        Object.assign(this.toolOptions[tool.name], newOptions);        
+    }    
+
+    //上書きした新規オブジェクトで置換
+    spreadMergeToolOptions(tool, newOptions) {
+        this.toolOptions = { ...this.toolOptions[tool.name]||{}, ...newOptions };        
+    }        
+
+    //#endregion ToolOptions
+
+
+    //#region ToolFunctions
+
+    getToolFunctions(tool){
+        return this.toolFunctions[tool.name]||{};
     }
 
     setToolFunctions(tool, newFunction){
         this.toolFunctions[tool.name] = newFunction;
     }
 
-    getMethodOptions(toolName, methodName) {
-        const methodMap = toolMethodOptions[toolName];
+    //#endregion ToolFunctions
+
+
+    getMethodOptions(tool, methodName) {
+        const methodMap = toolMethodOptions[tool.name];
         if (!methodMap) {
-            console.error(`Tool "${toolName}" not found.`);
+            console.error(`Tool "${tool.name}" not found.`);
             return null;
         }
     
         const options = methodMap[methodName];
         if (!options) {
-            console.error(`Method "${methodName}" not found in tool "${toolName}".`);
+            console.error(`Method "${methodName}" not found in tool "${tool.name}".`);
             return null;
         }
     
         return options;
     }    
 
-    setMethodOptions(toolName, methodName, newOptions) {
-        const methodMap = toolMethodOptions[toolName];
+    //完全なるオブジェクトの換装
+    setMethodOptions(tool, methodName, newOptions) {
+        let methodMap = toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            toolMethodOptions[toolName] = methodMap;
+            toolMethodOptions[tool.name] = methodMap;
+            //console.log(`Created new tool "${toolName}".`);
+        }
+
+        methodMap[methodName] = newOptions;        
+    }    
+
+    //既存の参照にあるオブジェクトを上書き
+    assignMethodOptions(tool, methodName, newOptions) {
+        let methodMap = toolMethodOptions[tool.name];
+        // ツールが存在しない場合は新しく作成
+        if (!methodMap) {
+            methodMap = {};
+            toolMethodOptions[tool.name] = methodMap;
+            //console.log(`Created new tool "${toolName}".`);
+        }
+        // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
+        const existingOptions = methodMap[methodName] || {};
+        Object.assign(existingOptions, newOptions);
+                
+        // 更新したオプションを設定(assignなら不要)
+        // methodMap[methodName] = existingOptions;                
+    }
+
+    //新規オブジェクトを上書き作成して換装
+    spreadMergeMethodOptions(tool, methodName, newOptions) {
+        let methodMap = toolMethodOptions[tool.name];
+        // ツールが存在しない場合は新しく作成
+        if (!methodMap) {
+            methodMap = {};
+            toolMethodOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
     
@@ -149,42 +240,6 @@ export class ToolManager {
         return ToolManager.instance;
     }
 
-    //tool毎の設定を保存
-    initializeToolOptions() {
-        for (const [toolName, tool] of Object.entries(this.tools)) {
-            //tool側が設定を持ってる場合
-            if (tool.getToolOptions) {
-                // Map
-                // this.toolOptions.set(toolName, tool.getToolOptions());
-
-                this.toolOptions[toolName] = tool.getToolOptions();
-            }
-        }
-    }    
-
-    setToolOptions(tool, toolOptions) {
-
-        // Mapの場合
-        // tool.nameをキーとして、toolOptionsを保存する
-        // this.toolOptions.set(tool.name, toolOptions);
-
-        //this.toolOptions[tool.name] = toolOptions;
-
-        // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
-        const existingOptions = this.toolOptions[tool.name] || {};
-        const updatedOptions = { ...existingOptions, ...toolOptions };
-        
-        // 更新したオプションを設定
-        this.toolOptions[tool.name] = updatedOptions;        
-    }
-
-    getToolOptions(tool){
-
-        // Mapの場合
-        //return this.toolOptions.get(tool.name)||{};
-
-        return this.toolOptions[tool.name]||{}
-    }
 
     initGlobalFunctions(){        
 
