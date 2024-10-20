@@ -80,19 +80,26 @@ export class ToolManager {
         this.initGlobalFunctions();
         ToolManager.instance = this;
 
-        //ToolManager.instance = this;の前に配置すると
-        //initがToolManagerを呼びだした時にシングルトンが完成せずループする。
-        this.currentTool.init();
 
         //this.toolOptions = new Map(); // ツールの設定を保存するMap      
         this.toolOptions = {};
         //this.initializeToolOptions();        
 
 
+        console.log('toolmanager_constructor');
+
         //操作に紐付いたハンドラ
         this.toolFunctions = {};
         //ツールとメソッド（2値）に紐付いたハンドラ
         this.toolMethodOptions = {};
+
+
+
+        //ToolManager.instance = this;の前に配置すると
+        //initがToolManagerを呼びだした時にシングルトンが完成せずループする。
+        this.currentTool.init();
+
+
     }
 
     static getInstance() {
@@ -183,7 +190,7 @@ export class ToolManager {
     //#region MethodOptions
 
     getMethodOptions(tool, methodName) {
-        const methodMap = toolMethodOptions[tool.name];
+        const methodMap = this.toolMethodOptions[tool.name];
         if (!methodMap) {
             console.error(`Tool "${tool.name}" not found.`);
             return null;
@@ -200,11 +207,17 @@ export class ToolManager {
 
     //完全なるオブジェクトの換装
     setMethodOptions(tool, methodName, newOptions) {
-        let methodMap = toolMethodOptions[tool.name];
+
+        console.log('setMethodOptions');
+        console.log(this);
+        console.log(this.toolMethodOptions);
+        console.log(tool);
+
+        let methodMap = this.toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            toolMethodOptions[tool.name] = methodMap;
+            this.toolMethodOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
 
@@ -213,11 +226,11 @@ export class ToolManager {
 
     //既存の参照にあるオブジェクトを上書き
     assignMethodOptions(tool, methodName, newOptions) {
-        let methodMap = toolMethodOptions[tool.name];
+        let methodMap = this.toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            toolMethodOptions[tool.name] = methodMap;
+            this.toolMethodOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
         // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
@@ -230,11 +243,11 @@ export class ToolManager {
 
     //新規オブジェクトを上書き作成して換装
     spreadMergeMethodOptions(tool, methodName, newOptions) {
-        let methodMap = toolMethodOptions[tool.name];
+        let methodMap = this.toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            toolMethodOptions[tool.name] = methodMap;
+            this.toolMethodOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
     

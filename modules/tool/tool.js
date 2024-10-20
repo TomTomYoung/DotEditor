@@ -17,7 +17,7 @@ export class BaseTool {
         this.name = name;
         this.describe = '';
 
-        this.functions = {};//関数名文字とToolFunctionの辞書
+        this.functions = {};//関数名文字とハンドラに相当するToolFunctionの辞書
         this.actionMethods = {};//入力操作の種類を示す文字列とToolFunctionの辞書
 
         //操作種文字列配列
@@ -26,7 +26,7 @@ export class BaseTool {
 
         //functionと紐付くoptions
         //ToolFunctionの関数名文字とoptionの辞書
-        this.functionOptions = {};
+        //this.functionOptions = {};
 
         //Tool自体が持つoptions
         //ToolManagerにあります。
@@ -39,6 +39,28 @@ export class BaseTool {
         //コンストラクタでやるとnew ToolManagerでループする
     }
 
+    //関数名と関数の辞書
+    addFunction(name, func, description = '') {
+        this.functions[name] = new ToolFunction(name, func, description);
+    }
+
+    //操作と関数、関数名とオプションの辞書
+    setActionMethod(action, functionName, functionOptions = {}) {
+        if (this.functions[functionName]) {
+            this.actionMethods[action] = this.functions[functionName];
+            //this.functionOptions[functionName] = functionOptions;
+            this.setFunctionOptions(functionName, functionOptions);
+        } else {
+            const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
+            if (globalFunction) {
+                this.actionMethods[action] = globalFunction;
+                //this.functionOptions[functionName] = functionOptions;
+                this.setFunctionOptions(functionName, functionOptions);
+            }
+        }
+    }
+
+    //#region ToolOptions
 
     // この実装だとthisでBaseToolが渡る
     // get toolOptions(){
@@ -71,27 +93,6 @@ export class BaseTool {
         //ToolManager.getInstance().setToolOptionsByName(this.constructor.name, newOptions);
         ToolManager.getInstance().setToolOptionsByName(this.name, newOptions);
     }    
-
-    //関数名と関数の辞書
-    addFunction(name, func, description = '') {
-        this.functions[name] = new ToolFunction(name, func, description);
-    }
-
-    //操作と関数、関数名とオプションの辞書
-    setActionMethod(action, functionName, functionOptions = {}) {
-        if (this.functions[functionName]) {
-            this.actionMethods[action] = this.functions[functionName];
-            this.functionOptions[functionName] = functionOptions;
-        } else {
-            const globalFunction = ToolManager.getInstance().getGlobalFunction(functionName);
-            if (globalFunction) {
-                this.actionMethods[action] = globalFunction;
-                this.functionOptions[functionName] = functionOptions;
-            }
-        }
-    }
-
-    //#region ToolOptions
 
     //toolに固有の設定
     getToolOptions() {
@@ -131,29 +132,43 @@ export class BaseTool {
 
     //#region FunctionOptions
 
+
+
     //ハンドラ毎の設定
     getFunctionOptions(functionName) {
-        return this.functionOptions[functionName] || {};
+
+        return ToolManager.getInstance().getMethodOptions(this, functionName);
+
+        //return this.functionOptions[functionName] || {};
     }
 
     //完全なる置換、換装
     setFunctionOptions(functionName, newFunctionOptions) {
-        this.functionOptions[functionName] = newFunctionOptions;
+
+        ToolManager.getInstance().setMethodOptions(this, functionName, newFunctionOptions);
+
+        //this.functionOptions[functionName] = newFunctionOptions;
     }
 
     //その参照にあるオブジェクトに対して上書き
     assignFunctionOptions(functionName, newFunctionOptions) {
-        if (this.functionOptions[functionName]) {
-            Object.assign(this.functionOptions[functionName], newFunctionOptions);
-        }
+
+        ToolManager.getInstance().assignMethodOptions(this, functionName, newFunctionOptions);
+
+        // if (this.functionOptions[functionName]) {
+        //     Object.assign(this.functionOptions[functionName], newFunctionOptions);
+        // }
     }
 
     //上書きした新規オブジェクトで置換
     spreadMergeFunctionOptions(functionName, newFunctionOptions) {
-        this.functionOptions[functionName] = {
-            ...this.functionOptions[functionName],  // 既存のオプション
-            ...newFunctionOptions                  // 新しいオプションをマージ
-        };
+
+        ToolManager.getInstance().spreadMergeMethodOptions(this, functionName, newFunctionOptions);
+
+        // this.functionOptions[functionName] = {
+        //     ...this.functionOptions[functionName],  // 既存のオプション
+        //     ...newFunctionOptions                  // 新しいオプションをマージ
+        // };
     }
 
     //#endregion FunctionOptions
@@ -478,6 +493,9 @@ export class GridPenTool extends BaseGridTool {
     }
 
     init() {
+
+        console.log('gridpentool_init');
+
         super.init();
         this.setActionMethod('LeftDown', 'penStart', this.defaultOptions);
         this.setActionMethod('LeftDrag', 'penDraw', this.defaultOptions);
@@ -575,7 +593,7 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
         
-        this.functionOptions = {};
+        //this.functionOptions = {};
     }
 
     init() {
@@ -627,9 +645,14 @@ export class GridEdgeTool extends BaseGridTool {
         // this.setActionMethod('LeftUp', 'endEdgePen', this.toolOptions);
         // this.setActionMethod('RightClick', 'pickColor');
 
-        this.setActionMethod('LeftDown', 'startEdgePen', this.functionOptions);
-        this.setActionMethod('LeftDrag', 'continueEdgePen', this.functionOptions);
-        this.setActionMethod('LeftUp', 'endEdgePen', this.functionOptions);
+        // this.setActionMethod('LeftDown', 'startEdgePen', this.functionOptions);
+        // this.setActionMethod('LeftDrag', 'continueEdgePen', this.functionOptions);
+        // this.setActionMethod('LeftUp', 'endEdgePen', this.functionOptions);
+        // this.setActionMethod('RightClick', 'pickColor');
+
+        this.setActionMethod('LeftDown', 'startEdgePen');
+        this.setActionMethod('LeftDrag', 'continueEdgePen');
+        this.setActionMethod('LeftUp', 'endEdgePen');
         this.setActionMethod('RightClick', 'pickColor');
     }
 
