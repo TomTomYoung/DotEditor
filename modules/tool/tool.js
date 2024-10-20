@@ -51,11 +51,17 @@ export class BaseTool {
     // }
 
     get toolOptions() {
-        return ToolManager.getInstance().getToolOptions(this.constructor.name);
+        //return ToolManager.getInstance().getToolOptions(this.constructor.name);
+        //return ToolManager.getInstance().getToolOptions(this);
+
+        return ToolManager.getInstance().getToolOptionsByName(this.constructor.name);
     }
     
     set toolOptions(newOptions) {
-        ToolManager.getInstance().setToolOptions(this.constructor.name, newOptions);
+        //ToolManager.getInstance().setToolOptions(this.constructor.name, newOptions);
+        //ToolManager.getInstance().setToolOptions(this, newOptions);
+
+        ToolManager.getInstance().setToolOptionsByName(this.constructor.name, newOptions);
     }    
 
     //関数名と関数の辞書
@@ -76,6 +82,46 @@ export class BaseTool {
             }
         }
     }
+
+    //#region ToolOptions
+
+    //toolに固有の設定
+    getToolOptions() {
+
+        return ToolManager.getInstance().getToolOptions(this);
+
+        //return this.toolOptions;
+    }
+
+    //完全なる置換、換装
+    setToolOptions(newOptions){
+
+        ToolManager.getInstance().setToolOptions(this, newOptions);
+
+        //this.toolOptions = newOptions
+    }
+
+    //その参照にあるオブジェクトに対して上書き
+    assignToolOptions(newOptions) {
+
+        ToolManager.getInstance().assignToolOptions(this, newOptions);
+
+        //Object.assign(this.toolOptions, newOptions);        
+    }    
+
+    //上書きした新規オブジェクトで置換
+    spreadMergeToolOptions(newOptions) {
+
+        ToolManager.getInstance().spreadMergeToolOptions(this, newOptions);
+
+        //this.toolOptions = { ...this.toolOptions, ...newOptions };        
+        //this.updateActionMethods();
+    }    
+
+    //#endregion ToolOptions
+
+
+    //#region FunctionOptions
 
     //ハンドラ毎の設定
     getFunctionOptions(functionName) {
@@ -102,26 +148,8 @@ export class BaseTool {
         };
     }
 
-    //toolに固有の設定
-    getToolOptions() {
-        return this.toolOptions;
-    }
+    //#endregion FunctionOptions
 
-    //完全なる置換、換装
-    setToolOptions(newOptions){
-        this.toolOptions = newOptions
-    }
-
-    //その参照にあるオブジェクトに対して上書き
-    assignToolOptions(newOptions) {
-        Object.assign(this.toolOptions, newOptions);        
-    }    
-
-    //上書きした新規オブジェクトで置換
-    spreadMergeToolOptions(newOptions) {
-        this.toolOptions = { ...this.toolOptions, ...newOptions };        
-        //this.updateActionMethods();
-    }    
 
     // executeAction(action, e, target, coordinate) {
     //     const method = this.actionMethods[action];
@@ -558,6 +586,21 @@ export class GridEdgeTool extends BaseGridTool {
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
+
+        //失敗しとる
+        const opt = ToolManager.getInstance().getToolOptions(this);
+        console.log(opt);
+
+        // ToolManager.getInstance().setToolOptions(this,{
+        //     //type: 'line',
+        //     fill: false,
+        //     fillColor: 'rgba(255, 255, 255, 0.5)',
+        //     lineWidth: 1,
+        //     lineColor: this.colorToRGBAString(this.currentColor),
+        //     segmentCount: 5,
+        //     tension: 0.5,
+        //     edgeMethod: GridDrawMethod.drawEdgeLine
+        // });
         
         
         // const defaultOptions = {

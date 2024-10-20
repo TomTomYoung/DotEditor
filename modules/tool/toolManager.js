@@ -86,7 +86,7 @@ export class ToolManager {
 
         //this.toolOptions = new Map(); // ツールの設定を保存するMap      
         this.toolOptions = {};
-        this.initializeToolOptions();        
+        //this.initializeToolOptions();        
 
 
         //操作に紐付いたハンドラ
@@ -95,23 +95,28 @@ export class ToolManager {
         this.toolMethodOptions = {};
     }
 
-
+    static getInstance() {
+        if (!ToolManager.instance) {
+            ToolManager.instance = new ToolManager();
+        }
+        return ToolManager.instance;
+    }
 
 
     //#region ToolOptions
 
     //tool毎の設定を保存
-    initializeToolOptions() {
-        for (const [toolName, tool] of Object.entries(this.tools)) {
-            //tool側が設定を持ってる場合
-            if (tool.getToolOptions) {
-                // Map
-                // this.toolOptions.set(toolName, tool.getToolOptions());
+    // initializeToolOptions() {
+    //     for (const [toolName, tool] of Object.entries(this.tools)) {
+    //         //tool側が設定を持ってる場合
+    //         if (tool.getToolOptions) {
+    //             // Map
+    //             // this.toolOptions.set(toolName, tool.getToolOptions());
 
-                this.toolOptions[toolName] = tool.getToolOptions();
-            }
-        }
-    }    
+    //             this.toolOptions[toolName] = tool.getToolOptions();
+    //         }
+    //     }
+    // }    
 
     getToolOptions(tool){
 
@@ -120,6 +125,10 @@ export class ToolManager {
 
         return this.toolOptions[tool.name]||{}
     }
+
+    getToolOptionsByName(toolName){
+        return this.toolOptions[toolName]||{}
+    }    
 
     //完全なる置換、換装
     setToolOptions(tool, toolOptions) {
@@ -138,6 +147,10 @@ export class ToolManager {
         // this.toolOptions[tool.name] = updatedOptions;        
     }
 
+    setToolOptionsByName(toolName, toolOptions) {
+        this.toolOptions[toolName] = toolOptions;     
+    }    
+
     //その参照にあるオブジェクトに対して上書き
     assignToolOptions(tool, newOptions) {
         Object.assign(this.toolOptions[tool.name], newOptions);        
@@ -149,7 +162,6 @@ export class ToolManager {
     }        
 
     //#endregion ToolOptions
-
 
     //#region ToolFunctions
 
@@ -163,6 +175,7 @@ export class ToolManager {
 
     //#endregion ToolFunctions
 
+    //#region MethodOptions
 
     getMethodOptions(tool, methodName) {
         const methodMap = toolMethodOptions[tool.name];
@@ -233,12 +246,8 @@ export class ToolManager {
         //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);        
     }    
 
-    static getInstance() {
-        if (!ToolManager.instance) {
-            ToolManager.instance = new ToolManager();
-        }
-        return ToolManager.instance;
-    }
+    //#endregion MethodOptions
+
 
 
     initGlobalFunctions(){        
@@ -584,7 +593,10 @@ export class ToolManager {
 
         const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
         if (this.currentTool.getToolOptionsUI) {
-            const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
+
+            const toolOptions = this.toolOptions[this.currentTool.name]||{};
+            //const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
+            
             this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
                 this.toolOptions[this.currentTool.name] = newOptions;
                 this.currentTool.spreadMergeToolOptions(newOptions);
@@ -735,7 +747,10 @@ export class ToolManager {
 
         const tool = this.tools[toolName];
         if (tool && tool.getToolOptionsUI) {
-            const toolOptions = this.toolOptions.get(toolName) || tool.getToolOptions();
+
+            const toolOptions = this.toolOptions[toolName]||{};
+            //const toolOptions = this.toolOptions.get(toolName) || tool.getToolOptions();
+
             tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {
                 
                 //いらんと思う
