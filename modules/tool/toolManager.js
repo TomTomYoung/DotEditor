@@ -170,7 +170,7 @@ export class ToolManager {
 
     //上書きした新規オブジェクトで置換
     spreadMergeToolOptions(tool, newOptions) {
-        this.toolOptions = { ...this.toolOptions[tool.name]||{}, ...newOptions };        
+        this.toolOptions[tool.name] = { ...this.toolOptions[tool.name]||{}, ...newOptions };        
     }        
 
     //#endregion ToolOptions
@@ -265,8 +265,6 @@ export class ToolManager {
     }    
 
     //#endregion MethodOptions
-
-
 
     initGlobalFunctions(){        
 
@@ -609,18 +607,22 @@ export class ToolManager {
         //     });
         // }
 
-        const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
-        if (this.currentTool.getToolOptionsUI) {
 
-            const toolOptions = this.toolOptions[this.currentTool.name]||{};
-            //const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
+
+
+        // const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
+        // if (this.currentTool.getToolOptionsUI) {
+
+        //     const toolOptions = this.toolOptions[this.currentTool.name]||{};
+        //     //const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
             
-            this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
-                this.toolOptions[this.currentTool.name] = newOptions;
-                //this.currentTool.spreadMergeToolOptions(newOptions);
-            });
-        }
+        //     this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
+        //         this.toolOptions[this.currentTool.name] = newOptions;
+        //         //this.currentTool.spreadMergeToolOptions(newOptions);
+        //     });
+        // }
 
+        this.updateToolOptionsUI(this.currentTool.name);
 
         // アクション毎のfunctionセレクタを作成
         this.setupFunctionSelectors(this.currentTool);
@@ -765,18 +767,24 @@ export class ToolManager {
 
         const tool = this.tools[toolName];
         if (tool && tool.getToolOptionsUI) {
-
             const toolOptions = this.toolOptions[toolName]||{};
-            //const toolOptions = this.toolOptions.get(toolName) || tool.getToolOptions();
 
-            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {
-                
-                //いらんと思う
-                //mapの値を置き換えちゃう
-                //this.toolOptions.set(toolName, newOptions);
-                
-                //applyはスプレッド構文で上書きする
-                tool.spreadMergeToolOptions(newOptions);
+            console.log('toolManager_updateToolOptionsUI');
+            console.log(toolOptions);
+
+            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
+
+                console.log('toolManager_updatecallback');
+                console.log(toolOptions);
+                console.log(newOptions);
+                console.log(this);
+
+                this.spreadMergeToolOptions(tool, newOptions);
+
+
+                //tool.spreadMergeToolOptions(newOptions);
+
+
             });
         }
     }

@@ -77,8 +77,8 @@ export class BaseTool {
         //return ToolManager.getInstance().getToolOptions(this);
 
 
-        console.log('basetool_get_tooloptions');
-        console.log(this.name);
+        // console.log('basetool_get_tooloptions');
+        // console.log(this.name);
 
         //return ToolManager.getInstance().getToolOptionsByName(this.constructor.name);
         return ToolManager.getInstance().getToolOptionsByName(this.name);
@@ -129,10 +129,7 @@ export class BaseTool {
 
     //#endregion ToolOptions
 
-
     //#region FunctionOptions
-
-
 
     //ハンドラ毎の設定
     getFunctionOptions(functionName) {
@@ -386,8 +383,6 @@ export class BaseColorTool extends BaseTool {
     // }
 }//BaseColorTool
 
-
-
 export class BaseGridTool extends BaseColorTool {
     constructor(name, color = new Color(0, 0, 0)) {
         super(name, color);
@@ -602,8 +597,7 @@ export class GridEdgeTool extends BaseGridTool {
         //ToolManagerで管理。
         //getter setterはBaseTool
         //コンストラクタでやると無限ループ
-        this.toolOptions = {
-            //type: 'line',
+        this.toolOptions = {            
             fill: false,
             fillColor: 'rgba(255, 255, 255, 0.5)',
             lineWidth: 1,
@@ -617,38 +611,7 @@ export class GridEdgeTool extends BaseGridTool {
         const opt = ToolManager.getInstance().getToolOptions(this);
         console.log(opt);
 
-        // ToolManager.getInstance().setToolOptions(this,{
-        //     //type: 'line',
-        //     fill: false,
-        //     fillColor: 'rgba(255, 255, 255, 0.5)',
-        //     lineWidth: 1,
-        //     lineColor: this.colorToRGBAString(this.currentColor),
-        //     segmentCount: 5,
-        //     tension: 0.5,
-        //     edgeMethod: GridDrawMethod.drawEdgeLine
-        // });
-        
-        
-        // const defaultOptions = {
-        //     edgeMethod: GridDrawMethod.drawEdgeLine,
-        //     lineColor: this.colorToRGBAString(this.currentColor),
-        //     lineWidth: 1,
-        //     segmentCount: 5  // デフォルト値を設定
-        // };
-        // this.setActionMethod('LeftDown', 'startEdgePen', defaultOptions);
-        // this.setActionMethod('LeftDrag', 'continueEdgePen', defaultOptions);
-        // this.setActionMethod('LeftUp', 'endEdgePen', defaultOptions);
-        // this.setActionMethod('RightClick', 'pickColor');
 
-        // this.setActionMethod('LeftDown', 'startEdgePen', this.toolOptions);
-        // this.setActionMethod('LeftDrag', 'continueEdgePen', this.toolOptions);
-        // this.setActionMethod('LeftUp', 'endEdgePen', this.toolOptions);
-        // this.setActionMethod('RightClick', 'pickColor');
-
-        // this.setActionMethod('LeftDown', 'startEdgePen', this.functionOptions);
-        // this.setActionMethod('LeftDrag', 'continueEdgePen', this.functionOptions);
-        // this.setActionMethod('LeftUp', 'endEdgePen', this.functionOptions);
-        // this.setActionMethod('RightClick', 'pickColor');
 
         this.setActionMethod('LeftDown', 'startEdgePen');
         this.setActionMethod('LeftDrag', 'continueEdgePen');
@@ -754,20 +717,20 @@ export class GridEdgeTool extends BaseGridTool {
 
         console.log('drawEdgeOnLayer');
         console.log(this.name);
-        console.log('this.toolOptions', this.toolOptions);
-        console.log('options', functionOptions);     
+        console.log('toolOptions', this.toolOptions);
+        console.log('functionOptions', functionOptions);     
 
         if (this.points.length > 1) {
             const baseParams = {
                 ctx: layer.ctx,
                 cellWidth: layer.cellWidth,
                 cellHeight: layer.cellHeight,
-                lineColor: functionOptions.lineColor || this.colorToRGBAString(this.currentColor),
-                lineWidth: functionOptions.lineWidth || this.toolOptions.lineWidth,
-                fill: functionOptions.fill || this.toolOptions.fill,
-                fillColor: functionOptions.fillColor || this.toolOptions.fillColor,
-                segmentCount: functionOptions.segmentCount || this.toolOptions.segmentCount,
-                edgeMethod: functionOptions.edgeMethod || this.toolOptions.edgeMethod
+                lineColor: this.colorToRGBAString(this.currentColor),
+                lineWidth: this.toolOptions.lineWidth,
+                fill: this.toolOptions.fill,
+                fillColor: this.toolOptions.fillColor,
+                segmentCount: this.toolOptions.segmentCount,
+                edgeMethod: this.toolOptions.edgeMethod
             };
     
             const additionalOptions = {
@@ -797,472 +760,9 @@ export class GridEdgeTool extends BaseGridTool {
         }
     }
 
-    // getOptionUI(methodName) {
-    //     if (['startEdge', 'drawEdge', 'endEdge'].includes(methodName)) {
-    //         return (container, options, updateOptions) => {
-    //             container.innerHTML = '';
+ 
 
-    //             const updateAllOptions = (newOptions) => {
-    //                 ['startEdge', 'drawEdge', 'endEdge'].forEach(method => {
-    //                     this.updateMethodOptions(method, newOptions);
-    //                 });
-    //                 updateOptions(newOptions);
-    //             };
-
-    //             // Edge method selector
-    //             const edgeMethodLabel = document.createElement('label');
-    //             edgeMethodLabel.textContent = 'Edge Method:';
-    //             edgeMethodLabel.style.display = 'block';
-
-    //             const edgeMethodSelect = document.createElement('select');
-    //             edgeMethodSelect.innerHTML = `
-    //                 <option value="drawEdgeLine" ${options.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
-    //                 <option value="drawEdgeRect" ${options.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
-    //                 <option value="drawEdgeEllipse" ${options.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
-    //                 <option value="drawEdgeArc" ${options.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
-    //                 <option value="drawEdgeQuadraticCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
-    //                 <option value="drawEdgeBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
-    //                 <option value="drawEdgePolygon" ${options.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
-    //             `;
-    //             edgeMethodSelect.addEventListener('change', (e) => {
-    //                 updateAllOptions({ edgeMethod: GridDrawMethod[e.target.value] });
-    //                 updateUIBasedOnMethod(GridDrawMethod[e.target.value]);
-    //             });
-
-    //             // Line color input
-    //             const lineColorLabel = document.createElement('label');
-    //             lineColorLabel.textContent = 'Line Color:';
-    //             lineColorLabel.style.display = 'block';
-
-    //             const lineColorInput = document.createElement('input');
-    //             lineColorInput.type = 'color';
-    //             lineColorInput.value = colorToHex(this.currentColor);
-    //             lineColorInput.addEventListener('change', (e) => {
-    //                 const newColor = hexToColor(e.target.value);
-    //                 this.currentColor = newColor;
-    //                 updateAllOptions({ lineColor: this.colorToRGBAString(newColor) });
-    //             });
-
-    //             // Line width input
-    //             const lineWidthLabel = document.createElement('label');
-    //             lineWidthLabel.textContent = 'Line Width:';
-    //             lineWidthLabel.style.display = 'block';
-
-    //             const lineWidthInput = document.createElement('input');
-    //             lineWidthInput.type = 'number';
-    //             lineWidthInput.min = '1';
-    //             lineWidthInput.max = '10';
-    //             lineWidthInput.value = options.lineWidth || 1;
-    //             lineWidthInput.addEventListener('change', (e) => {
-    //                 updateAllOptions({ lineWidth: parseInt(e.target.value) });
-    //             });
-
-    //             // Fill option
-    //             const fillLabel = document.createElement('label');
-    //             fillLabel.textContent = 'Fill:';
-    //             fillLabel.style.display = 'block';
-
-    //             const fillCheckbox = document.createElement('input');
-    //             fillCheckbox.type = 'checkbox';
-    //             fillCheckbox.checked = options.fill || false;
-    //             fillCheckbox.addEventListener('change', (e) => {
-    //                 updateAllOptions({ fill: e.target.checked });
-    //             });
-
-    //             // Fill color input
-    //             const fillColorLabel = document.createElement('label');
-    //             fillColorLabel.textContent = 'Fill Color:';
-    //             fillColorLabel.style.display = 'block';
-
-    //             const fillColorInput = document.createElement('input');
-    //             fillColorInput.type = 'color';
-    //             fillColorInput.value = options.fillColor || '#000000';
-    //             fillColorInput.addEventListener('change', (e) => {
-    //                 updateAllOptions({ fillColor: e.target.value });
-    //             });
-
-    //             // Additional options container
-    //             const additionalOptionsContainer = document.createElement('div');
-    //             additionalOptionsContainer.id = 'additionalOptions';
-
-    //             // Function to update UI based on selected method
-    //             const updateUIBasedOnMethod = (method) => {
-    //                 additionalOptionsContainer.innerHTML = '';
-    //                 switch (method) {
-    //                     case GridDrawMethod.drawEdgeArc:
-    //                         // Add inputs for start and end angles
-    //                         const startAngleInput = createNumberInput('Start Angle', options.startAngle || 0, (value) => updateAllOptions({ startAngle: value }));
-    //                         const endAngleInput = createNumberInput('End Angle', options.endAngle || Math.PI * 2, (value) => updateAllOptions({ endAngle: value }));
-    //                         additionalOptionsContainer.appendChild(startAngleInput);
-    //                         additionalOptionsContainer.appendChild(endAngleInput);
-    //                         break;
-    //                     case GridDrawMethod.drawEdgeQuadraticCurve:
-    //                     case GridDrawMethod.drawEdgeBezierCurve:
-    //                         // Add inputs for control points
-    //                         const controlPointInputs = createControlPointInputs(method, options, updateAllOptions);
-    //                         controlPointInputs.forEach(input => additionalOptionsContainer.appendChild(input));
-    //                         break;
-    //                     case GridDrawMethod.drawEdgePolygon:
-    //                         // Add button to add more points
-    //                         const addPointButton = document.createElement('button');
-    //                         addPointButton.textContent = 'Add Point';
-    //                         addPointButton.addEventListener('click', () => {
-    //                             const newPoint = { row: 0, col: 0 };
-    //                             const newPoints = [...(options.points || []), newPoint];
-    //                             updateAllOptions({ points: newPoints });
-    //                             updateUIBasedOnMethod(method);
-    //                         });
-    //                         additionalOptionsContainer.appendChild(addPointButton);
-    //                         // Display current points
-    //                         if (options.points) {
-    //                             options.points.forEach((point, index) => {
-    //                                 const pointInputs = createPointInputs(index, point, (newPoint) => {
-    //                                     const newPoints = [...options.points];
-    //                                     newPoints[index] = newPoint;
-    //                                     updateAllOptions({ points: newPoints });
-    //                                 });
-    //                                 additionalOptionsContainer.appendChild(pointInputs);
-    //                             });
-    //                         }
-    //                         break;
-    //                 }
-    //             };
-
-    //             // Helper function to create number inputs
-    //             const createNumberInput = (label, value, onChange) => {
-    //                 const container = document.createElement('div');
-    //                 const labelElement = document.createElement('label');
-    //                 labelElement.textContent = label;
-    //                 const input = document.createElement('input');
-    //                 input.type = 'number';
-    //                 input.value = value;
-    //                 input.addEventListener('change', (e) => onChange(parseFloat(e.target.value)));
-    //                 container.appendChild(labelElement);
-    //                 container.appendChild(input);
-    //                 return container;
-    //             };
-
-    //             // Helper function to create control point inputs
-    //             const createControlPointInputs = (method, options, updateAllOptions) => {
-    //                 const inputs = [];
-    //                 if (method === GridDrawMethod.drawEdgeQuadraticCurve) {
-    //                     inputs.push(createNumberInput('Control Row', options.controlRow || 0, (value) => updateAllOptions({ controlRow: value })));
-    //                     inputs.push(createNumberInput('Control Col', options.controlCol || 0, (value) => updateAllOptions({ controlCol: value })));
-    //                 } else if (method === GridDrawMethod.drawEdgeBezierCurve) {
-    //                     inputs.push(createNumberInput('Control 1 Row', options.control1Row || 0, (value) => updateAllOptions({ control1Row: value })));
-    //                     inputs.push(createNumberInput('Control 1 Col', options.control1Col || 0, (value) => updateAllOptions({ control1Col: value })));
-    //                     inputs.push(createNumberInput('Control 2 Row', options.control2Row || 0, (value) => updateAllOptions({ control2Row: value })));
-    //                     inputs.push(createNumberInput('Control 2 Col', options.control2Col || 0, (value) => updateAllOptions({ control2Col: value })));
-    //                 }
-    //                 return inputs;
-    //             };
-
-    //             // Helper function to create point inputs for polygon
-    //             const createPointInputs = (index, point, onChange) => {
-    //                 const container = document.createElement('div');
-    //                 container.innerHTML = `Point ${index + 1}:`;
-    //                 const rowInput = createNumberInput('Row', point.row, (value) => onChange({ ...point, row: value }));
-    //                 const colInput = createNumberInput('Col', point.col, (value) => onChange({ ...point, col: value }));
-    //                 container.appendChild(rowInput);
-    //                 container.appendChild(colInput);
-    //                 return container;
-    //             };
-
-    //             // Add all elements to the container
-    //             container.appendChild(edgeMethodLabel);
-    //             container.appendChild(edgeMethodSelect);
-    //             container.appendChild(lineColorLabel);
-    //             container.appendChild(lineColorInput);
-    //             container.appendChild(lineWidthLabel);
-    //             container.appendChild(lineWidthInput);
-    //             container.appendChild(fillLabel);
-    //             container.appendChild(fillCheckbox);
-    //             container.appendChild(fillColorLabel);
-    //             container.appendChild(fillColorInput);
-    //             container.appendChild(additionalOptionsContainer);
-
-    //             // Initialize UI based on current method
-    //             updateUIBasedOnMethod(options.edgeMethod);
-    //         };
-    //     }
-    //     return null;
-    // }
-
-    // drawEdgeOnLayer(layer, options) {
-    //     if (this.points.length > 1) {
-
-    //         console.log('drawEdgeOnLayer');
-    //         console.log('lastDrawingCellIndex', this.lastDrawingCellIndex);
-
-    //         const baseParams = {
-    //             ctx: layer.ctx,
-    //             cellWidth: layer.cellWidth,
-    //             cellHeight: layer.cellHeight,
-    //             lineColor: options.lineColor,
-    //             lineWidth: options.lineWidth,
-    //             fill: options.fill,
-    //             fillColor: options.fillColor,
-    //             drawMethod: options.edgeMethod,                
-    //         };
-
-    //         const aditionalOptions = {
-    //             isReadyToDraw: false,
-    //             lastDrawingCell: this.lastDrawingCell,
-    //             lastDrawingCellIndex: this.lastDrawingCellIndex
-    //         };
-
-    //         options = {...options, ...aditionalOptions};
-
-    //         const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, options);
-    //         if (!methodParams.isReadyToDraw) {
-
-    //             console.log('!methodParams.isReadyToDraw', methodParams.isReadyToDraw)
-    //             return { ...baseParams, ...methodParams };;
-    //         }
-
-    //         console.log('methodParams', methodParams)
-
-    //         const params = { ...baseParams, ...methodParams };
-
-    //         GridDrawMethod.drawEdge(params);
-    //         return params;
-    //     }
-    // }
-
-    // drawEdgeOnLayer(layer, options) {
-    //     if (this.points.length > 1) {
-    //         const baseParams = {
-    //             ctx: layer.ctx,
-    //             cellWidth: layer.cellWidth,
-    //             cellHeight: layer.cellHeight,
-    //             lineColor: options.lineColor || this.colorToRGBAString(this.currentColor),
-    //             lineWidth: options.lineWidth,
-    //             fill: options.fill,
-    //             fillColor: options.fillColor,
-    //             drawMethod: options.edgeMethod,
-    //         };
-
-    //         const additionalOptions = {
-    //             isReadyToDraw: false,
-    //             lastDrawingCell: this.lastDrawingCell,
-    //             lastDrawingCellIndex: this.lastDrawingCellIndex,
-    //             segmentCount: options.segmentCount
-    //         };
-
-    //         const combinedOptions = {...options, ...additionalOptions};
-    //         const methodParams = GridDrawMethod.createMethodSpecificParams(options.edgeMethod, this.points, combinedOptions);
-
-    //         if (!methodParams.isReadyToDraw) {
-    //             return { ...baseParams, ...methodParams };
-    //         }
-
-    //         const params = { ...baseParams, ...methodParams };
-    //         GridDrawMethod.drawEdge(params);
-    //         return params;
-    //     }
-    // }
-
-
-
-
-    // getOptionUI(methodName) {
-    //     if (['startEdgePen', 'continueEdgePen', 'endEdgePen'].includes(methodName)) {
-    //         return (container, options, updateOptions) => {
-    //             container.innerHTML = '';
-
-    //             const updateAllOptions = (newOptions) => {
-    //                 ['startEdgePen', 'continueEdgePen', 'endEdgePen'].forEach(method => {
-                        
-    //                     //メソッド名:{オプション名:値}の形式でアップデート
-    //                     this.updateMethodOptions(method, newOptions);
-    //                 });
-    //                 updateOptions(newOptions);
-    //             };
-
-    //             // Curve type selector
-    //             const curveTypeLabel = document.createElement('label');
-    //             curveTypeLabel.textContent = 'Curve Type:';
-    //             const curveTypeSelect = document.createElement('select');
-    //             curveTypeSelect.innerHTML = `
-    //                 <option value="drawEdgeLine" ${options.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
-    //                 <option value="drawEdgeArc" ${options.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
-    //                 <option value="drawEdgeQuadraticCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
-    //                 <option value="drawEdgeCubicCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeCubicCurve ? 'selected' : ''}>Cubic Curve</option>
-    //                 <option value="drawEdgeQuadraticBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeQuadraticBezierCurve ? 'selected' : ''}>Quadratic Bezier</option>
-    //                 <option value="drawEdgeBezierCurve" ${options.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Cubic Bezier</option>
-    //                 <option value="drawEdgeRect" ${options.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
-    //                 <option value="drawEdgeEllipse" ${options.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
-    //                 <option value="drawEdgePolygon" ${options.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
-    //                 <option value="drawBSpline" ${options.edgeMethod === GridDrawMethod.drawBSpline ? 'selected' : ''}>B-Spline</option>
-    //                 <option value="drawHermiteSpline" ${options.edgeMethod === GridDrawMethod.drawHermiteSpline ? 'selected' : ''}>Hermite Spline</option>
-    //                 <option value="drawCardinalSpline" ${options.edgeMethod === GridDrawMethod.drawCardinalSpline ? 'selected' : ''}>Cardinal Spline</option>
-    //                 <option value="drawNURBS" ${options.edgeMethod === GridDrawMethod.drawNURBS ? 'selected' : ''}>NURBS</option>
-    //             `;
-
-    //             // 追加要素を表示するコンテナ
-    //             const additionalOptionsContainer = document.createElement('div');
-
-    //             // セグメント数の入力フィールドを作成
-    //             const segmentCountLabel = document.createElement('label');
-    //             segmentCountLabel.textContent = 'Segment Count:';
-    //             const segmentCountInput = document.createElement('input');
-    //             segmentCountInput.type = 'number';
-    //             segmentCountInput.min = '1';
-    //             segmentCountInput.max = '10';
-    //             segmentCountInput.value = options.segmentCount || 5;
-
-    //             const segmentCurves = [
-    //                 'drawEdgeQuadraticCurve',
-    //                 'drawEdgeCubicCurve',
-    //                 'drawEdgeQuadraticBezierCurve',
-    //                 'drawEdgeBezierCurve',
-    //             ];
-
-    //             curveTypeSelect.addEventListener('change', (e) => {
-    //                 // 追加要素をクリア
-    //                 additionalOptionsContainer.innerHTML = '';
-
-    //                 if (segmentCurves.includes(e.target.value)) {
-    //                     additionalOptionsContainer.appendChild(segmentCountLabel);
-    //                     additionalOptionsContainer.appendChild(segmentCountInput);
-    //                 }
-
-    //                 updateAllOptions({ 
-    //                     edgeMethod: GridDrawMethod[e.target.value],
-    //                     segmentCount: parseInt(segmentCountInput.value)
-    //                 });
-    //             });
-
-
-    //             // // 追加要素を表示するコンテナ
-    //             // const additionalOptionsContainer = document.createElement('div');
-
-    //             // curveTypeSelect.addEventListener('change', (e) => {
-    //             //     // 追加要素をクリア
-    //             //     additionalOptionsContainer.innerHTML = '';
-
-    //             //     const segmentCurves = [
-    //             //         'drawEdgeQuadraticCurve',
-    //             //         'drawEdgeCubicCurve',
-    //             //         'drawEdgeQuadraticBezierCurve',
-    //             //         'drawEdgeBezierCurve',
-    //             //     ];
-
-    //             //     if (segmentCurves.includes(e.target.value)){
-    //             //     //if (e.target.value === 'drawEdgeQuadraticCurve') {
-    //             //         const segmentCountLabel = document.createElement('label');
-    //             //         segmentCountLabel.textContent = 'Segment Count:';
-    //             //         const segmentCountInput = document.createElement('input');
-    //             //         segmentCountInput.type = 'number';
-    //             //         segmentCountInput.min = '1';
-    //             //         segmentCountInput.max = '10';
-    //             //         segmentCountInput.value = options.sementCount || 5;
-                        
-    //             //         updateAllOptions({ sementCount: parseInt(segmentCountInput.value) });
-
-    //             //         segmentCountInput.addEventListener('change', (e) => {
-    //             //             updateAllOptions({ sementCount: parseInt(e.target.value) });
-    //             //         });
-    //             //         additionalOptionsContainer.appendChild(segmentCountLabel);
-    //             //         additionalOptionsContainer.appendChild(segmentCountInput);
-    //             //     }                 
-                       
-    //             //     updateAllOptions({ edgeMethod: GridDrawMethod[e.target.value] });
-    //             // });
-
-    //             // 最後にコンテナに追加
-    //             //container.appendChild(additionalOptionsContainer);   
-                
-    //             segmentCountInput.addEventListener('change', (e) => {
-    //                 updateAllOptions({ segmentCount: parseInt(e.target.value) });
-    //             });
-    
-    //             // 初期状態でセグメント数の入力フィールドを表示するかどうかを決定
-    //             if (segmentCurves.includes(options.edgeMethod.name)) {
-    //                 additionalOptionsContainer.appendChild(segmentCountLabel);
-    //                 additionalOptionsContainer.appendChild(segmentCountInput);
-    //             }
-    
-    //             container.appendChild(curveTypeLabel);
-    //             container.appendChild(curveTypeSelect);
-    //             container.appendChild(additionalOptionsContainer);
-                
-                
-
-    //             // Line color input
-    //             const lineColorLabel = document.createElement('label');
-    //             lineColorLabel.textContent = 'Line Color:';
-    //             const lineColorInput = document.createElement('input');
-    //             lineColorInput.type = 'color';
-    //             lineColorInput.value = colorToHex(this.currentColor);
-    //             lineColorInput.addEventListener('change', (e) => {
-    //                 const newColor = hexToColor(e.target.value);
-    //                 this.currentColor = newColor;
-    //                 updateAllOptions({ lineColor: this.colorToRGBAString(newColor) });
-    //             });
-
-    //             // Line width input
-    //             const lineWidthLabel = document.createElement('label');
-    //             lineWidthLabel.textContent = 'Line Width:';
-    //             const lineWidthInput = document.createElement('input');
-    //             lineWidthInput.type = 'number';
-    //             lineWidthInput.min = '1';
-    //             lineWidthInput.max = '10';
-    //             lineWidthInput.value = options.lineWidth || 1;
-    //             lineWidthInput.addEventListener('change', (e) => {
-    //                 updateAllOptions({ lineWidth: parseInt(e.target.value) });
-    //             });
-
-    //             // Smoothing input
-    //             const smoothingLabel = document.createElement('label');
-    //             smoothingLabel.textContent = 'Smoothing:';
-    //             const smoothingInput = document.createElement('input');
-    //             smoothingInput.type = 'range';
-    //             smoothingInput.min = '0';
-    //             smoothingInput.max = '1';
-    //             smoothingInput.step = '0.1';
-    //             smoothingInput.value = options.smoothing || 0;
-    //             smoothingInput.addEventListener('input', (e) => {
-    //                 updateAllOptions({ smoothing: parseFloat(e.target.value) });
-    //             });
-
-    //             // // Fill checkbox
-    //             // const fillLabel = document.createElement('label');
-    //             // fillLabel.textContent = 'Fill:';
-    //             // const fillCheckbox = document.createElement('input');
-    //             // fillCheckbox.type = 'checkbox';
-    //             // fillCheckbox.checked = options.fill || false;
-    //             // fillCheckbox.addEventListener('change', (e) => {
-    //             //     updateAllOptions({ fill: e.target.checked });
-    //             // });
-
-    //             // // Fill color input
-    //             // const fillColorLabel = document.createElement('label');
-    //             // fillColorLabel.textContent = 'Fill Color:';
-    //             // const fillColorInput = document.createElement('input');
-    //             // fillColorInput.type = 'color';
-    //             // fillColorInput.value = colorToHex(hexToColor(options.fillColor));
-    //             // fillColorInput.addEventListener('change', (e) => {
-    //             //     updateAllOptions({ fillColor: this.colorToRGBAString(hexToColor(e.target.value)) });
-    //             // });
-
-    //             container.appendChild(curveTypeLabel);
-    //             container.appendChild(curveTypeSelect);
-    //             container.appendChild(lineColorLabel);
-    //             container.appendChild(lineColorInput);
-    //             container.appendChild(lineWidthLabel);
-    //             container.appendChild(lineWidthInput);
-    //             container.appendChild(smoothingLabel);
-    //             container.appendChild(smoothingInput);
-    //             // container.appendChild(fillLabel);
-    //             // container.appendChild(fillCheckbox);
-    //             // container.appendChild(fillColorLabel);
-    //             // container.appendChild(fillColorInput);
-    //         };
-    //     }
-    //     return null;
-    // }   
-
+    //BaseToolにあり、ToolManagerに使用される。
     getFunctionOptionsUI(methodName) {
         return (container, functionOptions, updateCallBack) => {
             // container.innerHTML = '';
@@ -1331,23 +831,9 @@ export class GridEdgeTool extends BaseGridTool {
             // container.appendChild(fillColorInput);
         };
     }
-    
+    //BaseToolにあり、ToolManagerに使用される。
     getToolOptionsUI(container, toolOptions, updateCallback) {
-        // const typeSelect = document.createElement('select');
-        // typeSelect.innerHTML = `
-        //     <option value="line" ${toolOptions.type === 'line' ? 'selected' : ''}>Line</option>
-        //     <option value="rect" ${toolOptions.type === 'rect' ? 'selected' : ''}>Rectangle</option>
-        //     <option value="ellipse" ${toolOptions.type === 'ellipse' ? 'selected' : ''}>Ellipse</option>
-        //     <option value="arc" ${toolOptions.type === 'arc' ? 'selected' : ''}>Arc</option>
-        //     <option value="quadraticCurve" ${toolOptions.type === 'quadraticCurve' ? 'selected' : ''}>Quadratic Curve</option>
-        //     <option value="bezierCurve" ${toolOptions.type === 'bezierCurve' ? 'selected' : ''}>Bezier Curve</option>
-        //     <option value="polygon" ${toolOptions.type === 'polygon' ? 'selected' : ''}>Polygon</option>
-        // `;
-        // typeSelect.addEventListener('change', (e) => {
-        //     toolOptions.type = e.target.value;
-        //     updateCallback(toolOptions);
-        // });
-
+   
         // エッジ描画メソッドの選択
         const methodSelect = document.createElement('select');
         methodSelect.innerHTML = `
@@ -1363,7 +849,6 @@ export class GridEdgeTool extends BaseGridTool {
             <option value="drawEdgeBezierCurve" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
             <option value="drawEdgePolygon" ${toolOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
 
-
             <option value="drawBSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawBSpline ? 'selected' : ''}>BSpline</option>
             <option value="drawHermiteSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawHermiteSpline ? 'selected' : ''}>HermiteSpline</option>
             <option value="drawCardinalSpline" ${toolOptions.edgeMethod === GridDrawMethod.drawCardinalSpline ? 'selected' : ''}>CardinalSpline</option>
@@ -1375,7 +860,7 @@ export class GridEdgeTool extends BaseGridTool {
             // (newOptions) => {
             //     this.toolOptions.set(toolName, newOptions);
             //     tool.applyToolOptions(newOptions);}
-            console.log('updateCallback', updateCallback);
+            // console.log('updateCallback', updateCallback);
 
             updateCallback({ edgeMethod: GridDrawMethod[e.target.value] });
         });        
@@ -1401,6 +886,11 @@ export class GridEdgeTool extends BaseGridTool {
         lineWidthInput.min = '1';
         lineWidthInput.value = toolOptions.lineWidth||1;
         lineWidthInput.addEventListener('change', (e) => {
+
+            console.log('tool_getToolOptionsUI');
+            console.log(toolOptions);
+            console.log(updateCallback);
+
             toolOptions.lineWidth = parseInt(e.target.value);
             updateCallback(toolOptions);
         });

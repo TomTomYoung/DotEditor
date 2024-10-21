@@ -194,9 +194,6 @@ export class GridDrawMethod {
 
     //#endregion drawCell
 
-
-
-
     // Edgeペン系、drawメソッドに対するパラメータの自動作成
     static createMethodSpecificParams(method, points, options) {
         if (!method) {
@@ -208,30 +205,29 @@ export class GridDrawMethod {
 
         switch (method) {
             case GridDrawMethod.drawEdgeLine:{
+
+                // const cp = SegmentPicker.fromEnd(points, 2);
+                // if(!cp){
+                //     return {};
+                // }else{
+                //     return {
+                //         startRow: cp[0].row,
+                //         startCol: cp[0].col,
+                //         endRow: cp[1].row,
+                //         endCol: cp[1].col,
+                //         isReadyToDraw: true
+                //     };                    
+                // }
                 
-                // if (points.length < 2) return {};                
-                // const cp = points.slice(-2);
-
-                const cp = SegmentPicker.fromEnd(points, 2);
-                if(!cp){
-                    return {};
-                }else{
-                    return {
-                        startRow: cp[0].row,
-                        startCol: cp[0].col,
-                        endRow: cp[1].row,
-                        endCol: cp[1].col,
-                        isReadyToDraw: true
-                    };                    
-                }
-
-                // return {
-                //     startRow: cp[0].row,
-                //     startCol: cp[0].col,
-                //     endRow: cp[1].row,
-                //     endCol: cp[1].col,
-                //     isReadyToDraw: true
-                // };
+                if (points.length < 2) return {};                
+                const cp = points.slice(-2);
+                return {
+                    startRow: cp[0].row,
+                    startCol: cp[0].col,
+                    endRow: cp[1].row,
+                    endCol: cp[1].col,
+                    isReadyToDraw: true
+                };
             }
 
             case GridDrawMethod.drawEdgeRect:{                
@@ -241,11 +237,12 @@ export class GridDrawMethod {
                     startCol: points[0].col,
                     endRow: points[points.length - 1].row,
                     endCol: points[points.length - 1].col,
-                    isReadyToDraw: true,
                     fill: options.fill || false,
                     fillColor: options.fillColor || 'black',
+                    isReadyToDraw: true,                    
                 };
             }
+            
             case GridDrawMethod.drawEdgeEllipse:{
                 const [minRow, maxRow] = GridDrawMethod.getMinMax(points, 'row');
                 const [minCol, maxCol] = GridDrawMethod.getMinMax(points, 'col');
