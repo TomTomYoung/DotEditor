@@ -444,7 +444,7 @@ export class ToolManager {
         }
     }
 
-    //入力操作毎にDOMを作成する
+    //入力操作毎に作成されたセレクタに対してリストをセットアップ
     setupFunctionSelectors(tool) {
         const actionTypes = tool.actionTypes;
         if(!actionTypes) return;
@@ -452,7 +452,16 @@ export class ToolManager {
             const selector = document.getElementById(`${actionType}Method`);
             const optionsContainer = document.getElementById(`${actionType}Options`);
             if (selector) {
+
+                // セレクタの選択肢一つ毎に、それ用のoption設定が接続される。
+                // セレクタの選択肢のことをoptionと言うので、それと区別するため
+                // セレクタの選択肢のことは選択肢という。
+
+                // まず選択肢DOMつくる。
                 selector.innerHTML = this.createSelecterItemsList(tool, actionType);
+
+                // セレクタのchangeイベント
+                // changeした時の接続
                 selector.addEventListener('change', (e) => {
                     if (e.target.value) {
 
@@ -467,7 +476,8 @@ export class ToolManager {
                     }
                 });
                 
-                // 初期設定のオプションを表示
+                // 最初の接続
+                // 選択肢に紐付いた初期設定のオプションを表示
                 const initialMethod = tool.actionMethods[actionType]?.name;
                 if (initialMethod) {
                     this.updateFunctionOptionsUI(tool, initialMethod, optionsContainer);
@@ -487,6 +497,9 @@ export class ToolManager {
     
         // ツール固有の関数を追加
         for (const [name, func] of Object.entries(tool.functions)) {
+            
+            //${selected} : htmlブール属性
+            //${name} - ${func.description} : 表示テキスト
             const selected = currentFunction && currentFunction.name === name ? 'selected' : '';
             selecterItems.push(`<option value="${name}" ${selected}>${name} - ${func.description}</option>`);
         }
@@ -497,6 +510,8 @@ export class ToolManager {
             selecterItems.push(`<option value="${name}" ${selected}>${name} - ${func.description} (Global)</option>`);
         }
         
+        //join : 配列の要素を指定した区切り文字で結合した文字列を返す。
+        //この場合空文字。区切り文字無し。
         return selecterItems.join('');
     }    
 
@@ -547,5 +562,8 @@ export class ToolManager {
             }
         }
     }
+
+
+
 
 }
