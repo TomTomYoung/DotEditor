@@ -357,181 +357,32 @@ export class ToolManager {
         });
         this.updateCurrentToolDisplay();
     }    
-
-    // updateCurrentToolDisplay() {
-    //     const toolInfoElement = document.getElementById('currentToolInfo');
-    //     const toolName = this.currentTool.name;
-    //     const describe = this.currentTool.describe;
-
-    //     let color = null;
-    //     let colorDisplay = '';
-    //     if(this.currentTool instanceof Tools.BaseColorTool){
-    //         color = this.currentTool.getCurrentColor();
-    //         if (color) {
-    //             colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
-    //             if (color.a !== undefined) {
-    //                 colorDisplay += `, A: ${color.a}`;
-    //             }
-    //         }
-    //     }                
-
-    //     let html = `
-    //         <strong>Current Tool:</strong> ${toolName}<br>
-    //         <strong>Description:</strong> ${describe}<br>
-    //         `;
-        
-    //     if(colorDisplay){
-    //         html += `<strong>Color:</strong> ${colorDisplay}`;
-    //     }
-    //     if(color){
-    //         html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
-    //     }
-
-    //     //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
-    //     // const actionTypes = this.currentTool.actionTypes;
-    //     // if(actionTypes){
-    //     //     actionTypes.forEach(actionType => {
-    //     //         html += `
-    //     //             <div>
-    //     //                 <label for="${actionType}Method">${actionType}:</label>
-    //     //                 <select id="${actionType}Method"></select>
-    //     //             </div>
-    //     //         `;
-    //     //     });
-    //     // }
-
-    //     const actionTypes = this.currentTool.actionTypes;
-    //     if(actionTypes){
-    //         actionTypes.forEach(actionType => {
-    //             const methodName = this.currentTool.actionMethods[actionType]?.name;
-    //             const options = this.currentTool.getMethodOptions(methodName);
-    //             html += `
-    //                 <div>
-    //                     <label for="${actionType}Method">${actionType}:</label>
-    //                     <select id="${actionType}Method"></select>
-    //                     <div id="${actionType}Options"></div>
-    //                 </div>
-    //             `;
-    //         });
-    //     }
-
-    //     toolInfoElement.innerHTML = html;
-    //     this.setupMethodSelectors(this.currentTool);        
-    // }    
-
-    // updateCurrentToolDisplay() {
-    //     const toolInfoElement = document.getElementById('currentToolInfo');
-    //     const toolName = this.currentTool.name;
-    //     const describe = this.currentTool.describe;
-
-    //     let color = null;
-    //     let colorDisplay = '';
-
-    //     //1.標準の情報を表示
-    //     if(this.currentTool instanceof BaseColorTool){
-    //         color = this.currentTool.getCurrentColor();
-    //         if (color) {
-    //             colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})`;
-    //             if (color.a !== undefined) {
-    //                 colorDisplay += `, A: ${color.a}`;
-    //             }
-    //         }
-    //     }                
-
-    //     let html = `
-    //         <strong>Current Tool:</strong> ${toolName}<br>
-    //         <strong>Description:</strong> ${describe}<br>
-    //         `;
-        
-    //     if(colorDisplay){
-    //         html += `<strong>Color:</strong> ${colorDisplay}`;
-    //     }
-    //     if(color){
-    //         html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
-    //     }
-
-    //     // 2.ツール固有の設定UIを追加
-    //     if (this.currentTool.createSettingsUI) {
-    //         const settingsContainer = document.createElement('div');
-    //         settingsContainer.id = 'toolSpecificSettings';
-    //         toolInfoElement.appendChild(settingsContainer);
-    //         this.currentTool.createSettingsUI(settingsContainer, this.currentTool.getToolOptions(), (newSettings) => {
-    //             this.currentTool.applyToolOptions(newSettings);
-    //         });
-    //     }
-
-    //     //3.アクション（入力デバイスに可能な操作）に応じたハンドラのセレクタ
-    //     const actionTypes = this.currentTool.actionTypes;
-    //     if(actionTypes){
-    //         actionTypes.forEach(actionType => {
-    //             const methodName = this.currentTool.actionMethods[actionType]?.name;
-    //             const options = this.currentTool.getMethodOptions(methodName);
-    //             html += `
-    //                 <div>
-    //                     <label for="${actionType}Method">${actionType}:</label>
-    //                     <select id="${actionType}Method"></select>
-    //                     <div id="${actionType}Options"></div>
-    //                 </div>
-    //             `;
-    //         });
-    //     }
-
-    //     toolInfoElement.innerHTML = html;
-    //     this.setupMethodSelectors(this.currentTool);
-        
-
-    // }    
-
-    // updateCurrentToolDisplay() {
-    //     const toolInfoElement = document.getElementById('currentToolInfo');
-    //     const toolName = this.currentTool.name;
-    //     const describe = this.currentTool.describe;
-
-    //     let html = `
-    //         <strong>Current Tool:</strong> ${toolName}<br>
-    //         <strong>Description:</strong> ${describe}<br>
-    //     `;
-
-    //     if (this.currentTool instanceof Tools.BaseColorTool) {
-    //         const color = this.currentTool.getCurrentColor();
-    //         if (color) {
-    //             const colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})${color.a !== undefined ? `, A: ${color.a}` : ''}`;
-    //             html += `<strong>Color:</strong> ${colorDisplay}`;
-    //             html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
-    //         }
-    //     }
-
-    //     const actionTypes = this.currentTool.actionTypes;
-    //     if (actionTypes) {
-    //         actionTypes.forEach(actionType => {
-    //             const methodName = this.currentTool.actionMethods[actionType]?.name;
-    //             html += `
-    //                 <div>
-    //                     <label for="${actionType}Method">${actionType}:</label>
-    //                     <select id="${actionType}Method"></select>
-    //                     <div id="${actionType}Options"></div>
-    //                 </div>
-    //             `;
-    //         });
-    //     }
-
-    //     html += '<div id="toolOptionsContainer"></div>';
-
-    //     toolInfoElement.innerHTML = html;
-        
-    //     //アクション毎のfunctionセレクタを作成
-    //     //functionに紐付いたoptionsもここで作成される。
-    //     this.setupFunctionSelectors(this.currentTool);
-    // }
-
-
+    
+    updateColorPicker(color) {
+        const colorPicker = document.getElementById('colorPicker');
+        if (colorPicker) {
+            colorPicker.value = colorToHex(color);
+        }
+    }    
 
     updateCurrentToolDisplay() {
         const toolInfoElement = document.getElementById('currentToolInfo');
+        let html = this.makeDisplayDOM();        
+        toolInfoElement.innerHTML = html;
+
+        this.updateToolOptionsUI(this.currentTool.name);
+        // アクション毎のfunctionセレクタを作成
+        this.setupFunctionSelectors(this.currentTool);
+    }   
+
+    makeDisplayDOM(){
         const toolName = this.currentTool.name;
         const describe = this.currentTool.describe;
-    
-        let html = `
+
+        let html = '';
+
+        // toolInfoのDOM
+        html += `
             <strong>Current Tool:</strong> ${toolName}<br>
             <strong>Description:</strong> ${describe}<br>
         `;
@@ -544,35 +395,16 @@ export class ToolManager {
                 html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
             }
         }
-    
-        //ここまで表示用DOM
 
-        //tool用のDOM
-        // html += '<div id="toolOptionsContainer"></div>';
-
+        // toolOption用のDOM
         html += `
-        <div id="toolOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
-            <h4 style="margin: 0; padding: 0;">Tool Options</h4>
-            <div id="toolOptionsContainer"></div>
-        </div>
-    `;
+            <div id="toolOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
+                <h4 style="margin: 0; padding: 0;">Tool Options</h4>
+                <div id="toolOptionsContainer"></div>
+            </div>
+        `;        
 
-        // ハンドラ用のDOM
-        // const actionTypes = this.currentTool.actionTypes;
-        // if (actionTypes) {
-        //     actionTypes.forEach(actionType => {
-        //         const methodName = this.currentTool.actionMethods[actionType]?.name;
-        //         html += `
-        //             <div>
-        //                 <label for="${actionType}Method">${actionType}:</label>
-        //                 <select id="${actionType}Method"></select>
-        //                 <div id="${actionType}Options"></div>
-        //             </div>
-        //         `;
-        //     });
-        // }
-
-        // ハンドラ用のDOM
+        // ハンドラOption用のDOM
         const actionTypes = this.currentTool.actionTypes;
         if (actionTypes) {
             html += `<div id="actionOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
@@ -589,120 +421,28 @@ export class ToolManager {
             });
             html += `</div>`;
         }
-    
-        toolInfoElement.innerHTML = html;
 
-        //ここまでDOMの入れ物。
-        
-  
-        // ツール固有の設定UIを追加
+        return html;
+    }
 
-        // Map用
-        // const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
-        // if (this.currentTool.getToolOptionsUI) {
-        //     const toolOptions = this.toolOptions.get(this.currentTool.name) || this.currentTool.getToolOptions();
-        //     this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
-        //         this.toolOptions.set(this.currentTool.name, newOptions);
-        //         this.currentTool.applyToolOptions(newOptions);
-        //     });
-        // }
+    updateToolOptionsUI(toolName) {
+        const toolOptionsContainer = document.getElementById('toolOptionsContainer');
 
+        //こいつ消し過ぎ
+        //この関数使うのはupdateCurrentToolDisplayなので既に新規作成である。
+        //toolOptionsContainer.innerHTML = ''; // Clear previous settings
 
+        //以下、toolからUI呼び出してcontainerにappendChild
+        //EdgeMethodの初期値がLineなのか？html消すとそれに戻っちゃう。
 
-
-        // const toolOptionsContainerDOM = document.getElementById('toolOptionsContainer');
-        // if (this.currentTool.getToolOptionsUI) {
-
-        //     const toolOptions = this.toolOptions[this.currentTool.name]||{};
-        //     //const toolOptions = this.toolOptions[this.currentTool.name] || this.currentTool.getToolOptions();
-            
-        //     this.currentTool.getToolOptionsUI(toolOptionsContainerDOM, toolOptions, (newOptions) => {
-        //         this.toolOptions[this.currentTool.name] = newOptions;
-        //         //this.currentTool.spreadMergeToolOptions(newOptions);
-        //     });
-        // }
-
-        this.updateToolOptionsUI(this.currentTool.name);
-
-        // アクション毎のfunctionセレクタを作成
-        this.setupFunctionSelectors(this.currentTool);
-                
-    }   
-
-
-    // カラーピッカーの表示を更新するメソッド
-    updateColorPicker(color) {
-        const colorPicker = document.getElementById('colorPicker');
-        if (colorPicker) {
-            colorPicker.value = colorToHex(color);
+        const tool = this.tools[toolName];
+        if (tool && tool.getToolOptionsUI) {
+            const toolOptions = this.toolOptions[toolName]||{};
+            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
+                this.spreadMergeToolOptions(tool, newOptions);
+            });
         }
-    }    
-
-    // createOptionsList(tool) {
-    //     const options = [];
-        
-    //     // デフォルトのオプションを追加
-    //     options.push(`<option value="">Select a method</option>`);
-
-    //     // ツール固有の関数を追加
-    //     for (const [name, func] of Object.entries(tool.functions)) {
-    //         options.push(`<option value="${name}">${name} - ${func.description}</option>`);
-    //     }
-        
-    //     // グローバル関数を追加
-    //     for (const [name, func] of Object.entries(this.globalFunctions)) {
-    //         options.push(`<option value="${name}">${name} - ${func.description} (Global)</option>`);
-    //     }
-        
-    //     return options.join('');
-    // }//createOptionsList
-
-
-
-    // setupMethodSelectors(tool) {
-        
-    //     //const actionTypes = ['leftClick', 'rightClick', 'leftMove', 'rightMove', 'leftDrag', 'rightDrag', 'leftOver', 'rightOver'];
-        
-    //     const actionTypes = tool.actionTypes;
-    //     if(!actionTypes){return;}
-
-    //     actionTypes.forEach(actionType => {
-    //         const selector = document.getElementById(`${actionType}Method`);
-    //         if (selector) {
-    //             selector.innerHTML = this.createOptionsList(tool, actionType);
-                
-    //             selector.addEventListener('change', (e) => {
-    //                 if (e.target.value) {
-    //                     tool.setActionMethod(actionType, e.target.value);
-    //                 } else {
-    //                     tool.setActionMethod(actionType, null); // メソッドをクリア
-    //                 }
-    //             });
-    //         }
-    //     });        
-    // }//setupMethodSelectors
-
-    // setupMethodSelectors(tool) {
-    //     const actionTypes = tool.actionTypes;
-    //     if(!actionTypes) return;    
-    //     actionTypes.forEach(actionType => {
-    //         const selector = document.getElementById(`${actionType}Method`);
-    //         if (selector) {
-    //             selector.innerHTML = this.createOptionsList(tool, actionType);                
-    //             selector.addEventListener('change', (e) => {
-    //                 if (e.target.value) {
-    //                     tool.setActionMethod(actionType, e.target.value);
-    //                 } else {
-    //                     tool.setActionMethod(actionType, null); // メソッドをクリア
-    //                 }
-    //             });
-    //         }
-    //     });        
-    // }//setupMethodSelectors
-
-
-
-
+    }
 
     //入力操作毎にDOMを作成する
     setupFunctionSelectors(tool) {
@@ -735,6 +475,7 @@ export class ToolManager {
             }
         });
     }
+
     //セレクターのリストItemを作成
     createSelecterItemsList(tool, actionType) {
         const selecterItems = [];
@@ -758,61 +499,6 @@ export class ToolManager {
         
         return selecterItems.join('');
     }    
-
-
-
-    updateToolOptionsUI(toolName) {
-        const toolOptionsContainer = document.getElementById('toolOptionsContainer');
-        toolOptionsContainer.innerHTML = ''; // Clear previous settings
-
-        const tool = this.tools[toolName];
-        if (tool && tool.getToolOptionsUI) {
-            const toolOptions = this.toolOptions[toolName]||{};
-
-            console.log('toolManager_updateToolOptionsUI');
-            console.log(toolOptions);
-
-            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
-
-                console.log('toolManager_updatecallback');
-                console.log(toolOptions);
-                console.log(newOptions);
-                console.log(this);
-
-                this.spreadMergeToolOptions(tool, newOptions);
-
-
-                //tool.spreadMergeToolOptions(newOptions);
-
-
-            });
-        }
-    }
-
-    // setupOptionsUI(tool, methodName, container) {
-    //     container.innerHTML = '';
-    //     const options = tool.getMethodOptions(methodName);
-    //     for (const [key, value] of Object.entries(options)) {
-    //         const input = document.createElement('input');
-    //         input.type = typeof value === 'number' ? 'number' : 'text';
-    //         input.value = value;
-    //         input.id = `${methodName}_${key}`;
-            
-    //         const label = document.createElement('label');
-    //         label.htmlFor = input.id;
-    //         label.textContent = key;
-
-    //         input.addEventListener('change', (e) => {
-    //             const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
-    //             tool.updateMethodOptions(methodName, { [key]: newValue });
-    //         });
-
-    //         container.appendChild(label);
-    //         container.appendChild(input);
-    //     }
-    // }    
-
-
 
     //Toolがハンドラのオプションごとに独自のUIを設定していればそれを使用
     //そうでなければデフォルトのUIを使用
