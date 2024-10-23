@@ -86,7 +86,7 @@ export class ToolManager {
         //this.initializeToolOptions();        
 
 
-        console.log('toolmanager_constructor');
+        //console.log('toolmanager_constructor');
 
         //操作に紐付いたハンドラ
         this.toolFunctions = {};
@@ -156,9 +156,9 @@ export class ToolManager {
 
     setToolOptionsByName(toolName, toolOptions) {
 
-        console.log('toolmanager_setToolOptionsByName');
-        console.log(toolName);
-        console.log(toolOptions);
+        // console.log('toolmanager_setToolOptionsByName');
+        // console.log(toolName);
+        // console.log(toolOptions);
 
         this.toolOptions[toolName] = toolOptions;     
     }    
@@ -208,10 +208,10 @@ export class ToolManager {
     //完全なるオブジェクトの換装
     setMethodOptions(tool, methodName, newOptions) {
 
-        console.log('setMethodOptions');
-        console.log(this);
-        console.log(this.toolMethodOptions);
-        console.log(tool);
+        // console.log('setMethodOptions');
+        // console.log(this);
+        // console.log(this.toolMethodOptions);
+        // console.log(tool);
 
         let methodMap = this.toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
@@ -326,7 +326,7 @@ export class ToolManager {
             this.tools[toolName].init();
             this.currentTool = this.tools[toolName];
             this.updateCurrentToolDisplay();
-            this.updateToolOptionsUI(toolName);
+            //this.updateToolOptionsUI(toolName);
         }
     }    
 
@@ -437,9 +437,21 @@ export class ToolManager {
 
         const tool = this.tools[toolName];
         if (tool && tool.getToolOptionsUI) {
-            const toolOptions = this.toolOptions[toolName]||{};
-            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
+            const toolOptions = this.toolOptions[toolName]||{};            
+            tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {   
+                
+                console.log('toolmanager_getToolOptionsUI');
+                console.log(this);
+                console.log(tool);
+                console.log(toolOptions);
+                console.log(newOptions);
+                
+
                 this.spreadMergeToolOptions(tool, newOptions);
+
+                //呼ばないかんのはわかるが、
+                //呼ばなかった時のバグり方が意味わからん
+                this.updateCurrentToolDisplay();
             });
         }
     }

@@ -553,8 +553,8 @@ export class GridEdgeTool extends BaseGridTool {
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
         
-        const opt = ToolManager.getInstance().getToolOptions(this);
-        console.log(opt);
+        // const opt = ToolManager.getInstance().getToolOptions(this);
+        // console.log(opt);
 
         this.setActionMethod('LeftDown', 'startEdgePen');
         this.setActionMethod('LeftDrag', 'continueEdgePen');
@@ -589,7 +589,7 @@ export class GridEdgeTool extends BaseGridTool {
     continueEdgePen(e, layerHolder, cell, functionOptions) {
         if (this.isDrawing) {
 
-            console.log('continueEdgePen');
+            //console.log('continueEdgePen');
 
             this.prevCell = this.currentCell;
             this.currentCell = cell;
@@ -626,7 +626,7 @@ export class GridEdgeTool extends BaseGridTool {
     endEdgePen(e, layerHolder, cell, functionOptions) {
         if (this.isDrawing) {
 
-            console.log('endEdgePen');
+            //console.log('endEdgePen');
 
             this.prevCell = this.currentCell;
             this.currentCell = cell;            
@@ -658,10 +658,10 @@ export class GridEdgeTool extends BaseGridTool {
 
     drawEdgeOnLayer(layer, functionOptions) {
 
-        console.log('drawEdgeOnLayer');
-        console.log(this.name);
-        console.log('toolOptions', this.toolOptions);
-        console.log('functionOptions', functionOptions);     
+        // console.log('drawEdgeOnLayer');
+        // console.log(this.name);
+        // console.log('toolOptions', this.toolOptions);
+        // console.log('functionOptions', functionOptions);     
 
         if (this.points.length > 1) {
             const baseParams = {
@@ -778,6 +778,8 @@ export class GridEdgeTool extends BaseGridTool {
     //BaseToolにあり、ToolManagerに使用される。
     getToolOptionsUI(container, toolOptions, updateCallback) {
    
+        console.log('毎回呼んでんの？');
+        
         // エッジ描画メソッドの選択
         const methodSelect = document.createElement('select');
         methodSelect.innerHTML = `
@@ -879,10 +881,7 @@ export class GridEdgeTool extends BaseGridTool {
         //     container.appendChild(document.createTextNode('Segment Count: '));
         //     container.appendChild(segmentCountInput);
         // }
-
-
     }    
-
 }
 
 

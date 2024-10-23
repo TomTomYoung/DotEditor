@@ -200,8 +200,9 @@ export class GridDrawMethod {
             console.error("Method is undefined in createMethodSpecificParams", options);
             return { isReadyToDraw: false };
         }
-        console.log('createMethodSpecificParams');
-        console.log(method);
+
+        // console.log('createMethodSpecificParams');
+        // console.log(method);
 
         switch (method) {
             case GridDrawMethod.drawEdgeLine:{
@@ -342,8 +343,8 @@ export class GridDrawMethod {
                     // endPoint = points[points.length - 1];
                 } else {
 
-                    console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
-                    console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
+                    // console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
+                    // console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
 
                     // 初回描画時や lastDrawingCellIndex が設定されていない場合
                     const cp = points.slice(-3);
@@ -572,8 +573,8 @@ export class GridDrawMethod {
     
     static drawEdge(params) {
 
-        console.log('params');
-        console.log(params);
+        // console.log('params');
+        // console.log(params);
         
         const { edgeMethod = GridDrawMethod.drawEdgeLine } = params;
         edgeMethod(params);
@@ -587,7 +588,7 @@ export class GridDrawMethod {
 
     static drawEdgeLine({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
         
-        console.log('drawEdgeLine');
+        // console.log('drawEdgeLine');
         
         const startX = (startCol + 0.5) * cellWidth;
         const startY = (startRow + 0.5) * cellHeight;
@@ -603,7 +604,7 @@ export class GridDrawMethod {
 
     static drawEdgeArc({ ctx, centerRow, centerCol, radius, startAngle, endAngle, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
-        console.log('drawEdgeArc');
+        // console.log('drawEdgeArc');
         
         const centerX = (centerCol + 0.5) * cellWidth;
         const centerY = (centerRow + 0.5) * cellHeight;
@@ -628,7 +629,7 @@ export class GridDrawMethod {
 
     static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
-        console.log('drawEdgeRect');
+        // console.log('drawEdgeRect');
 
         const startX = startCol * cellWidth;
         const startY = startRow * cellHeight;
@@ -833,13 +834,13 @@ export class GridDrawMethod {
             let v = spline_cp[i].copy();
             let val = GridDrawMethod.Nik(knots, i, degree, t);
 
-            console.log('v前', v);
-            console.log('val前', val);
+            // console.log('v前', v);
+            // console.log('val前', val);
 
             v.mult(val);
 
-            console.log('v後', v);
-            console.log('val後', val);
+            // console.log('v後', v);
+            // console.log('val後', val);
 
             sum.add(v);
         }
