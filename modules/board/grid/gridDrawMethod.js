@@ -282,6 +282,8 @@ export class GridDrawMethod {
                     isReadyToDraw: true
                 };
             }
+
+            //Quad:2次, 3点必要
             case GridDrawMethod.drawEdgeQuadraticCurve:
             case GridDrawMethod.drawEdgeQuadraticBezierCurve:{
                 // if (points.length < 3) return {};
@@ -363,10 +365,38 @@ export class GridDrawMethod {
                     isReadyToDraw: true
                 };                
             }
+            //Cubic:3次, 4点
             case GridDrawMethod.drawEdgeBezierCurve:
             case GridDrawMethod.drawEdgeCubicCurve:
-                if (points.length < 4) return {};
-                const bcp = points.slice(-4);
+
+                if (points.length < 4) return {};                
+                let startPoint, controlPoint, endPoint;        
+                if (options.lastDrawingCellIndex) {
+                    const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
+                    if (newPointsCount < options.segmentCount) {
+                        return {
+                          isReadyToDraw: false,
+                          reason: 'Not enough new points'
+                        };
+                    }
+                    const cp = points.slice(-(newPointsCount+1));
+                    startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex] || cp[0];
+                    controlPoint1 = cp[Math.floor(cp.length / 3)];      
+                    controlPoint2 = cp[Math.floor(cp.length*2 / 3)];                                               
+                    endPoint = cp[cp.length - 1];  
+                } else {
+
+                    // console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
+                    // console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
+
+                    // 初回描画時や lastDrawingCellIndex が設定されていない場合
+                    const cp = points.slice(-4);
+                    startPoint = options.lastDrawingCell || cp[0];
+                    controlPoint1 = cp[1];
+                    controlPoint2 = cp[2];
+                    endPoint = cp[3];
+                }
+            
                 return {
                     startRow: bcp[0].row,
                     startCol: bcp[0].col,
@@ -377,7 +407,23 @@ export class GridDrawMethod {
                     endRow: bcp[3].row,
                     endCol: bcp[3].col,
                     isReadyToDraw: true
-                };
+                };                 
+
+
+
+                // if (points.length < 4) return {};
+                // const bcp = points.slice(-4);
+                // return {
+                //     startRow: bcp[0].row,
+                //     startCol: bcp[0].col,
+                //     control1Row: bcp[1].row,
+                //     control1Col: bcp[1].col,
+                //     control2Row: bcp[2].row,
+                //     control2Col: bcp[2].col,
+                //     endRow: bcp[3].row,
+                //     endCol: bcp[3].col,
+                //     isReadyToDraw: true
+                // };
             case GridDrawMethod.drawEdgePolygon:
                 return {
                     points,

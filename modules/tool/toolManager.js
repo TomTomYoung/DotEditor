@@ -451,6 +451,14 @@ export class ToolManager {
 
                 //呼ばないかんのはわかるが、
                 //呼ばなかった時のバグり方が意味わからん
+                //spreadMergeToolOptionsのみだと、toolManagerのoptionsは更新されるが
+                //DOMのハンドラ内の値は古いまま保持される？
+
+                //ハンドラ内で都度新しいOptionsを呼び出すか
+
+                //Optionsを変更した場合（上記spreadMergeToolOptions）
+                //ハンドラを再構築してそれらのOptionsを最新にする必要がある。
+
                 this.updateCurrentToolDisplay();
             });
         }

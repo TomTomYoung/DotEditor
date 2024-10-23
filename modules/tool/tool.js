@@ -777,9 +777,7 @@ export class GridEdgeTool extends BaseGridTool {
 
     //BaseToolにあり、ToolManagerに使用される。
     getToolOptionsUI(container, toolOptions, updateCallback) {
-   
-        console.log('毎回呼んでんの？');
-        
+           
         // エッジ描画メソッドの選択
         const methodSelect = document.createElement('select');
         methodSelect.innerHTML = `
@@ -806,7 +804,9 @@ export class GridEdgeTool extends BaseGridTool {
             // tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
             //     this.spreadMergeToolOptions(tool, newOptions);
             // });
+            
 
+            //新規オブジェクト直投入タイプ。spreadMergeを信頼
             updateCallback({ edgeMethod: GridDrawMethod[e.target.value] });
         });        
 
@@ -814,16 +814,28 @@ export class GridEdgeTool extends BaseGridTool {
         fillCheckbox.type = 'checkbox';
         fillCheckbox.checked = toolOptions.fill;
         fillCheckbox.addEventListener('change', (e) => {
-            toolOptions.fill = e.target.checked;
-            updateCallback(toolOptions);
+
+            //毎回呼ばないと古いOptionsが残ります。
+            const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
+            currentToolOptions.fill = e.target.checked;
+            updateCallback(currentToolOptions);
+
+            // toolOptions.fill = e.target.checked;
+            // updateCallback(toolOptions);
         });
 
         const fillColorInput = document.createElement('input');
         fillColorInput.type = 'color';
         fillColorInput.value = toolOptions.fillColor;
         fillColorInput.addEventListener('change', (e) => {
-            toolOptions.fillColor = e.target.value;
-            updateCallback(toolOptions);
+
+            //毎回呼ばないと古いOptionsが残ります。
+            const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
+            currentToolOptions.fillColor = e.target.value;
+            updateCallback(currentToolOptions);
+
+            // toolOptions.fillColor = e.target.value;
+            // updateCallback(toolOptions);
         });
 
         const lineWidthInput = document.createElement('input');
@@ -832,12 +844,35 @@ export class GridEdgeTool extends BaseGridTool {
         lineWidthInput.value = toolOptions.lineWidth||1;
         lineWidthInput.addEventListener('change', (e) => {
 
-            console.log('tool_getToolOptionsUI');
-            console.log(toolOptions);
-            console.log(updateCallback);
+            // console.log('tool_getToolOptionsUI');
+            // console.log(toolOptions);
+            // console.log(updateCallback);
 
-            toolOptions.lineWidth = parseInt(e.target.value);
-            updateCallback(toolOptions);
+            //toolOptionsはDOM作成、ハンドラ設定次のtoolOptionsになる
+            //最新のOptionsは都度とりよせなければならない
+            //要は他のDOMがOptionsを変更してても、
+            //新しく触ったDOMに古いOptionsが残っているため
+            //他のDOMの変更がキャンセルされてしまう。
+
+            //ハンドラ内で都度新しいOptionsを呼び出すか
+            //Optionsを変更した場合、直後に
+            //ハンドラを再構築してそれらのOptionsを最新にする必要がある。
+
+            //現行Optionsを変更した直後にハンドラを再構築もやってるが
+            //後々ミスらんために両方やることとする。
+            //多分こいつが一番やってることがわかりやすい
+            const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
+            currentToolOptions.lineWidth = parseInt(e.target.value);
+            updateCallback(currentToolOptions);
+
+            //あとはupdateCallbackにオブジェクト直に渡す
+            //これはspreatMergeを信用する方法
+            // updateCallback({lineWidth : parseInt(e.target.value)});
+
+            // toolOptionsを信頼するタイプ。options更新後にこのハンドラ含め
+            // DOMを再構築しているなら問題なく通る。
+            // toolOptions.lineWidth = parseInt(e.target.value);
+            // updateCallback(toolOptions);
         });
 
         const segmentCountInput = document.createElement('input');
@@ -845,8 +880,13 @@ export class GridEdgeTool extends BaseGridTool {
         segmentCountInput.min = '1';
         segmentCountInput.value = toolOptions.segmentCount||5;
         segmentCountInput.addEventListener('change', (e) => {
-            toolOptions.segmentCount = parseInt(e.target.value);
-            updateCallback(toolOptions);
+
+            const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
+            currentToolOptions.segmentCount = parseInt(e.target.value);
+            updateCallback(currentToolOptions);
+
+            // toolOptions.segmentCount = parseInt(e.target.value);
+            // updateCallback(toolOptions);
         });
 
         container.appendChild(document.createTextNode('Edge Type: '));
