@@ -273,19 +273,8 @@ export class BaseColorTool extends BaseTool {
     putCurrentColor(e, layerHolder, cellCoordinate, functionOptions) {
         if (!layerHolder.sourceType) { return; }
         if (!layerHolder.sourceType === 'layer') { return; }
+
         const currentLayer = layerHolder.getCurrentLayer();
-        // if(currentLayer instanceof PixelDataLayer) {    
-        //     currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor);
-        //     layerHolder.draw();
-        // } else if (currentLayer instanceof PixelCanvasLayer){
-
-        //     console.log('putCurrentColor');
-        //     console.log(currentLayer);
-
-        //     currentLayer.drawCell(cellCoordinate.row, cellCoordinate.col, this.currentColor, options);
-        //     layerHolder.draw();
-        // }
-
         //どの設定を優先したいかによる
         const totalOptions = this.getTotalOptions(functionOptions);
 
@@ -298,37 +287,6 @@ export class BaseColorTool extends BaseTool {
     getTotalOptions(additionalOptions){
         return {...this.toolOptions, ...functionOptions};
     }
-
-    // putBlack(e, layerHolder, cellCoordinate, options) {
-    //     if(!layerHolder.sourceType){return;}
-    //     if(!layerHolder.sourceType==='layer'){return;}
-    //     const currentLayer = layerHolder.getCurrentLayer();
-    //     if(currentLayer instanceof PixelDataLayer) {    
-    //         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0));
-    //         layerHolder.draw();
-    //     }
-    // }
-
-    // putWhite(e, layerHolder, cellCoordinate, options) {
-    //     if(!layerHolder.sourceType){return;}
-    //     if(!layerHolder.sourceType==='layer'){return;}        
-    //     const currentLayer = layerHolder.getCurrentLayer();
-    //     if(currentLayer instanceof PixelDataLayer) {    
-    //         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255,255,255));
-    //         layerHolder.draw();
-    //     }
-    // }
-
-    // putTransparent(e, layerHolder, cellCoordinate, options) {
-    //     if(!layerHolder.sourceType){return;}
-    //     if(!layerHolder.sourceType==='layer'){return;}
-    //     const currentLayer = layerHolder.getCurrentLayer();
-    //     if(currentLayer instanceof PixelDataLayer) {    
-    //         currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 255));
-    //         layerHolder.draw();
-    //     }
-    // }
-
 
     putBlack(e, layerHolder, cellCoordinate, functionOptions) {
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
@@ -373,14 +331,6 @@ export class BaseColorTool extends BaseTool {
             toolManager.updateCurrentToolDisplay();
         }
     }
-
-    // カラーピッカーの表示を更新するメソッド
-    // updateColorPicker(color) {
-    //     const colorPicker = document.getElementById('colorPicker');
-    //     if (colorPicker) {
-    //         colorPicker.value = colorToHex(color);
-    //     }
-    // }
 }//BaseColorTool
 
 export class BaseGridTool extends BaseColorTool {
@@ -451,14 +401,13 @@ export class BaseGridTool extends BaseColorTool {
             container.appendChild(lineColorInput);
         };
     }
-}
+}//BaseGridTool
 
 // GridPointTool.js
 export class GridPointTool extends BaseGridTool {
     constructor(name = 'gridPoint', color = new Color(0, 0, 0)) {
         super(name, color);
         this.actionTypes = ['LeftClick', 'RightClick'];
-
         this.addFunction('drawPoint', this.drawPoint.bind(this), 'Draw a single point');
     }
 
@@ -488,9 +437,6 @@ export class GridPenTool extends BaseGridTool {
     }
 
     init() {
-
-        console.log('gridpentool_init');
-
         super.init();
         this.setActionMethod('LeftDown', 'penStart', this.defaultOptions);
         this.setActionMethod('LeftDrag', 'penDraw', this.defaultOptions);
@@ -606,12 +552,9 @@ export class GridEdgeTool extends BaseGridTool {
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
-
         
         const opt = ToolManager.getInstance().getToolOptions(this);
         console.log(opt);
-
-
 
         this.setActionMethod('LeftDown', 'startEdgePen');
         this.setActionMethod('LeftDrag', 'continueEdgePen');
@@ -763,74 +706,75 @@ export class GridEdgeTool extends BaseGridTool {
  
 
     //BaseToolにあり、ToolManagerに使用される。
-    getFunctionOptionsUI(methodName) {
-        return (container, functionOptions, updateCallBack) => {
-            // container.innerHTML = '';
+    // getFunctionOptionsUI(methodName) {
+    //     return (container, functionOptions, updateCallBack) => {
+    //         // container.innerHTML = '';
 
-            // // エッジ描画メソッドの選択
-            // const methodSelect = document.createElement('select');
-            // methodSelect.innerHTML = `
-            //     <option value="drawEdgeLine" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
-            //     <option value="drawEdgeRect" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
-            //     <option value="drawEdgeEllipse" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
-            //     <option value="drawEdgeArc" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
-            //     <option value="drawEdgeQuadraticCurve" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
-            //     <option value="drawEdgeBezierCurve" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
-            //     <option value="drawEdgePolygon" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
-            // `;
-            // methodSelect.addEventListener('change', (e) => {
-            //     updateCallBack({ edgeMethod: GridDrawMethod[e.target.value] });
-            // });
+    //         // // エッジ描画メソッドの選択
+    //         // const methodSelect = document.createElement('select');
+    //         // methodSelect.innerHTML = `
+    //         //     <option value="drawEdgeLine" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeLine ? 'selected' : ''}>Line</option>
+    //         //     <option value="drawEdgeRect" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeRect ? 'selected' : ''}>Rectangle</option>
+    //         //     <option value="drawEdgeEllipse" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeEllipse ? 'selected' : ''}>Ellipse</option>
+    //         //     <option value="drawEdgeArc" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeArc ? 'selected' : ''}>Arc</option>
+    //         //     <option value="drawEdgeQuadraticCurve" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeQuadraticCurve ? 'selected' : ''}>Quadratic Curve</option>
+    //         //     <option value="drawEdgeBezierCurve" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgeBezierCurve ? 'selected' : ''}>Bezier Curve</option>
+    //         //     <option value="drawEdgePolygon" ${functionOptions.edgeMethod === GridDrawMethod.drawEdgePolygon ? 'selected' : ''}>Polygon</option>
+    //         // `;
+    //         // methodSelect.addEventListener('change', (e) => {
+    //         //     updateCallBack({ edgeMethod: GridDrawMethod[e.target.value] });
+    //         // });
 
-            // // 線の色
-            // const lineColorInput = document.createElement('input');
-            // lineColorInput.type = 'color';
-            // lineColorInput.value = functionOptions.lineColor || '#000000';
-            // lineColorInput.addEventListener('change', (e) => {
-            //     updateCallBack({ lineColor: e.target.value });
-            // });
+    //         // // 線の色
+    //         // const lineColorInput = document.createElement('input');
+    //         // lineColorInput.type = 'color';
+    //         // lineColorInput.value = functionOptions.lineColor || '#000000';
+    //         // lineColorInput.addEventListener('change', (e) => {
+    //         //     updateCallBack({ lineColor: e.target.value });
+    //         // });
 
-            // // 線の幅
-            // const lineWidthInput = document.createElement('input');
-            // lineWidthInput.type = 'number';
-            // lineWidthInput.min = '1';
-            // lineWidthInput.value = functionOptions.lineWidth || 1;
-            // lineWidthInput.addEventListener('change', (e) => {
-            //     updateCallBack({ lineWidth: parseInt(e.target.value) });
-            // });
+    //         // // 線の幅
+    //         // const lineWidthInput = document.createElement('input');
+    //         // lineWidthInput.type = 'number';
+    //         // lineWidthInput.min = '1';
+    //         // lineWidthInput.value = functionOptions.lineWidth || 1;
+    //         // lineWidthInput.addEventListener('change', (e) => {
+    //         //     updateCallBack({ lineWidth: parseInt(e.target.value) });
+    //         // });
 
-            // // 塗りつぶし
-            // const fillCheckbox = document.createElement('input');
-            // fillCheckbox.type = 'checkbox';
-            // fillCheckbox.checked = functionOptions.fill || false;
-            // fillCheckbox.addEventListener('change', (e) => {
-            //     updateCallBack({ fill: e.target.checked });
-            // });
+    //         // // 塗りつぶし
+    //         // const fillCheckbox = document.createElement('input');
+    //         // fillCheckbox.type = 'checkbox';
+    //         // fillCheckbox.checked = functionOptions.fill || false;
+    //         // fillCheckbox.addEventListener('change', (e) => {
+    //         //     updateCallBack({ fill: e.target.checked });
+    //         // });
 
-            // // 塗りつぶしの色
-            // const fillColorInput = document.createElement('input');
-            // fillColorInput.type = 'color';
-            // fillColorInput.value = functionOptions.fillColor || '#ffffff';
-            // fillColorInput.addEventListener('change', (e) => {
-            //     updateCallBack({ fillColor: e.target.value });
-            // });
+    //         // // 塗りつぶしの色
+    //         // const fillColorInput = document.createElement('input');
+    //         // fillColorInput.type = 'color';
+    //         // fillColorInput.value = functionOptions.fillColor || '#ffffff';
+    //         // fillColorInput.addEventListener('change', (e) => {
+    //         //     updateCallBack({ fillColor: e.target.value });
+    //         // });
 
-            // container.appendChild(document.createTextNode('Edge Method: '));
-            // container.appendChild(methodSelect);
-            // container.appendChild(document.createElement('br'));
-            // container.appendChild(document.createTextNode('Line Color: '));
-            // container.appendChild(lineColorInput);
-            // container.appendChild(document.createElement('br'));
-            // container.appendChild(document.createTextNode('Line Width: '));
-            // container.appendChild(lineWidthInput);
-            // container.appendChild(document.createElement('br'));
-            // container.appendChild(document.createTextNode('Fill: '));
-            // container.appendChild(fillCheckbox);
-            // container.appendChild(document.createElement('br'));
-            // container.appendChild(document.createTextNode('Fill Color: '));
-            // container.appendChild(fillColorInput);
-        };
-    }
+    //         // container.appendChild(document.createTextNode('Edge Method: '));
+    //         // container.appendChild(methodSelect);
+    //         // container.appendChild(document.createElement('br'));
+    //         // container.appendChild(document.createTextNode('Line Color: '));
+    //         // container.appendChild(lineColorInput);
+    //         // container.appendChild(document.createElement('br'));
+    //         // container.appendChild(document.createTextNode('Line Width: '));
+    //         // container.appendChild(lineWidthInput);
+    //         // container.appendChild(document.createElement('br'));
+    //         // container.appendChild(document.createTextNode('Fill: '));
+    //         // container.appendChild(fillCheckbox);
+    //         // container.appendChild(document.createElement('br'));
+    //         // container.appendChild(document.createTextNode('Fill Color: '));
+    //         // container.appendChild(fillColorInput);
+    //     };
+    // }
+
     //BaseToolにあり、ToolManagerに使用される。
     getToolOptionsUI(container, toolOptions, updateCallback) {
    
@@ -857,10 +801,9 @@ export class GridEdgeTool extends BaseGridTool {
         methodSelect.addEventListener('change', (e) => {
 
             //ここに入ってくるupdateCallBackはtoolManagerのこれ
-            // (newOptions) => {
-            //     this.toolOptions.set(toolName, newOptions);
-            //     tool.applyToolOptions(newOptions);}
-            // console.log('updateCallback', updateCallback);
+            // tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {                
+            //     this.spreadMergeToolOptions(tool, newOptions);
+            // });
 
             updateCallback({ edgeMethod: GridDrawMethod[e.target.value] });
         });        

@@ -258,6 +258,7 @@ export class GridDrawMethod {
                     isReadyToDraw: true
                 };
             }
+
             case GridDrawMethod.drawEdgeArc:{
                 if (points.length < 3) return {};
 
@@ -267,17 +268,7 @@ export class GridDrawMethod {
 
                 const sp = options.lastDrawingCell || cp[0];
                 const center = GridDrawMethod.calculateCircleFromDiameter(sp, cp[2]);
-
                 const radius = GridDrawMethod.calculateDistance(center, sp);
-
-                // console.log('GridDrawMethod.drawEdgeArc');
-                // console.log('center', center);
-                // console.log('radius', radius);
-
-                // //console.log(points);
-                // console.table(points);                                
-                // console.log(cp);
-
                 const startAngle = Math.atan2(sp.row - center.row, sp.col - center.col);
                 const endAngle = Math.atan2(cp[2].row - center.row, cp[2].col - center.col);
                 
