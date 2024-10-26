@@ -200,10 +200,7 @@ export class GridDrawMethod {
             console.error("Method is undefined in createMethodSpecificParams", options);
             return { isReadyToDraw: false };
         }
-
-        // console.log('createMethodSpecificParams');
-        // console.log(method);
-
+        
         switch (method) {
             case GridDrawMethod.drawEdgeLine:{
 
@@ -337,7 +334,7 @@ export class GridDrawMethod {
             }
             //Cubic:3次, 4点
             case GridDrawMethod.drawEdgeBezierCurve:
-            case GridDrawMethod.drawEdgeCubicCurve:
+            case GridDrawMethod.drawEdgeCubicCurve:{
 
                 if (points.length < 4) return {};                
                 let startPoint, controlPoint1, controlPoint2, endPoint;        
@@ -369,22 +366,59 @@ export class GridDrawMethod {
                     ep: endPoint,                    
                     isReadyToDraw: true
                 };                                    
+            }
+            case GridDrawMethod.drawEdgePolygon:{
 
-            case GridDrawMethod.drawEdgePolygon:
+                let segments;
+                if (options.lastDrawingCellIndex) {                    
+                    const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
+                    if (newPointsCount < options.segmentCount) {
+                        return {
+                        isReadyToDraw: false,
+                        reason: 'Not enough new points'
+                        };
+                    }
+                    segments = points.slice(-(newPointsCount+1));
+                    
+                } else {
+                    // 初回描画時や lastDrawingCellIndex が設定されていない場合
+                    segments = points;           
+                }  
+
+
                 return {
-                    points,
+                    points: segments,
                     isReadyToDraw: true
                  };
-            case GridDrawMethod.drawBSpline:
+            }
+            case GridDrawMethod.drawBSpline:{
+                
+                let segments;
+                if (options.lastDrawingCellIndex) {                    
+                    const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
+                    if (newPointsCount < options.segmentCount) {
+                        return {
+                        isReadyToDraw: false,
+                        reason: 'Not enough new points'
+                        };
+                    }
+                    segments = points.slice(-(newPointsCount+1));
+                    
+                } else {
+                    // 初回描画時や lastDrawingCellIndex が設定されていない場合
+                    segments = points;           
+                }  
+
                 return {
-                    points,
+                    points: segments,
                     degree: options.degree || 3,
                     numSegments: options.numSegments || 10,
                     lineColor: options.lineColor || 'blue',
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
                 };
-            case GridDrawMethod.drawHermiteSpline:
+            }
+            case GridDrawMethod.drawHermiteSpline:{
                 return {
                     points,
                     tangents: options.tangents || null,
@@ -393,7 +427,8 @@ export class GridDrawMethod {
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
                 };
-            case GridDrawMethod.drawCardinalSpline:
+            }
+            case GridDrawMethod.drawCardinalSpline:{
                 return {
                     points,
                     tension: options.tension || 0.5,
@@ -402,7 +437,8 @@ export class GridDrawMethod {
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
                 };
-            case GridDrawMethod.drawNURBS:
+            }
+            case GridDrawMethod.drawNURBS:{
                 return {
                     points,
                     weights: options.weights || points.map(() => 1),
@@ -412,6 +448,7 @@ export class GridDrawMethod {
                     lineWidth: options.lineWidth || 2,
                     isReadyToDraw: true
                 };
+            }
             default:
                 console.error('Unsupported edge method:', method);
                 return {};
