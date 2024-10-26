@@ -13,7 +13,7 @@ import * as VectorTools from '../board/vector/vectorTool.js';
 import { ViewFunctions } from './toolFunctions.js';
 import { ToolFunction } from './toolFunctions.js';
 
-import { Color, colorToHex } from '../color.js';
+import { Color, colorToPicker } from '../color.js';
 
 export class ToolManager {
     constructor() {
@@ -361,7 +361,7 @@ export class ToolManager {
     updateColorPicker(color) {
         const colorPicker = document.getElementById('colorPicker');
         if (colorPicker) {
-            colorPicker.value = colorToHex(color);
+            colorPicker.value = colorToPicker(color);
         }
     }    
 

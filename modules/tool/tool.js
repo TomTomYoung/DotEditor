@@ -2,7 +2,7 @@
 
 import { ToolManager } from './toolManager.js';
 import { ToolFunction } from './toolFunctions.js';
-import { Color, colorToHex, hexToColor } from '../color.js';
+import { Color, colorToPicker, hexToPicker, colorToFillStyle, fillStyleToColor } from '../color.js';
 import { Board } from '../board/layerBoard/board.js';
 import { PixelDataLayer, PixelCanvasLayer } from '../board/grid/pixel/pixelLayer.js';
 import { RasterCanvasLayer } from '../board/raster/rasterLayer.js';
@@ -512,8 +512,6 @@ export class GridPenTool extends BaseGridTool {
     }
 }
 
-
-
 export class GridEdgeTool extends BaseGridTool {
     constructor(name = 'gridEdge', color = new Color(0, 0, 0)) {
         super(name, color);
@@ -534,7 +532,6 @@ export class GridEdgeTool extends BaseGridTool {
         this.addFunction('continueEdgePen', this.continueEdgePen.bind(this), 'Draw edge');
         this.addFunction('endEdgePen', this.endEdgePen.bind(this), 'End drawing edge');
         
-        //this.functionOptions = {};
     }
 
     init() {
@@ -545,27 +542,19 @@ export class GridEdgeTool extends BaseGridTool {
         //コンストラクタでやると無限ループ
         this.toolOptions = {            
             fill: false,
-            fillColor: 'rgba(255, 255, 255, 0.5)',
+            fillColor: new Color(255, 0, 0, 255),
             lineWidth: 1,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             segmentCount: 5,
             tension: 0.5,
             edgeMethod: GridDrawMethod.drawEdgeLine
         };     
         
-        // const opt = ToolManager.getInstance().getToolOptions(this);
-        // console.log(opt);
-
         this.setActionMethod('LeftDown', 'startEdgePen');
         this.setActionMethod('LeftDrag', 'continueEdgePen');
         this.setActionMethod('LeftUp', 'endEdgePen');
         this.setActionMethod('RightClick', 'pickColor');
-    }
-
-    // Color を RGBA 文字列に変換するメソッド
-    colorToRGBAString(color) {
-        return `rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})`;
-    }
+    }   
 
     startEdgePen(e, layerHolder, cell, functionOptions) {
         this.isDrawing = true;
@@ -658,20 +647,15 @@ export class GridEdgeTool extends BaseGridTool {
 
     drawEdgeOnLayer(layer, functionOptions) {
 
-        // console.log('drawEdgeOnLayer');
-        // console.log(this.name);
-        // console.log('toolOptions', this.toolOptions);
-        // console.log('functionOptions', functionOptions);     
-
         if (this.points.length > 1) {
             const baseParams = {
                 ctx: layer.ctx,
                 cellWidth: layer.cellWidth,
                 cellHeight: layer.cellHeight,
-                lineColor: this.colorToRGBAString(this.currentColor),
+                lineColor: colorToFillStyle(this.currentColor),
                 lineWidth: this.toolOptions.lineWidth,
                 fill: this.toolOptions.fill,
-                fillColor: this.toolOptions.fillColor,
+                fillColor: colorToFillStyle(this.toolOptions.fillColor),
                 segmentCount: this.toolOptions.segmentCount,
                 edgeMethod: this.toolOptions.edgeMethod
             };
@@ -826,12 +810,17 @@ export class GridEdgeTool extends BaseGridTool {
 
         const fillColorInput = document.createElement('input');
         fillColorInput.type = 'color';
-        fillColorInput.value = toolOptions.fillColor;
+
+
+        let testhex = colorToPicker(toolOptions.fillColor);
+        console.log('testhex', testhex);
+
+        fillColorInput.value = colorToPicker(toolOptions.fillColor);
         fillColorInput.addEventListener('change', (e) => {
 
             //毎回呼ばないと古いOptionsが残ります。
             const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
-            currentToolOptions.fillColor = e.target.value;
+            currentToolOptions.fillColor = hexToPicker(e.target.value);
             updateCallback(currentToolOptions);
 
             // toolOptions.fillColor = e.target.value;
@@ -940,11 +929,11 @@ export class GridEdgePenTool extends GridEdgeTool {
         super.init();
         const defaultOptions = {
             edgeMethod: GridDrawMethod.drawEdgeLine,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             lineWidth: 1,
             smoothing: 0,
             fill: false,
-            fillColor: this.colorToRGBAString(new Color(255, 255, 255)),
+            fillColor: new Color(255, 255, 255),
             curveType: 'line',
             controlPoints: []
         };
@@ -992,10 +981,10 @@ export class GridEdgeTwoPointTool extends GridEdgeTool {
         super.init();
         const defaultOptions = {
             edgeMethod: GridDrawMethod.drawEdgeLine,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             lineWidth: 1,
             fill: false,
-            fillColor: this.colorToRGBAString(new Color(255, 255, 255))
+            fillColor: new Color(255, 255, 255)
         };
         this.setActionMethod('LeftDown', 'setFirstPoint', defaultOptions);
         this.setActionMethod('LeftUp', 'setSecondPoint', defaultOptions);
@@ -1029,10 +1018,10 @@ export class GridEdgeThreePointTool extends GridEdgeTool {
         super.init();
         const defaultOptions = {
             edgeMethod: GridDrawMethod.drawEdgeQuadraticCurve,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             lineWidth: 1,
             fill: false,
-            fillColor: this.colorToRGBAString(new Color(255, 255, 255))
+            fillColor: new Color(255, 255, 255)
         };
         this.setActionMethod('LeftDown', 'addPoint', defaultOptions);
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);
@@ -1070,10 +1059,10 @@ export class GridEdgeFourPointTool extends GridEdgeTool {
         super.init();
         const defaultOptions = {
             edgeMethod: GridDrawMethod.drawEdgeBezierCurve,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             lineWidth: 1,
             fill: false,
-            fillColor: this.colorToRGBAString(new Color(255, 255, 255))
+            fillColor: new Color(255, 255, 255)
         };
         this.setActionMethod('LeftDown', 'addPoint', defaultOptions);
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);
@@ -1111,11 +1100,11 @@ export class GridEdgeNPointTool extends GridEdgeTool {
         super.init();
         const defaultOptions = {
             edgeMethod: GridDrawMethod.drawEdgeLine,
-            lineColor: this.colorToRGBAString(this.currentColor),
+            lineColor: this.currentColor,
             lineWidth: 1,
             closePath: false,
             fill: false,
-            fillColor: this.colorToRGBAString(new Color(255, 255, 255))
+            fillColor: new Color(255, 255, 255)
         };
         this.setActionMethod('LeftDown', 'addPoint', defaultOptions);
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);

@@ -1399,7 +1399,7 @@ export function handleLoadString2Target() {
                         colors = data.data[0].cells.flat().map(c => new Color(c.r, c.g, c.b, c.a));
                         break;
                     case 'hexArray':
-                        colors = data.map(hexToColor);
+                        colors = data.map(hexToPicker);
                         break;
                     case 'colorArray':
                         colors = data.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
@@ -1486,7 +1486,7 @@ export function handleLoadString2CurrentBoard() {
                 break;
             case 'hexArray':
             case 'colorArray':
-                const colors = type === 'hexArray' ? data.map(hexToColor) : 
+                const colors = type === 'hexArray' ? data.map(hexToPicker) : 
                     data.map(c => new Color(c.r, c.g, c.b, c.a !== undefined ? c.a : 255));
                 const newLayerData = {
                     header: {

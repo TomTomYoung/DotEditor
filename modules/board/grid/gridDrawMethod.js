@@ -256,8 +256,6 @@ export class GridDrawMethod {
                 return {
                     sp: points[0],
                     ep: points[points.length - 1],
-                    fill: options.fill || false,
-                    fillColor: options.fillColor || 'black',
                     isReadyToDraw: true,                    
                 };                
             }
@@ -363,19 +361,7 @@ export class GridDrawMethod {
                     controlPoint1 = cp[1];
                     controlPoint2 = cp[2];
                     endPoint = cp[3];
-                }
-            
-                // return {
-                //     startRow: startPoint.row,
-                //     startCol: startPoint.col,
-                //     control1Row: controlPoint1.row,
-                //     control1Col: controlPoint1.col,
-                //     control2Row: controlPoint2.row,
-                //     control2Col: controlPoint2.col,
-                //     endRow: endPoint.row,
-                //     endCol: endPoint.col,
-                //     isReadyToDraw: true
-                // };      
+                }  
                 return {
                     sp: startPoint,                    
                     cp1: controlPoint1,                    
@@ -592,12 +578,14 @@ export class GridDrawMethod {
         // edgeMethod(params);
     }
 
-    static drawEdgeLine({ ctx, sp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+    static drawEdgeLine({
+         ctx, sp, ep, cellWidth, cellHeight, offsetCol = 0.5, offsetRow = 0.5,
+          lineColor = 'black', lineWidth = 1 }) {
                 
-        const startX = (sp.col + 0.5) * cellWidth;
-        const startY = (sp.row + 0.5) * cellHeight;
-        const endX = (ep.col + 0.5) * cellWidth;
-        const endY = (ep.row + 0.5) * cellHeight;
+        const startX = (sp.col + offsetCol) * cellWidth;
+        const startY = (sp.row + offsetRow) * cellHeight;
+        const endX = (ep.col + offsetCol) * cellWidth;
+        const endY = (ep.row + offsetRow) * cellHeight;
 
         ctx.beginPath();
         ctx.moveTo(startX, startY);
@@ -607,7 +595,9 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    static drawEdgeArc({ ctx, center, radius, startAngle, endAngle, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+    static drawEdgeArc({ 
+        ctx, center, radius, startAngle, endAngle, cellWidth, cellHeight, 
+        lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
         const centerX = (center.col + 0.5) * cellWidth;
         const centerY = (center.row + 0.5) * cellHeight;
@@ -624,24 +614,36 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    static drawEdgeRect({ ctx, sp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+    static drawEdgeRect({
+         ctx, sp, ep, cellWidth, cellHeight, 
+         lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
+        console.log(fill);
+        console.log(fillColor);
+
         const startX = sp.col * cellWidth;
         const startY = sp.row * cellHeight;
         const width = (ep.col - sp.col + 1) * cellWidth;
         const height = (ep.row - sp.row + 1) * cellHeight;
 
         if (fill) {
+
+            console.log('fillColor');
+
             ctx.fillStyle = fillColor;
             ctx.fillRect(startX, startY, width, height);
         }
+
         ctx.strokeStyle = lineColor;
         ctx.lineWidth = lineWidth;
         ctx.strokeRect(startX, startY, width, height);
     }
 
-    static drawEdgeEllipse({ ctx, center, radiusX, radiusY, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
-        const centerX = (center.col + 0.5) * cellWidth;
+    static drawEdgeEllipse({
+        ctx, center, radiusX, radiusY, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        
+            const centerX = (center.col + 0.5) * cellWidth;
         const centerY = (center.row + 0.5) * cellHeight;
         const radiusXPixels = radiusX * cellWidth;
         const radiusYPixels = radiusY * cellHeight;
@@ -658,7 +660,10 @@ export class GridDrawMethod {
     }
 
     //二次曲線
-    static drawEdgeQuadraticCurve({ ctx, sp, cp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+    static drawEdgeQuadraticCurve({
+        ctx, sp, cp, ep, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1 }) {
+        
         const startX = (sp.col + 0.5) * cellWidth;
         const startY = (sp.row + 0.5) * cellHeight;
         const controlX = (cp.col + 0.5) * cellWidth;
@@ -675,7 +680,10 @@ export class GridDrawMethod {
     }
 
     //三次曲線
-    static drawEdgeCubicCurve({ ctx, sp, cp1, cp2, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+    static drawEdgeCubicCurve({
+        ctx, sp, cp1, cp2, ep, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1 }) {
+        
         const startX = (sp.col + 0.5) * cellWidth;
         const startY = (sp.row + 0.5) * cellHeight;
         const control1X = (cp1.col + 0.5) * cellWidth;
@@ -684,6 +692,7 @@ export class GridDrawMethod {
         const control2Y = (cp2.row + 0.5) * cellHeight;
         const endX = (ep.col + 0.5) * cellWidth;
         const endY = (ep.row + 0.5) * cellHeight;
+        
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.bezierCurveTo(control1X, control1Y, control2X, control2Y, endX, endY);
@@ -693,7 +702,9 @@ export class GridDrawMethod {
     }
 
     //二次ベジェ
-    static drawEdgeQuadraticBezierCurve({ ctx, sp, cp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+    static drawEdgeQuadraticBezierCurve({
+        ctx, sp, cp, ep, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1 }) {
 
         const startX = (sp.col + 0.5) * cellWidth;
         const startY = (sp.row + 0.5) * cellHeight;
@@ -711,7 +722,10 @@ export class GridDrawMethod {
     }
     
     //三次ベジェ
-    static drawEdgeBezierCurve({ ctx, sp, cp1, cp2, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+    static drawEdgeBezierCurve({ 
+        ctx, sp, cp1, cp2, ep, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1 }) {
+        
         const startX = (sp.col + 0.5) * cellWidth;
         const startY = (sp.row + 0.5) * cellHeight;
         const control1X = (cp1.col + 0.5) * cellWidth;
@@ -720,6 +734,7 @@ export class GridDrawMethod {
         const control2Y = (cp2.row + 0.5) * cellHeight;
         const endX = (ep.col + 0.5) * cellWidth;
         const endY = (ep.row + 0.5) * cellHeight;
+
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.bezierCurveTo(control1X, control1Y, control2X, control2Y, endX, endY);
@@ -728,9 +743,10 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-
-
-    static drawEdgePolygon({ ctx, points, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+    static drawEdgePolygon({
+        ctx, points, cellWidth, cellHeight,
+        lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        
         if (points.length < 3) return;
         ctx.beginPath();
         const startX = (points[0].col + 0.5) * cellWidth;

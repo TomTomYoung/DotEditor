@@ -18,16 +18,60 @@ export function createColorObject(r, g, b) {
     return { r, g, b, a: 255 };
 }
 
-export function hexToColor(hex) {
+//JavaScriptのカラーピッカーはhexかつrgb
+export function hexToPicker(hex) {
     const r = parseInt(hex.slice(1, 3), 16);
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
     return new Color(r, g, b);
+
+}
+
+export function hexToColor(hex){
+    const hexValue = hex.replace('#', '');
+    const r = parseInt(hexValue.slice(0, 2), 16);
+    const g = parseInt(hexValue.slice(2, 4), 16);
+    const b = parseInt(hexValue.slice(4, 6), 16);
+    const a = hexValue.length === 8 ? parseInt(hexValue.slice(6, 8), 16) : 255;
+
+    return new Color(r, g, b, a);        
+}
+
+//JavaScriptのカラーピッカーはhexかつrgb
+export function colorToPicker(color) {
+    return `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`;
 }
 
 export function colorToHex(color) {
-    return `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`;
+    const rHex = color.r.toString(16).padStart(2, '0');
+    const gHex = color.g.toString(16).padStart(2, '0');
+    const bHex = color.b.toString(16).padStart(2, '0');
+    const aHex = color.a.toString(16).padStart(2, '0');
+
+    return color.a === 255 ? `#${rHex}${gHex}${bHex}` : `#${rHex}${gHex}${bHex}${aHex}`;    
 }
+
+
+// ctx.fillStyle で使用する rgba(r, g, b, a) 形式に変換
+export function colorToFillStyle(color) {
+    const alpha = (color.a / 255).toFixed(2); // 0~1 に変換
+    return `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha})`;
+}
+
+// rgba(r, g, b, a) 形式から Color オブジェクトに変換
+export function fillStyleToColor(rgba) {
+    const match = rgba.match(/rgba?\((\d+),\s*(\d+),\s*(\d+),?\s*([\d\.]+)?\)/);
+    if (!match) return null;
+
+    const r = parseInt(match[1]);
+    const g = parseInt(match[2]);
+    const b = parseInt(match[3]);
+    const a = match[4] ? Math.round(parseFloat(match[4]) * 255) : 255;
+
+    return new Color(r, g, b, a);
+}
+
+
 
 export function rgbToHex(r, g, b) {
     return '#' + [r, g, b].map(x => {
@@ -40,6 +84,7 @@ export function rgbToHex(r, g, b) {
 export function convertJsonToColors(jsonData) {
     return jsonData.map(color => new Color(color.r, color.g, color.b, color.a));
 }
+
 //既にJavaScript配列であること
 export function convertHexToColors(hexArray) {
     return hexArray.map(hex => {
@@ -75,7 +120,8 @@ export function convertHexTextToColors(hexDataText) {
 
 //#region Convert
 
-//#region RGB / HSB 
+//#region RGB / HSB
+
 export function rgbToHsb(r, g, b) {
     r /= 255;
     g /= 255;

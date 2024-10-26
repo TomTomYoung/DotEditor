@@ -358,7 +358,7 @@ export class PrimitivePalette {
         if (index < this.colors.length) {
             const selectedColor = this.colors[index];
             this.toolManager.setCurrentColor(selectedColor);
-            document.getElementById('colorPicker').value = colorToHex(selectedColor);
+            document.getElementById('colorPicker').value = colorToPicker(selectedColor);
             toolManager.updateCurrentToolDisplay();
 
             // 色が選択されたことを通知するカスタムイベントを発火

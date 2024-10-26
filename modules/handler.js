@@ -18,7 +18,7 @@ import {
     handleLoadString2Target 
 } from './manager/ioManager.js';
 
-import { Color, hexToColor } from './color.js';
+import { Color, hexToPicker } from './color.js';
 import { 
     generateRGColorArray, 
     generateGBColorArray, 
@@ -78,7 +78,7 @@ export function initHandler(){
     document.getElementById('openNewTabBtn').addEventListener('click', openNewInstance);
 
     document.getElementById('colorPicker').addEventListener('input', (event) => {
-        const newColor = hexToColor(event.target.value);
+        const newColor = hexToPicker(event.target.value);
         const toolManager = ToolManager.getInstance();
         toolManager.setCurrentColor(newColor);
         toolManager.updateCurrentToolDisplay();
