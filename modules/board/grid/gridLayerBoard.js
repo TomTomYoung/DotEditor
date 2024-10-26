@@ -1,5 +1,7 @@
 import { CanvasLayerBoard } from '../layerBoard/layerBoard.js';
 
+import { Color, colorToPicker, hexToPicker, colorToFillStyle, fillStyleToColor } from '../../color.js';
+
 export class GridLayerBoard extends CanvasLayerBoard{
     constructor(canvasWidth, canvasHeight, rowCount, colCount, id) {
         super(canvasWidth, canvasHeight, id);
@@ -14,7 +16,9 @@ export class GridLayerBoard extends CanvasLayerBoard{
         this._cellHeight = canvasHeight / this.rowCount;
 
         this.onGridLine = true;
-        this.gridLineColor = '#000000';
+        //this.gridLineColor = '#000000';
+        this.gridLineColor = new Color(0,0,0);
+                
         this.gridLineWidth = 1;
         this.isSquareCell = true;
     }
@@ -104,7 +108,7 @@ export class GridLayerBoard extends CanvasLayerBoard{
     }    
 
     drawGridLine(sx, sy, ex, ey) {
-        this.ctx.strokeStyle = this.gridLineColor;
+        this.ctx.strokeStyle = colorToFillStyle(this.gridLineColor);
         this.ctx.lineWidth = this.gridLineWidth;
         this.ctx.beginPath();
         this.ctx.moveTo(sx, sy);

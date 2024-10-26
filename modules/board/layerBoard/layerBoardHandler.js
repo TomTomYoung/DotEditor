@@ -130,7 +130,8 @@ export function updateGridLineOpacity() {
     const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const opacity = parseFloat(document.getElementById('gridLineOpacity').value);
 
-    currentBoard.lineColor = `rgba(0, 0, 0, ${opacity})`;
+    currentBoard.gridLineColor = new Color(currentBoard.gridLineColor.r,currentBoard.gridLineColor.g,currentBoard.gridLineColor.b,255*opacity);
+
     currentBoard.draw();
 }
 

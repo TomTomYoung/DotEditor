@@ -285,7 +285,7 @@ export class BaseColorTool extends BaseTool {
     }
 
     getTotalOptions(additionalOptions){
-        return {...this.toolOptions, ...functionOptions};
+        return {...this.toolOptions, ...additionalOptions};
     }
 
     putBlack(e, layerHolder, cellCoordinate, functionOptions) {
@@ -322,7 +322,7 @@ export class BaseColorTool extends BaseTool {
         if (!layerHolder.sourceType) { return; }
         if (!layerHolder.sourceType === 'layer') { return; }
         const currentLayer = layerHolder.getCurrentLayer();
-        if (currentLayer instanceof PixelDataLayer) {
+        if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
             const totalOptions = this.getTotalOptions(functionOptions);
             const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col, totalOptions);
             this.currentColor = color;
