@@ -223,41 +223,10 @@ export class GridDrawMethod {
                 if (points.length < 2) return {};                
                 const cp = points.slice(-2);
                 return {
-                    startRow: cp[0].row,
-                    startCol: cp[0].col,
-                    endRow: cp[1].row,
-                    endCol: cp[1].col,
+                    sp: cp[0],                
+                    ep: cp[1],                    
                     isReadyToDraw: true
-                };
-            }
-
-            case GridDrawMethod.drawEdgeRect:{                
-                if (points.length < 2) return {};
-                return {
-                    startRow: points[0].row,
-                    startCol: points[0].col,
-                    endRow: points[points.length - 1].row,
-                    endCol: points[points.length - 1].col,
-                    fill: options.fill || false,
-                    fillColor: options.fillColor || 'black',
-                    isReadyToDraw: true,                    
-                };
-            }
-            
-            case GridDrawMethod.drawEdgeEllipse:{
-                const [minRow, maxRow] = GridDrawMethod.getMinMax(points, 'row');
-                const [minCol, maxCol] = GridDrawMethod.getMinMax(points, 'col');
-                const centerRow = (minRow + maxRow) / 2;
-                const centerCol = (minCol + maxCol) / 2;
-                const radiusX = (maxCol - minCol) / 2;
-                const radiusY = (maxRow - minRow) / 2;
-                return { 
-                    centerRow,
-                    centerCol,
-                    radiusX,
-                    radiusY,
-                    isReadyToDraw: true
-                };
+                };                
             }
 
             case GridDrawMethod.drawEdgeArc:{
@@ -274,11 +243,37 @@ export class GridDrawMethod {
                 const endAngle = Math.atan2(cp[2].row - center.row, cp[2].col - center.col);
                 
                 return {
-                    centerRow: center.row,
-                    centerCol: center.col,
+                    center,
                     radius,
                     startAngle,
                     endAngle,
+                    isReadyToDraw: true
+                };
+            }            
+
+            case GridDrawMethod.drawEdgeRect:{                
+                if (points.length < 2) return {};       
+                return {
+                    sp: points[0],
+                    ep: points[points.length - 1],
+                    fill: options.fill || false,
+                    fillColor: options.fillColor || 'black',
+                    isReadyToDraw: true,                    
+                };                
+            }
+            
+            case GridDrawMethod.drawEdgeEllipse:{
+                const [minRow, maxRow] = GridDrawMethod.getMinMax(points, 'row');
+                const [minCol, maxCol] = GridDrawMethod.getMinMax(points, 'col');
+                const centerRow = (minRow + maxRow) / 2;
+                const centerCol = (minCol + maxCol) / 2;
+                const radiusX = (maxCol - minCol) / 2;
+                const radiusY = (maxRow - minRow) / 2;
+               
+                return { 
+                    center:{row:centerRow, col:centerCol},
+                    radiusX,
+                    radiusY,
                     isReadyToDraw: true
                 };
             }
@@ -304,16 +299,7 @@ export class GridDrawMethod {
                 let startPoint, controlPoint, endPoint;        
                 if (options.lastDrawingCellIndex) {
                     // 前回の描画から新しい点が十分に追加されているか確認
-                    // if (points.length - options.lastDrawingCellIndex < 2) return {};
-                    
-                    // console.log('drawEdgeQuadraticBezierCurve');
-                    // console.log('options.segmentCount', options.segmentCount);
-                    // console.log('points.length', points.length);
-                    // console.log('options.lastDrawingCellIndex', options.lastDrawingCellIndex);
-
                     const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
-
-
                     if (newPointsCount < options.segmentCount) {
                         console.log('Not enough new points');
                         console.log('options.segmentCount', options.segmentCount);
@@ -326,51 +312,37 @@ export class GridDrawMethod {
                         };
                     }
 
-                    const cp = points.slice(-(newPointsCount+1));
-                    startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex] || cp[0];
-                    controlPoint = cp[Math.floor(cp.length / 2)];      
+                    const segments = points.slice(-(newPointsCount+1));
+                    startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex] || segments[0];
+                    controlPoint = segments[Math.floor(segments.length / 2)];      
                     //controlPoint = cp[cp.length - 2];                                        
-                    endPoint = cp[cp.length - 1];                   
-
-                    // console.log('cp', cp);
-                    // console.log('newPointsCount', newPointsCount);
-                    // console.log('startPoint', startPoint);
-                    // console.log('controlPoint', controlPoint);
-                    // console.log('endPoint', endPoint);
-                    
+                    endPoint = segments[segments.length - 1];                   
 
                     // startPoint = options.lastDrawingCell || points[options.lastDrawingCellIndex];
                     // //controlPoint = points[Math.floor(points.length / 2)];
                     // controlPoint = points[points.length - 2];                    
                     // endPoint = points[points.length - 1];
                 } else {
-
-                    // console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
-                    // console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
-
                     // 初回描画時や lastDrawingCellIndex が設定されていない場合
-                    const cp = points.slice(-3);
-                    startPoint = options.lastDrawingCell || cp[0];
-                    controlPoint = cp[1];
-                    endPoint = cp[2];
+                    const segments = points.slice(-3);
+                    startPoint = options.lastDrawingCell || segments[0];
+                    controlPoint = segments[1];
+                    endPoint = segments[2];
                 }
-            
+                
                 return {
-                    startRow: startPoint.row,
-                    startCol: startPoint.col,
-                    controlRow: controlPoint.row,
-                    controlCol: controlPoint.col,
-                    endRow: endPoint.row,
-                    endCol: endPoint.col,
+                    sp: startPoint,
+                    cp: controlPoint,                    
+                    ep: endPoint,
                     isReadyToDraw: true
-                };                
+                };                  
             }
             //Cubic:3次, 4点
             case GridDrawMethod.drawEdgeBezierCurve:
             case GridDrawMethod.drawEdgeCubicCurve:
 
                 if (points.length < 4) return {};                
-                let startPoint, controlPoint, endPoint;        
+                let startPoint, controlPoint1, controlPoint2, endPoint;        
                 if (options.lastDrawingCellIndex) {
                     const newPointsCount = points.length -1 - options.lastDrawingCellIndex;
                     if (newPointsCount < options.segmentCount) {
@@ -385,10 +357,6 @@ export class GridDrawMethod {
                     controlPoint2 = cp[Math.floor(cp.length*2 / 3)];                                               
                     endPoint = cp[cp.length - 1];  
                 } else {
-
-                    // console.log('初回描画時や lastDrawingCellIndex が設定されていない場合');
-                    // console.log('lastDrawingCellIndex', options.lastDrawingCellIndex);
-
                     // 初回描画時や lastDrawingCellIndex が設定されていない場合
                     const cp = points.slice(-4);
                     startPoint = options.lastDrawingCell || cp[0];
@@ -397,33 +365,25 @@ export class GridDrawMethod {
                     endPoint = cp[3];
                 }
             
-                return {
-                    startRow: bcp[0].row,
-                    startCol: bcp[0].col,
-                    control1Row: bcp[1].row,
-                    control1Col: bcp[1].col,
-                    control2Row: bcp[2].row,
-                    control2Col: bcp[2].col,
-                    endRow: bcp[3].row,
-                    endCol: bcp[3].col,
-                    isReadyToDraw: true
-                };                 
-
-
-
-                // if (points.length < 4) return {};
-                // const bcp = points.slice(-4);
                 // return {
-                //     startRow: bcp[0].row,
-                //     startCol: bcp[0].col,
-                //     control1Row: bcp[1].row,
-                //     control1Col: bcp[1].col,
-                //     control2Row: bcp[2].row,
-                //     control2Col: bcp[2].col,
-                //     endRow: bcp[3].row,
-                //     endCol: bcp[3].col,
+                //     startRow: startPoint.row,
+                //     startCol: startPoint.col,
+                //     control1Row: controlPoint1.row,
+                //     control1Col: controlPoint1.col,
+                //     control2Row: controlPoint2.row,
+                //     control2Col: controlPoint2.col,
+                //     endRow: endPoint.row,
+                //     endCol: endPoint.col,
                 //     isReadyToDraw: true
-                // };
+                // };      
+                return {
+                    sp: startPoint,                    
+                    cp1: controlPoint1,                    
+                    cp2: controlPoint2,                    
+                    ep: endPoint,                    
+                    isReadyToDraw: true
+                };                                    
+
             case GridDrawMethod.drawEdgePolygon:
                 return {
                     points,
@@ -632,14 +592,13 @@ export class GridDrawMethod {
         // edgeMethod(params);
     }
 
-    static drawEdgeLine({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
-        
-        // console.log('drawEdgeLine');
-        
-        const startX = (startCol + 0.5) * cellWidth;
-        const startY = (startRow + 0.5) * cellHeight;
-        const endX = (endCol + 0.5) * cellWidth;
-        const endY = (endRow + 0.5) * cellHeight;
+    static drawEdgeLine({ ctx, sp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+                
+        const startX = (sp.col + 0.5) * cellWidth;
+        const startY = (sp.row + 0.5) * cellHeight;
+        const endX = (ep.col + 0.5) * cellWidth;
+        const endY = (ep.row + 0.5) * cellHeight;
+
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.lineTo(endX, endY);
@@ -648,19 +607,11 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    static drawEdgeArc({ ctx, centerRow, centerCol, radius, startAngle, endAngle, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+    static drawEdgeArc({ ctx, center, radius, startAngle, endAngle, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
-        // console.log('drawEdgeArc');
-        
-        const centerX = (centerCol + 0.5) * cellWidth;
-        const centerY = (centerRow + 0.5) * cellHeight;
-        const radiusPixels = radius * Math.min(cellWidth, cellHeight);
-
-        // console.log('centerCol', centerCol, centerRow);
-        // console.log('cellWidth', cellWidth, cellHeight);                
-        // console.log('centerX', centerX, centerY);
-        // console.log(radiusPixels);
-        
+        const centerX = (center.col + 0.5) * cellWidth;
+        const centerY = (center.row + 0.5) * cellHeight;
+        const radiusPixels = radius * Math.min(cellWidth, cellHeight);       
 
         ctx.beginPath();
         ctx.arc(centerX, centerY, radiusPixels, startAngle, endAngle);
@@ -673,14 +624,13 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-    static drawEdgeRect({ ctx, startRow, startCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+    static drawEdgeRect({ ctx, sp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
         
-        // console.log('drawEdgeRect');
+        const startX = sp.col * cellWidth;
+        const startY = sp.row * cellHeight;
+        const width = (ep.col - sp.col + 1) * cellWidth;
+        const height = (ep.row - sp.row + 1) * cellHeight;
 
-        const startX = startCol * cellWidth;
-        const startY = startRow * cellHeight;
-        const width = (endCol - startCol + 1) * cellWidth;
-        const height = (endRow - startRow + 1) * cellHeight;
         if (fill) {
             ctx.fillStyle = fillColor;
             ctx.fillRect(startX, startY, width, height);
@@ -690,11 +640,12 @@ export class GridDrawMethod {
         ctx.strokeRect(startX, startY, width, height);
     }
 
-    static drawEdgeEllipse({ ctx, centerRow, centerCol, radiusX, radiusY, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
-        const centerX = (centerCol + 0.5) * cellWidth;
-        const centerY = (centerRow + 0.5) * cellHeight;
+    static drawEdgeEllipse({ ctx, center, radiusX, radiusY, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1, fill = false, fillColor = 'black' }) {
+        const centerX = (center.col + 0.5) * cellWidth;
+        const centerY = (center.row + 0.5) * cellHeight;
         const radiusXPixels = radiusX * cellWidth;
         const radiusYPixels = radiusY * cellHeight;
+
         ctx.beginPath();
         ctx.ellipse(centerX, centerY, radiusXPixels, radiusYPixels, 0, 0, 2 * Math.PI);
         if (fill) {
@@ -706,15 +657,15 @@ export class GridDrawMethod {
         ctx.stroke();
     }
 
-
     //二次曲線
-    static drawEdgeQuadraticCurve({ ctx, startRow, startCol, controlRow, controlCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
-        const startX = (startCol + 0.5) * cellWidth;
-        const startY = (startRow + 0.5) * cellHeight;
-        const controlX = (controlCol + 0.5) * cellWidth;
-        const controlY = (controlRow + 0.5) * cellHeight;
-        const endX = (endCol + 0.5) * cellWidth;
-        const endY = (endRow + 0.5) * cellHeight;
+    static drawEdgeQuadraticCurve({ ctx, sp, cp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+        const startX = (sp.col + 0.5) * cellWidth;
+        const startY = (sp.row + 0.5) * cellHeight;
+        const controlX = (cp.col + 0.5) * cellWidth;
+        const controlY = (cp.row + 0.5) * cellHeight;
+        const endX = (ep.col + 0.5) * cellWidth;
+        const endY = (ep.row + 0.5) * cellHeight;
+
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.quadraticCurveTo(controlX, controlY, endX, endY);
@@ -724,15 +675,15 @@ export class GridDrawMethod {
     }
 
     //三次曲線
-    static drawEdgeCubicCurve({ ctx, startRow, startCol, control1Row, control1Col, control2Row, control2Col, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
-        const startX = (startCol + 0.5) * cellWidth;
-        const startY = (startRow + 0.5) * cellHeight;
-        const control1X = (control1Col + 0.5) * cellWidth;
-        const control1Y = (control1Row + 0.5) * cellHeight;
-        const control2X = (control2Col + 0.5) * cellWidth;
-        const control2Y = (control2Row + 0.5) * cellHeight;
-        const endX = (endCol + 0.5) * cellWidth;
-        const endY = (endRow + 0.5) * cellHeight;
+    static drawEdgeCubicCurve({ ctx, sp, cp1, cp2, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+        const startX = (sp.col + 0.5) * cellWidth;
+        const startY = (sp.row + 0.5) * cellHeight;
+        const control1X = (cp1.col + 0.5) * cellWidth;
+        const control1Y = (cp1.row + 0.5) * cellHeight;
+        const control2X = (cp2.col + 0.5) * cellWidth;
+        const control2Y = (cp2.row + 0.5) * cellHeight;
+        const endX = (ep.col + 0.5) * cellWidth;
+        const endY = (ep.row + 0.5) * cellHeight;
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.bezierCurveTo(control1X, control1Y, control2X, control2Y, endX, endY);
@@ -742,13 +693,15 @@ export class GridDrawMethod {
     }
 
     //二次ベジェ
-    static drawEdgeQuadraticBezierCurve({ ctx, startRow, startCol, controlRow, controlCol, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
-        const startX = (startCol + 0.5) * cellWidth;
-        const startY = (startRow + 0.5) * cellHeight;
-        const controlX = (controlCol + 0.5) * cellWidth;
-        const controlY = (controlRow + 0.5) * cellHeight;
-        const endX = (endCol + 0.5) * cellWidth;
-        const endY = (endRow + 0.5) * cellHeight;
+    static drawEdgeQuadraticBezierCurve({ ctx, sp, cp, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+
+        const startX = (sp.col + 0.5) * cellWidth;
+        const startY = (sp.row + 0.5) * cellHeight;
+        const controlX = (cp.col + 0.5) * cellWidth;
+        const controlY = (cp.row + 0.5) * cellHeight;
+        const endX = (ep.col + 0.5) * cellWidth;
+        const endY = (ep.row + 0.5) * cellHeight;
+
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.quadraticCurveTo(controlX, controlY, endX, endY);
@@ -758,15 +711,15 @@ export class GridDrawMethod {
     }
     
     //三次ベジェ
-    static drawEdgeBezierCurve({ ctx, startRow, startCol, control1Row, control1Col, control2Row, control2Col, endRow, endCol, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
-        const startX = (startCol + 0.5) * cellWidth;
-        const startY = (startRow + 0.5) * cellHeight;
-        const control1X = (control1Col + 0.5) * cellWidth;
-        const control1Y = (control1Row + 0.5) * cellHeight;
-        const control2X = (control2Col + 0.5) * cellWidth;
-        const control2Y = (control2Row + 0.5) * cellHeight;
-        const endX = (endCol + 0.5) * cellWidth;
-        const endY = (endRow + 0.5) * cellHeight;
+    static drawEdgeBezierCurve({ ctx, sp, cp1, cp2, ep, cellWidth, cellHeight, lineColor = 'black', lineWidth = 1 }) {
+        const startX = (sp.col + 0.5) * cellWidth;
+        const startY = (sp.row + 0.5) * cellHeight;
+        const control1X = (cp1.col + 0.5) * cellWidth;
+        const control1Y = (cp1.row + 0.5) * cellHeight;
+        const control2X = (cp2.col + 0.5) * cellWidth;
+        const control2Y = (cp2.row + 0.5) * cellHeight;
+        const endX = (ep.col + 0.5) * cellWidth;
+        const endY = (ep.row + 0.5) * cellHeight;
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.bezierCurveTo(control1X, control1Y, control2X, control2Y, endX, endY);
@@ -1279,8 +1232,6 @@ export class GridDrawMethod {
         return result;
     }
     
-    
-
     static drawNURBS({ ctx, points, weights, degree = 3, numSegments = 10, cellWidth = 1, cellHeight = 1, lineColor = 'blue', lineWidth = 2 }) {
         console.log('drawNURBS called with:', { points, weights, degree, numSegments, cellWidth, cellHeight });
     
@@ -1339,7 +1290,6 @@ export class GridDrawMethod {
         ctx.lineWidth = lineWidth;
         ctx.stroke();
     }
-
 }
 
     //ベクトルクラスの定義
