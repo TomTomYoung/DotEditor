@@ -811,7 +811,6 @@ export function initHandler(){
             return;
         }
 
-        //test
 
         const blankColors = Array(rows * cols).fill(new Color(255, 255, 255, 255));
         const name = `palette_${primitivePaletteManager.nextId}`;

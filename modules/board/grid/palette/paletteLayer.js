@@ -4,6 +4,65 @@ import { Color } from '../../../color.js';
 import { GridMixin } from '../gridMixin.js';
 import { ToolManager } from '../../../tool/toolManager.js';
 
+
+export class PaletteBase {
+
+    constructor(){
+        this.id = `palette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+        this.colors = null;
+    }
+
+    get colors(){
+        return this.colors;
+    }
+}
+
+export class LinePalette extends PaletteBase{
+    constructor(){
+
+    }
+
+    setColors(colors){
+
+    }
+
+    addColors(colors){
+
+    }
+
+    insertColors(colors, index){
+
+    }
+
+    delColors(colors, index){
+
+    }
+
+}
+export class gridPalette extends PaletteBase{
+    constructor(){
+        
+    }
+    
+    setColors(colors){
+
+    }
+
+    addColors(colors){
+
+    }
+
+    insertColors(colors, rowIndex, colIndex){
+
+    }
+
+    delColors(colors, rowIndex, colIndex){
+        
+    }    
+}
+
+
 export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, colorCount) {
         const temp_rowCount = Math.ceil(Math.sqrt(colorCount));
