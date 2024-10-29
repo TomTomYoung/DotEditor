@@ -169,10 +169,13 @@ export class PaletteLayerBoard extends GridLayerBoard {
     //tool, board, layerなどがハンドラをもつ。
     handleBoardAction(action, e, coordinate) {
 
+        //console.log('paletteLayer_handleBoardAction');
+
+
         const currentTool = ToolManager.getInstance().getCurrentTool();
         if(currentTool && currentTool instanceof GUITool){
             
-            console.log('paletteLayerBoard');
+            //console.log('paletteLayerBoard');
 
             InputManager.getInstance().eventDispatcher.dispatchToTool(action, e, this, coordinate);
             return;

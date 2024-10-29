@@ -109,6 +109,15 @@ export class BoardManager {
         //リスナの実行順は保証されていないため、一回たたっきる。
         const setCurrentBoardHandler = (event) => {
             //console.log(newBoard);
+
+
+            //多分この辺が問題
+            // console.log('setCurrentBoardHandler');
+            // if(event.target && event.target.id){
+            //     const { element, type, inputState } = InputManager.getInstance().targetDomElementsMap.get(targetDomId);
+
+            // }
+
             if (newBoard !== this.getCurrentBoard()) {
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentBoard(newBoard.id);

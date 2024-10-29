@@ -146,6 +146,9 @@ export class WindowManager {
     //#region ハンドラ
 
     onMouseDown(e) {
+
+        console.log('windowManager_onMouseDown');
+
         if (!e || !e.target) {
             console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
             return;
@@ -156,7 +159,14 @@ export class WindowManager {
         const win = this.windows.find(w => w.element === windowElement);
         if (!win) return;
 
+
         this.activeWindow = win;
+
+        // if(this.activeWindow!==win){
+        //     console.log('activeWindow');
+        //     this.activeWindow = win;
+        //     e.stopPropagation();
+        // }
 
         if (e.target.classList.contains('window-bar')) {
             this.isDragging = true;

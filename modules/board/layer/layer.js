@@ -113,7 +113,11 @@ export class BaseCanvasLayer extends BaseDataLayer{
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
         this.canvas.height = height;
-        this.ctx = this.canvas.getContext('2d');           
+        this.ctx = this.canvas.getContext('2d');      
+        
+        this.canvas.id = 'canvas_layer_' + this.id;
+
+        //console.log(this.canvas.id);
     }
 
 

@@ -861,6 +861,7 @@ export class GridPalette extends PaletteBase {
             for (let i = 0; i < this._rowCount; i++) {
                 newColors[i] = colors.slice(i * this._colCount, (i + 1) * this._colCount);
             }
+
             this._colors = newColors;
             return;
         }
@@ -920,7 +921,8 @@ export class GridPalette extends PaletteBase {
     validateGridIndex(rowIndex, colIndex) {
         if (rowIndex < 0 || rowIndex >= this._rowCount || 
             colIndex < 0 || colIndex >= this._colCount) {
-            throw new Error('Invalid grid indices');
+            return false;
+            //throw new Error('Invalid grid indices');
         }
         return true;
     }
@@ -945,12 +947,17 @@ export class GridPalette extends PaletteBase {
     //#region get/set
 
     getColorAt(rowIndex, colIndex) {
-        this.validateGridIndex(rowIndex, colIndex);
-        return this._colors[rowIndex][colIndex];
+        if(!this.validateGridIndex(rowIndex, colIndex)){return;}
+
+        // console.log('getColorAt');
+        // console.log(rowIndex);
+        // console.log(colIndex);
+        
+        return this._colors[rowIndex][colIndex];        
     }
 
     setColorAt(rowIndex, colIndex, color) {
-        this.validateGridIndex(rowIndex, colIndex);
+        if(!this.validateGridIndex(rowIndex, colIndex)){return;}
         if (!(color instanceof Color)) {
             throw new Error('Color must be a Color instance');
         }
@@ -1115,7 +1122,7 @@ export class GridPalette extends PaletteBase {
     }
 
     delColors(rowIndex, colIndex, rowCount = 1, colCount = 1) {
-        this.validateGridIndex(rowIndex, colIndex);
+        if(!this.validateGridIndex(rowIndex, colIndex)){return;}
         if (rowIndex + rowCount > this._rowCount || 
             colIndex + colCount > this._colCount) {
             throw new Error('Delete range exceeds grid boundaries');

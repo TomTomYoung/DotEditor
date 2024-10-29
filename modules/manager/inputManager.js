@@ -50,15 +50,22 @@ export class InputManager {
                 const pixel = BoardManager.getInstance().getCurrentBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(pixel, x, y);
             case 'palette':                    
-                const grid = BoardManager.getInstance().getCurrentBoard();                
+                const grid = BoardManager.getInstance().getCurrentBoard();  
+                const currentLayer = grid.getCurrentLayer();
+
                 const {row, col} = ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
+                if(currentLayer.dataDimention===1){
+                    const index = row*grid.colCount+col;
+                    return index;
+                }else if(currentLayer.dataDimention===2){
+                    
+                    // console.log('getCoordinate');
+                    // console.log(row, col);
 
-                const index = row*grid.colCount+col;
-                
-                // console.log('index');
-                // console.log(index);
+                    return {row, col};
+                    //return { x:col, y:row};
+                }
 
-                return index;
                 
                 //return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             case 'raster':
@@ -194,7 +201,17 @@ export class InputManager {
     //#region Handle
 
     handleMouseDown(e, targetDomId) {        
+
+        console.log('inputManager_handleMouseDown');
+        console.log('targetDomId', targetDomId);
+
         const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
+
+
+        console.log('element', element);
+        console.log('type', type);
+        console.log('inputState', inputState);
+
         const currentTime = new Date().getTime();
         this.mouseDownTime = currentTime;
         this.mouseDownPosition = { x: e.clientX, y: e.clientY };

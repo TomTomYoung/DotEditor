@@ -16,8 +16,16 @@ export class EventDispatcher {
         const target = this.getTargetObject(targetDomId);
         const context = this.getCurrentContext(target);
 
-        switch (context) {
+        if(action==='LeftDown'){
+            console.log('dispatch_action', action);
+            console.log('target', target)
+            console.log('targetDomId', targetDomId);        
+            console.log('context', context);
+        }
+        
+        
 
+        switch (context) {
             
             case 'normal':
                 this.dispatchToTool(action, e, target, coordinate);
@@ -32,6 +40,9 @@ export class EventDispatcher {
             //     this.dispatchToLayerBoard(action, e, target, coordinate);
             //     break;
             default:
+
+                //console.log('dispatchtotool');
+
                 this.dispatchToTool(action, e, target, coordinate);
         }
     }
@@ -56,6 +67,8 @@ export class EventDispatcher {
     dispatchToGrid(action, e, target, coordinate) {
 
         // console.log('dispatchToGrid');
+        // // console.log(coordinate);
+        // console.log(target);
 
         if (target && target.handleBoardAction) {
             target.handleBoardAction(action, e, coordinate);

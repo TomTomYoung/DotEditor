@@ -1,4 +1,4 @@
-import { Color } from '../color.js';
+import { Color, colorToPicker } from '../color.js';
 import { ToolManager } from '../tool/toolManager.js';
 
 export class StampPalette {
@@ -359,7 +359,7 @@ export class PrimitivePalette {
             const selectedColor = this.colors[index];
             this.toolManager.setCurrentColor(selectedColor);
             document.getElementById('colorPicker').value = colorToPicker(selectedColor);
-            toolManager.updateCurrentToolDisplay();
+            this.toolManager.updateCurrentToolDisplay();
 
             // 色が選択されたことを通知するカスタムイベントを発火
             const event = new CustomEvent('colorSelected', { detail: selectedColor });

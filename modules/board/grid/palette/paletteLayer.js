@@ -23,6 +23,8 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
         this.layerType = 'palette';
         this.classStructure = 'layer';
 
+        this.dataDimention = 1;
+
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));      
         this._colorCount = colorCount;
     }
@@ -172,6 +174,8 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
         this.layerType = 'palette';
         this.classStructure = 'layer';
 
+        this.dataDimention = 1;
+
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));   
         this._colorCount = colorCount;
     }
@@ -316,6 +320,8 @@ export class PaletteHoldDataLayer extends GridMixin(BaseDataLayer) {
         this.layerType = 'palettehold';
         this.classStructure = 'layer';
 
+        this.dataDimention = 2;
+
         // GridPaletteインスタンスを作成
         this.palette = new GridPalette(temp_rowCount, temp_colCount);
         // デフォルトの透明色で初期化
@@ -420,12 +426,19 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
         this.layerType = 'palettehold';
         this.classStructure = 'layer';
 
+        this.dataDimention = 2;
+
         // GridPaletteインスタンスを作成
         this.palette = new GridPalette(temp_rowCount, temp_colCount);
         // デフォルトの透明色で初期化
-        this.palette.setColors(Array(temp_rowCount).fill().map(() => 
-            Array(temp_colCount).fill(new Color(255, 255, 255, 0))
-        ));
+        // this.palette.setColors(Array(temp_rowCount).fill().map(() => 
+        //     Array(temp_colCount).fill(new Color(255, 255, 255, 0))
+        // ));
+
+        // console.log('PaletteHoldCanvasLayer');
+        // console.log(this.palette.colors);
+
+        this.render();
     }
 
     handleLayerAction(action, e, coordinate) {
@@ -438,8 +451,16 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }    
 
     handleColorSelection(coordinate) {
-        const row = Math.floor(coordinate / this.colCount);
-        const col = coordinate % this.colCount;
+
+        console.log('handleColorSelection');
+        console.log(coordinate);
+        const {row, col}=coordinate;
+
+        
+        // const row = Math.floor(coordinate / this.colCount);
+        // const col = coordinate % this.colCount;
+
+
         const selectedColor = this.palette.getColorAt(row, col);
 
         if (selectedColor) {
@@ -452,6 +473,7 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
 
     setColors(colors){
         this.palette.setColors(colors);
+        this.render();
     }
 
     // BaseDataLayerの実装
