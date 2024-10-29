@@ -98,7 +98,9 @@ export class PaletteLayerBoard extends GridLayerBoard {
     }
 
     addLayer(name = "") {
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
+        //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
+
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
@@ -113,6 +115,9 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.draw();
     }
 
+
+
+    //paletteTypeはColor配列作成用
     genLayer(name = "", paletteType = "default") {
         let colors;
         switch (paletteType) {
@@ -138,7 +143,11 @@ export class PaletteLayerBoard extends GridLayerBoard {
                 colors = this.generateDefaultPalette(this.colorCount);
         }
 
-        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
+        //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
+
+        const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
+
+
         newLayer.setColors(colors);        
         this.draw();
         this.layerManager.updateLayerList(this);

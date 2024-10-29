@@ -5,7 +5,7 @@ import { LayerGroup } from './layer.js';
 import { AnimationCanvasLayer, AnimationDataLayer } from '../animation/animationLayer.js';
 
 import { Vector2DCanvasLayer, Vector2DDataLayer } from '../vector/vector2DLayer.js';
-import { PaletteCanvasLayer, PaletteDataLayer } from '../grid/palette/paletteLayer.js';
+import { PaletteCanvasLayer, PaletteDataLayer, PaletteHoldCanvasLayer, PaletteHoldDataLayer } from '../grid/palette/paletteLayer.js';
 import { ThreeDCanvasLayer, ThreeDDataLayer } from '../threeD/threeDLayer.js';
 import { TextCanvasLayer, TextDataLayer } from '../text/textLayer.js';
 
@@ -273,7 +273,23 @@ export class LayerManager {
                         args.layerHolder.height,
                         args.colorCount,                        
                     );
-                break;                
+                break;  
+            case 'palettehold':
+                layer = isCanvas
+                    ? new PaletteHoldCanvasLayer(
+                        args.name || `Palette ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.colorCount,                        
+                    )
+                    : new PaletteHoldDataLayer(
+                        args.name || `Palette ${args.layerCount}`,
+                        args.layerHolder.width,
+                        args.layerHolder.height,
+                        args.colorCount,                        
+                    );
+                break;                 
+                
             case 'image':
                 layer = isCanvas
                     ? new ImageCanvasLayer(
@@ -398,16 +414,12 @@ export class LayerManager {
             layerCount: layerCount
         });
     
-
         if (args.parentId) {
             const parent = this.findLayer(layerHolder, args.parentId);
             if (parent instanceof LayerGroup) {
                 parent.layers.splice(args.index || parent.layers.length, 0, layer);
             } else {
-                this.getLayers(layerHolder).splice(args.index || this.getLayers(layerHolder).length, 0, layer);
-                // console.log(parent);
-                // console.log(args.parentId);
-                // throw new Error("Parent is not a LayerGroup");                
+                this.getLayers(layerHolder).splice(args.index || this.getLayers(layerHolder).length, 0, layer);            
             }
         } else {
             this.getLayers(layerHolder).splice(args.index || this.getLayers(layerHolder).length, 0, layer);

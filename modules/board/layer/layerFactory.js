@@ -71,6 +71,24 @@ export class LayerFactory {
         return this.layerManager.createLayer(layerBoard, 'palette_canvas', args);
     }
 
+    createPaletteHoldDataLayer(layerBoard, colorCount, name = "", parentId = null) {
+        const args = {
+            colorCount: colorCount,
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'palettehold_data', args);
+    }
+
+    createPaletteHoldCanvasLayer(layerBoard, colorCount, name = "", parentId = null) {
+        const args = {
+            colorCount: colorCount,
+            name: name,
+            parentId: parentId
+        };
+        return this.layerManager.createLayer(layerBoard, 'palettehold_canvas', args);
+    }    
+
     createThreeDataDLayer(layerBoard, name = "", parentId = null) {
         const args = {
             name: name,
