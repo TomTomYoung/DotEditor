@@ -6,60 +6,297 @@ import { ToolManager } from '../../../tool/toolManager.js';
 
 
 export class PaletteBase {
-
-    constructor(){
+    constructor() {
         this.id = `palette_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
-        this.colors = null;
+        this._colors = null;
     }
 
-    get colors(){
-        return this.colors;
+    get colors() {
+        return this._colors;
+    }
+
+    validateColor(color) {
+        // color が null または undefined でないことを確認
+        if (!color) {
+            throw new Error('Color object cannot be null or undefined');
+        }
+
+        // オブジェクトが必要なプロパティを持っているか確認
+        if (!('r' in color) || !('g' in color) || !('b' in color)) {
+            throw new Error('Color object must have r, g, and b properties');
+        }
+
+        // a がない場合は 255 をデフォルト値とする
+        if (!('a' in color)) {
+            color.a = 255;
+        }
+
+        // 各プロパティが数値型かどうか確認
+        if (typeof color.r !== 'number' || typeof color.g !== 'number' || 
+            typeof color.b !== 'number' || typeof color.a !== 'number') {
+            throw new Error('Color properties must be numbers');
+        }
+
+        // 値の範囲チェック (0-255)
+        if (color.r < 0 || color.r > 255 || 
+            color.g < 0 || color.g > 255 || 
+            color.b < 0 || color.b > 255 || 
+            color.a < 0 || color.a > 255) {
+            throw new Error('Color values must be between 0 and 255');
+        }
+
+        return true;
+    }
+
+    validateColors(colors) {
+        if (!Array.isArray(colors)) {
+            throw new Error('Colors must be an array');
+        }
+
+        // 配列の次元に応じて検証
+        if (Array.isArray(colors[0])) {
+            // 2次元配列の場合
+            colors.forEach(row => {
+                if (!Array.isArray(row)) {
+                    throw new Error('Invalid 2D array structure');
+                }
+                row.forEach(color => this.validateColor(color));
+            });
+        } else {
+            // 1次元配列の場合
+            colors.forEach(color => this.validateColor(color));
+        }
+        return true;
+    }
+
+    createColorObject(color) {
+        // 色情報を標準化された形式にコピー
+        return {
+            r: color.r,
+            g: color.g,
+            b: color.b,
+            a: color.a !== undefined ? color.a : 255
+        };
+    }
+
+    copy() {
+        const newPalette = new this.constructor();
+        if (Array.isArray(this._colors[0])) {
+            // 2次元配列の場合
+            newPalette._colors = this._colors.map(row => 
+                row.map(color => this.createColorObject(color))
+            );
+        } else {
+            // 1次元配列の場合
+            newPalette._colors = this._colors.map(color => 
+                this.createColorObject(color)
+            );
+        }
+        return newPalette;
+    }
+
+    clear() {
+        this._colors = null;
     }
 }
 
-export class LinePalette extends PaletteBase{
-    constructor(){
-
+export class LinePalette extends PaletteBase {
+    constructor() {
+        super();
+        this._colors = [];
     }
 
-    setColors(colors){
-
+    //データのとっかえ
+    setColors(colors) {
+        if (this.validateColors(colors)) {
+            this._colors = [...colors];
+        }
     }
 
-    addColors(colors){
-
+    //末尾に追加
+    addColors(colors) {
+        if (this.validateColors(colors)) {
+            this._colors.push(...colors);
+        }
     }
 
-    insertColors(colors, index){
-
+    //間に挿入
+    insertColors(colors, index) {
+        if (this.validateColors(colors)) {
+            if (index < 0 || index > this._colors.length) {
+                throw new Error('Invalid index');
+            }
+            this._colors.splice(index, 0, ...colors);
+        }
     }
 
-    delColors(colors, index){
-
+    delColors(index, count = 1) {
+        if (index < 0 || index >= this._colors.length) {
+            throw new Error('Invalid index');
+        }
+        this._colors.splice(index, count);
     }
 
-}
-export class gridPalette extends PaletteBase{
-    constructor(){
+    getColorAt(index) {
+        if (index < 0 || index >= this._colors.length) {
+            throw new Error('Invalid index');
+        }
+        return this._colors[index];
+    }
+
+    getColorsAt(index, count = 1) {
+        if (index < 0 || index >= this._colors.length) {
+            throw new Error('Invalid index');
+        }
+        if (count < 1) {
+            throw new Error('Count must be greater than 0');
+        }
         
-    }
-    
-    setColors(colors){
+        // 要求された数が残りの色の数を超えている場合は、
+        // 残りの色の数に制限する
+        count = Math.min(count, this._colors.length - index);
 
-    }
-
-    addColors(colors){
-
-    }
-
-    insertColors(colors, rowIndex, colIndex){
-
-    }
-
-    delColors(colors, rowIndex, colIndex){
+        // count が 1 の場合は単一の Color オブジェクトを返す
+        if (count === 1) {
+            return this._colors[index];
+        }
         
+        // count が 1 より大きい場合は配列を返す
+        return this._colors.slice(index, index + count);
     }    
+
+    setColorAt(index, color) {
+        if (index < 0 || index >= this._colors.length) {
+            throw new Error('Invalid index');
+        }
+        if (!(color instanceof Color)) {
+            throw new Error('Color must be a Color instance');
+        }
+        this._colors[index] = color;
+    }
+
+    setColorsAt(index, colors) {
+        if (!this.validateColors(colors)) {
+            throw new Error('Invalid colors array');
+        }
+        if (index < 0 || index >= this._colors.length) {
+            throw new Error('Invalid index');
+        }
+
+        // 配列の末尾を超えて設定しようとした場合は、
+        // 設定可能な範囲のみを設定する
+        const insertCount = Math.min(colors.length, this._colors.length - index);
+        for (let i = 0; i < insertCount; i++) {
+            this._colors[index + i] = colors[i];
+        }
+    }    
+}
+
+export class GridPalette extends PaletteBase {
+    constructor(rowCount, colCount) {
+        super();
+        this._rowCount = rowCount;
+        this._colCount = colCount;
+        this._colors = Array(rowCount).fill().map(() => 
+            Array(colCount).fill().map(() => new Color(0, 0, 0, 0))
+        );
+    }
+
+    get rowCount() {
+        return this._rowCount;
+    }
+
+    get colCount() {
+        return this._colCount;
+    }
+
+    validateGridIndex(rowIndex, colIndex) {
+        if (rowIndex < 0 || rowIndex >= this._rowCount || 
+            colIndex < 0 || colIndex >= this._colCount) {
+            throw new Error('Invalid grid indices');
+        }
+        return true;
+    }
+
+    setColors(colors) {
+        if (this.validateColors(colors)) {
+            if (colors.length !== this._rowCount || 
+                colors[0].length !== this._colCount) {
+                throw new Error('Colors array dimensions must match grid size');
+            }
+            this._colors = colors.map(row => [...row]);
+        }
+    }
+
+    addColors(colors) {
+        throw new Error('Use insertColors with specific position for grid palette');
+    }
+
+    insertColors(colors, rowIndex, colIndex) {
+        if (this.validateColors(colors)) {
+            // colors は2次元配列であることを想定
+            const rowCount = colors.length;
+            const colCount = colors[0].length;
+
+            if (rowIndex + rowCount > this._rowCount || 
+                colIndex + colCount > this._colCount) {
+                throw new Error('Colors array exceeds grid boundaries');
+            }
+
+            for (let i = 0; i < rowCount; i++) {
+                for (let j = 0; j < colCount; j++) {
+                    this._colors[rowIndex + i][colIndex + j] = colors[i][j];
+                }
+            }
+        }
+    }
+
+    delColors(rowIndex, colIndex, rowCount = 1, colCount = 1) {
+        this.validateGridIndex(rowIndex, colIndex);
+        if (rowIndex + rowCount > this._rowCount || 
+            colIndex + colCount > this._colCount) {
+            throw new Error('Delete range exceeds grid boundaries');
+        }
+
+        for (let i = 0; i < rowCount; i++) {
+            for (let j = 0; j < colCount; j++) {
+                this._colors[rowIndex + i][colIndex + j] = new Color(0, 0, 0, 0);
+            }
+        }
+    }
+
+    getColorAt(rowIndex, colIndex) {
+        this.validateGridIndex(rowIndex, colIndex);
+        return this._colors[rowIndex][colIndex];
+    }
+
+    setColorAt(rowIndex, colIndex, color) {
+        this.validateGridIndex(rowIndex, colIndex);
+        if (!(color instanceof Color)) {
+            throw new Error('Color must be a Color instance');
+        }
+        this._colors[rowIndex][colIndex] = color;
+    }
+
+    resize(newRowCount, newColCount) {
+        const newColors = Array(newRowCount).fill().map(() => 
+            Array(newColCount).fill().map(() => new Color(0, 0, 0, 0))
+        );
+        
+        // 既存の色をコピー
+        for (let i = 0; i < Math.min(this._rowCount, newRowCount); i++) {
+            for (let j = 0; j < Math.min(this._colCount, newColCount); j++) {
+                newColors[i][j] = this._colors[i][j];
+            }
+        }
+
+        this._rowCount = newRowCount;
+        this._colCount = newColCount;
+        this._colors = newColors;
+    }
+
+
+    
 }
 
 
