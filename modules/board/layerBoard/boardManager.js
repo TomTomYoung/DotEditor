@@ -86,7 +86,8 @@ export class BoardManager {
             throw new Error("boardManager.createBoardWithWindow: layerBoard.canvas lost");
         }
 
-        InputManager.getInstance().addTargetElement(newBoard.canvas.id, newBoard.canvas, boardType);
+        InputManager.getInstance().addTargetElement(
+            newBoard, newBoard.canvas.id, newBoard.canvas, boardType);
         newBoard.updateDOM();
 
 
@@ -107,18 +108,22 @@ export class BoardManager {
         //toolのmousedownまで到達させないようにする
         //本来ならdownざまにcurrent切り替わってtoolのmousedownにいってくれればいいが
         //リスナの実行順は保証されていないため、一回たたっきる。
+
+        //inputManagerのほうが先に動くのでcurrentBoardの更新が間に合わずに
+        //古いBoardを参照するバグがあった（パレットレイヤーで色更新後、他のpixelボード触るとpixelの座標でパレットの色を更新しちゃうというバグ）
+        
+        //なのでinputManagerのほうのmouseDownにBoard更新機能をつけた
+        //よってここでのハンドラ装着はいらんかもしれない。ただしwindow操作時のcurrentBoard更新は依然として有用。
+
         const setCurrentBoardHandler = (event) => {
-            //console.log(newBoard);
-
-
-            //多分この辺が問題
-            // console.log('setCurrentBoardHandler');
-            // if(event.target && event.target.id){
-            //     const { element, type, inputState } = InputManager.getInstance().targetDomElementsMap.get(targetDomId);
-
-            // }
+            
+            console.log('setCurrentBoardHandler');
 
             if (newBoard !== this.getCurrentBoard()) {
+
+                console.log('newBoard !== this.getCurrentBoard');
+                console.log(newBoard);
+
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentBoard(newBoard.id);
 
@@ -130,7 +135,7 @@ export class BoardManager {
         // console.log('BoardManager');
         // console.log(newBoard);
         
-        newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
+        //newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
         window.element.addEventListener('mousedown', setCurrentBoardHandler);
 
         this.windows.set(newBoard.id, window);

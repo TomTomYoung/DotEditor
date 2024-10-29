@@ -2,6 +2,8 @@
 
 import { ToolManager } from '../tool/toolManager.js';
 import { BoardManager } from '../board/layerBoard/boardManager.js';
+import { Board } from '../board/layerBoard/board.js';
+
 import { ViewManager } from './viewManager.js';
 import { EventDispatcher } from './eventDispatcher.js';
 
@@ -36,16 +38,13 @@ export class InputManager {
     }
 
     //一応paletteを扱う能力を持つ。
-    getCoordinate(e, type, element) {
-        const rect = element.getBoundingClientRect();
+    getCoordinate(e, boardType, domElement) {
+        const rect = domElement.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         
-        // console.log('getCoordinate, type :', type);
-        // console.log('getCoordinate, element :');
-        // console.log(element);
 
-        switch (type) {
+        switch (boardType) {
             case 'pixel':
                 const pixel = BoardManager.getInstance().getCurrentBoard();                
                 return ViewManager.getInstance().screenToGridCoordinate(pixel, x, y);
@@ -65,9 +64,7 @@ export class InputManager {
                     return {row, col};
                     //return { x:col, y:row};
                 }
-
                 
-                //return { row: Math.floor(y / element.cellHeight), col: Math.floor(x / element.cellWidth) };
             case 'raster':
                 return { x, y };
             case 'vector':
@@ -89,7 +86,7 @@ export class InputManager {
         const target = this.targetDomElementsMap.get(targetDomId);
         if (!target) return null;
     
-        switch (target.type) {
+        switch (target.boardType) {
             case 'pixel':                
                 return BoardManager.getInstance().getCurrentBoard();
             case 'palette':
@@ -109,17 +106,18 @@ export class InputManager {
             case 'selection':
                 return BoardManager.getInstance().getCurrentBoard();
             default:
-                console.warn(`target.type : ${target.type} lost in InputManager.`);
-                //return target.element;
+                console.warn(`target.boardType : ${target.boardType} lost in InputManager.`);
+                
         }
     }    
 
     //#region add/remove
 
+    //domHolder : domを管轄する最初のインスタンス（canvasに対するBoardなど)
     //domID : canvas.id
     //domElement : canvas
-    //type : 'grid'など
-    addTargetElement(domID, domElement, type) {
+    //boardType : 'grid'など, 現状boardType
+    addTargetElement(domHolder, domID, domElement, boardType) {
         if (this.targetDomElementsMap.has(domID)) {
             console.warn(`Element with id ${domID} already exists in InputManager.`);
             return;
@@ -132,7 +130,7 @@ export class InputManager {
             modifiers: { ctrl: false, shift: false, alt: false }
         };
 
-        this.targetDomElementsMap.set(domID, { element: domElement, type, inputState });
+        this.targetDomElementsMap.set(domID, { domHolder, domElement, boardType, inputState });
         this.setupElementEventListeners(domID, domElement);
     }
 
@@ -142,8 +140,8 @@ export class InputManager {
             return;
         }
     
-        const { element, eventListeners } = this.targetDomElementsMap.get(id);
-        this.removeElementEventListeners(element, eventListeners);
+        const { domElement, eventListeners } = this.targetDomElementsMap.get(id);
+        this.removeElementEventListeners(domElement, eventListeners);
         this.targetDomElementsMap.delete(id);
     }
 
@@ -190,11 +188,11 @@ export class InputManager {
         };
     }    
 
-    removeElementEventListeners(element, eventListeners) {
-        element.removeEventListener('mousedown', eventListeners.handleMouseDown);
-        element.removeEventListener('mousemove', eventListeners.handleMouseMove);
-        element.removeEventListener('mouseup', eventListeners.handleMouseUp);
-        element.removeEventListener('wheel', eventListeners.handleWheel);
+    removeElementEventListeners(domElement, eventListeners) {
+        domElement.removeEventListener('mousedown', eventListeners.handleMouseDown);
+        domElement.removeEventListener('mousemove', eventListeners.handleMouseMove);
+        domElement.removeEventListener('mouseup', eventListeners.handleMouseUp);
+        domElement.removeEventListener('wheel', eventListeners.handleWheel);
     }
     //#endregion EventListeners
 
@@ -202,15 +200,22 @@ export class InputManager {
 
     handleMouseDown(e, targetDomId) {        
 
-        console.log('inputManager_handleMouseDown');
-        console.log('targetDomId', targetDomId);
+        // console.log('inputManager_handleMouseDown');
+        // console.log('targetDomId', targetDomId);
 
-        const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
+        const { domHolder, domElement, boardType, inputState } = this.targetDomElementsMap.get(targetDomId);
 
 
-        console.log('element', element);
-        console.log('type', type);
-        console.log('inputState', inputState);
+        if(domHolder instanceof Board){
+            const boardManager = BoardManager.getInstance();
+            if(domHolder!==boardManager.getCurrentBoard()){
+                e.stopPropagation();  // Stop the event from propagating further
+                boardManager.setCurrentBoard(domHolder.id);
+                //transformもいるか？
+                ViewManager.getInstance().updateViewportInfo(domHolder);                
+                return;
+            }
+        }
 
         const currentTime = new Date().getTime();
         this.mouseDownTime = currentTime;
@@ -219,7 +224,7 @@ export class InputManager {
         inputState.mouseDown = true;
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
         this.updateModifiers(e, inputState);
-        const coordinate = this.getCoordinate(e, type, element);
+        const coordinate = this.getCoordinate(e, boardType, domElement);
 
         const modifier = this.getModifierPrefix(targetDomId);
 
@@ -237,10 +242,10 @@ export class InputManager {
     }
 
     handleMouseMove(e, targetDomId) {
-        const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
+        const { domElement, boardType, inputState } = this.targetDomElementsMap.get(targetDomId);
         inputState.mousePosition = { x: e.clientX, y: e.clientY };
         this.updateModifiers(e, inputState);
-        const coordinate = this.getCoordinate(e, type, element);
+        const coordinate = this.getCoordinate(e, boardType, domElement);
 
         const modifier = this.getModifierPrefix(targetDomId);
 
@@ -261,10 +266,10 @@ export class InputManager {
 
     handleMouseUp(e, targetDomId) {
         if (!this.mouseDownPosition) { return; }
-        const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
+        const { domElement, boardType, inputState } = this.targetDomElementsMap.get(targetDomId);
         const currentTime = new Date().getTime();
         const timeDiff = currentTime - this.mouseDownTime;
-        const coordinate = this.getCoordinate(e, type, element);
+        const coordinate = this.getCoordinate(e, boardType, domElement);
 
         inputState.mouseDown = false;
         this.updateModifiers(e, inputState);
@@ -327,9 +332,9 @@ export class InputManager {
     }
 
     handleWheel(e, targetDomId) {
-        const { element, type, inputState } = this.targetDomElementsMap.get(targetDomId);
+        const { domElement, boardType, inputState } = this.targetDomElementsMap.get(targetDomId);
         this.updateModifiers(e, inputState);
-        const coordinate = this.getCoordinate(e, type, element);
+        const coordinate = this.getCoordinate(e, boardType, domElement);
 
         const modifier = this.getModifierPrefix(targetDomId);
 

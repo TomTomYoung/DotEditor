@@ -18,9 +18,9 @@ export class EventDispatcher {
 
         if(action==='LeftDown'){
             console.log('dispatch_action', action);
-            console.log('target', target)
-            console.log('targetDomId', targetDomId);        
-            console.log('context', context);
+            // console.log('target', target)
+            // console.log('targetDomId', targetDomId);        
+            // console.log('context', context);
         }
         
         

@@ -452,14 +452,12 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
 
     handleColorSelection(coordinate) {
 
-        console.log('handleColorSelection');
-        console.log(coordinate);
-        const {row, col}=coordinate;
+        // console.log('handleColorSelection');
+        // console.log(coordinate);
 
-        
+        const {row, col}=coordinate;
         // const row = Math.floor(coordinate / this.colCount);
         // const col = coordinate % this.colCount;
-
 
         const selectedColor = this.palette.getColorAt(row, col);
 
