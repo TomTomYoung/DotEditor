@@ -141,11 +141,13 @@ export function initHandler(){
 
     //#region Input
     // 各セレクタとラジオボタンの変更時に同じ関数を呼び出す
-    document.getElementById('applyTargetSelect').addEventListener('change', updateInputSizeDisplay);
-    document.getElementById('boardSelector').addEventListener('change', updateInputSizeDisplay);
-    document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
-        radio.addEventListener('change', updateInputSizeDisplay);
-    });
+    document.getElementById('inputControlsApplyTargetSelect').addEventListener('change', updateInputSizeDisplay);
+    document.getElementById('inputControlsBoardSelector').addEventListener('change', updateInputSizeDisplay);
+    // document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
+    //     radio.addEventListener('change', updateInputSizeDisplay);
+    // });
+
+    document.getElementById('inputControlsReferToSizeSelecter').addEventListener('change', updateInputSizeDisplay);
 
     // 即時適用
     document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);

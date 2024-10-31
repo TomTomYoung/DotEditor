@@ -463,7 +463,7 @@ export class BoardManager {
     }
 
     static updateBoardSelector() {
-        const boardSelector = document.getElementById('boardSelector')
+        const boardSelector = document.getElementById('inputControlsBoardSelector')
         boardSelector.innerHTML = '';
 
         const option = document.createElement('option');
@@ -481,14 +481,6 @@ export class BoardManager {
             option.textContent = `Board ${id}`;
             boardSelector.appendChild(option);
         });
-
-
         boardSelector.value = 'current_board';
-
-        // 現在のグリッドを選択状態にする
-        // const currentBoardId = boardManager.getCurrentBoard().id;
-        // boardSelector.value = currentBoardId;
     }
-
-
 }

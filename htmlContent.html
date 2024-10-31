@@ -136,33 +136,27 @@
             </div><!-- guiControls -->
 
             <div id="inputControls" class="controlsBasisStyle">            
-                <div>
+                <div id="inputControlsApplyArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
-                    <select id="applyTargetSelect">
+                    <select id="inputControlsApplyTargetSelect">
                         <option value="layer_Current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
                         <option value="palette_Current">Current Palette</option>
                         <option value="palette_new">new Palette</option>
                     </select>
 
-                    <div id="boardSelectorContainer" style="display: block;">
-                        <select id="boardSelector"></select>
+                    <div id="inputControlsBoardSelectorContainer" style="display: block;">
+                        <select id="inputControlsBoardSelector"></select>
                     </div>                    
 
                     <!-- Radio Buttons for size selection -->
-                    <div id="sizeRadioContainer" style="display:none;">
-                        <div>
-                            <input type="radio" id="referToOriginalSize" name="inputSizeOption" value="original" checked>
-                            <label for="referToOriginalSize">Refer To Original Size</label>
-                        </div>
-                        <div>
-                            <input type="radio" id="referToBoardSize" name="inputSizeOption" value="board">
-                            <label for="referToBoardSize">Refer To board Size</label>
-                        </div>
-                        <div>
-                            <input type="radio" id="referToInputSize" name="inputSizeOption" value="input">
-                            <label for="referToInputSize">Refer To input Size</label>
-                        </div>            
+                    <div id="inputControlsReferToSizeContainer" style="display:none;">
+
+                        <select id="inputControlsReferToSizeSelecter">
+                            <option value="original">Refer To Original Size</option>
+                            <option value="board">Refer To board Size</option>
+                            <option value="input">Refer To input Size</option>
+                        </select>
                     </div>        
                     
                     <div id="maintainInputAspectRatioContainer" style="display:none;">
@@ -177,7 +171,7 @@
                     <!-- Image size container -->
                     <div id="inputImageSizeContainer" style="display:none;">
                         <label for="inputImageSize">New Image Size</label>
-                        <div id="inputGridSize">
+                        <div id="inputImageSize">
                             <input type="number" id="inputImageWidth" min="1" value="800" style="width: 50px;">
                             <label for="inputImageWidth">W</label>
                             <input type="number" id="inputImageHeight" min="1" value="800" style="width: 50px;">
@@ -197,7 +191,7 @@
                     </div>                         
                 </div>
 
-                <div id="imageInputContainer">
+                <div id="inputControlsImageInputArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Image Input</h4>
 
                     <label>Apply immediately
@@ -264,7 +258,7 @@
 
                 </div>
 
-                <div id="stringInputContainer">
+                <div id="inputControlsStringInputArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">String Input</h4>
                     <textarea id="stringInput" placeholder='Enter JSON string hex colors ["#FF5733", "#33FF57", "#3357FF"], JSON binary array [0, 1, 0, 1], or paste JSON color object array [{"r": 255, "g": 87, "b": 51}, {"r": 51, "g": 255, "b": 87, "a": 128}]'></textarea>
                     <button id="loadString2CurrentLayerButton">Load To Current Layer</button>

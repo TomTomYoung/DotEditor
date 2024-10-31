@@ -102,6 +102,9 @@ export class PixelLayerBoard extends GridLayerBoard{
     applyColorsFromImg(extractedColors, sourceImgWidth, sourceImgHeight, layerId = null) {
         const targetLayer = layerId !== null ? this.layerManager.findLayer(this, layerId) : this.layerManager.getCurrentLayer(this);
 
+        console.log('applyColorsFromImg');
+        console.log(targetLayer);
+
         if (!targetLayer) {
             throw new Error("Target layer not found");
         }
@@ -115,6 +118,10 @@ export class PixelLayerBoard extends GridLayerBoard{
                     targetLayer.cells[y][x] = color;
                 }
             }
+        }
+
+        if(targetLayer instanceof PixelCanvasLayer){
+            targetLayer.render();
         }
 
         this.draw(); // グリッドを再描画

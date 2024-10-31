@@ -717,15 +717,15 @@ export class ExtractFunctions{
 
 // ラジオボタンとボードセレクタの表示制御を行う関数
 export function updateInputSizeDisplay() {
-    const selectedValue = document.getElementById('applyTargetSelect').value;
+    const selectedValue = document.getElementById('inputControlsApplyTargetSelect').value;
 
     // ボードセレクタの表示制御 
     // ->layer
     // ->palette(primitive)
     // ->それ以外
     if (selectedValue.includes('layer')) {
-        document.getElementById('boardSelectorContainer').style.display = 'block';
-        let boardSelecterValue = document.getElementById('boardSelector').value;        
+        document.getElementById('inputControlsBoardSelectorContainer').style.display = 'block';
+        let boardSelecterValue = document.getElementById('inputControlsBoardSelector').value;        
         if(boardSelecterValue==="current_board"){
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
             boardSelecterValue = currentBoard.id;
@@ -737,19 +737,20 @@ export function updateInputSizeDisplay() {
 
         // ラジオボタンの表示制御
         if (boardSelecterValue.includes('grid') || boardSelecterValue.includes('raster')) {
-            document.getElementById('sizeRadioContainer').style.display = 'block';
+            document.getElementById('inputControlsReferToSizeContainer').style.display = 'block';
         } else {
                 // 現状想定していないboardならだいたい非表示
             document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';                     
             document.getElementById('ignoreBoardResizeContainer').style.display = 'none';                     
-            document.getElementById('sizeRadioContainer').style.display = 'none';
+            document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
             document.getElementById('inputGridSizeContainer').style.display = 'none';
             document.getElementById('inputImageSizeContainer').style.display = 'none';                
         }
 
         // ラジオボタンの選択状態を取得
-        const selectedRadio = document.querySelector('input[name="inputSizeOption"]:checked');
-        if (selectedRadio && (selectedRadio.value === 'board' || selectedRadio.value === 'input')) {
+
+        const inputControlsReferToSizeValue = document.getElementById('inputControlsReferToSizeSelecter').value;
+        if (inputControlsReferToSizeValue === 'board' || inputControlsReferToSizeValue === 'input'){
             document.getElementById('maintainInputAspectRatioContainer').style.display = 'block';  
             document.getElementById('ignoreBoardResizeContainer').style.display = 'block';  
         }else{
@@ -757,7 +758,7 @@ export function updateInputSizeDisplay() {
             document.getElementById('ignoreBoardResizeContainer').style.display = 'none';        
         }   
 
-        if (selectedRadio && selectedRadio.value === 'input') {
+        if (inputControlsReferToSizeValue === 'input') {
             // gridの場合
             if (boardSelecterValue.includes('grid')) {
                 document.getElementById('inputGridSizeContainer').style.display = 'block';
@@ -769,7 +770,7 @@ export function updateInputSizeDisplay() {
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
             } 
             else {               
-                document.getElementById('sizeRadioContainer').style.display = 'none';
+                document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
                 document.getElementById('inputImageSizeContainer').style.display = 'none';
             }                
@@ -777,12 +778,12 @@ export function updateInputSizeDisplay() {
             // ラジオボタンが他の値の場合はどちらのサイズコンテナも非表示
             document.getElementById('inputGridSizeContainer').style.display = 'none';
             document.getElementById('inputImageSizeContainer').style.display = 'none';
-        }//input size
+        }//input size        
     } else {//targetがlayer以外(つまりprimitive palette)
-        document.getElementById('boardSelectorContainer').style.display = 'none';
+        document.getElementById('inputControlsBoardSelectorContainer').style.display = 'none';
         document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';   
         document.getElementById('ignoreBoardResizeContainer').style.display = 'none';                        
-        document.getElementById('sizeRadioContainer').style.display = 'none';
+        document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
         document.getElementById('inputGridSizeContainer').style.display = 'none';
         document.getElementById('inputImageSizeContainer').style.display = 'none';
     }
@@ -793,11 +794,11 @@ function parseDOMInputs() {
     const config = {};
 
     //画像適用対象（Layer,(Primitive Palette））/ (current, new)
-    config.targetOption = document.getElementById('applyTargetSelect').value.toLowerCase();
+    config.targetOption = document.getElementById('inputControlsApplyTargetSelect').value.toLowerCase();
     [config.target, config.mode] = config.targetOption.split('_');
 
     //boardSelectorValueは最終的にBoardIDを含む
-    config.boardSelectorValue = document.getElementById('boardSelector').value;
+    config.boardSelectorValue = document.getElementById('inputControlsBoardSelector').value;
     if(config.boardSelectorValue === 'current_board'){
         const currentBoard = BoardManager.getInstance().getCurrentBoard();
         config.boardSelectorValue = currentBoard.id;
@@ -807,7 +808,11 @@ function parseDOMInputs() {
     //こっちを使うこと
     config.targetBoardID = config.boardSelectorValue;
 
-    config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
+    config.sizeOption = document.getElementById('inputControlsReferToSizeSelecter').value;
+
+    //console.log(config.sizeOption);
+
+    //config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
     config.maintainAspectRatio = document.getElementById('maintainInputAspectRatio').checked;
     config.ignoreBoardResize = document.getElementById('ignoreBoardResize').checked;
 
@@ -911,6 +916,9 @@ export function handleHeldingImageProcess() {
 export class ImageProcessor {
     
     static processImage(img, config) {
+
+        console.log('ok');
+
         const { method, methodParams } = config;
 
 
@@ -1352,7 +1360,7 @@ export function handleLoadString2Target() {
     const input = document.getElementById('stringInput').value.trim();
     const targetOption = document.getElementById('inputTargetSelect').value;
     const boardManager = BoardManager.getInstance();
-    const selectedGridId = document.getElementById('boardSelector').value;
+    const selectedGridId = document.getElementById('inputControlsBoardSelector').value;
     const selectedGrid = boardManager.getBoard(selectedGridId === 'current_board' ? boardManager.getCurrentBoard().id : selectedGridId);
     const ioManager = IOManager.getInstance();
 
