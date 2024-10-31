@@ -53,6 +53,11 @@ export class InputManager {
                 const currentLayer = grid.getCurrentLayer();
 
                 const {row, col} = ViewManager.getInstance().screenToGridCoordinate(grid, x, y);
+                
+                if(!currentLayer.dataDimention){
+                    return null;
+                }
+
                 if(currentLayer.dataDimention===1){
                     const index = row*grid.colCount+col;
                     return index;
