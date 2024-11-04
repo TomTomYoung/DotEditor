@@ -10,7 +10,7 @@ import { ToolManager } from './tool/toolManager.js';
 import { BoardManager } from './board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from './primitivePalette/primitivePaletteManager.js';
 import { ViewManager } from './manager/viewManager.js';
-import { IOManager, updateInputSizeDisplay } from './manager/ioManager.js';
+import { IOManager, updateInputControlsDisplay } from './manager/ioManager.js';
 
 import { generateRGColorArray } from './board/grid/palette/paletteGenerator.js';
 
@@ -132,7 +132,7 @@ export async function init() {
     initHandler();
 
     //const ioManager = IOManager.getInstance();
-    updateInputSizeDisplay();
+    updateInputControlsDisplay();
 
 
     const toolManager = ToolManager.getInstance();    

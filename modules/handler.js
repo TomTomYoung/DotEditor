@@ -33,7 +33,7 @@ import {
     generateGaussianRGBPalette
 } from './board/grid/palette/paletteGenerator.js';
 
-import { updateInputSizeDisplay, handleHeldingImageProcess, handleInstantPastedImage } from './manager/ioManager.js';
+import { updateInputControlsDisplay, handleHeldingImageProcess, handleInstantPastedImage } from './manager/ioManager.js';
 import { applyFilter } from './process/convolution.js';
 import { handleUpdatePaletteCountSize,handleUpdatePaletteSize,handleUpdatePaletteCellSize,togglePaletteGridLines,updatePaletteGridLineOpacity } from './primitivePalette/primitivePalette.js';
 import { handleTargetChange,handleNewGrid,handleDeleteGrid,toggleGridLines,
@@ -73,7 +73,6 @@ export function initHandler(){
         }
     }
 
-    
     // ボタンにイベントリスナーを追加
     document.getElementById('openNewTabBtn').addEventListener('click', openNewInstance);
 
@@ -92,9 +91,7 @@ export function initHandler(){
 
     //#region GUI
 
-
-    document.getElementById('applyArrangeGroup').addEventListener('click', handleApplyArrangeGroup);
-
+    document.getElementById('windowApplyArrangeGroup').addEventListener('click', handleApplyArrangeGroup);
 
     document.getElementById('resizeBarVisibility').addEventListener('change', (e) => {
         const windowManager = WindowManager.getInstance();
@@ -139,21 +136,15 @@ export function initHandler(){
 
     //#region I/O
 
-    //#region Input
-    // 各セレクタとラジオボタンの変更時に同じ関数を呼び出す
-    document.getElementById('inputControlsApplyTargetSelect').addEventListener('change', updateInputSizeDisplay);
-    document.getElementById('inputControlsBoardSelector').addEventListener('change', updateInputSizeDisplay);
-    // document.querySelectorAll('input[name="inputSizeOption"]').forEach(radio => {
-    //     radio.addEventListener('change', updateInputSizeDisplay);
-    // });
+    //#region InputControls
 
-    document.getElementById('inputControlsReferToSizeSelecter').addEventListener('change', updateInputSizeDisplay);
-
+    document.getElementById('inputControlsApplyTargetSelect').addEventListener('change', updateInputControlsDisplay);
+    document.getElementById('inputControlsBoardSelector').addEventListener('change', updateInputControlsDisplay);
+    document.getElementById('inputControlsReferToSizeSelecter').addEventListener('change', updateInputControlsDisplay);
     // 即時適用
-    document.getElementById('instantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
-
+    document.getElementById('inputControlsInstantImagePasteArea').addEventListener('paste', handleInstantPastedImage);
     // 画像保持
-    document.getElementById('tempImagePasteArea').addEventListener('paste', (e) => {
+    document.getElementById('inputControlsTempImagePasteArea').addEventListener('paste', (e) => {
         const items = e.clipboardData.items;
         for (let i = 0; i < items.length; i++) {
             if (items[i].type.indexOf('image') !== -1) {
@@ -162,57 +153,28 @@ export function initHandler(){
             }
         }
     });
-
     // ファイルから選択ボタン
-    document.getElementById('fileImageInput').addEventListener('change', (event) => {
+    document.getElementById('inputControlsFileImageInput').addEventListener('change', (event) => {
         if (event.target.files && event.target.files[0]) {
             handleHeldImage(event.target.files[0]);
         }
     });
-
-    document.getElementById('extractMethod').addEventListener('change', function() {
+    // 画像からの画素抽出メソッド選択
+    document.getElementById('inputControlsExtractMethod').addEventListener('change', function() {
         const method = this.value;
-        document.querySelectorAll('#methodParams > div').forEach(div => div.style.display = 'none');
+        document.querySelectorAll('#inputControlsMethodParams > div').forEach(div => div.style.display = 'none');
         document.getElementById(`${method}Params`).style.display = 'block';        
     });
-    
-    document.getElementById('processInputImageButton').addEventListener('click', handleHeldingImageProcess);
+    // 保持画像への画素抽出メソッドの適用およびターゲットへの貼り付け処理実行
+    document.getElementById('inputControlsProcessInputImageButton').addEventListener('click', handleHeldingImageProcess);
+    // 文字列入力
+    document.getElementById('inputControlsLoadString2CurrentLayerButton').addEventListener('click',handLoadString2CurrentLayer);
+    document.getElementById('inputControlsLoadString2CurrentBoardButton').addEventListener('click',handleLoadString2CurrentBoard);
+    document.getElementById('inputControlsLoadString2TargetButton').addEventListener('click',handleLoadString2Target);
 
+    //#endregion Input    
 
-    document.getElementById('loadString2CurrentLayerButton').addEventListener('click',handLoadString2CurrentLayer);
-    document.getElementById('loadString2CurrentBoardButton').addEventListener('click',handleLoadString2CurrentBoard);
-    document.getElementById('loadString2TargetButton').addEventListener('click',handleLoadString2Target);
-
-    //#endregion Input
-
-
-
-
-    // document.getElementById('exportBtn').addEventListener('click', () => {
-    
-    //     // グリッドセレクターから選択されたグリッドを取得
-    //     const boardManager = BoardManager.getInstance();
-    //     const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, boardManager.currentBoard.cellWidth);
-    //     const link = document.createElement('a');
-    //     link.href = dataURL;
-    //     link.download = 'exported_image.png'; // ダウンロードするファイル名を指定
-    //     document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-    //     link.click(); // リンクをクリックしてダウンロードを開始
-    //     document.body.removeChild(link); // リンクをドキュメントから削除
-    // });
-    
-    // document.getElementById('exportPixelBtn').addEventListener('click', () => {
-        
-    //     // グリッドセレクターから選択されたグリッドを取得
-    //     const boardManager = BoardManager.getInstance();
-    //     const dataURL = IOManager.getInstance().exportBoardAsImage(boardManager.currentBoard, 1);
-    //     const link = document.createElement('a');
-    //     link.href = dataURL;
-    //     link.download = 'exported_pixel_image.png'; // ダウンロードするファイル名を指定
-    //     document.body.appendChild(link); // リンクを一時的にドキュメントに追加
-    //     link.click(); // リンクをクリックしてダウンロードを開始
-    //     document.body.removeChild(link); // リンクをドキュメントから削除
-    // });
+    //#region OutputControls
 
     document.getElementById('exportBtn').addEventListener('click', () => {
         const boardManager = BoardManager.getInstance();
@@ -305,13 +267,9 @@ export function initHandler(){
         URL.revokeObjectURL(url);
     });
 
-
+    //#endregion OutputControls
 
     //#endregion I/O
-
-
-
-
 
 
     //#region Convolution
@@ -534,7 +492,6 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });           
 
-
     //任意
     document.getElementById('addGaussianRGBHistPaletteBtn').addEventListener('click', () => {
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
@@ -604,7 +561,7 @@ export function initHandler(){
         primitivePaletteManager.addPalette(rows, cols, 200, 200, name, colors);
         primitivePaletteManager.updatePaletteDisplay();
     });
-    //#endregion Gaussian Value
+    
 
     document.getElementById('add1DPerlinNoisePaletteBtn').addEventListener('click', () => {
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();

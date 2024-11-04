@@ -715,16 +715,18 @@ export class ExtractFunctions{
     }
 }//ExtractFunctions
 
-// ラジオボタンとボードセレクタの表示制御を行う関数
-export function updateInputSizeDisplay() {
-    const selectedValue = document.getElementById('inputControlsApplyTargetSelect').value;
+// apply targetに応じたDOMの表示制御を行う関数
+export function updateInputControlsDisplay() {
+        
+    const applyTarget = document.getElementById('inputControlsApplyTargetSelect').value.toLowerCase();
 
     // ボードセレクタの表示制御 
     // ->layer
     // ->palette(primitive)
     // ->それ以外
-    if (selectedValue.includes('layer')) {
-        document.getElementById('inputControlsBoardSelectorContainer').style.display = 'block';
+    if (applyTarget.includes('layer')) {
+
+        document.getElementById('inputControlsBoardSelectorContainer').style.display = 'block';        
         let boardSelecterValue = document.getElementById('inputControlsBoardSelector').value;        
         if(boardSelecterValue==="current_board"){
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
@@ -735,27 +737,32 @@ export function updateInputSizeDisplay() {
         // ->raster
         // ->それ以外
 
-        // ラジオボタンの表示制御
+        // サイズオプションの表示制御
         if (boardSelecterValue.includes('grid') || boardSelecterValue.includes('raster')) {
+            document.getElementById('inputControlsSizeOption').style.display = 'block';                     
             document.getElementById('inputControlsReferToSizeContainer').style.display = 'block';
         } else {
-                // 現状想定していないboardならだいたい非表示
-            document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';                     
-            document.getElementById('ignoreBoardResizeContainer').style.display = 'none';                     
-            document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
-            document.getElementById('inputGridSizeContainer').style.display = 'none';
-            document.getElementById('inputImageSizeContainer').style.display = 'none';                
+            // 現状想定していないboardならだいたい非表示
+
+            document.getElementById('inputControlsSizeOption').style.display = 'none';                     
+
+            // document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'none';                     
+            // document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';                     
+            // document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
+            // document.getElementById('inputGridSizeContainer').style.display = 'none';
+            // document.getElementById('inputImageSizeContainer').style.display = 'none';                
         }
 
-        // ラジオボタンの選択状態を取得
+        const sizeOption = document.getElementById('inputControlsSizeOption');
+        if(!sizeOption||sizeOption.style.display === 'none'){return;}
 
         const inputControlsReferToSizeValue = document.getElementById('inputControlsReferToSizeSelecter').value;
         if (inputControlsReferToSizeValue === 'board' || inputControlsReferToSizeValue === 'input'){
-            document.getElementById('maintainInputAspectRatioContainer').style.display = 'block';  
-            document.getElementById('ignoreBoardResizeContainer').style.display = 'block';  
+            document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'block';  
+            document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'block';  
         }else{
-            document.getElementById('maintainInputAspectRatioContainer').style.display = 'none'; 
-            document.getElementById('ignoreBoardResizeContainer').style.display = 'none';        
+            document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'none'; 
+            document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';        
         }   
 
         if (inputControlsReferToSizeValue === 'input') {
@@ -775,17 +782,23 @@ export function updateInputSizeDisplay() {
                 document.getElementById('inputImageSizeContainer').style.display = 'none';
             }                
         } else {
-            // ラジオボタンが他の値の場合はどちらのサイズコンテナも非表示
+            // input以外の値の場合はどちらのサイズコンテナも非表示
             document.getElementById('inputGridSizeContainer').style.display = 'none';
             document.getElementById('inputImageSizeContainer').style.display = 'none';
         }//input size        
-    } else {//targetがlayer以外(つまりprimitive palette)
+    }
+
+
+
+    if (applyTarget.includes('palette')) {
         document.getElementById('inputControlsBoardSelectorContainer').style.display = 'none';
-        document.getElementById('maintainInputAspectRatioContainer').style.display = 'none';   
-        document.getElementById('ignoreBoardResizeContainer').style.display = 'none';                        
-        document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
-        document.getElementById('inputGridSizeContainer').style.display = 'none';
-        document.getElementById('inputImageSizeContainer').style.display = 'none';
+        document.getElementById('inputControlsSizeOption').style.display = 'none';
+
+        // document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'none';   
+        // document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';                        
+        // document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
+        // document.getElementById('inputGridSizeContainer').style.display = 'none';
+        // document.getElementById('inputImageSizeContainer').style.display = 'none';
     }
 }
 
@@ -798,41 +811,67 @@ function parseDOMInputs() {
     [config.target, config.mode] = config.targetOption.split('_');
 
     //boardSelectorValueは最終的にBoardIDを含む
-    config.boardSelectorValue = document.getElementById('inputControlsBoardSelector').value;
-    if(config.boardSelectorValue === 'current_board'){
-        const currentBoard = BoardManager.getInstance().getCurrentBoard();
-        config.boardSelectorValue = currentBoard.id;
-    }    
+    // config.boardSelectorValue = document.getElementById('inputControlsBoardSelector').value;
+    // if(config.boardSelectorValue === 'current_board'){
+    //     const currentBoard = BoardManager.getInstance().getCurrentBoard();
+    //     config.boardSelectorValue = currentBoard.id;
+    // }    
+
+    const boardSelectorElement = document.getElementById('inputControlsBoardSelector');
+    // セレクタが表示されている場合にのみ処理を実行
+    if (boardSelectorElement && boardSelectorElement.style.display !== 'none') {
+        config.boardSelectorValue = boardSelectorElement.value;
+        if (config.boardSelectorValue === 'current_board') {
+            const currentBoard = BoardManager.getInstance().getCurrentBoard();
+            config.boardSelectorValue = currentBoard.id;
+        }
+    }
 
     //糖衣
     //こっちを使うこと
     config.targetBoardID = config.boardSelectorValue;
 
-    config.sizeOption = document.getElementById('inputControlsReferToSizeSelecter').value;
 
-    //console.log(config.sizeOption);
-
-    //config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
-    config.maintainAspectRatio = document.getElementById('maintainInputAspectRatio').checked;
-    config.ignoreBoardResize = document.getElementById('ignoreBoardResize').checked;
-
-    if (config.sizeOption === 'input') {
-        if (config.targetBoardID.includes('grid')) {
-            config.inputRows = parseInt(document.getElementById('inputGridRows').value);
-            config.inputCols = parseInt(document.getElementById('inputGridCols').value);
-        } else if (config.targetBoardID.includes('raster')) {
-            config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
-            config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
+    const sizeOptionElement = document.getElementById('inputControlsReferToSizeSelecter');
+    if (sizeOptionElement && sizeOptionElement.style.display !== 'none') {
+        config.sizeOption = document.getElementById('inputControlsReferToSizeSelecter').value;
+        config.maintainAspectRatio = document.getElementById('inputControlsMaintainInputAspectRatio').checked;
+        config.ignoreBoardResize = document.getElementById('inputControlsIgnoreBoardResize').checked;
+        if (config.sizeOption === 'input') {
+            if (config.targetBoardID.includes('grid')) {
+                config.inputRows = parseInt(document.getElementById('inputGridRows').value);
+                config.inputCols = parseInt(document.getElementById('inputGridCols').value);
+            } else if (config.targetBoardID.includes('raster')) {
+                config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
+                config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
+            }
         }
     }
 
-    config.method = document.getElementById('extractMethod').value;
-    config.methodParams = getMethodParams(config.method);
+
+    // config.sizeOption = document.getElementById('inputControlsReferToSizeSelecter').value;
+    // //console.log(config.sizeOption);
+    // //config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
+    // config.maintainAspectRatio = document.getElementById('inputControlsMaintainInputAspectRatio').checked;
+    // config.ignoreBoardResize = document.getElementById('inputControlsIgnoreBoardResize').checked;
+    // if (config.sizeOption === 'input') {
+    //     if (config.targetBoardID.includes('grid')) {
+    //         config.inputRows = parseInt(document.getElementById('inputGridRows').value);
+    //         config.inputCols = parseInt(document.getElementById('inputGridCols').value);
+    //     } else if (config.targetBoardID.includes('raster')) {
+    //         config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
+    //         config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
+    //     }
+    // }
+
+
+    config.method = document.getElementById('inputControlsExtractMethod').value;
+    config.methodParams = getExtractMethodParams(config.method);
 
     return config;
 }
 
-export function getMethodParams(method) {
+export function getExtractMethodParams(method) {
     let params = {};
     switch (method) {
         case 'simple':
@@ -875,7 +914,7 @@ export function handleHeldImage(file) {
 
 // サムネイルを表示する関数
 export function displayThumbnail(img) {
-    const thumbnail = document.getElementById('imageThumbnail');
+    const thumbnail = document.getElementById('inputControlsImageThumbnail');
     thumbnail.src = img.src;
     thumbnail.style.display = 'block';
 }

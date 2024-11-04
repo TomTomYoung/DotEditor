@@ -42,49 +42,49 @@
                 <div id="windowArrangeControls">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Window Arrange Controls</h4>
                     
-                    <select id="groupSelect">
+                    <select id="windowGroupSelect">
                       <!-- グループオプションはJavaScriptで動的に追加されます -->
                     </select>
                     <div>
-                      <label for="arrangeDirection">Direction:</label>
-                      <select id="arrangeDirection">
+                      <label for="windowArrangeDirection">Direction:</label>
+                      <select id="windowArrangeDirection">
                         <option value="horizontal">Horizontal</option>
                         <option value="vertical">Vertical</option>
                       </select>
                     </div>
                     <div>
-                      <label for="arrangeOriginX">Origin X:</label>
-                      <input type="number" id="arrangeOriginX" value="0">
+                      <label for="windowArrangeOriginX">Origin X:</label>
+                      <input type="number" id="windowArrangeOriginX" value="0">
                     </div>
                     <div>
-                      <label for="arrangeOriginY">Origin Y:</label>
-                      <input type="number" id="arrangeOriginY" value="0">
+                      <label for="windowArrangeOriginY">Origin Y:</label>
+                      <input type="number" id="windowArrangeOriginY" value="0">
                     </div>
                     <div>
-                      <label for="arrangeWidth">Width:</label>
-                      <input type="number" id="arrangeWidth">
+                      <label for="windowArrangeWidth">Width:</label>
+                      <input type="number" id="windowArrangeWidth">
                     </div>
                     <div>
-                      <label for="arrangeHeight">Height:</label>
-                      <input type="number" id="arrangeHeight">
+                      <label for="windowArrangeHeight">Height:</label>
+                      <input type="number" id="windowArrangeHeight">
                     </div>
                     <div>
-                      <label for="arrangeGap">Gap:</label>
-                      <input type="number" id="arrangeGap" value="0">
+                      <label for="windowArrangeGap">Gap:</label>
+                      <input type="number" id="windowArrangeGap" value="0">
                     </div>
                     <div>
-                      <label for="arrangeFolded">Folded:</label>
-                      <input type="checkbox" id="arrangeFolded">
+                      <label for="windowArrangeFolded">Folded:</label>
+                      <input type="checkbox" id="windowArrangeFolded">
                     </div>
                     <div>
-                      <label for="arrangeCol">Columns:</label>
-                      <input type="number" id="arrangeCol" min="1">
+                      <label for="windowArrangeCol">Columns:</label>
+                      <input type="number" id="windowArrangeCol" min="1">
                     </div>
                     <div>
-                      <label for="arrangeRow">Rows:</label>
+                      <label for="windowArrangeRow">Rows:</label>
                       <input type="number" id="arrangeRow" min="1">
                     </div>
-                    <button id="applyArrangeGroup">Apply Arrange Group</button>
+                    <button id="windowApplyArrangeGroup">Apply Arrange Group</button>
                 </div><!-- windowArrangeControls -->
 
                 <div id="domTester">
@@ -139,81 +139,91 @@
                 <div id="inputControlsApplyArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                     <select id="inputControlsApplyTargetSelect">
-                        <option value="layer_Current">Current Layer</option>
+                        <option value="layer_current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
-                        <option value="palette_Current">Current Palette</option>
-                        <option value="palette_new">new Palette</option>
+                        <option value="primitive_palette_current">Current Palette(Primitive)</option>
+                        <option value="primitive_palette_new">new Palette(Primitive)</option>
                     </select>
 
                     <div id="inputControlsBoardSelectorContainer" style="display: block;">
                         <select id="inputControlsBoardSelector"></select>
                     </div>                    
 
-                    <div id="inputControlsReferToSizeContainer" style="display:none;">
+                    <div id="inputControlsSizeOption" style="display:none;">
 
-                        <select id="inputControlsReferToSizeSelecter">
-                            <option value="original">Refer To Original Size</option>
-                            <option value="board">Refer To board Size</option>
-                            <option value="input">Refer To input Size</option>
-                        </select>
-                    </div>        
-                    
-                    <div id="maintainInputAspectRatioContainer" style="display:none;">
-                        <input type="checkbox" id="maintainInputAspectRatio" name="maintainInputAspectRatio" checked>
-                        <label for="maintainInputAspectRatio">Maintain Input Aspect Ratio</label>
-                    </div>            
-                    <div id="ignoreBoardResizeContainer" style="display:none;">
-                        <input type="checkbox" id="ignoreBoardResize" name="ignoreBoardResize" checked>
-                        <label for="ignoreBoardResize">Ignore Board Resize</label>
-                    </div>                                   
-
-                    <!-- Image size container -->
-                    <div id="inputImageSizeContainer" style="display:none;">
-                        <label for="inputImageSize">New Image Size</label>
-                        <div id="inputImageSize">
-                            <input type="number" id="inputImageWidth" min="1" value="800" style="width: 50px;">
-                            <label for="inputImageWidth">W</label>
-                            <input type="number" id="inputImageHeight" min="1" value="800" style="width: 50px;">
-                            <label for="inputImageHeight">H</label>
+                        <div id="inputControlsReferToSizeContainer">
+                            <select id="inputControlsReferToSizeSelecter">
+                                <!-- 入力画像のサイズをそのまま使用する -->
+                                <option value="original">Refer To Original Size</option>
+                                <!-- 入力画像のサイズをboardのサイズに合わせて修正する -->
+                                <option value="board">Refer To board Size</option>
+                                <!-- 入力画像のサイズをDOMからの入力に合わせて修正する -->
+                                <option value="input">Refer To input Size</option>
+                            </select>
+                        </div>        
+                        
+                        <div id="inputControlsMaintainInputAspectRatioContainer" style="display:none;">
+                            <input type="checkbox" id="inputControlsMaintainInputAspectRatio" name="inputControlsMaintainInputAspectRatio" checked>
+                            <label for="inputControlsMaintainInputAspectRatio">Maintain Input Aspect Ratio</label>
+                        </div>            
+    
+                        <div id="inputControlsIgnoreBoardResizeContainer" style="display:none;">
+                            <input type="checkbox" id="inputControlsIgnoreBoardResize" name="inputControlsIgnoreBoardResize" checked>
+                            <label for="inputControlsIgnoreBoardResize">Ignore Board Resize</label>
+                        </div>                                   
+    
+                        <!-- Image size DOM input container -->
+                        <div id="inputImageSizeContainer" style="display:none;">
+                            <label for="inputImageSize">New Image Size</label>
+                            <div id="inputImageSize">
+                                <input type="number" id="inputImageWidth" min="1" value="800" style="width: 50px;">
+                                <label for="inputImageWidth">W</label>
+                                <input type="number" id="inputImageHeight" min="1" value="800" style="width: 50px;">
+                                <label for="inputImageHeight">H</label>
+                            </div>
                         </div>
-                    </div>
+    
+                        <!-- Grid size DOM input container -->
+                        <div id="inputGridSizeContainer" style="display:none;">
+                            <label for="inputGridSize">New Grid Size</label>
+                            <div id="inputGridSize">
+                                <input type="number" id="inputGridRows" min="1" value="32" style="width: 50px;">
+                                <label for="inputGridRows">行</label>
+                                <input type="number" id="inputGridCols" min="1" value="32" style="width: 50px;">
+                                <label for="inputGridCols">列</label>
+                            </div>
+                        </div>                            
 
-                    <!-- Grid size container -->
-                    <div id="inputGridSizeContainer" style="display:none;">
-                        <label for="inputGridSize">New Grid Size</label>
-                        <div id="inputGridSize">
-                            <input type="number" id="inputGridRows" min="1" value="32" style="width: 50px;">
-                            <label for="inputGridRows">行</label>
-                            <input type="number" id="inputGridCols" min="1" value="32" style="width: 50px;">
-                            <label for="inputGridCols">列</label>
-                        </div>
-                    </div>                         
+                    </div><!-- inputControlsSizeOption -->
+
+                     
                 </div>
 
                 <div id="inputControlsImageInputArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Image Input</h4>
 
                     <label>Apply immediately
-                        <div id="instantImagePasteArea">instant paste</div>
+                        <div id="inputControlsInstantImagePasteArea">instant paste</div>
                     </label>
                     <label>Temporary hold
-                        <div id="tempImagePasteArea">temp paste</div>
+                        <div id="inputControlsTempImagePasteArea">temp paste</div>
                     </label>
 
-                    <img id="imageThumbnail" style="max-width: 100px; max-height: 100px; display: none;" />
+                    <img id="inputControlsImageThumbnail" 
+                        style="max-width: 100px; max-height: 100px; display: none;" />
 
-                    <div id="imageProcessingControls">
+                    <div id="inputControlsImageProcessingControls">
 
                         <form>
-                            <label for="fileImageInput">
+                            <label for="inputControlsFileImageInput">
                                 Upload Image
                             </label>
-                            <input type="file" id="fileImageInput" accept="image/*" style="display:none;">
+                            <input type="file" id="inputControlsFileImageInput" accept="image/*" style="display:none;">
                             <span id="fileName" style="margin-left:10px;"></span>
-                            <button type="button" onclick="document.getElementById('fileImageInput').click();">Select File</button>
+                            <button type="button" onclick="document.getElementById('inputControlsFileImageInput').click();">Select File</button>
                         </form>                        
 
-                        <select id="extractMethod">
+                        <select id="inputControlsExtractMethod">
                             <option value="simple">Simple</option>                                            
                             <option value="average">Average</option>
                             <option value="dithering">Dithering</option>
@@ -222,7 +232,7 @@
                             <option value="kmeans">KMeans</option>
                         </select>
                     
-                        <div id="methodParams">
+                        <div id="inputControlsMethodParams">
                             <div id="simpleParams" style="display: none;">                                                
                             </div>                                               
                             <div id="averageParams" style="display: none;">
@@ -251,7 +261,7 @@
                             </div>
                         </div>
                     
-                        <button id="processInputImageButton">Process Image</button>
+                        <button id="inputControlsProcessInputImageButton">Process Image</button>
                     </div>                                    
 
 
@@ -260,9 +270,9 @@
                 <div id="inputControlsStringInputArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">String Input</h4>
                     <textarea id="stringInput" placeholder='Enter JSON string hex colors ["#FF5733", "#33FF57", "#3357FF"], JSON binary array [0, 1, 0, 1], or paste JSON color object array [{"r": 255, "g": 87, "b": 51}, {"r": 51, "g": 255, "b": 87, "a": 128}]'></textarea>
-                    <button id="loadString2CurrentLayerButton">Load To Current Layer</button>
-                    <button id="loadString2CurrentBoardButton">Load To Current Board</button>
-                    <button id="loadString2TargetButton">Load To Target</button>                    
+                    <button id="inputControlsLoadString2CurrentLayerButton">Load To Current Layer</button>
+                    <button id="inputControlsLoadString2CurrentBoardButton">Load To Current Board</button>
+                    <button id="inputControlsLoadString2TargetButton">Load To Target</button>                    
                 </div>
 
             </div>
@@ -497,6 +507,22 @@
             </div>        
 
             <div id="paletteControls" class="controlsBasisStyle">
+
+                <div id="paletteControlsApplyArea">
+                    <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
+                    <select id="paletteControlsApplyTargetSelect">
+                        <option value="layer_Current">Current Layer</option>
+                        <option value="layer_new">new Layer</option>
+                        <option value="palette_Current">Current Palette</option>
+                        <option value="palette_new">new Palette</option>
+                    </select>
+
+                    <div id="paletteControlsBoardSelectorContainer" style="display: block;">
+                        <select id="paletteControlsBoardSelector"></select>
+                    </div>  
+                </div>
+
+
                 <div class="flexRow">
                     <input type="number" id="paletteRows" min="1" value="32" style="width: 50px;">
                     <label for="paletteRows">行</label>
@@ -506,7 +532,7 @@
 
                 <button id="addBlankPaletteBtn">Add Blank Palette</button>
 
-                <!-- 新しく追加するボタン -->
+                
                 <label>RG Palette
                     <button id="addRGPaletteBtn">Add</button>
                     <button id="setRGPaletteBtn">Set</button>

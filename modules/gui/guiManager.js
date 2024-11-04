@@ -223,7 +223,7 @@ export class GUIManager {
     }
 
     static updateGroupSelect() {
-        const groupSelect = document.getElementById('groupSelect');
+        const groupSelect = document.getElementById('windowGroupSelect');
         groupSelect.innerHTML = '';
         const windowManager = WindowManager.getInstance();
         windowManager.windowGroups.forEach((_, groupName) => {
@@ -238,17 +238,17 @@ export class GUIManager {
 
 export function handleApplyArrangeGroup() {
     const windowManager = WindowManager.getInstance();
-    const groupName = document.getElementById('groupSelect').value;
+    const groupName = document.getElementById('windowGroupSelect').value;
     const options = {
-        direction: document.getElementById('arrangeDirection').value,
-        originX: parseInt(document.getElementById('arrangeOriginX').value),
-        originY: parseInt(document.getElementById('arrangeOriginY').value),
-        width: parseInt(document.getElementById('arrangeWidth').value) || undefined,
-        height: parseInt(document.getElementById('arrangeHeight').value) || undefined,
-        gap: parseInt(document.getElementById('arrangeGap').value),
-        folded: document.getElementById('arrangeFolded').checked,
-        col: parseInt(document.getElementById('arrangeCol').value) || undefined,
-        row: parseInt(document.getElementById('arrangeRow').value) || undefined
+        direction: document.getElementById('windowArrangeDirection').value,
+        originX: parseInt(document.getElementById('windowArrangeOriginX').value),
+        originY: parseInt(document.getElementById('windowArrangeOriginY').value),
+        width: parseInt(document.getElementById('windowArrangeWidth').value) || undefined,
+        height: parseInt(document.getElementById('windowArrangeHeight').value) || undefined,
+        gap: parseInt(document.getElementById('windowArrangeGap').value),
+        folded: document.getElementById('windowArrangeFolded').checked,
+        col: parseInt(document.getElementById('windowArrangeCol').value) || undefined,
+        row: parseInt(document.getElementById('windowArrangeRow').value) || undefined
     };
     windowManager.arrangeGroup(groupName, options);
 }

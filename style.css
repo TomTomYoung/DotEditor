@@ -107,7 +107,7 @@
             /* margin-bottom: 10px; */
             resize: vertical;
         }
-        #instantImagePasteArea {
+        #inputControlsInstantImagePasteArea {
             height: 50px;
             border: 2px dashed #ccc;
             display: flex;
@@ -115,7 +115,7 @@
             align-items: center;
             cursor: pointer;
         }
-        #tempImagePasteArea {
+        #inputControlsTempImagePasteArea {
             height: 50px;
             border: 2px dashed #ccc;
             display: flex;
