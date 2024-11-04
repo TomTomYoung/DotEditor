@@ -459,11 +459,17 @@ export class BoardManager {
     //個々のupdateは個々のboardで
     updateDOM() {
         this.boards.forEach(board => board.updateDOM());
-        BoardManager.updateBoardSelector();
+
+        const inputControlsBoardSelector = document.getElementById('inputControlsBoardSelector')
+        BoardManager.updateBoardSelector(inputControlsBoardSelector);
+        const paletteControlsBoardSelector = document.getElementById('paletteControlsBoardSelector')
+        BoardManager.updateBoardSelector(paletteControlsBoardSelector);        
     }
 
-    static updateBoardSelector() {
-        const boardSelector = document.getElementById('inputControlsBoardSelector')
+
+
+    static updateBoardSelector(boardSelector) {
+        //const boardSelector = document.getElementById('inputControlsBoardSelector')
         boardSelector.innerHTML = '';
 
         const option = document.createElement('option');

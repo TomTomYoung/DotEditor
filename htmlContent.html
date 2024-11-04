@@ -149,7 +149,7 @@
                         <select id="inputControlsBoardSelector"></select>
                     </div>                    
 
-                    <div id="inputControlsSizeOption" style="display:none;">
+                    <div id="inputControlsSizeOptionContainer" style="display:none;">
 
                         <div id="inputControlsReferToSizeContainer">
                             <select id="inputControlsReferToSizeSelecter">
@@ -194,10 +194,8 @@
                             </div>
                         </div>                            
 
-                    </div><!-- inputControlsSizeOption -->
-
-                     
-                </div>
+                    </div><!-- inputControlsSizeOptionContainer -->                     
+                </div><!-- inputControlsApplyArea -->
 
                 <div id="inputControlsImageInputArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Image Input</h4>
@@ -511,9 +509,9 @@
                 <div id="paletteControlsApplyArea">
                     <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                     <select id="paletteControlsApplyTargetSelect">
-                        <option value="layer_Current">Current Layer</option>
+                        <option value="layer_current">Current Layer</option>
                         <option value="layer_new">new Layer</option>
-                        <option value="palette_Current">Current Palette</option>
+                        <option value="palette_current">Current Palette</option>
                         <option value="palette_new">new Palette</option>
                     </select>
 
@@ -521,7 +519,6 @@
                         <select id="paletteControlsBoardSelector"></select>
                     </div>  
                 </div>
-
 
                 <div class="flexRow">
                     <input type="number" id="paletteRows" min="1" value="32" style="width: 50px;">
@@ -532,52 +529,54 @@
 
                 <button id="addBlankPaletteBtn">Add Blank Palette</button>
 
+                <div id="paletteControlsAddRGPaletteButton">
+                    <label>RG Palette
+                        <button id="addRGPaletteBtn">Add</button>
+                        <button id="setRGPaletteBtn">Set</button>
+                    </label>
+                    <label>GB Palette
+                        <button id="addGBPaletteBtn">Add</button>
+                        <button id="setGBPaletteBtn">Set</button>
+                    </label>
+                    <label>BR Palette
+                        <button id="addBRPaletteBtn">Add</button>
+                        <button id="setBRPaletteBtn">Set</button>
+                    </label>
+                </div><!-- paletteControlsAddRGPaletteButton -->
                 
-                <label>RG Palette
-                    <button id="addRGPaletteBtn">Add</button>
-                    <button id="setRGPaletteBtn">Set</button>
-                </label>
-                <label>GB Palette
-                    <button id="addGBPaletteBtn">Add</button>
-                    <button id="setGBPaletteBtn">Set</button>
-                </label>
-                <label>BR Palette
-                    <button id="addBRPaletteBtn">Add</button>
-                    <button id="setBRPaletteBtn">Set</button>
-                </label>
-
-                <label>RGB Palette</label>
-                <button id="addRGBSplitPaletteButton">Split</button>
-                <button id="addRGBSetPaletteButton">3Set</button>
-                
-                <button id="addHSBPaletteBtn">Add HSB Palette</button>
-                <button id="addRandomPaletteBtn">Add Random Palette</button>
-                <button id="add1DGaussianNoisePaletteBtn">Add 1D Gaussian Noise Palette</button>
-                <button id="add2DGaussianNoisePaletteBtn">Add 2D Gaussian Noise Palette</button>
-                <button id="add1DPerlinNoisePaletteBtn">Add 1D Perlin Noise Palette</button>
-                <button id="add2DPerlinNoisePaletteBtn">Add 2D Perlin Noise Palette</button>
+                <div id="paletteControlsAddRGBPaletteButton">
+                    <label>RGB Palette</label>
+                    <button id="addRGBSplitPaletteButton">Split</button>
+                    <button id="addRGBSetPaletteButton">3Set</button>                    
+                    <button id="addHSBPaletteBtn">Add HSB Palette</button>
+                    <button id="addRandomPaletteBtn">Add Random Palette</button>
+                    <button id="add1DGaussianNoisePaletteBtn">Add 1D Gaussian Noise Palette</button>
+                    <button id="add2DGaussianNoisePaletteBtn">Add 2D Gaussian Noise Palette</button>
+                    <button id="add1DPerlinNoisePaletteBtn">Add 1D Perlin Noise Palette</button>
+                    <button id="add2DPerlinNoisePaletteBtn">Add 2D Perlin Noise Palette</button>
+                </div><!-- paletteControlsAddRGBPaletteButton -->
 
                 <div>
-                <label for="gaussianMean">Mean:</label>
-                <input type="number" id="gaussianMean" value="128" min="0" max="255">
+                    <label for="gaussianMean">Mean:</label>
+                    <input type="number" id="gaussianMean" value="128" min="0" max="255">
                 </div>
                 <div>
-                <label for="gaussianStdDev">Standard Deviation:</label>
-                <input type="number" id="gaussianStdDev" value="50" min="0" max="128">
+                    <label for="gaussianStdDev">Standard Deviation:</label>
+                    <input type="number" id="gaussianStdDev" value="50" min="0" max="128">
                 </div>
                 <div>
-                <button id="addRGPlaneGaussianBPaletteBtn">Add RG Plane with Gaussian B Value</button>
-                <button id="addGBPlaneGaussianRPaletteBtn">Add GB Plane with Gaussian R Value</button>                                
-                <button id="addBRPlaneGaussianGPaletteBtn">Add BR Plane with Gaussian G Value</button>
-                <button id="addRGPlaneGaussianHistBPaletteBtn">Add RG Plane with Gaussian Hist B</button>
-                <button id="addGBPlaneGaussianHistRPaletteBtn">Add GB Plane with Gaussian Hist R</button>                                
-                <button id="addBRPlaneGaussianHistGPaletteBtn">Add BR Plane with Gaussian Hist G</button>
-                                                    
+                    <button id="addRGPlaneGaussianBPaletteBtn">Add RG Plane with Gaussian B Value</button>
+                    <button id="addGBPlaneGaussianRPaletteBtn">Add GB Plane with Gaussian R Value</button>                                
+                    <button id="addBRPlaneGaussianGPaletteBtn">Add BR Plane with Gaussian G Value</button>
+                    <button id="addRGPlaneGaussianHistBPaletteBtn">Add RG Plane with Gaussian Hist B</button>
+                    <button id="addGBPlaneGaussianHistRPaletteBtn">Add GB Plane with Gaussian Hist R</button>                                
+                    <button id="addBRPlaneGaussianHistGPaletteBtn">Add BR Plane with Gaussian Hist G</button>
+                                                        
 
-                <label>Apply to:</label>
-                <input type="checkbox" id="applyToR" checked> R
-                <input type="checkbox" id="applyToG" checked> G
-                <input type="checkbox" id="applyToB" checked> B
+                    <label>Apply to:</label>
+                    <input type="checkbox" id="applyToR" checked> R
+                    <input type="checkbox" id="applyToG" checked> G
+                    <input type="checkbox" id="applyToB" checked> B
                 </div>                            
 
                 <button id="addGaussianRGBPaletteBtn">Add Gaussian RGB Palette</button>

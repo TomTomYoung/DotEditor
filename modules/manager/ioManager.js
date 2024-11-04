@@ -739,25 +739,17 @@ export function updateInputControlsDisplay() {
 
         // サイズオプションの表示制御
         if (boardSelecterValue.includes('grid') || boardSelecterValue.includes('raster')) {
-            document.getElementById('inputControlsSizeOption').style.display = 'block';                     
-            document.getElementById('inputControlsReferToSizeContainer').style.display = 'block';
+            document.getElementById('inputControlsSizeOptionContainer').style.display = 'block';                                 
         } else {
             // 現状想定していないboardならだいたい非表示
-
-            document.getElementById('inputControlsSizeOption').style.display = 'none';                     
-
-            // document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'none';                     
-            // document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';                     
-            // document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
-            // document.getElementById('inputGridSizeContainer').style.display = 'none';
-            // document.getElementById('inputImageSizeContainer').style.display = 'none';                
+            document.getElementById('inputControlsSizeOptionContainer').style.display = 'none';                                  
         }
 
-        const sizeOption = document.getElementById('inputControlsSizeOption');
-        if(!sizeOption||sizeOption.style.display === 'none'){return;}
+        const sizeOptionElement = document.getElementById('inputControlsSizeOptionContainer');
+        if(!sizeOptionElement||sizeOptionElement.style.display === 'none'){return;}
 
-        const inputControlsReferToSizeValue = document.getElementById('inputControlsReferToSizeSelecter').value;
-        if (inputControlsReferToSizeValue === 'board' || inputControlsReferToSizeValue === 'input'){
+        const referToSizeSelecterValue = document.getElementById('inputControlsReferToSizeSelecter').value;
+        if (referToSizeSelecterValue === 'board' || referToSizeSelecterValue === 'input'){
             document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'block';  
             document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'block';  
         }else{
@@ -765,7 +757,7 @@ export function updateInputControlsDisplay() {
             document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';        
         }   
 
-        if (inputControlsReferToSizeValue === 'input') {
+        if (referToSizeSelecterValue === 'input') {
             // gridの場合
             if (boardSelecterValue.includes('grid')) {
                 document.getElementById('inputGridSizeContainer').style.display = 'block';
@@ -777,7 +769,7 @@ export function updateInputControlsDisplay() {
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
             } 
             else {               
-                document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
+                //document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
                 document.getElementById('inputGridSizeContainer').style.display = 'none';
                 document.getElementById('inputImageSizeContainer').style.display = 'none';
             }                
@@ -788,34 +780,18 @@ export function updateInputControlsDisplay() {
         }//input size        
     }
 
-
-
     if (applyTarget.includes('palette')) {
         document.getElementById('inputControlsBoardSelectorContainer').style.display = 'none';
-        document.getElementById('inputControlsSizeOption').style.display = 'none';
-
-        // document.getElementById('inputControlsMaintainInputAspectRatioContainer').style.display = 'none';   
-        // document.getElementById('inputControlsIgnoreBoardResizeContainer').style.display = 'none';                        
-        // document.getElementById('inputControlsReferToSizeContainer').style.display = 'none';
-        // document.getElementById('inputGridSizeContainer').style.display = 'none';
-        // document.getElementById('inputImageSizeContainer').style.display = 'none';
+        document.getElementById('inputControlsSizeOptionContainer').style.display = 'none';
     }
 }
 
-//extractとるけどinstantは使わない
-function parseDOMInputs() {
+export function paletteControlsParseDOMInputs() {
     const config = {};
 
     //画像適用対象（Layer,(Primitive Palette））/ (current, new)
-    config.targetOption = document.getElementById('inputControlsApplyTargetSelect').value.toLowerCase();
-    [config.target, config.mode] = config.targetOption.split('_');
-
-    //boardSelectorValueは最終的にBoardIDを含む
-    // config.boardSelectorValue = document.getElementById('inputControlsBoardSelector').value;
-    // if(config.boardSelectorValue === 'current_board'){
-    //     const currentBoard = BoardManager.getInstance().getCurrentBoard();
-    //     config.boardSelectorValue = currentBoard.id;
-    // }    
+    config.targetOption = document.getElementById('paletteControlsApplyTargetSelect').value.toLowerCase();
+    [config.target, config.mode] = config.targetOption.split('_');    
 
     const boardSelectorElement = document.getElementById('inputControlsBoardSelector');
     // セレクタが表示されている場合にのみ処理を実行
@@ -826,11 +802,45 @@ function parseDOMInputs() {
             config.boardSelectorValue = currentBoard.id;
         }
     }
+    
+    config.targetBoardID = config.boardSelectorValue;    
 
-    //糖衣
+    config.rows = parseInt(document.getElementById('paletteRows').value);
+    config.cols = parseInt(document.getElementById('paletteCols').value);
+
+    config.center = {row:config.rows / 2, col:config.cols / 2};
+
+    config.mean = parseInt(document.getElementById('gaussianMean').value);
+    config.stdDev = parseInt(document.getElementById('gaussianStdDev').value);
+    config.applyToR = document.getElementById('applyToR').checked;
+    config.applyToG = document.getElementById('applyToG').checked;
+    config.applyToB = document.getElementById('applyToB').checked;    
+    
+    return config;
+}
+
+//extractとるけどinstantは使わない
+export function inputControlsParseDOMInputs() {
+    const config = {};
+
+    //画像適用対象（Layer,(Primitive Palette））/ (current, new)
+    config.targetOption = document.getElementById('inputControlsApplyTargetSelect').value.toLowerCase();
+    [config.target, config.mode] = config.targetOption.split('_');
+
+    //現状boardSelectorValueはそのままBoardIDである。
+    const boardSelectorElement = document.getElementById('inputControlsBoardSelector');
+    // セレクタが表示されている場合にのみ処理を実行
+    if (boardSelectorElement && boardSelectorElement.style.display !== 'none') {
+        config.boardSelectorValue = boardSelectorElement.value;
+        if (config.boardSelectorValue === 'current_board') {
+            const currentBoard = BoardManager.getInstance().getCurrentBoard();
+            config.boardSelectorValue = currentBoard.id;
+        }
+    }
+
+    //現状は糖衣となる。    
     //こっちを使うこと
     config.targetBoardID = config.boardSelectorValue;
-
 
     const sizeOptionElement = document.getElementById('inputControlsReferToSizeSelecter');
     if (sizeOptionElement && sizeOptionElement.style.display !== 'none') {
@@ -847,23 +857,6 @@ function parseDOMInputs() {
             }
         }
     }
-
-
-    // config.sizeOption = document.getElementById('inputControlsReferToSizeSelecter').value;
-    // //console.log(config.sizeOption);
-    // //config.sizeOption = document.querySelector('input[name="inputSizeOption"]:checked').value;
-    // config.maintainAspectRatio = document.getElementById('inputControlsMaintainInputAspectRatio').checked;
-    // config.ignoreBoardResize = document.getElementById('inputControlsIgnoreBoardResize').checked;
-    // if (config.sizeOption === 'input') {
-    //     if (config.targetBoardID.includes('grid')) {
-    //         config.inputRows = parseInt(document.getElementById('inputGridRows').value);
-    //         config.inputCols = parseInt(document.getElementById('inputGridCols').value);
-    //     } else if (config.targetBoardID.includes('raster')) {
-    //         config.inputWidth = parseInt(document.getElementById('inputImageWidth').value);
-    //         config.inputHeight = parseInt(document.getElementById('inputImageHeight').value);
-    //     }
-    // }
-
 
     config.method = document.getElementById('inputControlsExtractMethod').value;
     config.methodParams = getExtractMethodParams(config.method);
@@ -931,7 +924,7 @@ export function handleInstantPastedImage(e) {
                 const img = new Image();
                 img.onload = function() {
                     // ここでconfigを取得してImageProcessorを呼び出す
-                    const config = parseDOMInputs();
+                    const config = inputControlsParseDOMInputs();
                     ImageProcessor.processImage(this, config);
                 };
                 img.src = event.target.result;
@@ -944,7 +937,7 @@ export function handleInstantPastedImage(e) {
 export function handleHeldingImageProcess() {
     const ioManager = IOManager.getInstance();
     if (ioManager.heldImage) {
-        const config = parseDOMInputs();
+        const config = inputControlsParseDOMInputs();
         //processInputImage(ioManager.heldImage, config);
         ImageProcessor.processImage(ioManager.heldImage, config);
     } else {
