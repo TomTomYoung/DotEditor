@@ -805,8 +805,12 @@ export function paletteControlsParseDOMInputs() {
     
     config.targetBoardID = config.boardSelectorValue;    
 
-    config.rows = parseInt(document.getElementById('paletteRows').value);
-    config.cols = parseInt(document.getElementById('paletteCols').value);
+    config.rows = parseInt(document.getElementById('paletteNewRows').value);
+    config.cols = parseInt(document.getElementById('paletteNewCols').value);
+    
+    config.width = parseInt(document.getElementById('paletteNewWidth').value);
+    config.height = parseInt(document.getElementById('paletteNewHeight').value);
+    
 
     config.center = {row:config.rows / 2, col:config.cols / 2};
 

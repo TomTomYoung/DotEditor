@@ -5,43 +5,6 @@ import { Color, createColorObject } from '../../../color.js';
 
 //#region 色空間
 
-// //パレット生成
-// function generateRGColorArray(rRowCount, gColCount) {
-//     const colorArray = [];
-//     for (let r = 0; r < rRowCount; r++) {
-//         for (let g = 0; g < gColCount; g++) {
-//             const rValue = Math.round((r / (rRowCount - 1)) * 255);
-//             const gValue = Math.round((g / (gColCount - 1)) * 255);
-//             colorArray.push(createColorObject(rValue, gValue, 0));
-//         }
-//     }
-//     return colorArray;
-// }
-// //パレット生成
-// function generateGBColorArray(gRowCount, bColCount) {
-//     const colorArray = [];
-//     for (let g = 0; g < gRowCount; g++) {
-//         for (let b = 0; b < bColCount; b++) {
-//             const gValue = Math.round((g / (gRowCount - 1)) * 255);
-//             const bValue = Math.round((b / (bColCount - 1)) * 255);
-//             colorArray.push(createColorObject(0, gValue, bValue));
-//         }
-//     }
-//     return colorArray;
-// }
-// //パレット生成
-// function generateBRColorArray(bRowCount, rColCount) {
-//     const colorArray = [];
-//     for (let b = 0; b < bRowCount; b++) {
-//         for (let r = 0; r < rColCount; r++) {
-//             const bValue = Math.round((b / (bRowCount - 1)) * 255);
-//             const rValue = Math.round((r / (rColCount - 1)) * 255);
-//             colorArray.push(createColorObject(rValue, 0, bValue));
-//         }
-//     }
-//     return colorArray;
-// }
-
 export function generateRGColorArray(rRowCount, gColCount, rstart = 0, rend = 255, gstart = 0, gend = 255) {
     const colorArray = [];
     for (let r = 0; r < rRowCount; r++) {
@@ -78,18 +41,6 @@ export function generateBRColorArray(bRowCount, rColCount, bstart = 0, bend = 25
     return colorArray;
 }
 
-// function generateHSBColorArray(hueCount, saturationCount) {
-//     const colorArray = [];
-//     for (let h = 0; h < hueCount; h++) {
-//         for (let s = 0; s < saturationCount; s++) {
-//             const hue = (h / (hueCount - 1)) * 360;
-//             const saturation = (s / (saturationCount - 1)) * 100;
-//             const [r, g, b] = hsbToRgb(hue, saturation, 100);
-//             colorArray.push(new Color(r, g, b));
-//         }
-//     }
-//     return colorArray;
-// }
 
 export function generateHSBColorArray(hRowCount, sColCount, v = 100, hstart = 0, hend = 360, sstart = 0, send = 1) {
     const colorArray = [];

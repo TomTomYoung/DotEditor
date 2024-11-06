@@ -95,7 +95,7 @@ export class PrimitivePaletteManager {
 
         const h4 = document.createElement('h4');
         h4.textContent = name;
-        h4.style.margin=0;
+        h4.style.margin= 0;
         domPalette.appendChild(h4);
 
         const canvas = document.createElement('canvas');
