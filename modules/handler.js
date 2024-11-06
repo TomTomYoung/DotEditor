@@ -481,7 +481,7 @@ export function initHandler(){
 
     document.getElementById('setRGPaletteBtn').addEventListener('click', () => {
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-        //row, colパレットから取得
+        //パレットからrow, colを取得
         const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
@@ -496,13 +496,8 @@ export function initHandler(){
     });
 
     document.getElementById('addGBPaletteBtn').addEventListener('click', () => {
-
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-
         const colors = generateGBColorArray(config.rows, config.cols);
         const name = `GB Palette ${primitivePaletteManager.nextId}`;
         primitivePaletteManager.addPalette(config.rows, config.cols, 200, 200, name, colors);
@@ -511,12 +506,7 @@ export function initHandler(){
 
     document.getElementById('setGBPaletteBtn').addEventListener('click', () => {
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-
-        //row, col入力
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-
-        //row, colパレットから取得
+        //パレットからrow, colを取得
         const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
@@ -534,13 +524,8 @@ export function initHandler(){
     });
 
     document.getElementById('addBRPaletteBtn').addEventListener('click', () => {
-
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-        
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-
         const colors = generateBRColorArray(config.rows, config.cols);
         const name = `BR Palette ${primitivePaletteManager.nextId}`;
         primitivePaletteManager.addPalette(config.rows, config.cols, 200, 200, name, colors);
@@ -549,7 +534,7 @@ export function initHandler(){
 
     document.getElementById('setBRPaletteBtn').addEventListener('click', () => {
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-        //row, colパレットから取得
+        //パレットからrow, colを取得
         const palette = primitivePaletteManager.getCurrentPalette();
         const rows = palette.rowCount;
         const cols = palette.colCount;
@@ -569,9 +554,6 @@ export function initHandler(){
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
 
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-
         const colors = [
             ...generateRGColorArray(config.rows, config.cols),
             ...generateGBColorArray(config.rows, config.cols),
@@ -582,13 +564,11 @@ export function initHandler(){
         primitivePaletteManager.updatePaletteDisplay();
     });
 
-    document.getElementById('addRGBSetPaletteButton').addEventListener('click', () => {
+    //3つセットのadd
+    document.getElementById('addRGB3SetPaletteButton').addEventListener('click', () => {
 
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
-
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
 
         const rgcolors = generateRGColorArray(config.rows, config.cols);
         const rgname = `RG Palette ${primitivePaletteManager.nextId}`;
@@ -608,9 +588,6 @@ export function initHandler(){
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
 
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-
         const colors = generateHSBColorArray(config.rows, config.cols);
         const name = `HSB Palette ${primitivePaletteManager.nextId}`;
         primitivePaletteManager.addPalette(config.rows, config.cols, 200, 200, name, colors);
@@ -622,9 +599,6 @@ export function initHandler(){
         const config = paletteControlsParseDOMInputs();
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();
 
-        // const rows = parseInt(document.getElementById('paletteRows').value);
-        // const cols = parseInt(document.getElementById('paletteCols').value);
-        
         const colors = generateRandomColorArray(config.rows * config.cols);
         const name = `Random Palette ${primitivePaletteManager.nextId}`;
         primitivePaletteManager.addPalette(config.rows, config.cols, 200, 200, name, colors);
