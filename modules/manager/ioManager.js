@@ -811,7 +811,7 @@ export function paletteControlsParseDOMInputs() {
     }
 
     const winmanager = WindowManager.getInstance();
-    const win = winmanager.activeWindow;
+    const win = winmanager.currentWindow;
     console.log(winmanager);
     console.log(win);
     console.log('win.id', win.id);

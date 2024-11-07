@@ -12,7 +12,11 @@ export class WindowManager {
         this.container = document.getElementById('mainContainer');
         this.windows = [];
         this.windowGroups = new Map();
+
+        //今触ってるやつ。upするとnull
         this._activeWindow = null;
+        //触ったやつ。upしても残る
+        this._currentWindow = null;
         this.isDragging = false;
         this.isResizing = false;
         this.resizeDirection = '';
@@ -40,6 +44,14 @@ export class WindowManager {
 
     set activeWindow(value){
         this._activeWindow = value;
+    }
+
+    get currentWindow(){
+        return this._currentWindow;
+    }
+
+    set currentWindow(value){
+        this._currentWindow = value;
     }
 
     static getInstance() {
@@ -167,11 +179,9 @@ export class WindowManager {
         const win = this.windows.find(w => w.element === windowElement);
         if (!win) return;
 
-
         this.activeWindow = win;
-        console.log(this);        
-        console.log(this.activeWindow);
-
+        this.currentWindow = win;
+        
         // if(this.activeWindow!==win){
         //     console.log('activeWindow');
         //     this.activeWindow = win;

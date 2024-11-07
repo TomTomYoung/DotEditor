@@ -14,7 +14,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         const temp_colCount = temp_rowCount;
         super(canvasWidth, canvasHeight, temp_rowCount, temp_colCount, id);
 
-        this.id = 'primitive_palette_' + this.id;
+        this.id = 'palette_' + this.id;
         this.boardType = 'palette';
         this.isPalette = true;
 
