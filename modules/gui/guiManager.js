@@ -103,8 +103,9 @@ export class GUIManager {
         this.createWindowForElementById({elementId: 'outputControls', windowName: 'outputControls', title: 'Output Controls', groupName: 'domgui' });
         
         // this.createWindowForElementById({elementId: 'initialGridContainer', windowName: 'Grid'});
-        const primPaletteWIndow = this.createWindowForElementById({elementId: 'primitivePaletteContainer', windowName: 'primitivePaletteContainer', title: 'Primitive Palette' });
-        this.windowManager.addWindowToGroup(primPaletteWIndow, 'initialContainers');
+        const primPaletteWindow = this.createWindowForElementById({elementId: 'primitivePaletteContainer', windowName: 'primitivePaletteContainer', title: 'Primitive Palette' });
+        primPaletteWindow.id += '_primitive';
+        this.windowManager.addWindowToGroup(primPaletteWindow, 'initialContainers');
         
         this.createWindowForElementById({elementId: 'viewControls', windowName: 'viewControls', title: 'View Controls', groupName: 'domgui' });
         this.createWindowForElementById({elementId: 'layerControls', windowName: 'layerControls', title: 'Layer Controls', groupName: 'domgui' });
