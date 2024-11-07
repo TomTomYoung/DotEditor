@@ -1,4 +1,4 @@
-import { Color, createColorObject } from '../../../color.js';
+import { Color, createColorObject, hsbToRgbArray } from '../../../color.js';
 
 
 //#region パレット
@@ -42,7 +42,7 @@ export function generateBRColorArray(bRowCount, rColCount, bstart = 0, bend = 25
 }
 
 
-export function generateHSBColorArray(hRowCount, sColCount, v = 100, hstart = 0, hend = 360, sstart = 0, send = 1) {
+export function generateHSBColorArray(hRowCount, sColCount, v = 100, hstart = 0, hend = 360, sstart = 0, send = 100) {
     const colorArray = [];
     for (let h = 0; h < hRowCount; h++) {
         for (let s = 0; s < sColCount; s++) {

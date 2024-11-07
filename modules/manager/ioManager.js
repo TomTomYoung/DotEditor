@@ -798,11 +798,26 @@ export function paletteControlsParseDOMInputs() {
     if (boardSelectorElement && boardSelectorElement.style.display !== 'none') {
         config.boardSelectorValue = boardSelectorElement.value;
         if (config.boardSelectorValue === 'current_board') {
+
+            
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
+
+            console.log(currentBoard);
+
+
             config.boardSelectorValue = currentBoard.id;
         }
     }
+
     
+    console.log(config.boardSelectorValue);    
+    if(config.boardSelectorValue.includes('primitive')){
+
+        console.log('ok2');
+
+        config.isPrimitive = true;
+    }
+
     config.targetBoardID = config.boardSelectorValue;    
 
     config.rows = parseInt(document.getElementById('paletteNewRows').value);
