@@ -12,7 +12,7 @@ export class WindowManager {
         this.container = document.getElementById('mainContainer');
         this.windows = [];
         this.windowGroups = new Map();
-        this.activeWindow = null;
+        this._activeWindow = null;
         this.isDragging = false;
         this.isResizing = false;
         this.resizeDirection = '';
@@ -32,6 +32,14 @@ export class WindowManager {
 
         this.zIndexManager = ZIndexManager.getInstance();
         this.dockedGroups = new Map(); // ドッキンググループを管理するためのMap        
+    }
+
+    get activeWindow(){        
+        return this._activeWindow;
+    }
+
+    set activeWindow(value){
+        this._activeWindow = value;
     }
 
     static getInstance() {
@@ -161,6 +169,8 @@ export class WindowManager {
 
 
         this.activeWindow = win;
+        console.log(this);        
+        console.log(this.activeWindow);
 
         // if(this.activeWindow!==win){
         //     console.log('activeWindow');

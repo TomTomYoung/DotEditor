@@ -4,6 +4,7 @@ import { Color } from '../color.js';
 import { LayerManager } from '../board/layer/layerManager.js';
 import { BoardManager } from '../board/layerBoard/boardManager.js';
 import { PrimitivePaletteManager } from '../primitivePalette/primitivePaletteManager.js';
+import { WindowManager } from '../gui/windowManager.js';
 
 export class IOManager {
     constructor() {
@@ -808,6 +809,12 @@ export function paletteControlsParseDOMInputs() {
             config.boardSelectorValue = currentBoard.id;
         }
     }
+
+    const winmanager = WindowManager.getInstance();
+    const win = winmanager.activeWindow;
+    console.log(winmanager);
+    console.log(win);
+    console.log('win.id', win.id);
 
     
     console.log(config.boardSelectorValue);    
