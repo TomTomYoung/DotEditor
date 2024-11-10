@@ -32,42 +32,57 @@ async function loadModules() {
         './modules/manager/transformManager.js',
         './modules/manager/viewManager.js',
 
+
+        './modules/board/grid/gridDrawMethod.js',
+        './modules/board/grid/gridLayerBoard.js',
+        './modules/board/grid/gridMixin.js',
+
+        './modules/board/grid/image/imageGridLayer.js',
+        './modules/board/grid/image/imageGridLayerBoard.js',
+        './modules/board/grid/object/objectGridLayer.js',
+        './modules/board/grid/object/objectGridLayerBoard.js',
+
+        './modules/board/grid/palette/palette.js',    
+        './modules/board/grid/palette/paletteGenerator.js',    
+        './modules/board/grid/palette/paletteLayer.js',
+        './modules/board/grid/palette/paletteLayerBoard.js',
+        './modules/board/grid/palette/paletteManager.js',
+               
+        './modules/board/grid/pixel/pixelLayer.js',
+        './modules/board/grid/pixel/pixelLayerBoard.js',
+        './modules/board/grid/stamp/stampLayer.js',
+        './modules/board/grid/stamp/stampLayerBoard.js',
+
+
+
         './modules/board/layer/layer.js',
         './modules/board/layer/layerManager.js',
         './modules/board/layer/layerFactory.js',        
 
-        './modules/board/layerBoard/context.js',
         './modules/board/layerBoard/board.js',
-        './modules/board/layerBoard/layerBoard.js',
         './modules/board/layerBoard/boardManager.js',
-        './modules/board/layerBoard/layerBoardHandler.js',
+        './modules/board/layerBoard/context.js',
+        './modules/board/layerBoard/layerBoard.js',
         './modules/board/layerBoard/layerBoardFactory.js',
-
-        './modules/board/grid/gridLayerBoard.js',
-
-        './modules/board/grid/gridMixin.js',
-        './modules/board/grid/pixel/pixelLayer.js',
-        './modules/board/grid/pixel/pixelLayerBoard.js',
-
-        './modules/board/grid/palette/paletteLayer.js',
-        './modules/board/grid/palette/paletteLayerBoard.js',
-        './modules/board/grid/palette/paletteManager.js',
-        './modules/board/grid/palette/paletteGenerator.js',        
-
-        './modules/board/grid/object/objectGridLayer.js',
-        './modules/board/grid/object/objectGridLayerBoard.js',
-        './modules/board/grid/image/imageGridLayer.js',
-        './modules/board/grid/image/imageGridLayerBoard.js',
-        './modules/board/grid/stamp/stampLayer.js',
-        './modules/board/grid/stamp/stampLayerBoard.js',
+        './modules/board/layerBoard/layerBoardHandler.js',
+        
 
         './modules/board/raster/rasterLayer.js',
         './modules/board/raster/rasterLayerBoard.js',
+
+        './modules/board/sceneBoard/scene.js',
+        './modules/board/sceneBoard/sceneManager.js',
+        './modules/board/sceneBoard/threeSceneManager.js',
 
         './modules/board/text/textLayer.js',
         './modules/board/text/textLayerBoard.js',
         './modules/board/text/textManager.js',
         './modules/board/text/textTool.js',
+
+
+        './modules/board/threeD/threeDLayer.js',
+        './modules/board/threeD/threeDLayerBoard.js',
+        './modules/board/threeD/threeDManager.js',
 
         './modules/board/vector/vectorObject.js',
         './modules/board/vector/vectorFunctions.js',
@@ -82,9 +97,21 @@ async function loadModules() {
         './modules/board/vector/vectorManager.js',
         './modules/board/vector/vectorTool.js',
 
-        './modules/board/threeD/threeDLayer.js',
-        './modules/board/threeD/threeDLayerBoard.js',
-        './modules/board/threeD/threeDManager.js',
+
+        './modules/gui/guiManager.js',
+        './modules/gui/window.js',
+        './modules/gui/windowManager.js',
+        './modules/gui/zIndexManager.js',
+        
+        
+
+        './modules/primitivePalette/primitivePalette.js',
+        './modules/primitivePalette/primitivePaletteManager.js',
+
+        './modules/process/process.js',
+        './modules/process/convolution.js',
+        './modules/process/shift.js',
+        './modules/process/kmean.js',        
 
         './modules/tool/tool.js',
         './modules/tool/selectionTool.js',
@@ -94,16 +121,10 @@ async function loadModules() {
         './modules/tool/decayTool.js',
         './modules/tool/toolFunctions.js',
 
-        './modules/gui/zIndexManager.js',
-        './modules/gui/guiManager.js',
-        './modules/gui/window.js',
 
 
         './modules/handler.js',
-        './modules/process/process.js',
-        './modules/process/convolution.js',
-        './modules/process/shift.js',
-        './modules/process/kmean.js',
+        
         './modules/tetris.js'
     ];
 

@@ -490,11 +490,11 @@
 
             </div>
 
-            <div id="layerControls" class="controlsBasisStyle">
+            <!-- <div id="layerControls" class="controlsBasisStyle">
                 <button onclick="handleClearLayers()">Clear Grid</button>
                 <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
-                <button onclick="boardManager.getCurrentBoard().addLayer()">Add Layer</button>  
-                <button onclick="boardManager.getCurrentBoard().addLayerGroup()">Add Layer Group</button>  
+                <button onclick="handlAddLayer()">Add Layer</button>  
+                <button onclick="handleAddLayerGroup()">Add Layer Group</button>  
                                 
                 <button onclick="handleRemoveLayer()">Remove Layer</button>
                 <button onclick="handleShowOnlySelectedLayer()">Show Only Selected</button>
@@ -502,7 +502,21 @@
                 <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
                 <button onclick="handleMergeCurrentLayer()">Merge Layer</button>
                 <ul id="layerList"></ul>
-            </div>        
+            </div>         -->
+
+            <div id="layerControls" class="controlsBasisStyle">
+                <button id="layerControlsClearLayersButton">Clear Grid</button>
+                <button id="layerControlsClearCurrentLayerButton">Clear Current Layer</button>
+                <button id="layerControlsAddLayerButton">Add Layer</button>
+                <button id="layerControlsAddLayerGroupButton">Add Layer Group</button>
+                <button id="layerControlsRemoveLayerButton">Remove Layer</button>
+                <button id="layerControlsShowOnlySelectedLayerButton">Show Only Selected</button>
+                <button id="layerControlsRenameCurrentLayerButton">Rename Layer</button>
+                <button id="layerControlsCopyCurrentLayerButton">Copy Layer</button>
+                <button id="layerControlsMergeCurrentLayerButton">Merge Layer</button>
+                <ul id="layerList"></ul>
+            </div>
+
 
             <div id="paletteControls" class="controlsBasisStyle">
 

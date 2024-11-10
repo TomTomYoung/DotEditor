@@ -97,10 +97,15 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.draw();
     }
 
-    addLayer(name = "") {
+    addLayer(name = "", {colors}) {
         //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
 
+        console.log('ok');
+
         const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
+
+        newLayer.setColors(colors);
+
         this.draw();
         this.layerManager.updateLayerList(this);
         return { newLayer, newLayerId };
@@ -115,6 +120,9 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.draw();
     }
 
+    addPalette(colors){
+
+    }
 
 
     //paletteTypeはColor配列作成用
@@ -154,9 +162,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         return { newLayer, newLayerId };
     }
 
-    addPalette(colors){
 
-    }
 
     updateDOM() {
         // パレット特有のDOM更新処理をここに実装

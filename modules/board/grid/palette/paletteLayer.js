@@ -310,6 +310,9 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
 
 }
 
+
+
+//DataLayerとして使用できるが間にPaletteクラスを介在する
 export class PaletteHoldDataLayer extends GridMixin(BaseDataLayer) {
     constructor(name, width, height, colorCount) {
         const temp_rowCount = Math.ceil(Math.sqrt(colorCount));
@@ -356,7 +359,7 @@ export class PaletteHoldDataLayer extends GridMixin(BaseDataLayer) {
     getData() {
         return this.palette.colors;
     }
-
+    // BaseDataLayerの実装
     setData(data) {
         if (Array.isArray(data) && Array.isArray(data[0])) {
             this.palette.setColors(data);
@@ -478,12 +481,15 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
     getData() {
         return this.palette.colors;
     }
-
+    // BaseDataLayerの実装
     setData(data) {
-        if (Array.isArray(data) && Array.isArray(data[0])) {
-            this.palette.setColors(data);
-            this.render();
-        }
+        // if (Array.isArray(data) && Array.isArray(data[0])) {
+        //     this.palette.setColors(data);
+        //     this.render();
+        // }
+
+        this.palette.setColors(data);
+        this.render();
     }
 
     copyData() {

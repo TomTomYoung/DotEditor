@@ -1,5 +1,7 @@
 
 
+import { BoardManager } from '../layerBoard/boardManager.js';
+import { LayerManager } from '../layer/layerManager.js';
 
 //Base->Data->Canvas
 export class BaseLayer {
@@ -311,6 +313,15 @@ export function handleClearCurrentLayer() {
     layerManager.clearCurrentLayer(currentBoard);
     currentBoard.draw();
 }
+
+export function handleAddLayer(){
+    BoardManager.getInstance().getCurrentBoard().addLayer();
+}
+
+export function handleAddLayerGroup(){
+    BoardManager.getInstance().getCurrentBoard().addLayerGroup();
+}
+
 
 export function handleRemoveLayer(){    
     const currentBoard = BoardManager.getInstance().getCurrentBoard();
