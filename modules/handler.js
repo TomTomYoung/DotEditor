@@ -539,7 +539,7 @@ export function initHandler(){
                 const layerManager = LayerManager.getInstance();
 
                 const currentBoard = boardManager.getCurrentBoard();
-                currentBoard.addLayer('new', colors);
+                currentBoard.addLayer('new', {colors});
             }
         }
       

@@ -182,7 +182,7 @@ export class WindowManager {
         this.activeWindow = win;
         this.currentWindow = win;
 
-        console.log(this.currentWindow);
+        //console.log(this.currentWindow);
         
         // if(this.activeWindow!==win){
         //     console.log('activeWindow');

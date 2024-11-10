@@ -113,7 +113,11 @@ export class GUIManager {
         this.windowManager.addWindowToGroup(primPaletteWindow, 'initialContainers');
         
         this.createWindowForElementById({elementId: 'viewControls', windowName: 'viewControls', title: 'View Controls', groupName: 'domgui' });
+        
+        this.createWindowForElementById({elementId: 'boardControls', windowName: 'boardControls', title: 'Board Controls', groupName: 'domgui' });
         this.createWindowForElementById({elementId: 'layerControls', windowName: 'layerControls', title: 'Layer Controls', groupName: 'domgui' });
+
+
         this.createWindowForElementById({elementId: 'gridControls', windowName: 'gridControls', title: 'Grid Controls', groupName: 'domgui' });
         
         this.createWindowForElementById({elementId: 'paletteControls', windowName: 'paletteControls', title: 'Palette Controls', groupName: 'domgui' });
@@ -130,14 +134,14 @@ export class GUIManager {
 
     defaultAlign(){
         this.windowManager.arrangeWindowsVerticallyFolded(
-            ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
+            ['guiControls', 'inputControls','outputControls','viewControls','boardControls', 'layerControls','gridControls',
              'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'],
             {originX:0,originY:0,width:200});
         // this.windowManager.arrangeWindowsHorizontally(
         //     ['guiControls', 'initialGridContainer', 'primitivePaletteContainer']);
 
         this.windowManager.dockWindowsVertically(
-            ['guiControls', 'inputControls','outputControls','viewControls','layerControls','gridControls',
+            ['guiControls', 'inputControls','outputControls','viewControls','boardControls','layerControls','gridControls',
                 'paletteControls','toolControls','processingControls','transformControls','textControls', 'vectorControls'])
         // this.windowManager.dockWindowsHorizontally(
         //     ['inputControls', 'gridContainer', 'paletteContainer']);

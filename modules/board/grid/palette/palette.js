@@ -838,6 +838,9 @@ export class GridPalette extends PaletteBase {
     setColors(colors) {
         // 配列でない場合はエラー
         if (!Array.isArray(colors)) {
+
+            console.log(colors);
+            
             throw new Error('Colors must be an array');
         }
 

@@ -217,6 +217,7 @@ export class InputManager {
                 e.stopPropagation();  // Stop the event from propagating further
                 boardManager.setCurrentBoard(domHolder.id);
                 //transformもいるか？
+                BoardManager.getInstance().updateCurrentBoardDisplay();
                 ViewManager.getInstance().updateViewportInfo(domHolder);                
                 return;
             }

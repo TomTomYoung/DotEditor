@@ -273,7 +273,7 @@
                     <button id="inputControlsLoadString2TargetButton">Load To Target</button>                    
                 </div>
 
-            </div>
+            </div><!-- inputControls -->
 
             <div id="outputControls" class="controlsBasisStyle">
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Output From</h4>                                
@@ -313,7 +313,7 @@
                     <button id="copyHexBtn">Copy To Clipboard</button>
                     <button id="exportHexBtn">Export as TXT</button>
                 </div>
-            </div>        
+            </div><!-- outputControls -->F
 
             <!-- <div id="gridContainer"></div> -->
 
@@ -367,14 +367,46 @@
                     <button id="panTool" class="toolSelectButton" data-tool="pan">Pan Tool</button>
                     <button id="rotateTool" class="toolSelectButton" data-tool="rotation">Rotate Tool</button>
                 </div>
-            </div>
-        
+            </div><!-- viewControls -->
+
+
+            <div id="boardControls" class="controlsBasisStyle">
+                <div id="currentBoardInfo"></div>                
+            </div><!-- boardControls -->
+
+            <!-- <div id="layerControls" class="controlsBasisStyle">
+                <button onclick="handleClearLayers()">Clear Grid</button>
+                <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
+                <button onclick="handlAddLayer()">Add Layer</button>  
+                <button onclick="handleAddLayerGroup()">Add Layer Group</button>  
+                                
+                <button onclick="handleRemoveLayer()">Remove Layer</button>
+                <button onclick="handleShowOnlySelectedLayer()">Show Only Selected</button>
+                <button onclick="handleRenameCurrentLayer()">Rename Layer</button>
+                <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
+                <button onclick="handleMergeCurrentLayer()">Merge Layer</button>
+                <ul id="layerList"></ul>
+            </div>         -->
+
+            <div id="layerControls" class="controlsBasisStyle">
+                <button id="layerControlsClearLayersButton">Clear Grid</button>
+                <button id="layerControlsClearCurrentLayerButton">Clear Current Layer</button>
+                <button id="layerControlsAddLayerButton">Add Layer</button>
+                <button id="layerControlsAddLayerGroupButton">Add Layer Group</button>
+                <button id="layerControlsRemoveLayerButton">Remove Layer</button>
+                <button id="layerControlsShowOnlySelectedLayerButton">Show Only Selected</button>
+                <button id="layerControlsRenameCurrentLayerButton">Rename Layer</button>
+                <button id="layerControlsCopyCurrentLayerButton">Copy Layer</button>
+                <button id="layerControlsMergeCurrentLayerButton">Merge Layer</button>
+                <ul id="layerList"></ul>
+            </div><!-- layerControls -->
+
             <div id="gridControls" class="controlsBasisStyle">
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">Apply To</h4>
                 <select id="gridTargetSelect">
                     <option value="grid">Current Grid</option>
                     <!-- <option value="palette">Current Palette</option> -->
-                </select>
+                </select>        
 
                 <h4 style="border: 1px solid black; margin: 0; padding: 0">New Grid</h4>
                 <div>
@@ -486,37 +518,7 @@
                     </div>
                     <button id="anchorResizeButton" style="width: 100%;">Anchor Resize</button>
                 </div>
-
-
-            </div>
-
-            <!-- <div id="layerControls" class="controlsBasisStyle">
-                <button onclick="handleClearLayers()">Clear Grid</button>
-                <button onclick="handleClearCurrentLayer()">Clear Current Layer</button>                    
-                <button onclick="handlAddLayer()">Add Layer</button>  
-                <button onclick="handleAddLayerGroup()">Add Layer Group</button>  
-                                
-                <button onclick="handleRemoveLayer()">Remove Layer</button>
-                <button onclick="handleShowOnlySelectedLayer()">Show Only Selected</button>
-                <button onclick="handleRenameCurrentLayer()">Rename Layer</button>
-                <button onclick="handleCopyCurrentLayer()">Copy Layer</button>
-                <button onclick="handleMergeCurrentLayer()">Merge Layer</button>
-                <ul id="layerList"></ul>
-            </div>         -->
-
-            <div id="layerControls" class="controlsBasisStyle">
-                <button id="layerControlsClearLayersButton">Clear Grid</button>
-                <button id="layerControlsClearCurrentLayerButton">Clear Current Layer</button>
-                <button id="layerControlsAddLayerButton">Add Layer</button>
-                <button id="layerControlsAddLayerGroupButton">Add Layer Group</button>
-                <button id="layerControlsRemoveLayerButton">Remove Layer</button>
-                <button id="layerControlsShowOnlySelectedLayerButton">Show Only Selected</button>
-                <button id="layerControlsRenameCurrentLayerButton">Rename Layer</button>
-                <button id="layerControlsCopyCurrentLayerButton">Copy Layer</button>
-                <button id="layerControlsMergeCurrentLayerButton">Merge Layer</button>
-                <ul id="layerList"></ul>
-            </div>
-
+            </div><!-- gridControls -->
 
             <div id="paletteControls" class="controlsBasisStyle">
 
@@ -647,7 +649,7 @@
                     </div>
                 </div>
 
-            </div>
+            </div><!-- paletteControls -->
 
             <div id="toolControls" class="controlsBasisStyle">
                 <div id="currentToolInfo"></div>
@@ -694,7 +696,7 @@
                 <button class="toolSelectButton" data-tool="decayPen">DecayPen</button>
                 <button class="toolSelectButton" data-tool="gridBrush">GridBrush</button>
                 <button class="toolSelectButton" data-tool="rasterBrush">RasterBrush</button>
-            </div>
+            </div><!-- toolControls -->
 
             <div id="processingControls" class="controlsBasisStyle">
 
@@ -871,7 +873,7 @@
                 </div>
                 
                 <textarea id="generatedArrayOutput" rows="5" cols="30" readonly></textarea>
-            </div>
+            </div><!-- processingControls -->
 
             <div id="transformControls" class="controlsBasisStyle">
                 <div>
@@ -940,20 +942,20 @@
                     </div>
                     <button id="flipBtn">Flip</button>
                 </div>
-            </div>
+            </div><!-- transformControls -->
 
             <div id="textControls" class="controlsBasisStyle">
                 <div>
                     <button id="textToolBtn" class="toolSelectButton" data-tool="textTool">Text Tool</button>
                     <button id="textLayerToolBtn" class="toolSelectButton" data-tool="textLayerTool">Text Layer Tool</button>                    
                 </div>
-            </div>
+            </div><!-- textControls -->
 
             <div id="vectorControls" class="controlsBasisStyle">
                 <div>
                     <button id="vectorPenToolBtn" class="toolSelectButton" data-tool="vectorPen">VectorPen Tool</button>
                 </div>
-            </div>
+            </div><!-- vectorControls -->
 
         </div><!-- Main Container -->
     </div><!-- mainFrame -->

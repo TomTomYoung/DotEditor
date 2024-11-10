@@ -121,8 +121,6 @@ async function loadModules() {
         './modules/tool/decayTool.js',
         './modules/tool/toolFunctions.js',
 
-
-
         './modules/handler.js',
         
         './modules/tetris.js'

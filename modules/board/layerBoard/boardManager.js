@@ -128,6 +128,7 @@ export class BoardManager {
                 this.setCurrentBoard(newBoard.id);
 
                 //transformもいるか？
+                BoardManager.getInstance().updateCurrentBoardDisplay();
                 ViewManager.getInstance().updateViewportInfo(newBoard);
                 //console.log(newBoard);
             }
@@ -374,6 +375,69 @@ export class BoardManager {
         this.boards.forEach(grid => action(grid));
     }
 
+
+    updateCurrentBoardDisplay() {
+        const boardInfoElement = document.getElementById('currentBoardInfo');
+        let html = this.makeCurrentBoardDisplayDOM();        
+        boardInfoElement.innerHTML = html;
+    }   
+
+    makeCurrentBoardDisplayDOM(){
+
+        const boardId = this.currentBoard.id;
+        const boardName = this.currentBoard.name;
+
+        console.log('makeCurrentBoardDisplayDOM', this.currentBoard);
+
+        //const describe = this.currentBoard.describe;
+
+        let html = '';
+
+        // toolInfoのDOM
+        html += `
+            <strong>Current Tool:</strong> ${boardId}<br>     
+            <strong>Current Tool:</strong> ${boardName}<br>             
+        `;
+    
+        // if (this.currentTool instanceof Tools.BaseColorTool) {
+        //     const color = this.currentTool.getCurrentColor();
+        //     if (color) {
+        //         const colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})${color.a !== undefined ? `, A: ${color.a}` : ''}`;
+        //         html += `<strong>Color:</strong> ${colorDisplay}`;
+        //         html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
+        //     }
+        // }
+
+        // // toolOption用のDOM
+        // html += `
+        //     <div id="toolOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
+        //         <h4 style="margin: 0; padding: 0;">Tool Options</h4>
+        //         <div id="toolOptionsContainer"></div>
+        //     </div>
+        // `;        
+
+        // // ハンドラOption用のDOM
+        // const actionTypes = this.currentTool.actionTypes;
+        // if (actionTypes) {
+        //     html += `<div id="actionOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
+        //                 <h4 style="margin: 0; padding: 0;">Action Options</h4>`;
+        //     actionTypes.forEach(actionType => {
+        //         const methodName = this.currentTool.actionMethods[actionType]?.name;
+        //         html += `
+        //             <div>
+        //                 <label for="${actionType}Method">${actionType}:</label>
+        //                 <select id="${actionType}Method"></select>
+        //                 <div id="${actionType}Options"></div>
+        //             </div>
+        //         `;
+        //     });
+        //     html += `</div>`;
+        // }
+
+        return html;
+    }    
+
+
     //Data統合
     static mergeDataLayers(board) {
         if (!(board instanceof CanvasLayerBoard)) {
@@ -453,8 +517,6 @@ export class BoardManager {
         return mergedData;
     }
 
-    
-
     //managerは全体のアップデートをする。
     //個々のupdateは個々のboardで
     updateDOM() {
@@ -463,7 +525,9 @@ export class BoardManager {
         const inputControlsBoardSelector = document.getElementById('inputControlsBoardSelector')
         BoardManager.updateBoardSelector(inputControlsBoardSelector);
         const paletteControlsBoardSelector = document.getElementById('paletteControlsBoardSelector')
-        BoardManager.updateBoardSelector(paletteControlsBoardSelector);        
+        BoardManager.updateBoardSelector(paletteControlsBoardSelector);    
+        
+        this.updateCurrentBoardDisplay();
     }
 
 
@@ -489,4 +553,8 @@ export class BoardManager {
         });
         boardSelector.value = 'current_board';
     }
+
+
+
+
 }
