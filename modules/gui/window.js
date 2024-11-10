@@ -30,8 +30,11 @@ export class Window {
         //this.id = id;
         this.indexId = `window${Window.indexCount}`;  
         Window.indexCount++;
-        this.id = id || `window_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
         this.name = name;
+
+        this.id = id || name + `_window_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+        
         this._x = x;
         this._y = y - this.barHeight;
         this._width = width;

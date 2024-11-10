@@ -792,38 +792,37 @@ export function paletteControlsParseDOMInputs() {
 
     //画像適用対象（Layer,(Primitive Palette））/ (current, new)
     config.targetOption = document.getElementById('paletteControlsApplyTargetSelect').value.toLowerCase();
+
+    if(config.targetOption.includes('palette')){
+        config.isPrimitive = true;
+    };
+
     [config.target, config.mode] = config.targetOption.split('_');    
 
-    const boardSelectorElement = document.getElementById('inputControlsBoardSelector');
+    const boardSelectorElement = document.getElementById('paletteControlsBoardSelector');
     // セレクタが表示されている場合にのみ処理を実行
     if (boardSelectorElement && boardSelectorElement.style.display !== 'none') {
         config.boardSelectorValue = boardSelectorElement.value;
         if (config.boardSelectorValue === 'current_board') {
-
-            
             const currentBoard = BoardManager.getInstance().getCurrentBoard();
-
-            console.log(currentBoard);
-
-
             config.boardSelectorValue = currentBoard.id;
         }
     }
 
-    const winmanager = WindowManager.getInstance();
-    const win = winmanager.currentWindow;
-    console.log(winmanager);
-    console.log(win);
-    console.log('win.id', win.id);
+    // const winmanager = WindowManager.getInstance();
+    // const currentWindow = winmanager.currentWindow;
+    // console.log(winmanager);
+    // console.log(currentWindow);
+    // console.log('win.id', currentWindow.id);
+    // console.log(config.boardSelectorValue);    
 
-    
-    console.log(config.boardSelectorValue);    
-    if(config.boardSelectorValue.includes('primitive')){
-
-        console.log('ok2');
-
-        config.isPrimitive = true;
-    }
+    //primitivePaletteはボードではない
+    //activeWindowはup時にnullになる
+    //currentWindowはControlsも含むため、わずかでもControlsに触れたらそっちに切り替わる
+    // if(currentWindow.id.includes('primitive')){
+    //     console.log('ok2');
+    //     config.isPrimitive = true;
+    // }
 
     config.targetBoardID = config.boardSelectorValue;    
 

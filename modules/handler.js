@@ -447,6 +447,19 @@ export function initHandler(){
     //#region Palette
 
 
+    document.getElementById('paletteControlsApplyTargetSelect').addEventListener('change', updateInputControlsDisplay);
+
+    function updateInputControlsDisplay(){
+        const applyTarget = document.getElementById('paletteControlsApplyTargetSelect').value.toLowerCase();        
+
+        if (applyTarget.includes('layer')) {
+            document.getElementById('paletteControlsBoardSelectorContainer').style.display = 'block';                
+        } else {
+            document.getElementById('paletteControlsBoardSelectorContainer').style.display = 'none';                
+        }
+    };
+
+
     document.getElementById('addBlankPaletteBtn').addEventListener('click', () => {
 
         //const config = paletteControlsParseDOMInputs();
@@ -472,11 +485,17 @@ export function initHandler(){
 
     document.getElementById('addRGPaletteBtn').addEventListener('click', () => {
         const config = paletteControlsParseDOMInputs();
+
+        //これで判定できる
+        if(config.isPrimitive){
+
+        }
+
         const primitivePaletteManager = PrimitivePaletteManager.getInstance();        
         const colors = generateRGColorArray(config.rows, config.cols);
         const name = `RG Palette ${primitivePaletteManager.nextId}`;
         primitivePaletteManager.addPalette(config.rows, config.cols, 200, 200, name, colors);
-        primitivePaletteManager.updatePaletteDisplay();
+        primitivePaletteManager.updatePaletteDisplay();        
     });
 
     document.getElementById('setRGPaletteBtn').addEventListener('click', () => {
@@ -607,8 +626,6 @@ export function initHandler(){
 
     //#endregion RGB
 
-
-    
     document.getElementById('add1DPerlinNoisePaletteBtn').addEventListener('click', () => {
 
         const config = paletteControlsParseDOMInputs();
