@@ -227,6 +227,9 @@ export class CanvasLayerBoard extends Board {
     }
 
     draw() {
+
+        console.log('CanvasLayerBoard.draw');
+
         const viewManager = ViewManager.getInstance();
         this.clearCanvas();
         viewManager.applyTransform(this, this.ctx);

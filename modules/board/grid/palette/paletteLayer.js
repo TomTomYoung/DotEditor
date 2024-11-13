@@ -127,7 +127,7 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
     draw(ctx, layerHolder) {
 
         if(!this.visible){return;}
-        
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         this.colors.forEach((color, index) => {
@@ -239,6 +239,9 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }
     
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
@@ -374,6 +377,9 @@ export class PaletteHoldDataLayer extends GridMixin(BaseDataLayer) {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         
@@ -520,6 +526,9 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);

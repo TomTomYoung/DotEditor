@@ -57,7 +57,7 @@ export class TextDataLayer extends BaseTextLayer {
     draw(ctx, layerHolder) {
 
         if(!this.visible){return;}
-        
+
         this.render(ctx);
     }
 
@@ -166,6 +166,9 @@ export class TextCanvasLayer extends BaseTextLayer {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);

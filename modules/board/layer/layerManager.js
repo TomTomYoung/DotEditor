@@ -776,12 +776,20 @@ export class LayerManager {
                 // this.toggleLayerVisibility(layerHolder, layer.id);
                 // this.updateLayerList(layerHolder);
                 
+                const layerManager = LayerManager.getInstance();
                 const currentBoard = BoardManager.getInstance().currentBoard;
-                this.toggleLayerVisibility(currentBoard, layer.id);
-                this.updateLayerList(currentBoard);
+                
+                layerManager.toggleLayerVisibility(currentBoard, layer.id);
+                layerManager.updateLayerList(currentBoard);
                 currentBoard.draw();
+
+                
+                // currentBoard.draw();
                 // console.log('layerManager.updateLayerList');
                 // console.log(currentBoard);
+                // console.log(currentBoard.draw);
+
+                
 
                 // console.log('layerManager.updateLayerList');
                 // console.log(layerHolder);

@@ -124,7 +124,7 @@ export class RasterDataLayer extends BaseDataLayer {
     draw(ctx, layerHolder) {
 
         if(!this.visible){return;}
-        
+
         if (this.imageLoaded) {
             ctx.globalAlpha = this.opacity;
             ctx.globalCompositeOperation = this.blendMode;
@@ -320,6 +320,9 @@ export class RasterCanvasLayer extends BaseLayer {
     //#endregion getAs
 
     draw(ctx, layerHolder) {
+        
+        if(!this.visible){return;}
+
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
