@@ -133,8 +133,6 @@ export class BoardManager {
                 //console.log(newBoard);
             }
         };
-        // console.log('BoardManager');
-        // console.log(newBoard);
         
         //newBoard.canvas.addEventListener('mousedown', setCurrentBoardHandler);
         window.element.addEventListener('mousedown', setCurrentBoardHandler);
@@ -526,7 +524,9 @@ export class BoardManager {
         BoardManager.updateBoardSelector(inputControlsBoardSelector);
         const paletteControlsBoardSelector = document.getElementById('paletteControlsBoardSelector')
         BoardManager.updateBoardSelector(paletteControlsBoardSelector);    
-        
+        const layerControlsBoardSelector = document.getElementById('layerControlsBoardSelector')
+        BoardManager.updateBoardSelector(layerControlsBoardSelector);           
+
         this.updateCurrentBoardDisplay();
     }
 
@@ -552,7 +552,8 @@ export class BoardManager {
             boardSelector.appendChild(option);
         });
         boardSelector.value = 'current_board';
-    }
+
+    }//updateBoardSelector
 
 
 

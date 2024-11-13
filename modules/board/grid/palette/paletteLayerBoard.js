@@ -79,8 +79,6 @@ export class PaletteLayerBoard extends GridLayerBoard {
         return null;
     }
 
-
-
     resize(newWidth, newHeight, newColorCount) {
         super.resize(newWidth, newHeight);
         this._cellWidth = newWidth / Math.ceil(Math.sqrt(newColorCount));
@@ -168,21 +166,13 @@ export class PaletteLayerBoard extends GridLayerBoard {
         // パレット特有のDOM更新処理をここに実装
     }
 
-
-
     //GridLayerBoardのものをoverride    
     //eventDispatcherが振り分けてくる
     //tool, board, layerなどがハンドラをもつ。
     handleBoardAction(action, e, coordinate) {
 
-        //console.log('paletteLayer_handleBoardAction');
-
-
         const currentTool = ToolManager.getInstance().getCurrentTool();
         if(currentTool && currentTool instanceof GUITool){
-            
-            //console.log('paletteLayerBoard');
-
             InputManager.getInstance().eventDispatcher.dispatchToTool(action, e, this, coordinate);
             return;
         }
