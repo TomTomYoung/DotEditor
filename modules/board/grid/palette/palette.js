@@ -835,45 +835,92 @@ export class GridPalette extends PaletteBase {
     //     }
     // }
 
+    // setColors(colors) {
+    //     // 配列でない場合はエラー
+    //     if (!Array.isArray(colors)) {
+
+    //         console.log(colors);
+            
+    //         throw new Error('Colors must be an array');
+    //     }
+
+    //     // 色の検証
+    //     if (!this.validateColors(colors)) {
+
+    //         console.log(colors);
+
+    //         throw new Error('Invalid color values in array');
+    //     }
+
+    //     // 一次元配列の場合
+    //     if (!Array.isArray(colors[0])) {
+    //         // 要素数のチェック
+    //         if (colors.length !== this._rowCount * this._colCount) {
+    //             throw new Error('Colors array length must match grid size (rowCount * colCount)');
+    //         }
+
+    //         // 一次元配列を二次元配列に変換
+    //         const newColors = [];
+    //         for (let i = 0; i < this._rowCount; i++) {
+    //             newColors[i] = colors.slice(i * this._colCount, (i + 1) * this._colCount);
+    //         }
+
+    //         this._colors = newColors;
+    //         return;
+    //     }
+
+    //     // 二次元配列の場合
+    //     if (colors.length !== this._rowCount || colors[0].length !== this._colCount) {
+    //         throw new Error('Colors array dimensions must match grid size');
+    //     }
+    //     this._colors = colors.map(row => [...row]);
+    // }    
+
+    
     setColors(colors) {
         // 配列でない場合はエラー
         if (!Array.isArray(colors)) {
-
             console.log(colors);
-            
             throw new Error('Colors must be an array');
         }
-
+    
         // 色の検証
         if (!this.validateColors(colors)) {
-
             console.log(colors);
-
             throw new Error('Invalid color values in array');
         }
-
+    
         // 一次元配列の場合
         if (!Array.isArray(colors[0])) {
-            // 要素数のチェック
-            if (colors.length !== this._rowCount * this._colCount) {
-                throw new Error('Colors array length must match grid size (rowCount * colCount)');
-            }
-
             // 一次元配列を二次元配列に変換
             const newColors = [];
             for (let i = 0; i < this._rowCount; i++) {
-                newColors[i] = colors.slice(i * this._colCount, (i + 1) * this._colCount);
+                newColors[i] = [];
+                for (let j = 0; j < this._colCount; j++) {
+                    const index = i * this._colCount + j;
+                    // 入力配列の要素数が足りない場合はdefaultColorを使用
+                    newColors[i][j] = index < colors.length ? colors[index] : this.defaultColor;
+                }
             }
-
+    
             this._colors = newColors;
             return;
         }
-
+    
         // 二次元配列の場合
-        if (colors.length !== this._rowCount || colors[0].length !== this._colCount) {
-            throw new Error('Colors array dimensions must match grid size');
+        const newColors = [];
+        for (let i = 0; i < this._rowCount; i++) {
+            newColors[i] = [];
+            for (let j = 0; j < this._colCount; j++) {
+                // 行が存在し、かつその行の要素が存在する場合はその値を使用
+                // そうでない場合はdefaultColorを使用
+                newColors[i][j] = (colors[i] && colors[i][j] !== undefined) 
+                    ? colors[i][j] 
+                    : this.defaultColor;
+            }
         }
-        this._colors = colors.map(row => [...row]);
+        
+        this._colors = newColors;
     }    
 
     clearColors() {
