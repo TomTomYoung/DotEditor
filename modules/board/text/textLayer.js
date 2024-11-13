@@ -55,6 +55,9 @@ export class TextDataLayer extends BaseTextLayer {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         this.render(ctx);
     }
 

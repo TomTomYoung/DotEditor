@@ -122,6 +122,9 @@ export class RasterDataLayer extends BaseDataLayer {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         if (this.imageLoaded) {
             ctx.globalAlpha = this.opacity;
             ctx.globalCompositeOperation = this.blendMode;

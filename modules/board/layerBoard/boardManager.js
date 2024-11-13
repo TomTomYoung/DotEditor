@@ -13,6 +13,7 @@ import { VectorLayerBoard } from '../vector/vectorLayerBoard.js';
 import { ThreeDLayerBoard } from '../threeD/threeDLayerBoard.js';
 import { TextLayerBoard } from '../text/textLayerBoard.js';
 import { ViewManager } from '../../manager/viewManager.js';
+import { LayerManager } from '../layer/layerManager.js';
 
 export class BoardManager {
     constructor() {
@@ -121,15 +122,16 @@ export class BoardManager {
 
             if (newBoard !== this.getCurrentBoard()) {
 
-                console.log('newBoard !== this.getCurrentBoard');
-                console.log(newBoard);
+                // console.log('newBoard !== this.getCurrentBoard');
+                // console.log(newBoard);
 
                 event.stopPropagation();  // Stop the event from propagating further
                 this.setCurrentBoard(newBoard.id);
 
                 //transformもいるか？
-                BoardManager.getInstance().updateCurrentBoardDisplay();
-                ViewManager.getInstance().updateViewportInfo(newBoard);
+                // LayerManager.getInstance().updateLayerList(newBoard);
+                // BoardManager.getInstance().updateCurrentBoardInfo();
+                // ViewManager.getInstance().updateViewportInfo(newBoard);
                 //console.log(newBoard);
             }
         };
@@ -190,6 +192,11 @@ export class BoardManager {
             return false;
         }
         this.currentBoardId = id;
+
+        LayerManager.getInstance().updateLayerList(this.currentBoard);
+        BoardManager.getInstance().updateCurrentBoardInfo();
+        ViewManager.getInstance().updateViewportInfo(this.currentBoard);
+
         return true;
     }
 
@@ -374,7 +381,7 @@ export class BoardManager {
     }
 
 
-    updateCurrentBoardDisplay() {
+    updateCurrentBoardInfo() {
         const boardInfoElement = document.getElementById('currentBoardInfo');
         let html = this.makeCurrentBoardDisplayDOM();        
         boardInfoElement.innerHTML = html;
@@ -527,7 +534,7 @@ export class BoardManager {
         const layerControlsBoardSelector = document.getElementById('layerControlsBoardSelector')
         BoardManager.updateBoardSelector(layerControlsBoardSelector);           
 
-        this.updateCurrentBoardDisplay();
+        this.updateCurrentBoardInfo();
     }
 
 

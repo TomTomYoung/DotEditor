@@ -15,6 +15,9 @@ export class ThreeDDataLayer extends BaseLayer {
     }
 
     draw(ctx, layerBoar) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         this.renderer.render(this.scene, this.camera);

@@ -10,6 +10,7 @@ import { ThreeDCanvasLayer, ThreeDDataLayer } from '../threeD/threeDLayer.js';
 import { TextCanvasLayer, TextDataLayer } from '../text/textLayer.js';
 
 import { Color } from '../../color.js';
+import { BoardManager } from '../layerBoard/boardManager.js';
 
 export class LayerManager {
     constructor() {
@@ -578,7 +579,6 @@ export class LayerManager {
         this.getLayers(layerHolder).forEach(layer => layer.draw(ctx, layerHolder));
     }
 
-    
     clearLayers(layerHolder) {
         this.getLayers(layerHolder).forEach(layer => layer.clear());
     }    
@@ -752,7 +752,7 @@ export class LayerManager {
     //#endregion util   
 
     updateLayerList(layerHolder) {
-        const layerList = document.getElementById('layerList');
+        const layerList = document.getElementById('layerControlsLayerList');
         layerList.innerHTML = '';
     
         const createLayerItem = (layer, depth = 0) => {
@@ -773,8 +773,20 @@ export class LayerManager {
                 visibilityCheckbox.classList.add('closed');
             }
             visibilityCheckbox.addEventListener('click', () => {
-                this.toggleLayerVisibility(layerHolder, layer.id);
-                this.updateLayerList(layerHolder);
+                // this.toggleLayerVisibility(layerHolder, layer.id);
+                // this.updateLayerList(layerHolder);
+                
+                const currentBoard = BoardManager.getInstance().currentBoard;
+                this.toggleLayerVisibility(currentBoard, layer.id);
+                this.updateLayerList(currentBoard);
+                currentBoard.draw();
+                // console.log('layerManager.updateLayerList');
+                // console.log(currentBoard);
+
+                // console.log('layerManager.updateLayerList');
+                // console.log(layerHolder);
+                // layerHolder.draw();
+
             });
             left_tab.appendChild(visibilityCheckbox);
     
@@ -786,11 +798,11 @@ export class LayerManager {
             left_tab.appendChild(radio);
     
             const buttonContainer = document.createElement('div');
-            buttonContainer.className = 'layerList-buttons';
+            buttonContainer.className = 'layerControlsLayerList-buttons';
     
             const upButton = document.createElement('button');
             upButton.textContent = '↑';
-            upButton.className = 'layerList-button';
+            upButton.className = 'layerControlsLayerList-button';
             upButton.addEventListener('click', () => {
                 this.moveLayerUp(layerHolder, layer.id);
                 this.updateLayerList(layerHolder);
@@ -799,7 +811,7 @@ export class LayerManager {
     
             const downButton = document.createElement('button');
             downButton.textContent = '↓';
-            downButton.className = 'layerList-button';
+            downButton.className = 'layerControlsLayerList-button';
             downButton.addEventListener('click', () => {
                 this.moveLayerDown(layerHolder, layer.id);
                 this.updateLayerList(layerHolder);

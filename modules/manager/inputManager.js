@@ -205,11 +205,7 @@ export class InputManager {
 
     handleMouseDown(e, targetDomId) {        
 
-        // console.log('inputManager_handleMouseDown');
-        // console.log('targetDomId', targetDomId);
-
         const { domHolder, domElement, boardType, inputState } = this.targetDomElementsMap.get(targetDomId);
-
 
         if(domHolder instanceof Board){
             const boardManager = BoardManager.getInstance();
@@ -217,8 +213,8 @@ export class InputManager {
                 e.stopPropagation();  // Stop the event from propagating further
                 boardManager.setCurrentBoard(domHolder.id);
                 //transformもいるか？
-                BoardManager.getInstance().updateCurrentBoardDisplay();
-                ViewManager.getInstance().updateViewportInfo(domHolder);                
+                // BoardManager.getInstance().updateCurrentBoardInfo();
+                // ViewManager.getInstance().updateViewportInfo(domHolder);                
                 return;
             }
         }

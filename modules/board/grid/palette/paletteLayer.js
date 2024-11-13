@@ -125,6 +125,9 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
 
     
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         this.colors.forEach((color, index) => {

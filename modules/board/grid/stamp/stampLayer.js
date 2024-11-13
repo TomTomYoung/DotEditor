@@ -177,6 +177,9 @@ export class StampCanvasLayer extends GridMixin(BaseCanvasLayer) {
     }
 
     draw(ctx, layerHolder) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);

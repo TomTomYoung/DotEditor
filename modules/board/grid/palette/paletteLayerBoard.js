@@ -98,7 +98,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
     addLayer(name = "", {colors}) {
         //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
 
-        console.log('ok');
+        // console.log('ok');
 
         const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
 

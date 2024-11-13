@@ -171,6 +171,9 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
     }    
 
     draw(ctx, layerBoard) {
+
+        if(!this.visible){return;}
+        
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;        
         for (let row = 0; row < this.rowCount; row++) {
@@ -183,6 +186,7 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
                 }
             }
         }        
+
     }
 
     clear(){
