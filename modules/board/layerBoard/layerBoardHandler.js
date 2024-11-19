@@ -171,8 +171,7 @@ export function handleAddRowCol() {
         }
     }
 
-    currentBoard.draw();
-    //this.layerManager.updateLayerList(currentBoard);
+    currentBoard.draw();    
     currentBoard.updateDOM();
 }
 

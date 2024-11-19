@@ -114,7 +114,7 @@ export class CanvasLayerBoard extends Board {
         //layerManager.createLayer(layerBoard, 'pixel_data', args);
         const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.defaultLayerType, this.makeDefaultLayerArgs());
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newLayer, newLayerId };
     }
 
@@ -122,7 +122,7 @@ export class CanvasLayerBoard extends Board {
         //layerManager.createLayerAt(layerBoard, 'pixel', index, args);
         const { newLayer, newLayerId } = this.layerManager.createLayer(this, this.defaultLayerType, index, this.makeDefaultLayerArgs());
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newLayer, newLayerId };
     }    
 
@@ -134,21 +134,21 @@ export class CanvasLayerBoard extends Board {
     addLayerGroup(name = "") {
         const { newGroup, newGroupId } = this.layerManager.createLayerGroup(this, name);
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newGroup, newGroupId };
     }
 
     insertLayerGroup(index, name = "") {
         const { newGroup, newGroupId } = this.layerManager.createLayerGroupAt(this, index, name);
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newGroup, newGroupId };
     }
 
     removeLayerGroup(groupId) {
         this.layerManager.removeLayer(this, groupId);
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
     }        
 
     //#endregion layer

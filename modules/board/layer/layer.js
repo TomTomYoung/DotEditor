@@ -338,7 +338,7 @@ export function handleRenameCurrentLayer() {
     const newName = prompt('新しいレイヤー名を入力してください:');
     if (newName) {
         layerManager.renameLayer(currentBoard, currentLayerId, newName);
-        layerManager.updateLayerList(currentBoard);
+        layerManager.updateDOM();
     }
 }
 
@@ -351,7 +351,7 @@ export function handleCopyCurrentLayer() {
     //const currentId = layerManager.currentLayerId;
     const { layer, layerId } = layerManager.copyLayer(currentBoard, currentLayerId);
     if (!layerId) {
-        layerManager.updateLayerList(currentBoard);
+        layerManager.updateDOM();
         currentBoard.draw();
     }
 
@@ -379,7 +379,7 @@ export function handleMergeCurrentLayer() {
 
     if (index > 0) {
         if (layerManager.mergeLayers(currentBoard, layerManager.getPrev(currentBoard, currentLayerId).id, currentLayerId)) {
-            layerManager.updateLayerList(currentBoard);
+            layerManager.updateDOM();
             currentBoard.draw();
         }
     } else {
@@ -395,7 +395,7 @@ export function handleShowOnlySelectedLayer() {
     currentBoard.layers.forEach((layer, index) => {
         layer.visible = (layerManager.layers[index].id=== currentLayerId);
     });
-    layerManager.updateLayerList(currentBoard);
+    layerManager.updateDOM();
     currentBoard.draw();
 }
 
@@ -417,7 +417,7 @@ export function handleMoveLayerUp(id) {
     const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
     layerManager.moveLayerUp(currentBoard, id);
-    layerManager.updateLayerList(currentBoard);
+    layerManager.updateDOM();
     currentBoard.draw();
 }
 
@@ -425,7 +425,7 @@ export function handleMoveLayerDown(id) {
     const currentBoard = BoardManager.getInstance().getCurrentBoard();
     const layerManager = LayerManager.getInstance();
     layerManager.moveLayerDown(currentBoard, id);
-    layerManager.updateLayerList(currentBoard);
+    layerManager.updateDOM();
     currentBoard.draw();
 }
 
@@ -437,7 +437,7 @@ export function handleToggleLayerVisibility(element, layerIndex) {
     //layerIndexはトグルボタンが対応するレイヤーのインデックス。
     //この値はupdateLayerListしか知らない。
     layerManager.toggleLayerVisibility(currentBoard, layerIndex);
-    layerManager.updateLayerList(currentBoard);
+    layerManager.updateDOM();
     currentBoard.draw();
 
     //AIへ。

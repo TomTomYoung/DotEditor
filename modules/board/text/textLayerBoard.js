@@ -9,8 +9,7 @@ export class TextLayerBoard extends CanvasLayerBoard {
         this.boardType = 'text';
         this.classStructure = 'board';
 
-        this.layerManager.layerFactory.createTextCanvasLayer(this, "Background");
-        //this.layerManager.updateLayerList(this);
+        this.layerManager.layerFactory.createTextCanvasLayer(this, "Background");        
         this.surfaceLayer = new RasterCanvasLayer("Surface Layer", this.width, this.height);             
     }
 

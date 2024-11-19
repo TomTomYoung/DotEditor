@@ -14,7 +14,6 @@ import { VectorRenderer } from './vectorRenderer.js';
 //         //this.layerManager.layerFactory.createVectorCanvasLayer(this, "Vector Layer");
 
 //         this.layerManager.layerFactory.createVector2DCanvasLayer(this, "Background");
-//         this.layerManager.updateLayerList(this);
 //         this.surfaceLayer = new Vector2DCanvasLayer("Surface Layer", this.width, this.height); 
 //     }
 

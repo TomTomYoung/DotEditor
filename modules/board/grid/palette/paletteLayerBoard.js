@@ -25,8 +25,6 @@ export class PaletteLayerBoard extends GridLayerBoard {
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
         this.genLayer('initialPalette', 'RG');
 
-        this.layerManager.updateLayerList(this);
-        
         //this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
 
         this.surfaceLayer = new PaletteCanvasLayer("Surface Layer", this.width, this.height, colorCount);
@@ -96,16 +94,14 @@ export class PaletteLayerBoard extends GridLayerBoard {
     }
 
     addLayer(name = "", {colors}) {
+
         //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
-
-        // console.log('ok');
-
         const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
 
         newLayer.setColors(colors);
 
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newLayer, newLayerId };
     }
 
@@ -156,7 +152,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
 
         newLayer.setColors(colors);        
         this.draw();
-        this.layerManager.updateLayerList(this);
+        this.layerManager.updateDOM();
         return { newLayer, newLayerId };
     }
 

@@ -13,8 +13,7 @@ export class ObjectGridLayerBoard extends GridLayerBoard {
         this.boardType = 'object';
         this.defaultLayerType = 'object_data';
 
-        this.layerManager.layerFactory.createObjectDataLayer(this, rowCount, colCount, "Default Objects");
-        //this.layerManager.updateLayerList(this);
+        this.layerManager.layerFactory.createObjectDataLayer(this, rowCount, colCount, "Default Objects");        
         this.surfaceLayer = new ObjectDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 

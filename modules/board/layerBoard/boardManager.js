@@ -193,7 +193,7 @@ export class BoardManager {
         }
         this.currentBoardId = id;
 
-        LayerManager.getInstance().updateLayerList(this.currentBoard);
+        LayerManager.getInstance().updateDOM();
         BoardManager.getInstance().updateCurrentBoardInfo();
         ViewManager.getInstance().updateViewportInfo(this.currentBoard);
 
@@ -393,8 +393,8 @@ export class BoardManager {
     
             // BoardInfoのDOM
             html += `
-                <strong>Current Tool:</strong> ${boardId}<br>     
-                <strong>Current Tool:</strong> ${boardName}<br>             
+                <strong>Current Board ID:</strong> ${boardId}<br>     
+                <strong>Current Board:</strong> ${boardName}<br>             
             `;
     
             return html;

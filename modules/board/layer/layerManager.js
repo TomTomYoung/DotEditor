@@ -755,8 +755,8 @@ export class LayerManager {
 
 
     updateDOM(){
-
-
+        this.updateCurrentLayerInfo();
+        this.updateCurrentLayerList();
     }
 
 
@@ -776,8 +776,8 @@ export class LayerManager {
     
             // layerInfoのDOM
             html += `
-                <strong>Current Tool:</strong> ${layerId}<br>     
-                <strong>Current Tool:</strong> ${layerName}<br>             
+                <strong>Current Layer ID:</strong> ${layerId}<br>     
+                <strong>Current Layer Name:</strong> ${layerName}<br>             
             `;
     
             return html;
@@ -787,7 +787,7 @@ export class LayerManager {
         layerInfoElement.innerHTML = html;
     }       
 
-    updateLayerList(layerHolder) {
+    updateCurrentLayerList() {
         const layerList = document.getElementById('layerControlsLayerList');
         layerList.innerHTML = '';
     
@@ -819,7 +819,7 @@ export class LayerManager {
                 const currentBoard = BoardManager.getInstance().currentBoard;
                 
                 layerManager.toggleLayerVisibility(currentBoard, layer.id);
-                layerManager.updateLayerList(currentBoard);
+                layerManager.updateDOM();
                 currentBoard.draw();
             });
             left_tab.appendChild(visibilityCheckbox);
@@ -842,7 +842,7 @@ export class LayerManager {
                 const layerManager = LayerManager.getInstance();
                 const currentBoard = BoardManager.getInstance().currentBoard;
                 this.moveLayerUp(currentBoard, layer.id);
-                this.updateLayerList(currentBoard);
+                this.updateDOM();
 
                 // this.moveLayerUp(layerHolder, layer.id);
                 // this.updateLayerList(layerHolder);
@@ -857,7 +857,7 @@ export class LayerManager {
                 const layerManager = LayerManager.getInstance();
                 const currentBoard = BoardManager.getInstance().currentBoard;
                 this.moveLayerDown(currentBoard, layer.id);
-                this.updateLayerList(currentBoard);
+                this.updateDOM();
 
                 // this.moveLayerDown(layerHolder, layer.id);
                 // this.updateLayerList(layerHolder);
@@ -879,7 +879,7 @@ export class LayerManager {
                     const layerManager = LayerManager.getInstance();
                     const currentBoard = BoardManager.getInstance().currentBoard;  
                     this.renameLayer(currentBoard, layer.id, newName);
-                    this.updateLayerList(currentBoard);                  
+                    this.updateDOM();                  
                     // this.renameLayer(layerHolder, layer.id, newName);
                     // this.updateLayerList(layerHolder);
                 }
@@ -902,10 +902,9 @@ export class LayerManager {
                 <option value="exclusion" ${layer.blendMode === 'exclusion' ? 'selected' : ''}>Exclusion</option>
             `;
             blendModeSelect.addEventListener('change', (e) => {
-                const layerManager = LayerManager.getInstance();
-                const currentBoard = BoardManager.getInstance().currentBoard;                  
+                        
                 layer.blendMode = e.target.value;
-                this.updateLayerList(currentBoard);
+                this.updateDOM();
 
                 // layer.blendMode = e.target.value;
                 // this.updateLayerList(layerHolder);
@@ -923,7 +922,7 @@ export class LayerManager {
                 const layerManager = LayerManager.getInstance();
                 const currentBoard = BoardManager.getInstance().currentBoard;  
                 this.setLayerOpacity(currentBoard, layer.id, parseFloat(e.target.value));
-                this.updateLayerList(currentBoard);            
+                this.updateDOM();            
                 // this.setLayerOpacity(layerHolder, layer.id, parseFloat(e.target.value));
                 // this.updateLayerList(layerHolder);
             });
@@ -933,11 +932,9 @@ export class LayerManager {
                 const toggleButton = document.createElement('button');
                 toggleButton.textContent = layer.expanded ? '▼' : '►';
                 toggleButton.addEventListener('click', () => {
-
-                    const layerManager = LayerManager.getInstance();
-                    const currentBoard = BoardManager.getInstance().currentBoard;                      
+                    
                     layer.expanded = !layer.expanded;
-                    this.updateLayerList(currentBoard);
+                    this.updateDOM();
                     
                 });
                 left_tab.appendChild(toggleButton);
@@ -954,9 +951,10 @@ export class LayerManager {
             return li;
         };
     
-        const layers = this.getLayers(layerHolder);
+        const currentBoard = BoardManager.getInstance().currentBoard; 
+        const layers = this.getLayers(currentBoard);
         layers.forEach(layer => {
-            layerList.appendChild(createLayerItem(layerHolder, layer));
+            layerList.appendChild(createLayerItem(currentBoard, layer));
         });
     } 
 

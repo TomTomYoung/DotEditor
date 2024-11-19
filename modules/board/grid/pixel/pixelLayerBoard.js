@@ -37,8 +37,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         
         //this.layerManager.layerFactory.createPixelDataLayer(this, rowCount, colCount, "Background");
         this.layerManager.layerFactory.createPixelCanvasLayer(this, rowCount, colCount, "Background");
-        //this.layerManager.updateLayerList(this);
-        
+                
         //this.surfaceLayer = new PixelDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
         this.surfaceLayer = new PixelCanvasLayer("Surface Layer", this.width, this.height, rowCount, colCount);
 
@@ -271,7 +270,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         }
 
         this.draw();
-        //this.layerManager.updateLayerList(this);
+        
         // this.updateGridOutput();
         this.updateDOM();
     }
