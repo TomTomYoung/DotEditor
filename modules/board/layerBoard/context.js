@@ -2,16 +2,14 @@
 import { LayerManager } from '../layer/layerManager.js';
 import { SceneManager } from '../sceneBoard/sceneManager.js';
 import { ToolManager } from '../../tool/toolManager.js';
-
 import { ViewManager } from '../../manager/viewManager.js';
-
 import { Board } from './board.js';
 
 //#region Context
 
 export class Context {
     constructor(type, width, height) {
-        this.type = type;
+        this.type = type;//canvas, webgl, svg, audio
         this.width = width;
         this.height = height;
     }
@@ -40,6 +38,8 @@ export class CanvasContext extends Context {
     constructor(width, height) {
         super('canvas', width, height);
         this.canvas = document.createElement('canvas');
+        this.identifier = 'canvas_2d_context';
+        this.renderingTarget = 'canvas';
         this.canvas.id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.canvas.width = width;
         this.canvas.height = height;
@@ -52,6 +52,10 @@ export class CanvasContext extends Context {
         // this.canvas.addEventListener('mousedown', (e) => this.logMouseEvent('mousedown', e));
         // this.canvas.addEventListener('mouseup', (e) => this.logMouseEvent('mouseup', e));
         // this.canvas.addEventListener('mousemove', (e) => this.logMouseEvent('mousemove', e));           
+    }
+
+    get renderingTargetId(){
+        return this.canvas.id;
     }
 
     //裏でスポイトが動くと色が白になります。
@@ -94,6 +98,8 @@ export class WebGLContext extends Context {
     constructor(width, height) {
         super('webgl', width, height);
         this.canvas = document.createElement('canvas');
+        this.identifier = 'canvas_webgl_context';
+        this.canvas.id = `canvas_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;        
         this.canvas.width = width;
         this.canvas.height = height;
         this.context = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
@@ -121,6 +127,8 @@ export class SVGContext extends Context {
         super('svg', svgWidth, svgHeight);
         this.svgNamespace = "http://www.w3.org/2000/svg";
         this.svg = document.createElementNS(this.svgNamespace, "svg");
+        this.identifier = 'svg_context';
+        this.svg.id = `svg_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;                
         this.svg.setAttribute("width", svgWidth);
         this.svg.setAttribute("height", svgHeight);
         this.container = this.createContainer();

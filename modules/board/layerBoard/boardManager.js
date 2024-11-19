@@ -385,16 +385,19 @@ export class BoardManager {
         const boardInfoElement = document.getElementById('currentBoardInfo');
 
         const makeCurrentBoardDisplayDOM = () => {
-            const boardId = this.currentBoard.id;
-            const boardName = this.currentBoard.name;
+            // const boardId = this.currentBoard.id;
+            // const boardName = this.currentBoard.name;
             //const describe = this.currentBoard.describe;
     
             let html = '';
     
             // BoardInfoのDOM
             html += `
-                <strong>Current Board ID:</strong> ${boardId}<br>     
-                <strong>Current Board:</strong> ${boardName}<br>             
+                <strong>Current Board ID:</strong> ${this.currentBoard.id}<br>     
+                <strong>Current Board Name:</strong> ${this.currentBoard.name}<br>
+                <strong>Context Identifier:</strong> ${this.currentBoard.context.identifier}<br> 
+                <strong>Context Type:</strong> ${this.currentBoard.context.type}<br>                             
+                <strong>Context CanvasID:</strong> ${this.currentBoard.context.canvas.id}<br>                 
             `;
     
             return html;
