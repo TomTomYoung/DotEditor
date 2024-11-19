@@ -172,7 +172,7 @@ export function handleAddRowCol() {
     }
 
     currentBoard.draw();
-    this.layerManager.updateLayerList(currentBoard);
+    //this.layerManager.updateLayerList(currentBoard);
     currentBoard.updateDOM();
 }
 

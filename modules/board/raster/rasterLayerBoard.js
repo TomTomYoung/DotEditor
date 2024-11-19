@@ -11,7 +11,7 @@ export class RasterLayerBoard extends CanvasLayerBoard {
         //this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
 
         this.layerManager.layerFactory.createRasterCanvasLayer(this, "Background");
-        this.layerManager.updateLayerList(this);
+        //this.layerManager.updateLayerList(this);
         this.surfaceLayer = new RasterCanvasLayer("Surface Layer", this.width, this.height);      
         
         this.defaultLayerType = 'raster_canvas';//'pixel_data'など

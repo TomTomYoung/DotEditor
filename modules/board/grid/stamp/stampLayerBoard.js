@@ -14,7 +14,7 @@ export class StampLayerBoard extends GridLayerBoard {
         this.defaultLayerType = 'stamp_data';
 
         this.layerManager.layerFactory.createStampDataLayer(this, rowCount, colCount, "Default Stamps");
-        this.layerManager.updateLayerList(this);
+        //this.layerManager.updateLayerList(this);
         this.surfaceLayer = new StampDataLayer("Surface Layer", this.width, this.height, rowCount, colCount);
     }
 

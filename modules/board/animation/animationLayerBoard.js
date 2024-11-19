@@ -14,7 +14,7 @@ export class AnimationLayerBoard extends CanvasLayerBoard {
         this.fps = 24;
 
         this.layerManager.layerFactory.createAnimationDataLayer(this, "Background");
-        this.layerManager.updateLayerList(this);
+        //this.layerManager.updateLayerList(this);
         this.surfaceLayer = new AnimationDataLayer("Surface Layer", this.width, this.height);         
     }
 

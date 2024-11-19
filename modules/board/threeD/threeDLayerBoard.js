@@ -27,7 +27,7 @@ export class ThreeDLayerBoard extends CanvasLayerBoard {
         this.animationId = null;
 
         this.layerManager.layerFactory.createThreeDCanvasLayer(this, "Background");
-        this.layerManager.updateLayerList(this);
+        //this.layerManager.updateLayerList(this);
         this.surfaceLayer = new ThreeDCanvasLayer("Surface Layer", this.width, this.height);         
 
         this.sample();
