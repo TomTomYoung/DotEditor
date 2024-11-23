@@ -10,7 +10,7 @@ export class BaseLayer {
         this.name = name;
         this.layerType = '';
 
-        //DataLayerはこれすらいらない
+        //DataLayerはこれすらいらない(CanvasLayerはもってます。)
         //表示能力としてもってても悪くないのか？
         // this._x = 0;
         // this._y = 0;

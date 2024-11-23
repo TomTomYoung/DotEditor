@@ -172,7 +172,7 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
 
     draw(ctx, layerBoard) {
 
-        console.log('pixelDataLayer.draw');
+        //console.log('pixelDataLayer.draw');
 
         if(!this.visible){return;}
 
@@ -396,6 +396,8 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
         ctx.drawImage(this.canvas, 0, 0);
+
+        
     }    
     
     clear(){

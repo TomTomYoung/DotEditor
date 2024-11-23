@@ -843,6 +843,7 @@ export class LayerManager {
                 const currentBoard = BoardManager.getInstance().currentBoard;
                 this.moveLayerUp(currentBoard, layer.id);
                 this.updateDOM();
+                currentBoard.draw();
 
                 // this.moveLayerUp(layerHolder, layer.id);
                 // this.updateLayerList(layerHolder);
@@ -858,6 +859,7 @@ export class LayerManager {
                 const currentBoard = BoardManager.getInstance().currentBoard;
                 this.moveLayerDown(currentBoard, layer.id);
                 this.updateDOM();
+                currentBoard.draw();
 
                 // this.moveLayerDown(layerHolder, layer.id);
                 // this.updateLayerList(layerHolder);
@@ -879,7 +881,8 @@ export class LayerManager {
                     const layerManager = LayerManager.getInstance();
                     const currentBoard = BoardManager.getInstance().currentBoard;  
                     this.renameLayer(currentBoard, layer.id, newName);
-                    this.updateDOM();                  
+                    this.updateDOM();       
+
                     // this.renameLayer(layerHolder, layer.id, newName);
                     // this.updateLayerList(layerHolder);
                 }
@@ -905,6 +908,7 @@ export class LayerManager {
                         
                 layer.blendMode = e.target.value;
                 this.updateDOM();
+                currentBoard.draw();
 
                 // layer.blendMode = e.target.value;
                 // this.updateLayerList(layerHolder);
@@ -922,7 +926,8 @@ export class LayerManager {
                 const layerManager = LayerManager.getInstance();
                 const currentBoard = BoardManager.getInstance().currentBoard;  
                 this.setLayerOpacity(currentBoard, layer.id, parseFloat(e.target.value));
-                this.updateDOM();            
+                this.updateDOM();      
+                currentBoard.draw();      
                 // this.setLayerOpacity(layerHolder, layer.id, parseFloat(e.target.value));
                 // this.updateLayerList(layerHolder);
             });
