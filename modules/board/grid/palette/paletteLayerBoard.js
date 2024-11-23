@@ -20,15 +20,24 @@ export class PaletteLayerBoard extends GridLayerBoard {
 
         this.classStructure = 'board';
 
-        this.colorCount = colorCount;
+        //this.colorCount = colorCount;
 
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");
         this.genLayer('initialPalette', 'RG');
-
         //this.surfaceLayer = new PaletteDataLayer("Surface Layer", this.width, this.height, colorCount);
-
         this.surfaceLayer = new PaletteCanvasLayer("Surface Layer", this.width, this.height, colorCount);
 
+        this.genDefaultColorsMethod = generateRGColorArray;
+        //this.defaulotColors = generateRGColorArray(this.rowCount,this.colCount);
+
+    }
+
+    get colorCount(){
+        return this.rowCount*this.colCount;
+    }
+
+    get defaulotColors(){
+        return this.genDefaultColorsMethod(this.rowCount,this.colCount);
     }
 
     makeDefaultLayerArgs() {
@@ -93,11 +102,13 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.draw();
     }
 
-    addLayer(name = "", {colors}) {
-
+    addLayer(name = "", {colors}={}) {
         //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
         const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
 
+        if(!colors){
+            colors = this.defaulotColors;
+        }
         newLayer.setColors(colors);
 
         this.draw();
@@ -115,7 +126,13 @@ export class PaletteLayerBoard extends GridLayerBoard {
     }
 
     addPalette(colors){
+        const currentLayer = this.getCurrentLayer();
 
+        currentLayer.colors.push(...colors);
+        if(currentLayer instanceof PaletteCanvasLayer){
+            currentLayer.render();
+        }
+        this.draw();
     }
 
 
@@ -146,9 +163,7 @@ export class PaletteLayerBoard extends GridLayerBoard {
         }
 
         //const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteDataLayer(this, this.colorCount, name);
-
         const { newLayer, newLayerId } = this.layerManager.layerFactory.createPaletteHoldCanvasLayer(this, this.colorCount, name);
-
 
         newLayer.setColors(colors);        
         this.draw();
