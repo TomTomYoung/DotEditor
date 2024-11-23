@@ -531,6 +531,10 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
         
         ctx.globalAlpha = this.opacity;
         ctx.globalCompositeOperation = this.blendMode;
+
+        console.log('paletteLayer : ctx.globalAlpha', ctx.globalAlpha);
+        console.log('paletteLayer : ctx.globalCompositeOperation', ctx.globalCompositeOperation);
+
         ctx.drawImage(this.canvas, 0, 0);
     }
 

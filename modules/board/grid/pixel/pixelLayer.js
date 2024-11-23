@@ -389,7 +389,7 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
 
     draw(ctx, layerHolder) {
 
-        console.log('pixelCanvasLayer.draw');
+        //console.log('pixelCanvasLayer.draw');
 
         if(!this.visible){return;}
 
