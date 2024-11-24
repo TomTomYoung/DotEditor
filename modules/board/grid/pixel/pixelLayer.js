@@ -329,11 +329,12 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
     //     this.ctx.fillRect(col * this.cellWidth, row * this.cellHeight, this.cellWidth, this.cellHeight);
     // }
 
+    //row:y, col:x
     drawCell(row, col, color, options = {}) {
         GridDrawMethod.drawCell({
             ctx: options.ctx || this.ctx,
             row,
-            col,
+            col,            
             color,
             cellWidth: options.cellWidth || this.cellWidth,
             cellHeight: options.cellHeight || this.cellHeight,

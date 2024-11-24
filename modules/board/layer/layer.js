@@ -12,16 +12,21 @@ export class BaseLayer {
 
         //DataLayerはこれすらいらない(CanvasLayerはもってます。)
         //表示能力としてもってても悪くないのか？
-        // this._x = 0;
-        // this._y = 0;
-        // this._width = width;
-        // this._height = height;
+        this._x = 0;
+        this._y = 0;
+        this._layerWidth = 0;
+        this._layerHeight = 0;
 
         this.visible = true;
         this.opacity = 1;
         this.blendMode = 'normal';
         this.locked = false;        
     }
+
+    get x(){ return this._x; }
+    get y(){ return this._y; }
+    get layerWidth() { return this._layerWidth; }
+    get layerHeight() { return this._layerHeight; }
 
     draw(ctx, layerBoard) { throw new Error("Method 'draw()' must be implemented."); }
     clear() { throw new Error("Method 'clear()' must be implemented."); }
@@ -107,10 +112,10 @@ export class BaseCanvasLayer extends BaseDataLayer{
     constructor(name = "", width, height) {
         super(name);
 
-        this._x = 0;
-        this._y = 0;
-        this._width = width;
-        this._height = height;        
+        // this._x = 0;
+        // this._y = 0;
+        // this._width = width;
+        // this._height = height;        
 
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
@@ -123,10 +128,10 @@ export class BaseCanvasLayer extends BaseDataLayer{
     }
 
 
-    get x(){ return this._x; }
-    get y(){ return this._y; }
-    get width() { return this.canvas.width; }
-    get height() { return this.canvas.height; }
+    // get x(){ return this._x; }
+    // get y(){ return this._y; }
+    get canvasWidth() { return this.canvas.width; }
+    get canvasHeight() { return this.canvas.height; }
 
 
     copy() {
