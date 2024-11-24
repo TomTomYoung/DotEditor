@@ -136,6 +136,7 @@ export class GridDrawMethod {
         }
     }
 
+    //ブレセンハム
     static drawGridLine({ ctx, x0, y0, x1, y1, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, lineColor = 'black' }) {
         const dx = Math.abs(x1 - x0);
         const dy = Math.abs(y1 - y0);

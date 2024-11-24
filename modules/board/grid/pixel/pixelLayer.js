@@ -161,6 +161,10 @@ export class PixelDataLayer extends GridMixin(BaseDataLayer){
             ctx,
             row,
             col,
+            originX : options.originX || this.x,
+            originY : options.originY || this.y,
+            offsetX : options.offsetX || 0,
+            offsetY : options.offsetY || 0,            
             color,
             cellWidth: options.cellWidth || this.cellWidth,
             cellHeight: options.cellHeight || this.cellHeight,
@@ -334,7 +338,11 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
         GridDrawMethod.drawCell({
             ctx: options.ctx || this.ctx,
             row,
-            col,            
+            col,
+            originX : options.originX || this.x,
+            originY : options.originY || this.y,
+            offsetX : options.offsetX || 0,
+            offsetY : options.offsetY || 0,
             color,
             cellWidth: options.cellWidth || this.cellWidth,
             cellHeight: options.cellHeight || this.cellHeight,
@@ -361,18 +369,18 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
 
     //このメソッドは不要である。toolはsetColorAtIndexを用いて
     //ブレセンハムを組み立てれば良い。
-    drawLine(x0, y0, x1, y1, color) {
-        GridDrawMethod.drawGridLine({
-            ctx: this.ctx,
-            x0,
-            y0,
-            x1,
-            y1,
-            color,
-            cellWidth: this.cellWidth,
-            cellHeight: this.cellHeight
-        });
-    }
+    // drawLine(x0, y0, x1, y1, color) {
+    //     GridDrawMethod.drawGridLine({
+    //         ctx: this.ctx,
+    //         x0,
+    //         y0,
+    //         x1,
+    //         y1,
+    //         color,
+    //         cellWidth: this.cellWidth,
+    //         cellHeight: this.cellHeight
+    //     });
+    // }
 
     render() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
