@@ -71,7 +71,15 @@ export class ToolManager {
             decayPoint: new DecayTools.DecayPointTool(),
             decayPen: new DecayTools.DecayPenTool(),
             gridBrush: new BrushTools.GridBrushTool(),
-            rasterBrush: new BrushTools.RasterBrushTool()
+
+
+            rasterPen: new Tools.RasterPenTool(),
+            rasterEraser: new Tools.RasterEraserTool(),
+            rasterBrush: new Tools.RasterBrushTool(),
+
+            vectorPen: new Tools.VectorPenTool(),
+            vectorShape: new Tools.VectorShapeTool(),
+
         };
 
         this.currentTool = this.tools.gridPen;        

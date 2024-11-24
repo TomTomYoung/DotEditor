@@ -333,6 +333,14 @@ export class BaseColorTool extends BaseTool {
     }
 }//BaseColorTool
 
+
+
+
+
+
+
+
+
 export class BaseGridTool extends BaseColorTool {
     constructor(name, color = new Color(0, 0, 0)) {
         super(name, color);
@@ -2128,4 +2136,359 @@ export class FilterPen extends BaseTool {
 
 
 
+
+// DrawingTools.js
+
+// import { BaseTool } from './tool.js';
+// import { Color } from './color.js';
+// import { SelectionManager } from './manager/selectionManager.js';
+
+//#region Raster Tools
+
+
+
+// Common base tool for raster operations
+export class RasterBaseTool extends BaseColorTool {
+    constructor(name) {
+        super(name);
+        this.prevPoint = null;
+        this.currentColor = new Color(0, 0, 0, 255);
+        this.brushSize = 10;
+        this.opacity = 1;
+    }
+}
+
+export class RasterPenTool extends BaseColorTool {
+    constructor(name = 'rasterPen') {
+        super(name);
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        
+        this.currentColor = new Color(0, 0, 0, 255);
+        this.prevPoint = null;
+        this.isDrawing = false;
+
+        this.addFunction('startDrawing', this.startDrawing.bind(this), 'Start drawing');
+        this.addFunction('continueDrawing', this.continueDrawing.bind(this), 'Continue drawing');
+        this.addFunction('endDrawing', this.endDrawing.bind(this), 'End drawing');
+    }
+
+    init() {
+        super.init();
+        this.setActionMethod('LeftDown', 'startDrawing');
+        this.setActionMethod('LeftDrag', 'continueDrawing');
+        this.setActionMethod('LeftUp', 'endDrawing');
+    }
+
+    startDrawing(e, layerHolder, coordinate, options) {
+        if (!(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
+        
+        this.isDrawing = true;
+        this.prevPoint = coordinate;
+        
+        const layer = layerHolder.getCurrentLayer();
+        const ctx = layer.ctx;
+        
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a / 255})`;
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.moveTo(coordinate.x, coordinate.y);
+        ctx.lineTo(coordinate.x, coordinate.y);
+        ctx.stroke();
+        
+        layerHolder.draw();
+    }
+
+    continueDrawing(e, layerHolder, coordinate, options) {
+        if (!this.isDrawing || !this.prevPoint) return;
+        if (!(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
+
+        const layer = layerHolder.getCurrentLayer();
+        const ctx = layer.ctx;
+
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.currentColor.a / 255})`;
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.moveTo(this.prevPoint.x, this.prevPoint.y);
+        ctx.lineTo(coordinate.x, coordinate.y);
+        ctx.stroke();
+
+        this.prevPoint = coordinate;
+        layerHolder.draw();
+    }
+
+    endDrawing(e, layerHolder, coordinate, options) {
+        this.isDrawing = false;
+        this.prevPoint = null;
+    }
+}
+
+// Raster brush tool with pressure sensitivity and brush styles
+export class RasterBrushTool extends RasterBaseTool {
+    constructor() {
+        super('rasterBrush');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        this.brushStyle = 'round'; // round, square, textured
+        this.pressureSensitive = true;
+    }
+
+    init() {
+        super.init();
+        this.setActionMethod('LeftDown', 'startStroke', {
+            brushStyle: this.brushStyle,
+            size: this.brushSize,
+            opacity: this.opacity,
+            pressureSensitive: this.pressureSensitive
+        });
+        this.setActionMethod('LeftDrag', 'continueStroke');
+        this.setActionMethod('LeftUp', 'endStroke');
+    }
+
+    startStroke(e, layerHolder, coordinate, options) {
+        if (!(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
+        
+        const layer = layerHolder.getCurrentLayer();
+        this.prevPoint = coordinate;
+        
+        this.drawBrushStroke(layer, coordinate, coordinate, options);
+        layerHolder.draw();
+    }
+
+    continueStroke(e, layerHolder, coordinate, options) {
+        if (!this.prevPoint || !(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
+        
+        const layer = layerHolder.getCurrentLayer();
+        this.drawBrushStroke(layer, this.prevPoint, coordinate, options);
+        this.prevPoint = coordinate;
+        layerHolder.draw();
+    }
+
+    drawBrushStroke(layer, start, end, options) {
+        const ctx = layer.ctx;
+        ctx.beginPath();
+        ctx.lineCap = options.brushStyle;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = `rgba(${this.currentColor.r}, ${this.currentColor.g}, ${this.currentColor.b}, ${this.opacity})`;
+        ctx.lineWidth = options.pressureSensitive ? this.brushSize * (end.pressure || 1) : this.brushSize;
+        
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+    }
+
+    endStroke() {
+        this.prevPoint = null;
+    }
+}
+
+// Raster eraser tool with variable hardness
+export class RasterEraserTool extends RasterBrushTool {
+    constructor() {
+        super();
+        this.name = 'rasterEraser';
+        this.hardness = 0.5; // 0 = soft, 1 = hard
+    }
+
+    drawBrushStroke(layer, start, end, options) {
+        const ctx = layer.ctx;
+        ctx.globalCompositeOperation = 'destination-out';
+        super.drawBrushStroke(layer, start, end, {
+            ...options,
+            opacity: this.hardness
+        });
+        ctx.globalCompositeOperation = 'source-over';
+    }
+}
+
+
+
+
+
+// Vector base tool with common vector operations
+export class VectorBaseTool extends BaseTool {
+    constructor(name) {
+        super(name);
+        this.currentPath = null;
+        this.strokeColor = new Color(0, 0, 0, 255);
+        this.fillColor = null;
+        this.strokeWidth = 1;
+    }
+}
+
+// Vector pen tool for creating paths
+export class VectorPenTool extends VectorBaseTool {
+    constructor() {
+        super('vectorPen');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp', 'RightClick'];
+        this.points = [];
+        this.isDrawing = false;
+    }
+
+    init() {
+        super.init();
+        this.setActionMethod('LeftDown', 'startPath');
+        this.setActionMethod('LeftDrag', 'continuePath');
+        this.setActionMethod('LeftUp', 'endPath');
+        this.setActionMethod('RightClick', 'closePath');
+    }
+
+    startPath(e, layerHolder, coordinate) {
+        if (!(layerHolder.getCurrentLayer() instanceof Vector2DCanvasLayer)) return;
+        
+        this.isDrawing = true;
+        this.points = [coordinate];
+        this.drawPath(layerHolder);
+    }
+
+    continuePath(e, layerHolder, coordinate) {
+        if (!this.isDrawing) return;
+        
+        this.points.push(coordinate);
+        this.drawPath(layerHolder);
+    }
+
+    drawPath(layerHolder) {
+        const layer = layerHolder.getCurrentLayer();
+        const ctx = layer.ctx;
+        
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${this.strokeColor.r}, ${this.strokeColor.g}, ${this.strokeColor.b}, ${this.strokeColor.a})`;
+        ctx.lineWidth = this.strokeWidth;
+        
+        ctx.moveTo(this.points[0].x, this.points[0].y);
+        for (let i = 1; i < this.points.length; i++) {
+            if (i < this.points.length - 2) {
+                const xc = (this.points[i].x + this.points[i + 1].x) / 2;
+                const yc = (this.points[i].y + this.points[i + 1].y) / 2;
+                ctx.quadraticCurveTo(this.points[i].x, this.points[i].y, xc, yc);
+            } else {
+                ctx.lineTo(this.points[i].x, this.points[i].y);
+            }
+        }
+        
+        if (this.fillColor) {
+            ctx.fillStyle = `rgba(${this.fillColor.r}, ${this.fillColor.g}, ${this.fillColor.b}, ${this.fillColor.a})`;
+            ctx.fill();
+        }
+        ctx.stroke();
+        layerHolder.draw();
+    }
+
+    endPath() {
+        this.isDrawing = false;
+        this.currentPath = null;
+    }
+
+    closePath(e, layerHolder) {
+        if (this.points.length > 2) {
+            this.points.push(this.points[0]);
+            this.drawPath(layerHolder);
+            this.endPath();
+        }
+    }
+}
+
+// Vector shape tool for creating basic shapes
+export class VectorShapeTool extends VectorBaseTool {
+    constructor() {
+        super('vectorShape');
+        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+        this.shapeType = 'rectangle'; // rectangle, ellipse, polygon
+        this.start = null;
+        this.end = null;
+    }
+
+    init() {
+        super.init();
+        this.setActionMethod('LeftDown', 'startShape');
+        this.setActionMethod('LeftDrag', 'updateShape');
+        this.setActionMethod('LeftUp', 'endShape');
+    }
+
+    startShape(e, layerHolder, coordinate) {
+        if (!(layerHolder.getCurrentLayer() instanceof Vector2DCanvasLayer)) return;
+        
+        this.start = coordinate;
+        this.end = coordinate;
+        this.drawShape(layerHolder);
+    }
+
+    updateShape(e, layerHolder, coordinate) {
+        if (!this.start) return;
+        
+        this.end = coordinate;
+        this.drawShape(layerHolder);
+    }
+
+    drawShape(layerHolder) {
+        const layer = layerHolder.getCurrentLayer();
+        const ctx = layer.ctx;
+        
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${this.strokeColor.r}, ${this.strokeColor.g}, ${this.strokeColor.b}, ${this.strokeColor.a})`;
+        ctx.lineWidth = this.strokeWidth;
+        
+        switch (this.shapeType) {
+            case 'rectangle':
+                this.drawRectangle(ctx);
+                break;
+            case 'ellipse':
+                this.drawEllipse(ctx);
+                break;
+            case 'polygon':
+                this.drawPolygon(ctx);
+                break;
+        }
+        
+        if (this.fillColor) {
+            ctx.fillStyle = `rgba(${this.fillColor.r}, ${this.fillColor.g}, ${this.fillColor.b}, ${this.fillColor.a})`;
+            ctx.fill();
+        }
+        ctx.stroke();
+        layerHolder.draw();
+    }
+
+    drawRectangle(ctx) {
+        const width = this.end.x - this.start.x;
+        const height = this.end.y - this.start.y;
+        ctx.rect(this.start.x, this.start.y, width, height);
+    }
+
+    drawEllipse(ctx) {
+        const centerX = (this.start.x + this.end.x) / 2;
+        const centerY = (this.start.y + this.end.y) / 2;
+        const radiusX = Math.abs(this.end.x - this.start.x) / 2;
+        const radiusY = Math.abs(this.end.y - this.start.y) / 2;
+        ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+    }
+
+    drawPolygon(ctx) {
+        const sides = 6; // Hexagon by default
+        const radius = Math.sqrt(
+            Math.pow(this.end.x - this.start.x, 2) + 
+            Math.pow(this.end.y - this.start.y, 2)
+        );
+        
+        ctx.moveTo(
+            this.start.x + radius * Math.cos(0),
+            this.start.y + radius * Math.sin(0)
+        );
+        
+        for (let i = 1; i <= sides; i++) {
+            const angle = (i * 2 * Math.PI) / sides;
+            ctx.lineTo(
+                this.start.x + radius * Math.cos(angle),
+                this.start.y + radius * Math.sin(angle)
+            );
+        }
+    }
+
+    endShape() {
+        this.start = null;
+        this.end = null;
+    }
+}
 

@@ -155,73 +155,82 @@ export class GridBrushTool extends BrushTool {
     }
 }
 
-// ラスター用ブラシ
-export class RasterBrushTool extends BrushTool {
-    constructor() {
-        super('rasterBrush');
-        this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
+// // ラスター用ブラシ
+// export class RasterBrushTool extends BrushTool {
+//     constructor() {
+//         super('rasterBrush');
+//         this.actionTypes = ['LeftDown', 'LeftDrag', 'LeftUp'];
 
-        this.addFunction('startBrush', this.startBrush.bind(this), 'brush start');
-        this.addFunction('continueBrush', this.continueBrush.bind(this), 'brush update');    
-        this.addFunction('endBrush', this.endBrush.bind(this), 'brush end');            
-    }
+//         this.addFunction('startBrush', this.startBrush.bind(this), 'brush start');
+//         this.addFunction('continueBrush', this.continueBrush.bind(this), 'brush update');    
+//         this.addFunction('endBrush', this.endBrush.bind(this), 'brush end');            
+//     }
 
-    init() {
-        this.setActionMethod('LeftDown', 'startBrush');
-        this.setActionMethod('LeftDrag', 'continueBrush');
-        this.setActionMethod('LeftUp', 'endBrush');
-    }
+//     init() {
+//         this.setActionMethod('LeftDown', 'startBrush');
+//         this.setActionMethod('LeftDrag', 'continueBrush');
+//         this.setActionMethod('LeftUp', 'endBrush');
+//     }
 
-    startBrush(e, layerHolder, point, functionOptions) {
-        const currentLayer = layerHolder.getCurrentLayer();
+//     startBrush(e, layerHolder, point, functionOptions) {
+//         const currentLayer = layerHolder.getCurrentLayer();
 
-        this.lastPoint = point;
-        this.applyBrushStroke(currentLayer, point);
-    }
+//         this.lastPoint = point;
+//         this.applyBrushStroke(currentLayer, point);
 
-    continueBrush(e, layerHolder, point, functionOptions) {
-        if (this.lastPoint) {
-            const currentLayer = layerHolder.getCurrentLayer();
-            this.applyBrushStroke(currentLayer, point);
-        }
-    }
+//         layerHolder.draw();
+//     }
 
-    endBrush(e, layerHolder, point, functionOptions) {
-        this.lastPoint = null;
-    }
+//     continueBrush(e, layerHolder, point, functionOptions) {
+//         if (this.lastPoint) {
+//             const currentLayer = layerHolder.getCurrentLayer();
+//             this.applyBrushStroke(currentLayer, point);
+//             layerHolder.draw();
+//         }
+//     }
 
-    applyBrushStroke(layer, point) {
-        const points = this.interpolatePoints(this.lastPoint, point);
-        const matrix = this.createBrushMatrix();
-        const ctx = layer.ctx;
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        points.forEach(point => {
-            this.applyBrush(layer, point.x, point.y, matrix);
-        });
-        ctx.restore();
-        this.lastPoint = point;
-    }
+//     endBrush(e, layerHolder, point, functionOptions) {
+//         this.lastPoint = null;
+//     }
 
-    blendColor(layer, x, y, intensity) {
-        const ctx = layer.ctx;
-        const imageData = ctx.getImageData(x, y, 1, 1);
-        const currentColor = {
-            r: imageData.data[0],
-            g: imageData.data[1],
-            b: imageData.data[2],
-            a: imageData.data[3]
-        };
-        const newColor = {
-            r: Math.round(currentColor.r + (this.currentColor.r - currentColor.r) * intensity),
-            g: Math.round(currentColor.g + (this.currentColor.g - currentColor.g) * intensity),
-            b: Math.round(currentColor.b + (this.currentColor.b - currentColor.b) * intensity),
-            a: Math.round(currentColor.a + (this.currentColor.a - currentColor.a) * intensity)
-        };
-        ctx.fillStyle = `rgba(${newColor.r},${newColor.g},${newColor.b},${newColor.a / 255})`;
-        ctx.fillRect(x, y, 1, 1);
-    }
-}
+//     applyBrushStroke(layer, point) {
+//         const points = this.interpolatePoints(this.lastPoint, point);
+//         const matrix = this.createBrushMatrix();
+//         const ctx = layer.ctx;
+//         ctx.save();
+//         ctx.globalCompositeOperation = 'source-over';
+//         points.forEach(point => {
+//             this.applyBrush(layer, point.x, point.y, matrix);
+//         });
+//         ctx.restore();
+//         this.lastPoint = point;
+//     }
+
+//     blendColor(layer, x, y, intensity) {
+//         const ctx = layer.ctx;
+//         const imageData = ctx.getImageData(x, y, 1, 1);
+//         const currentColor = {
+//             r: imageData.data[0],
+//             g: imageData.data[1],
+//             b: imageData.data[2],
+//             a: imageData.data[3]
+//         };
+//         const newColor = {
+//             r: Math.round(currentColor.r + (this.currentColor.r - currentColor.r) * intensity),
+//             g: Math.round(currentColor.g + (this.currentColor.g - currentColor.g) * intensity),
+//             b: Math.round(currentColor.b + (this.currentColor.b - currentColor.b) * intensity),
+//             a: Math.round(currentColor.a + (this.currentColor.a - currentColor.a) * intensity)
+//         };
+
+//         console.log('blendColor', newColor);
+
+//         ctx.fillStyle = `rgba(${newColor.r},${newColor.g},${newColor.b},${newColor.a / 255})`;
+//         ctx.fillRect(x, y, 1, 1);
+//     }
+// }
+
+
+
 
 // // ToolManagerにツールを登録
 // const toolManager = ToolManager.getInstance();
