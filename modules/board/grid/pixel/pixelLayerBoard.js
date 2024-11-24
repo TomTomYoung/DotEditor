@@ -23,7 +23,7 @@ export class PixelLayerBoard extends GridLayerBoard{
         this.id = 'pixel_' + this.id;
 
         this.boardType = 'pixel';
-        this.classStructure = 'board';
+        
         //this.defaultLayerType = 'pixel_data';//'pixel_data'など
         this.defaultLayerType = 'pixel_canvas';//
         

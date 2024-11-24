@@ -5,8 +5,7 @@ export class AnimationLayerBoard extends CanvasLayerBoard {
         super(canvasWidth, canvasHeight, id);
         this.id = 'animation_' + this.id;
         this.boardType = 'animation';
-        this.classStructure = 'board';
-
+        
         this.frameCount = frameCount;
         this.currentFrame = 0;
         this.frames = Array(frameCount).fill().map(() => new PixelDataLayer("Frame Layer", canvasWidth, canvasHeight, 1, 1));

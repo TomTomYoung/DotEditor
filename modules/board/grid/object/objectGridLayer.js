@@ -10,8 +10,7 @@ export class ObjectDataLayer extends GridMixin(BaseDataLayer) {
 
         this.id = `objectlayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'object';
-        this.classStructure = 'layer';
-
+        
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(null));
         this.renderObject = renderObject || this.defaultRenderObject;
     }
@@ -106,8 +105,7 @@ export class ObjectCanvasLayer extends GridMixin(BaseCanvasLayer) {
 
         this.id = `objectlayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'object';
-        this.classStructure = 'layer';
-
+        
         this.cells = Array(rowCount).fill().map(() => Array(colCount).fill(null));
         this.renderObject = renderObject || this.defaultRenderObject;
     }

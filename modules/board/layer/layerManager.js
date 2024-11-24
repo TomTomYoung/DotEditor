@@ -768,16 +768,16 @@ export class LayerManager {
         const layerInfoElement = document.getElementById('currentLayerInfo');
 
         const makeCurrentLayerDisplayDOM = () => {
-            const layerId = currentLayer.id;
-            const layerName = currentLayer.name;
-            //const describe = currentLayer.describe;
-    
+   
             let html = '';
     
             // layerInfoのDOM
             html += `
-                <strong>Current Layer ID:</strong> ${layerId}<br>     
-                <strong>Current Layer Name:</strong> ${layerName}<br>             
+                <strong>Current Layer ID:</strong> ${currentLayer.id}<br> 
+                <strong>Current Layer Name:</strong> ${currentLayer.name}<br>
+                <strong>Current ClassStructure:</strong> ${currentLayer.classStructure}<br>
+                <strong>Current LayerDataType:</strong> ${currentLayer.layerDataType}<br>
+                <strong>Current LayerType:</strong> ${currentLayer.layerType}<br>
             `;
     
             return html;

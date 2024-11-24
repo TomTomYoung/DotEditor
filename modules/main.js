@@ -113,13 +113,16 @@ async function loadModules() {
         './modules/process/shift.js',
         './modules/process/kmean.js',        
 
+
         './modules/tool/tool.js',
-        './modules/tool/selectionTool.js',
-        './modules/tool/viewTool.js',
-        './modules/tool/toolDragGeometory.js',
         './modules/tool/brushTool.js',
         './modules/tool/decayTool.js',
+        './modules/tool/domTool.js',
+        './modules/tool/selectionTool.js',
+
+        './modules/tool/toolDragGeometory.js',
         './modules/tool/toolFunctions.js',
+        './modules/tool/viewTool.js',
 
         './modules/handler.js',
         
@@ -133,7 +136,7 @@ async function loadModules() {
 
 
 
-function initializePalette() {
+function initializePrimitivePalette() {
     const primitivePaletteManager = PrimitivePaletteManager.getInstance();
     const initialPaletteId = primitivePaletteManager.addPalette(32, 32, 200, 200, "Initial Palette", generateRGColorArray(32, 32));
     primitivePaletteManager.setCurrentPalette(initialPaletteId);
@@ -142,20 +145,20 @@ function initializePalette() {
 
 export async function init() {
     await loadModules();
-    //createInitialBoards();
+    
     GUIManager.getInstance().createInitialBoards();
     GUIManager.getInstance().initializeDOMGUI();
     GUIManager.updateDOM();
     
-    initializePalette();
+    initializePrimitivePalette();
     initHandler();
-
-    //const ioManager = IOManager.getInstance();
+    
     updateInputControlsDisplay();
 
+    ToolManager.getInstance().updateToolButtonStates();
 
-    const toolManager = ToolManager.getInstance();    
-    toolManager.updateToolButtonStates();
+    // const toolManager = ToolManager.getInstance();    
+    // toolManager.updateToolButtonStates();
 
     const stampPalette = new StampPalette(4, 4, 50, 50);
     stampPalette.appendTo(document.getElementById('primitivePaletteContainer'));

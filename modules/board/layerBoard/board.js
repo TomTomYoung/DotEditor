@@ -6,6 +6,8 @@ export class Board {
         this.id = `board_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.context = context;
         this.renderSource = renderSource;        
+
+        this.classStructure = 'board';
     }    
 
     //#region get/set

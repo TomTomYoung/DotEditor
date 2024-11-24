@@ -4,11 +4,12 @@ export class VectorManager {
             return VectorManager.instance;
         }
         VectorManager.instance = this;
+
         this.vectorObjects = new Map();
         this.layerAssignments = new Map();
-
         this.selectedObjects = new Map();
         this.currentObject = null;
+        
         this.symbolManager = new SymbolManager();
         this.guideManager = new GuideManager();
 

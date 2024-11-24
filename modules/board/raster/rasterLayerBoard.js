@@ -6,7 +6,7 @@ export class RasterLayerBoard extends CanvasLayerBoard {
         super(canvasWidth, canvasHeight, id);
         this.id = 'raster_' + this.id;
         this.boardType = 'raster';
-        this.classStructure = 'board';
+        
 
         //this.layerManager.layerFactory.createRasterCanvasLayer(this, "Raster Layer");
 

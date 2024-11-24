@@ -8,6 +8,10 @@ export class BaseLayer {
     constructor(name = "") {
         this.id = `layer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.name = name;
+        
+
+        this.classStructure = 'layer';//layer, boardなど
+        this.layerDataType = '';//data, canvas, palette(paletteHold)など
         this.layerType = '';
 
         //DataLayerはこれすらいらない(CanvasLayerはもってます。)
@@ -70,6 +74,7 @@ export class BaseDataLayer extends BaseLayer{
     constructor(name = "") {
         super(name);
 
+        this.layerDataType = 'data';
         //なんらかのData構造物をもつ
     }
 
@@ -111,6 +116,8 @@ export class BaseDataLayer extends BaseLayer{
 export class BaseCanvasLayer extends BaseDataLayer{
     constructor(name = "", width, height) {
         super(name);
+
+        this.layerDataType = 'canvas';
 
         // this._x = 0;
         // this._y = 0;

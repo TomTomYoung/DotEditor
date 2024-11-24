@@ -1,6 +1,7 @@
 // modules/tool/toolManager.js
 
 import * as Tools from './tool.js';
+import * as DOMTools from './domTool.js';
 import * as SelectionTools from './selectionTool.js';
 import * as BrushTools from './brushTool.js';
 import * as DecayTools from './decayTool.js';
@@ -38,7 +39,7 @@ export class ToolManager {
             gridFill: new Tools.GridFillTool(),         
             eyedropper: new Tools.EyedropperTool(),   
             stamp: new Tools.StampTool(),
-            domPicker: new Tools.DOMPickerTool(),
+            domPicker: new DOMTools.DOMPickerTool(),
 
             dragRectPen: new DragGeoTools.DragRectPen(),
             dragRectOutlinePen: new DragGeoTools.DragRectOutlinePen(),

@@ -12,7 +12,7 @@ export class Vector2DDataLayer extends BaseLayer {
     constructor(name) {
         super(name);
         this.layerType = 'vector2d';
-        this.classStructure = 'layer';
+        
         //this.shapes = [];
     }
 
@@ -58,7 +58,7 @@ export class Vector2DCanvasLayer extends BaseLayer {
     constructor(name, width, height) {
         super(name);
         this.layerType = 'vector2d';
-        this.classStructure = 'layer';
+        
         //this.shapes = [];
 
         //独自のcanvasを持つ

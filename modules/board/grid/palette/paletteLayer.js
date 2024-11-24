@@ -21,8 +21,7 @@ export class PaletteDataLayer extends GridMixin(BaseDataLayer) {
 
         this.id = `palettelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
-        this.classStructure = 'layer';
-
+        
         this.dataDimention = 1;
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));      
@@ -175,8 +174,7 @@ export class PaletteCanvasLayer extends GridMixin(BaseCanvasLayer) {
 
         this.id = `palettelayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
         this.layerType = 'palette';
-        this.classStructure = 'layer';
-
+        
         this.dataDimention = 1;
 
         this.colors = Array(colorCount).fill(new Color(255, 255, 255, 0));   
@@ -326,8 +324,10 @@ export class PaletteHoldDataLayer extends GridMixin(BaseDataLayer) {
         super(name, width, height, temp_rowCount, temp_colCount);
 
         this.id = `paletteholdlayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.layerType = 'palettehold';
-        this.classStructure = 'layer';
+        
+        //以下2つがpaletteHoldを示す
+        this.layerType = 'palette';
+        this.layerDataType = 'palette';
 
         this.dataDimention = 2;
 
@@ -435,8 +435,10 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
         super(name, canvasWidth, canvasHeight, temp_rowCount, temp_colCount);
 
         this.id = `paletteholdlayer_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-        this.layerType = 'palettehold';
-        this.classStructure = 'layer';
+        
+        //以下2つがpaletteHoldを示す
+        this.layerType = 'palette';
+        this.layerDataType = 'palette';
 
         this.dataDimention = 2;
 
@@ -446,9 +448,6 @@ export class PaletteHoldCanvasLayer extends GridMixin(BaseCanvasLayer) {
         // this.palette.setColors(Array(temp_rowCount).fill().map(() => 
         //     Array(temp_colCount).fill(new Color(255, 255, 255, 0))
         // ));
-
-        // console.log('PaletteHoldCanvasLayer');
-        // console.log(this.palette.colors);
 
         this.render();
     }

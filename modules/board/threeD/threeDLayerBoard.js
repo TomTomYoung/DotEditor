@@ -9,7 +9,7 @@ export class ThreeDLayerBoard extends CanvasLayerBoard {
         super(canvasWidth, canvasHeight, id);
         this.id = '3d_' + this.id;
         this.boardType = '3d';
-        this.classStructure = 'board';
+        
 
         // Three.jsのセットアップ
         this.scene = new THREE.Scene();

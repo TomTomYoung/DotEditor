@@ -18,8 +18,6 @@ export class PaletteLayerBoard extends GridLayerBoard {
         this.boardType = 'palette';
         this.isPalette = true;
 
-        this.classStructure = 'board';
-
         //this.colorCount = colorCount;
 
         //this.layerManager.layerFactory.createPaletteDataLayer(this, colorCount, "Background");

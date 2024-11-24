@@ -6,8 +6,7 @@ export class AnimationDataLayer extends BaseLayer {
     constructor(name, width, height, fps = 24) {
         super(name);
         this.layerType = 'animation';
-        this.classStructure = 'layer';
-
+        
         this.width = width;
         this.height = height;
         this.fps = fps;
@@ -77,7 +76,7 @@ export class AnimationCanvasLayer extends BaseLayer {
     constructor(name, width, height, fps = 24) {
         super(name);
         this.layerType = 'animation';
-        this.classStructure = 'layer';
+        
         this.width = width;
         this.height = height;
         this.fps = fps;
