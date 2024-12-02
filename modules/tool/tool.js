@@ -2354,7 +2354,12 @@ export class TextureBrushTool extends RasterBrushTool {
             scale: this.textureScale,
             randomize: this.randomizeRotation
         });
-        this.setActionMethod('LeftDrag', 'continueTexturedStroke');
+        this.setActionMethod('LeftDrag', 'continueTexturedStroke', {
+            spacing: this.textureSpacing,
+            rotation: this.textureRotation,
+            scale: this.textureScale,
+            randomize: this.randomizeRotation
+        });
         this.setActionMethod('LeftUp', 'endTexturedStroke');
     }
 
@@ -2374,9 +2379,13 @@ export class TextureBrushTool extends RasterBrushTool {
     startTexturedStroke(e, layerHolder, coordinate, options) {
         if (!this.texture || !(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
         
+
+
         this.isDrawing = true;
         this.prevPoint = coordinate;
-        this.drawTexturedStroke(layerHolder, coordinate, coordinate, options);
+
+        const layer = layerHolder.getCurrentLayer();
+        this.drawTexturedStroke(layer, coordinate, coordinate, options);
 
         layerHolder.draw();
     }
@@ -2384,7 +2393,8 @@ export class TextureBrushTool extends RasterBrushTool {
     continueTexturedStroke(e, layerHolder, coordinate, options) {
         if (!this.isDrawing || !this.prevPoint) return;
         
-        this.drawTexturedStroke(layerHolder, this.prevPoint, coordinate, options);
+        const layer = layerHolder.getCurrentLayer();
+        this.drawTexturedStroke(layer, this.prevPoint, coordinate, options);
         this.prevPoint = coordinate;
 
         layerHolder.draw();
@@ -2394,7 +2404,29 @@ export class TextureBrushTool extends RasterBrushTool {
 
     drawTexturedStroke(layer, start, end, options) {
 
+        console.log('start : ', start);
+        console.log('end : ', end);
+        
+        console.log('layer : ', layer);        
+        console.log('layer.ctx : ', layer.ctx);
         console.log('drawTexturedStroke', this.texture);
+        if (this.texture instanceof HTMLCanvasElement) {
+            const ctx = this.texture.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, this.texture.width, this.texture.height);
+            
+            // サンプルとして中央のピクセルの色を確認
+            const centerX = Math.floor(this.texture.width / 2);
+            const centerY = Math.floor(this.texture.height / 2);
+            const centerIndex = (centerY * this.texture.width + centerX) * 4;
+            
+            console.log('Texture color at center:', {
+                r: imageData.data[centerIndex],
+                g: imageData.data[centerIndex + 1],
+                b: imageData.data[centerIndex + 2],
+                a: imageData.data[centerIndex + 3]
+            });
+        }
+
 
         const ctx = layer.ctx;
         const distance = Math.sqrt(Math.pow(end.x - start.x, 2) + Math.pow(end.y - start.y, 2));
@@ -2403,6 +2435,16 @@ export class TextureBrushTool extends RasterBrushTool {
         // テクスチャの配置間隔を計算
         const spacing = distance * options.spacing;
         const count = Math.floor(distance / spacing);
+
+
+        console.log('Stroke params:', {
+            distance,
+            spacing,
+            count,
+            start,
+            end,
+            options
+        });        
         
         for (let i = 0; i <= count; i++) {
             const t = i / count;
