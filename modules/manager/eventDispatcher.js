@@ -16,12 +16,12 @@ export class EventDispatcher {
         const target = this.getTargetObject(targetDomId);
         const context = this.getCurrentContext(target);
 
-        if(action==='LeftDown'){
-            console.log('dispatch_action', action);
-            // console.log('target', target)
-            // console.log('targetDomId', targetDomId);        
-            // console.log('context', context);
-        }
+        // if(action==='LeftDown'){
+        //     console.log('dispatch_action', action);
+        //     console.log('target', target)
+        //     console.log('targetDomId', targetDomId);        
+        //     console.log('context', context);
+        // }
         
         
 
@@ -56,9 +56,17 @@ export class EventDispatcher {
 
     dispatchToTool(action, e, target, coordinate) {
         const currentTool = this.toolManager.getCurrentTool();
+
+        // console.log('currentTool : ', currentTool);
+        // console.log('action : ', action);
+        // console.log('currentTool.actionMethods[action] : ', currentTool.actionMethods[action]);
+
         if (currentTool && currentTool.actionMethods[action]) {
             const methodName = currentTool.actionMethods[action].name;
             const options = currentTool.getFunctionOptions(methodName);
+
+            //console.log('currentTool.actionMethods[action] : ', currentTool.actionMethods[action]);
+
             currentTool.actionMethods[action].execute(e, target, coordinate, options);
         }
     }    

@@ -76,6 +76,7 @@ export class ToolManager {
             rasterPen: new Tools.RasterPenTool(),
             rasterEraser: new Tools.RasterEraserTool(),
             rasterBrush: new Tools.RasterBrushTool(),
+            textureBrush: new Tools.TextureBrushTool(),
 
             vectorPen: new Tools.VectorPenTool(),
             vectorShape: new Tools.VectorShapeTool(),

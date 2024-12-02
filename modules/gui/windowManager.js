@@ -167,7 +167,7 @@ export class WindowManager {
 
     onMouseDown(e) {
 
-        console.log('windowManager_onMouseDown');
+        //console.log('windowManager_onMouseDown');
 
         if (!e || !e.target) {
             console.error('WindowManager.onMouseDown : イベントオブジェクトまたはターゲットが無効です');
