@@ -450,11 +450,11 @@ export class ToolManager {
             const toolOptions = this.toolOptions[toolName]||{};            
             tool.getToolOptionsUI(toolOptionsContainer, toolOptions, (newOptions) => {   
                 
-                console.log('toolmanager_getToolOptionsUI');
-                console.log(this);
-                console.log(tool);
-                console.log(toolOptions);
-                console.log(newOptions);
+                // console.log('toolmanager_getToolOptionsUI');
+                // console.log(this);
+                // console.log(tool);
+                // console.log(toolOptions);
+                // console.log(newOptions);
                 
 
                 this.spreadMergeToolOptions(tool, newOptions);
@@ -474,31 +474,34 @@ export class ToolManager {
         }
     }
 
-    //入力操作毎に作成されたセレクタに対してリストをセットアップ
+    //入力操作（アクション）毎に作成されたセレクタに対して
+    //リスト（接続されるfunction==ハンドラのリスト）をセットアップ
     setupFunctionSelectors(tool) {
         const actionTypes = tool.actionTypes;
         if(!actionTypes) return;
         actionTypes.forEach(actionType => {
-            const selector = document.getElementById(`${actionType}Method`);
+            const handlerSelector = document.getElementById(`${actionType}Method`);
             const optionsContainer = document.getElementById(`${actionType}Options`);
-            if (selector) {
+            if (handlerSelector) {
 
                 // セレクタの選択肢一つ毎に、それ用のoption設定が接続される。
                 // セレクタの選択肢のことをoptionと言うので、それと区別するため
                 // セレクタの選択肢のことは選択肢という。
 
                 // まず選択肢DOMつくる。
-                selector.innerHTML = this.createSelecterItemsList(tool, actionType);
+                handlerSelector.innerHTML = this.createSelecterItemsList(tool, actionType);
 
                 // セレクタのchangeイベント
                 // changeした時の接続
-                selector.addEventListener('change', (e) => {
+                handlerSelector.addEventListener('change', (e) => {
                     if (e.target.value) {
 
                         //最終的にやってるのはこれ。
                         //操作と関数の再接続
                         tool.setActionMethod(actionType, e.target.value);
-                        this.updateFunctionOptionsUI(tool, e.target.value, optionsContainer);
+                        //this.updateFunctionOptionsUI(tool, e.target.value, optionsContainer);
+                        const toolManager = ToolManager.getInstance();
+                        toolManager.updateFunctionOptionsUI(tool, e.target.value, optionsContainer);
 
                     } else {
                         tool.setActionMethod(actionType, null);
@@ -547,13 +550,15 @@ export class ToolManager {
 
     //Toolがハンドラのオプションごとに独自のUIを設定していればそれを使用
     //そうでなければデフォルトのUIを使用
-    updateFunctionOptionsUI(tool, methodName, container) {
-        container.innerHTML = '';
+    updateFunctionOptionsUI(tool, methodName, optionsContainer) {
+        optionsContainer.innerHTML = '';
         const functionOptions = tool.getFunctionOptions(methodName);
         const functionOptionsUI = tool.getFunctionOptionsUI(methodName);
         
         if (functionOptionsUI) {
-            functionOptionsUI(container, functionOptions, (newOptions) => {
+            functionOptionsUI(optionsContainer, functionOptions, (newFunctionOptions) => {
+
+                //ここはoption更新callback
 
                 //Toolで設定されたUIは、今この部分のcallbackにUIで変更された
                 //optionオブジェクトを投げる。ここではtoolに対してそのまま
@@ -565,7 +570,7 @@ export class ToolManager {
                 //BaseTool.updateFunctionOptions(functionName, newFunctionOptions)
                 //tool.assignFunctionOptions(methodName, newOptions);
 
-                tool.spreadMergeFunctionOptions(methodName, newOptions);
+                tool.spreadMergeFunctionOptions(methodName, newFunctionOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
@@ -587,8 +592,8 @@ export class ToolManager {
 
                 });
 
-                container.appendChild(label);
-                container.appendChild(input);
+                optionsContainer.appendChild(label);
+                optionsContainer.appendChild(input);
             }
         }
     }

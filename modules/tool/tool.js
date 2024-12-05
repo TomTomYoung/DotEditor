@@ -361,35 +361,38 @@ export class BaseGridTool extends BaseColorTool {
     }
 
     getFunctionOptionsUI(methodName) {
-        return (container, options, updateOptions) => {
-            container.innerHTML = '';
+        //functionOptions:現在のoption
+        //optionUpdateCallback:optionを更新するための関数
+        //optionUpdateCallback(newOption)のように使用される
+        return (optionsContainer, functionOptions, optionUpdateCallback) => {
+            optionsContainer.innerHTML = '';
 
             // Draw method selector
             const drawMethodSelect = document.createElement('select');
             drawMethodSelect.innerHTML = `
-                <option value="drawSquareCell" ${options.drawMethod === GridDrawMethod.drawSquareCell ? 'selected' : ''}>Square</option>
-                <option value="drawCircularCell" ${options.drawMethod === GridDrawMethod.drawCircularCell ? 'selected' : ''}>Circle</option>
-                <option value="drawDiamondCell" ${options.drawMethod === GridDrawMethod.drawDiamondCell ? 'selected' : ''}>Diamond</option>
-                <option value="drawStarCell" ${options.drawMethod === GridDrawMethod.drawStarCell ? 'selected' : ''}>Star</option>
+                <option value="drawSquareCell" ${functionOptions.drawMethod === GridDrawMethod.drawSquareCell ? 'selected' : ''}>Square</option>
+                <option value="drawCircularCell" ${functionOptions.drawMethod === GridDrawMethod.drawCircularCell ? 'selected' : ''}>Circle</option>
+                <option value="drawDiamondCell" ${functionOptions.drawMethod === GridDrawMethod.drawDiamondCell ? 'selected' : ''}>Diamond</option>
+                <option value="drawStarCell" ${functionOptions.drawMethod === GridDrawMethod.drawStarCell ? 'selected' : ''}>Star</option>
             `;
             drawMethodSelect.addEventListener('change', (e) => {
-                updateOptions({ drawMethod: GridDrawMethod[e.target.value] });
+                optionUpdateCallback({ drawMethod: GridDrawMethod[e.target.value] });
             });
 
             // Draw border checkbox
             const drawBorderCheck = document.createElement('input');
             drawBorderCheck.type = 'checkbox';
-            drawBorderCheck.checked = options.drawBorder;
+            drawBorderCheck.checked = functionOptions.drawBorder;
             drawBorderCheck.addEventListener('change', (e) => {
-                updateOptions({ drawBorder: e.target.checked });
+                optionUpdateCallback({ drawBorder: e.target.checked });
             });
 
             // Line color input
             const lineColorInput = document.createElement('input');
             lineColorInput.type = 'color';
-            lineColorInput.value = options.lineColor || '#000000';
+            lineColorInput.value = functionOptions.lineColor || '#000000';
             lineColorInput.addEventListener('change', (e) => {
-                updateOptions({ lineColor: e.target.value });
+                optionUpdateCallback({ lineColor: e.target.value });
             });
 
             // Labels
@@ -401,12 +404,12 @@ export class BaseGridTool extends BaseColorTool {
             lineColorLabel.textContent = 'Border Color:';
 
             // Append all elements
-            container.appendChild(drawMethodLabel);
-            container.appendChild(drawMethodSelect);
-            container.appendChild(drawBorderLabel);
-            container.appendChild(drawBorderCheck);
-            container.appendChild(lineColorLabel);
-            container.appendChild(lineColorInput);
+            optionsContainer.appendChild(drawMethodLabel);
+            optionsContainer.appendChild(drawMethodSelect);
+            optionsContainer.appendChild(drawBorderLabel);
+            optionsContainer.appendChild(drawBorderCheck);
+            optionsContainer.appendChild(lineColorLabel);
+            optionsContainer.appendChild(lineColorInput);
         };
     }
 }//BaseGridTool
@@ -496,24 +499,27 @@ export class GridPenTool extends BaseGridTool {
 
     getFunctionOptionsUI(methodName) {
         if (methodName === 'penStart' || methodName === 'penDraw') {
-            return (container, options, updateOptions) => {
-                super.getFunctionOptionsUI(methodName)(container, options, updateOptions);
+            //functionOptions:現在のoption
+            //optionUpdateCallback:optionを更新するための関数
+            //optionUpdateCallback(newOption)のように使用される
+            return (optionsContainer, functionOptions, optionUpdateCallback) => {
+                super.getFunctionOptionsUI(methodName)(optionsContainer, functionOptions, optionUpdateCallback);
 
                 // Add line width option
                 const lineWidthInput = document.createElement('input');
                 lineWidthInput.type = 'number';
                 lineWidthInput.min = '1';
                 lineWidthInput.max = '10';
-                lineWidthInput.value = options.lineWidth || 1;
+                lineWidthInput.value = functionOptions.lineWidth || 1;
                 lineWidthInput.addEventListener('change', (e) => {
-                    updateOptions({ lineWidth: parseInt(e.target.value) });
+                    optionUpdateCallback({ lineWidth: parseInt(e.target.value) });
                 });
 
                 const lineWidthLabel = document.createElement('label');
                 lineWidthLabel.textContent = 'Line Width:';
 
-                container.appendChild(lineWidthLabel);
-                container.appendChild(lineWidthInput);
+                optionsContainer.appendChild(lineWidthLabel);
+                optionsContainer.appendChild(lineWidthInput);
             };
         }
         return null;
@@ -1683,25 +1689,29 @@ export class GridLineTool extends BaseColorTool {
 
     getFunctionOptionsUI(methodName) {
         if (methodName === 'lineStart' || methodName === 'lineMove') {
-            return (container, options, updateOptions) => {
-                container.innerHTML = '';
+
+            //functionOptions:現在のoption
+            //optionUpdateCallback:optionを更新するための関数
+            //optionUpdateCallback(newOption)のように使用される            
+            return (optionsContainer, functionOptions, optionUpdateCallback) => {
+                optionsContainer.innerHTML = '';
 
                 // 線のスタイル選択
                 const styleSelect = document.createElement('select');
                 styleSelect.innerHTML = `
-                    <option value="solid" ${options.lineStyle === 'solid' ? 'selected' : ''}>Solid</option>
-                    <option value="dashed" ${options.lineStyle === 'dashed' ? 'selected' : ''}>Dashed</option>
+                    <option value="solid" ${functionOptions.lineStyle === 'solid' ? 'selected' : ''}>Solid</option>
+                    <option value="dashed" ${functionOptions.lineStyle === 'dashed' ? 'selected' : ''}>Dashed</option>
                 `;
                 styleSelect.addEventListener('change', (e) => {
-                    updateOptions({ lineStyle: e.target.value });
+                    optionUpdateCallback({ lineStyle: e.target.value });
                 });
 
                 // 破線の長さ入力
                 const dashLengthInput = document.createElement('input');
                 dashLengthInput.type = 'number';
-                dashLengthInput.value = options.dashLength;
+                dashLengthInput.value = functionOptions.dashLength;
                 dashLengthInput.addEventListener('change', (e) => {
-                    updateOptions({ dashLength: parseInt(e.target.value) });
+                    optionUpdateCallback({ dashLength: parseInt(e.target.value) });
                 });
 
                 const styleLabel = document.createElement('label');
@@ -1710,10 +1720,10 @@ export class GridLineTool extends BaseColorTool {
                 const dashLabel = document.createElement('label');
                 dashLabel.textContent = 'Dash Length:';
 
-                container.appendChild(styleLabel);
-                container.appendChild(styleSelect);
-                container.appendChild(dashLabel);
-                container.appendChild(dashLengthInput);
+                optionsContainer.appendChild(styleLabel);
+                optionsContainer.appendChild(styleSelect);
+                optionsContainer.appendChild(dashLabel);
+                optionsContainer.appendChild(dashLengthInput);
             };
         }
         return null;
@@ -1831,49 +1841,53 @@ export class GridFillTool extends BaseColorTool {
 
     getFunctionOptionsUI(methodName) {
         if (methodName === 'fill') {
-            return (container, options, updateOptions) => {
-                container.innerHTML = `
+
+            //functionOptions:現在のoption
+            //optionUpdateCallback:optionを更新するための関数
+            //optionUpdateCallback(newOption)のように使用される              
+            return (optionsContainer, functionOptions, optionUpdateCallback) => {
+                optionsContainer.innerHTML = `
                     <label>Fill Method:
                         <select id="fillMethod">
-                            <option value="4-way" ${options.fillMethod === '4-way' ? 'selected' : ''}>4-way</option>
-                            <option value="8-way" ${options.fillMethod === '8-way' ? 'selected' : ''}>8-way</option>
-                            <option value="global" ${options.fillMethod === 'global' ? 'selected' : ''}>Global</option>
+                            <option value="4-way" ${functionOptions.fillMethod === '4-way' ? 'selected' : ''}>4-way</option>
+                            <option value="8-way" ${functionOptions.fillMethod === '8-way' ? 'selected' : ''}>8-way</option>
+                            <option value="global" ${functionOptions.fillMethod === 'global' ? 'selected' : ''}>Global</option>
                         </select>
                     </label>
                     <label>Color Match:
                         <select id="colorMatchType">
-                            <option value="exact" ${options.colorMatchType === 'exact' ? 'selected' : ''}>Exact</option>
-                            <option value="similar" ${options.colorMatchType === 'similar' ? 'selected' : ''}>Similar</option>
+                            <option value="exact" ${functionOptions.colorMatchType === 'exact' ? 'selected' : ''}>Exact</option>
+                            <option value="similar" ${functionOptions.colorMatchType === 'similar' ? 'selected' : ''}>Similar</option>
                         </select>
                     </label>
                     <label>Tolerance:
-                        <input type="number" id="tolerance" value="${options.tolerance}" min="0" max="255">
+                        <input type="number" id="tolerance" value="${functionOptions.tolerance}" min="0" max="255">
                     </label>
                     <label>Contiguous:
-                        <input type="checkbox" id="contiguous" ${options.contiguous ? 'checked' : ''}>
+                        <input type="checkbox" id="contiguous" ${functionOptions.contiguous ? 'checked' : ''}>
                     </label>
                     <label>Respect Alpha:
-                        <input type="checkbox" id="respectAlpha" ${options.respectAlpha ? 'checked' : ''}>
+                        <input type="checkbox" id="respectAlpha" ${functionOptions.respectAlpha ? 'checked' : ''}>
                     </label>
                     <label>Fill Opacity:
-                        <input type="number" id="fillOpacity" value="${options.fillOpacity}" min="0" max="1" step="0.1">
+                        <input type="number" id="fillOpacity" value="${functionOptions.fillOpacity}" min="0" max="1" step="0.1">
                     </label>
                     <label>Max Area:
-                        <input type="number" id="maxArea" value="${options.maxArea === Infinity ? '' : options.maxArea}" min="1">
+                        <input type="number" id="maxArea" value="${functionOptions.maxArea === Infinity ? '' : functionOptions.maxArea}" min="1">
                     </label>
                 `;
 
                 const updateOption = (key, value) => {
-                    updateOptions({ [key]: value });
+                    optionUpdateCallback({ [key]: value });
                 };
 
-                container.querySelector('#fillMethod').addEventListener('change', (e) => updateOption('fillMethod', e.target.value));
-                container.querySelector('#colorMatchType').addEventListener('change', (e) => updateOption('colorMatchType', e.target.value));
-                container.querySelector('#tolerance').addEventListener('input', (e) => updateOption('tolerance', Number(e.target.value)));
-                container.querySelector('#contiguous').addEventListener('change', (e) => updateOption('contiguous', e.target.checked));
-                container.querySelector('#respectAlpha').addEventListener('change', (e) => updateOption('respectAlpha', e.target.checked));
-                container.querySelector('#fillOpacity').addEventListener('input', (e) => updateOption('fillOpacity', Number(e.target.value)));
-                container.querySelector('#maxArea').addEventListener('input', (e) => updateOption('maxArea', e.target.value === '' ? Infinity : Number(e.target.value)));
+                optionsContainer.querySelector('#fillMethod').addEventListener('change', (e) => updateOption('fillMethod', e.target.value));
+                optionsContainer.querySelector('#colorMatchType').addEventListener('change', (e) => updateOption('colorMatchType', e.target.value));
+                optionsContainer.querySelector('#tolerance').addEventListener('input', (e) => updateOption('tolerance', Number(e.target.value)));
+                optionsContainer.querySelector('#contiguous').addEventListener('change', (e) => updateOption('contiguous', e.target.checked));
+                optionsContainer.querySelector('#respectAlpha').addEventListener('change', (e) => updateOption('respectAlpha', e.target.checked));
+                optionsContainer.querySelector('#fillOpacity').addEventListener('input', (e) => updateOption('fillOpacity', Number(e.target.value)));
+                optionsContainer.querySelector('#maxArea').addEventListener('input', (e) => updateOption('maxArea', e.target.value === '' ? Infinity : Number(e.target.value)));
             };
         }
         return null;
@@ -2404,28 +2418,28 @@ export class TextureBrushTool extends RasterBrushTool {
 
     drawTexturedStroke(layer, start, end, options) {
 
-        console.log('start : ', start);
-        console.log('end : ', end);
+        // console.log('start : ', start);
+        // console.log('end : ', end);
         
-        console.log('layer : ', layer);        
-        console.log('layer.ctx : ', layer.ctx);
-        console.log('drawTexturedStroke', this.texture);
-        if (this.texture instanceof HTMLCanvasElement) {
-            const ctx = this.texture.getContext('2d');
-            const imageData = ctx.getImageData(0, 0, this.texture.width, this.texture.height);
+        // console.log('layer : ', layer);        
+        // console.log('layer.ctx : ', layer.ctx);
+        // console.log('drawTexturedStroke', this.texture);
+        // if (this.texture instanceof HTMLCanvasElement) {
+        //     const ctx = this.texture.getContext('2d');
+        //     const imageData = ctx.getImageData(0, 0, this.texture.width, this.texture.height);
             
-            // サンプルとして中央のピクセルの色を確認
-            const centerX = Math.floor(this.texture.width / 2);
-            const centerY = Math.floor(this.texture.height / 2);
-            const centerIndex = (centerY * this.texture.width + centerX) * 4;
+        //     // サンプルとして中央のピクセルの色を確認
+        //     const centerX = Math.floor(this.texture.width / 2);
+        //     const centerY = Math.floor(this.texture.height / 2);
+        //     const centerIndex = (centerY * this.texture.width + centerX) * 4;
             
-            console.log('Texture color at center:', {
-                r: imageData.data[centerIndex],
-                g: imageData.data[centerIndex + 1],
-                b: imageData.data[centerIndex + 2],
-                a: imageData.data[centerIndex + 3]
-            });
-        }
+        //     console.log('Texture color at center:', {
+        //         r: imageData.data[centerIndex],
+        //         g: imageData.data[centerIndex + 1],
+        //         b: imageData.data[centerIndex + 2],
+        //         a: imageData.data[centerIndex + 3]
+        //     });
+        // }
 
 
         const ctx = layer.ctx;
@@ -2437,14 +2451,14 @@ export class TextureBrushTool extends RasterBrushTool {
         const count = Math.floor(distance / spacing);
 
 
-        console.log('Stroke params:', {
-            distance,
-            spacing,
-            count,
-            start,
-            end,
-            options
-        });        
+        // console.log('Stroke params:', {
+        //     distance,
+        //     spacing,
+        //     count,
+        //     start,
+        //     end,
+        //     options
+        // });        
         
         for (let i = 0; i <= count; i++) {
             const t = i / count;
@@ -2493,49 +2507,53 @@ export class TextureBrushTool extends RasterBrushTool {
     // UI作成のオーバーライド
     getFunctionOptionsUI(methodName) {
         if (methodName === 'startTexturedStroke') {
-            return (container, options, updateOptions) => {
-                container.innerHTML = `
+
+            //functionOptions:現在のoption
+            //optionUpdateCallback:optionを更新するための関数
+            //optionUpdateCallback(newOption)のように使用される              
+            return (optionsContainer, functionOptions, optionUpdateCallback) => {
+                optionsContainer.innerHTML = `
                     <div>
                         <label>Texture Spacing:
                             <input type="range" min="0.01" max="1" step="0.01" 
-                                value="${options.spacing}" id="textureSpacing">
+                                value="${functionOptions.spacing}" id="textureSpacing">
                         </label>
                     </div>
                     <div>
                         <label>Texture Scale:
                             <input type="range" min="0.1" max="5" step="0.1" 
-                                value="${options.scale}" id="textureScale">
+                                value="${functionOptions.scale}" id="textureScale">
                         </label>
                     </div>
                     <div>
                         <label>Texture Rotation:
                             <input type="range" min="0" max="360" step="1" 
-                                value="${options.rotation * 180 / Math.PI}" id="textureRotation">
+                                value="${functionOptions.rotation * 180 / Math.PI}" id="textureRotation">
                         </label>
                     </div>
                     <div>
                         <label>Randomize Rotation:
-                            <input type="checkbox" ${options.randomize ? 'checked' : ''} 
+                            <input type="checkbox" ${functionOptions.randomize ? 'checked' : ''} 
                                 id="randomizeRotation">
                         </label>
                     </div>
                 `;
 
                 // イベントリスナーの設定
-                container.querySelector('#textureSpacing').addEventListener('input', (e) => {
-                    updateOptions({ spacing: parseFloat(e.target.value) });
+                optionsContainer.querySelector('#textureSpacing').addEventListener('input', (e) => {
+                    optionUpdateCallback({ spacing: parseFloat(e.target.value) });
                 });
                 
-                container.querySelector('#textureScale').addEventListener('input', (e) => {
-                    updateOptions({ scale: parseFloat(e.target.value) });
+                optionsContainer.querySelector('#textureScale').addEventListener('input', (e) => {
+                    optionUpdateCallback({ scale: parseFloat(e.target.value) });
                 });
                 
-                container.querySelector('#textureRotation').addEventListener('input', (e) => {
-                    updateOptions({ rotation: parseFloat(e.target.value) * Math.PI / 180 });
+                optionsContainer.querySelector('#textureRotation').addEventListener('input', (e) => {
+                    optionUpdateCallback({ rotation: parseFloat(e.target.value) * Math.PI / 180 });
                 });
                 
-                container.querySelector('#randomizeRotation').addEventListener('change', (e) => {
-                    updateOptions({ randomize: e.target.checked });
+                optionsContainer.querySelector('#randomizeRotation').addEventListener('change', (e) => {
+                    optionUpdateCallback({ randomize: e.target.checked });
                 });
             };
         }
