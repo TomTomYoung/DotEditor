@@ -118,6 +118,7 @@ async function loadModules() {
         './modules/tool/brushTool.js',
         './modules/tool/decayTool.js',
         './modules/tool/domTool.js',
+        './modules/tool/gridTool.js',        
         './modules/tool/selectionTool.js',
 
         './modules/tool/toolDragGeometory.js',

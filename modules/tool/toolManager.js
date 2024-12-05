@@ -2,6 +2,7 @@
 
 import * as Tools from './tool.js';
 import * as DOMTools from './domTool.js';
+import * as GridTools from './gridTool.js';
 import * as SelectionTools from './selectionTool.js';
 import * as BrushTools from './brushTool.js';
 import * as DecayTools from './decayTool.js';
@@ -23,20 +24,20 @@ export class ToolManager {
         }
         
         this.tools = {
-            gridPoint: new Tools.GridPointTool(),
-            gridPen: new Tools.GridPenTool(),
+            gridPoint: new GridTools.GridPointTool(),
+            gridPen: new GridTools.GridPenTool(),
 
-            gridEdge: new Tools.GridEdgeTool(),
-            gridEdgePen: new Tools.GridEdgePenTool(),
-            gridEdgeTwoPoint: new Tools.GridEdgeTwoPointTool(),//2点
-            gridEdgeThreePoint: new Tools.GridEdgeThreePointTool(),//3点
-            gridEdgeFourPoint: new Tools.GridEdgeFourPointTool(),//4点
-            gridEdgeNPoint: new Tools.GridEdgeNPointTool(),//N点
+            gridEdge: new GridTools.GridEdgeTool(),
+            gridEdgePen: new GridTools.GridEdgePenTool(),
+            gridEdgeTwoPoint: new GridTools.GridEdgeTwoPointTool(),//2点
+            gridEdgeThreePoint: new GridTools.GridEdgeThreePointTool(),//3点
+            gridEdgeFourPoint: new GridTools.GridEdgeFourPointTool(),//4点
+            gridEdgeNPoint: new GridTools.GridEdgeNPointTool(),//N点
 
-            gridWidePen: new Tools.GridWidePenTool(),
-            gridEraser: new Tools.GridEraserTool(),
-            gridLine: new Tools.GridLineTool(),
-            gridFill: new Tools.GridFillTool(),         
+            gridWidePen: new GridTools.GridWidePenTool(),
+            gridEraser: new GridTools.GridEraserTool(),
+            gridLine: new GridTools.GridLineTool(),
+            gridFill: new GridTools.GridFillTool(),         
             eyedropper: new Tools.EyedropperTool(),   
             stamp: new Tools.StampTool(),
             domPicker: new DOMTools.DOMPickerTool(),
