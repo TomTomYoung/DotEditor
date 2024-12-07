@@ -402,6 +402,7 @@ export class GridEdgeTool extends BaseGridTool {
 
             //新規オブジェクト直投入タイプ。spreadMergeを信頼
             updateCallback({ edgeMethod: GridDrawMethod[e.target.value] });
+            ToolManager.getInstance().updateCurrentToolDisplay();
         });        
 
         const fillCheckbox = document.createElement('input');
@@ -413,6 +414,7 @@ export class GridEdgeTool extends BaseGridTool {
             const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
             currentToolOptions.fill = e.target.checked;
             updateCallback(currentToolOptions);
+            ToolManager.getInstance().updateCurrentToolDisplay();
 
             // toolOptions.fill = e.target.checked;
             // updateCallback(toolOptions);
@@ -432,6 +434,7 @@ export class GridEdgeTool extends BaseGridTool {
             const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
             currentToolOptions.fillColor = hexToPicker(e.target.value);
             updateCallback(currentToolOptions);
+            ToolManager.getInstance().updateCurrentToolDisplay();
 
             // toolOptions.fillColor = e.target.value;
             // updateCallback(toolOptions);
@@ -463,6 +466,7 @@ export class GridEdgeTool extends BaseGridTool {
             const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
             currentToolOptions.lineWidth = parseInt(e.target.value);
             updateCallback(currentToolOptions);
+            ToolManager.getInstance().updateCurrentToolDisplay();
 
             //あとはupdateCallbackにオブジェクト直に渡す
             //これはspreatMergeを信用する方法
@@ -483,7 +487,8 @@ export class GridEdgeTool extends BaseGridTool {
             const currentToolOptions = ToolManager.getInstance().getToolOptions(this);
             currentToolOptions.segmentCount = parseInt(e.target.value);
             updateCallback(currentToolOptions);
-
+            ToolManager.getInstance().updateCurrentToolDisplay();
+            
             // toolOptions.segmentCount = parseInt(e.target.value);
             // updateCallback(toolOptions);
         });

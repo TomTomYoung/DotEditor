@@ -1794,6 +1794,7 @@ export class TextureBrushTool extends RasterBrushTool {
         const textureControlsDiv = document.createElement('div');
         textureControlsDiv.className = 'texture-controls';
 
+        //hardness
         const hardnessLabel = document.createElement('label');
         hardnessLabel.textContent = 'Hardness:';
         const hardnessInput = document.createElement('input');
@@ -1803,8 +1804,12 @@ export class TextureBrushTool extends RasterBrushTool {
         hardnessInput.max = '1';
         hardnessInput.step = '0.1';
         hardnessInput.value = '0.5';
+        const hardnessValue = document.createElement('span');
+        hardnessValue.textContent = hardnessInput.value;
         hardnessLabel.appendChild(hardnessInput);
+        hardnessLabel.appendChild(hardnessValue);
 
+        //size
         const sizeLabel = document.createElement('label');
         sizeLabel.textContent = 'Size:';
         const sizeInput = document.createElement('input');
@@ -1813,48 +1818,80 @@ export class TextureBrushTool extends RasterBrushTool {
         sizeInput.min = '1';
         sizeInput.max = '100';
         sizeInput.value = '64';
+        const sizeValue = document.createElement('span');
+        sizeValue.textContent = sizeInput.value;
         sizeLabel.appendChild(sizeInput);
+        sizeLabel.appendChild(sizeValue);
 
+        // スペーシングコントロールの作成
+        const spacingLabel = document.createElement('label');
+        spacingLabel.textContent = 'Spacing: ';
+        const spacingInput = document.createElement('input');
+        spacingInput.type = 'range';
+        spacingInput.id = 'spacing';
+        spacingInput.min = '0.1';
+        spacingInput.max = '2';
+        spacingInput.step = '0.1';
+        spacingInput.value = this.textureSpacing;
+        const spacingValue = document.createElement('span');
+        spacingValue.textContent = spacingInput.value;
+        spacingLabel.appendChild(spacingInput);
+        spacingLabel.appendChild(spacingValue);
+    
+        // ランダム回転コントロールの作成
+        const randomLabel = document.createElement('label');
+        const randomCheckbox = document.createElement('input');
+        randomCheckbox.type = 'checkbox';
+        randomCheckbox.id = 'randomRotation';
+        randomCheckbox.checked = this.randomizeRotation;
+        randomLabel.appendChild(randomCheckbox);
+        randomLabel.appendChild(document.createTextNode('Random Rotation'));
+
+
+        // 要素の組み立て
         textureSelectorDiv.appendChild(textureLabel);
         textureSelectorDiv.appendChild(textureSelect);
         previewDiv.appendChild(previewCanvas);
         textureControlsDiv.appendChild(hardnessLabel);
         textureControlsDiv.appendChild(sizeLabel);
+        textureControlsDiv.appendChild(spacingLabel);
+        textureControlsDiv.appendChild(randomLabel);
 
         container.appendChild(textureSelectorDiv);
         container.appendChild(previewDiv);
         container.appendChild(textureControlsDiv);
 
-        // const updatePreview = () => {
-        //     const previewCtx = previewCanvas.getContext('2d');
-        //     previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-        //     previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
-        // };
 
-        // const updatePreview = this.debounce(() => {
-        //     const previewCtx = previewCanvas.getContext('2d');
-        //     const sharedCtx = this.sharedCanvas.getContext('2d');
-        //     previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-        //     previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
 
-        //     // Update callback with the latest texture
-        //     updateCallback({ texture: this.sharedCanvas });
-        // }, 100);
 
-        const updatePreview = this.debounce(
-            function () {
+
+        const updatePreview = () => {
+            const previewCtx = previewCanvas.getContext('2d');
+            previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+            previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+        };
+
+
+        // `updatePreview` 専属のデバウンスタイマー
+        let previewTimeout = null;
+        let previewDelay = 100;
+        //previewDelayミリ秒間に複数実行されるとpreviewTimeoutがリセットされる。
+        //最後に実行がpreviewDelayミリ秒後に正式に実行される。
+
+        const updatePreviewDebounce = () => {
+            // 既存のタイマーをキャンセル
+            clearTimeout(previewTimeout);
+            // 新しいタイマーをセット
+            previewTimeout = setTimeout(() => {
                 const previewCtx = previewCanvas.getContext('2d');
                 previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
                 previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
-            }.bind(this),
-            100
-        );        
-
-
+            }, previewDelay);
+        };
 
         const generateTexture = (type, size, hardness) => {
-            const ctx = this.sharedCanvas.getContext('2d');
-            ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
+            // const ctx = this.sharedCanvas.getContext('2d');
+            // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
 
             switch (type) {
                 case 'soft-round':
@@ -1874,42 +1911,109 @@ export class TextureBrushTool extends RasterBrushTool {
                     BrushTextureGenerator.createNoiseTextureReusable(this.sharedCanvas, size, 0.3, '#000000');
                     break;
             }
-            updatePreview();
+
+            //updatePreview();
         };
+
+        // `generateTexture` 専属のデバウンスタイマー
+        let generateTextureTimeout = null;
+        let generateTextureDelay = 100; // 適切な遅延時間を設定
+
+        const generateTextureDebounce = (type, size, hardness) => {
+            // 既存のタイマーをキャンセル
+            clearTimeout(generateTextureTimeout);
+
+            // 新しいタイマーをセット
+            generateTextureTimeout = setTimeout(() => {
+                // const ctx = this.sharedCanvas.getContext('2d');
+                // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
+
+                switch (type) {
+                    case 'soft-round':
+                    case 'hard-round':
+                        BrushTextureGenerator.createCircleTextureReusable(this.sharedCanvas, size, type === 'soft-round' ? 0.2 : 0.8, '#000000');
+                        break;
+                    case 'square':
+                        BrushTextureGenerator.createSquareTextureReusable(this.sharedCanvas, size, hardness, '#000000');
+                        break;
+                    case 'dots':
+                        BrushTextureGenerator.createDotTextureReusable(this.sharedCanvas, size, 2, 4, '#000000');
+                        break;
+                    case 'cross':
+                        BrushTextureGenerator.createCrossTextureReusable(this.sharedCanvas, size, 2, 45, '#000000');
+                        break;
+                    case 'noise':
+                        BrushTextureGenerator.createNoiseTextureReusable(this.sharedCanvas, size, 0.3, '#000000');
+                        break;
+                }
+
+                updatePreview(); // デバウンス後にプレビューも更新
+            }, generateTextureDelay);
+        };
+
+
 
         textureSelect.addEventListener('change', () => {
             const type = textureSelect.value;
             const size = parseInt(sizeInput.value);
             const hardness = parseFloat(hardnessInput.value);
-            generateTexture(type, size, hardness);
+            generateTextureDebounce(type, size, hardness);
+            //ToolManager.getInstance().updateCurrentToolDisplay();
         });
 
         hardnessInput.addEventListener('input', () => {
             const type = textureSelect.value;
             const size = parseInt(sizeInput.value);
             const hardness = parseFloat(hardnessInput.value);
-            generateTexture(type, size, hardness);
+            hardnessValue.textContent = hardness.toFixed(1);
+            
+            //こいつはupdateCurrentToolDisplayを呼ぶ
+            updateCallback({ hardness: hardness });            
+
+            //こいつは本来updateCurrentToolDisplayの仕事
+            generateTextureDebounce(type, size, hardness);
+            // generateTexture(type, size, hardness);
+            // updatePreview();
+            //ToolManager.getInstance().updateCurrentToolDisplay();
         });
 
         sizeInput.addEventListener('input', () => {
             const type = textureSelect.value;
             const size = parseInt(sizeInput.value);
+            sizeValue.textContent = size;
             const hardness = parseFloat(hardnessInput.value);
-            generateTexture(type, size, hardness);
+            updateCallback({ size: size });
+            generateTextureDebounce(type, size, hardness);
+            //ToolManager.getInstance().updateCurrentToolDisplay();
         });
+
+        spacingInput.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            spacingValue.textContent = value.toFixed(1);
+            this.textureSpacing = value;
+            updateCallback({ spacing: this.textureSpacing });
+            //ToolManager.getInstance().updateCurrentToolDisplay();
+        });        
+
+        randomCheckbox.addEventListener('change', (e) => {
+            this.randomizeRotation = e.target.checked;
+            updateCallback({ randomizeRotation: this.randomizeRotation });
+            //ToolManager.getInstance().updateCurrentToolDisplay();
+        });        
 
         // 初期プレビューの表示
         generateTexture('soft-round', 64, 0.5);
+        updatePreview();
     }
 
-    // Debounce関数
-    debounce(func, delay) {
-        let timeout;
-        return function (...args) {
-            clearTimeout(timeout);
-            timeout = setTimeout(() => func(...args), delay);
-        };
-    }
+    // // Debounce関数
+    // debounce(func, delay) {
+    //     let timeout;
+    //     return function (...args) {
+    //         clearTimeout(timeout);
+    //         timeout = setTimeout(() => func(...args), delay);
+    //     };
+    // }
 
 
 }

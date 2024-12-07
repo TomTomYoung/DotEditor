@@ -470,7 +470,8 @@ export class ToolManager {
                 //Optionsを変更した場合（上記spreadMergeToolOptions）
                 //ハンドラを再構築してそれらのOptionsを最新にする必要がある。
 
-                this.updateCurrentToolDisplay();
+                //オートは危険
+                //this.updateCurrentToolDisplay();
             });
         }
     }
