@@ -1763,6 +1763,7 @@ export class TextureBrushTool extends RasterBrushTool {
         textureSelect.id = 'textureType';
 
         const textureOptions = [
+            { value: 'round', text: 'Round'},
             { value: 'soft-round', text: 'Soft Round' },
             { value: 'hard-round', text: 'Hard Round' },
             { value: 'square', text: 'Square' },
@@ -1869,6 +1870,8 @@ export class TextureBrushTool extends RasterBrushTool {
             const previewCtx = previewCanvas.getContext('2d');
             previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
             previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+
+            //console.log('updatePreview');
         };
 
 
@@ -1894,21 +1897,23 @@ export class TextureBrushTool extends RasterBrushTool {
             // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
 
             switch (type) {
+                case 'round':
+                    BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
                 case 'soft-round':
                 case 'hard-round':
-                    BrushTextureGenerator.createCircleTextureReusable(this.sharedCanvas, size, type === 'soft-round' ? 0.2 : 0.8, '#000000');
+                    BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:'#000000'});
                     break;
                 case 'square':
-                    BrushTextureGenerator.createSquareTextureReusable(this.sharedCanvas, size, hardness, '#000000');
+                    BrushTextureGenerator.createSquareTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
                     break;
                 case 'dots':
-                    BrushTextureGenerator.createDotTextureReusable(this.sharedCanvas, size, 2, 4, '#000000');
+                    BrushTextureGenerator.createDotTextureReusable({sharedCanvas:this.sharedCanvas, size, dotSize:2, spacing:4, color:'#000000'});
                     break;
                 case 'cross':
-                    BrushTextureGenerator.createCrossTextureReusable(this.sharedCanvas, size, 2, 45, '#000000');
+                    BrushTextureGenerator.createCrossTextureReusable({sharedCanvas:this.sharedCanvas, size, thickness:2, angle:45, color:'#000000'});
                     break;
                 case 'noise':
-                    BrushTextureGenerator.createNoiseTextureReusable(this.sharedCanvas, size, 0.3, '#000000');
+                    BrushTextureGenerator.createNoiseTextureReusable({sharedCanvas:this.sharedCanvas, size, density:0.3, color:'#000000'});
                     break;
             }
 
@@ -1929,21 +1934,26 @@ export class TextureBrushTool extends RasterBrushTool {
                 // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
 
                 switch (type) {
+                    case 'round':
+
+                        console.log('generateTextureDebounce', hardness);
+
+                        BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});                    
                     case 'soft-round':
                     case 'hard-round':
-                        BrushTextureGenerator.createCircleTextureReusable(this.sharedCanvas, size, type === 'soft-round' ? 0.2 : 0.8, '#000000');
+                        BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:'#000000'});
                         break;
                     case 'square':
-                        BrushTextureGenerator.createSquareTextureReusable(this.sharedCanvas, size, hardness, '#000000');
+                        BrushTextureGenerator.createSquareTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
                         break;
                     case 'dots':
-                        BrushTextureGenerator.createDotTextureReusable(this.sharedCanvas, size, 2, 4, '#000000');
+                        BrushTextureGenerator.createDotTextureReusable({sharedCanvas:this.sharedCanvas, size, dotSize:2, spacing:4, color:'#000000'});
                         break;
                     case 'cross':
-                        BrushTextureGenerator.createCrossTextureReusable(this.sharedCanvas, size, 2, 45, '#000000');
+                        BrushTextureGenerator.createCrossTextureReusable({sharedCanvas:this.sharedCanvas, size, thickness:2, angle:45, color:'#000000'});
                         break;
                     case 'noise':
-                        BrushTextureGenerator.createNoiseTextureReusable(this.sharedCanvas, size, 0.3, '#000000');
+                        BrushTextureGenerator.createNoiseTextureReusable({sharedCanvas:this.sharedCanvas, size, density:0.3, color:'#000000'});
                         break;
                 }
 
@@ -2019,123 +2029,10 @@ export class TextureBrushTool extends RasterBrushTool {
 }
 
 
-// class BrushTextureGenerator {
-//     static createCircleTexture(size = 64, hardness = 0.5, color = '#000000') {
-//         const canvas = document.createElement('canvas');
-//         canvas.width = size;
-//         canvas.height = size;
-//         const ctx = canvas.getContext('2d');
-        
-//         const center = size / 2;
-//         const radius = size / 2;
-//         const gradient = ctx.createRadialGradient(
-//             center, center, 0,
-//             center, center, radius
-//         );
-
-//         // ハードネスに基づいてグラデーションの中間点を調整
-//         const midPoint = Math.max(0, Math.min(1, 1 - hardness));
-//         gradient.addColorStop(0, color);
-//         gradient.addColorStop(midPoint, color);
-//         gradient.addColorStop(1, 'transparent');
-
-//         ctx.fillStyle = gradient;
-//         ctx.beginPath();
-//         ctx.arc(center, center, radius, 0, Math.PI * 2);
-//         ctx.fill();
-
-//         return canvas;
-//     }
-
-//     static createSquareTexture(size = 64, hardness = 0.5, color = '#000000') {
-//         const canvas = document.createElement('canvas');
-//         canvas.width = size;
-//         canvas.height = size;
-//         const ctx = canvas.getContext('2d');
-
-//         // 四角形の外側から内側へのグラデーション
-//         const gradient = ctx.createLinearGradient(0, 0, size, size);
-//         const midPoint = Math.max(0, Math.min(1, 1 - hardness));
-//         gradient.addColorStop(0, color);
-//         gradient.addColorStop(midPoint, color);
-//         gradient.addColorStop(1, 'transparent');
-
-//         ctx.fillStyle = gradient;
-//         ctx.fillRect(0, 0, size, size);
-
-//         return canvas;
-//     }
-
-//     static createDotTexture(size = 64, dotSize = 2, spacing = 4, color = '#000000') {
-//         const canvas = document.createElement('canvas');
-//         canvas.width = size;
-//         canvas.height = size;
-//         const ctx = canvas.getContext('2d');
-
-//         ctx.fillStyle = color;
-//         for (let y = 0; y < size; y += spacing) {
-//             for (let x = 0; x < size; x += spacing) {
-//                 ctx.beginPath();
-//                 ctx.arc(x, y, dotSize / 2, 0, Math.PI * 2);
-//                 ctx.fill();
-//             }
-//         }
-
-//         return canvas;
-//     }
-
-//     static createCrossTexture(size = 64, thickness = 2, angle = 45, color = '#000000') {
-//         const canvas = document.createElement('canvas');
-//         canvas.width = size;
-//         canvas.height = size;
-//         const ctx = canvas.getContext('2d');
-
-//         ctx.translate(size/2, size/2);
-//         ctx.rotate(angle * Math.PI / 180);
-//         ctx.translate(-size/2, -size/2);
-
-//         ctx.strokeStyle = color;
-//         ctx.lineWidth = thickness;
-
-//         // 斜めの線を描画
-//         ctx.beginPath();
-//         ctx.moveTo(0, 0);
-//         ctx.lineTo(size, size);
-//         ctx.moveTo(size, 0);
-//         ctx.lineTo(0, size);
-//         ctx.stroke();
-
-//         return canvas;
-//     }
-
-//     static createNoiseTexture(size = 64, density = 0.3, color = '#000000') {
-//         const canvas = document.createElement('canvas');
-//         canvas.width = size;
-//         canvas.height = size;
-//         const ctx = canvas.getContext('2d');
-        
-//         const imageData = ctx.createImageData(size, size);
-//         const data = imageData.data;
-
-//         for (let i = 0; i < data.length; i += 4) {
-//             if (Math.random() < density) {
-//                 const rgb = parseInt(color.slice(1), 16);
-//                 data[i] = (rgb >> 16) & 255;     // R
-//                 data[i + 1] = (rgb >> 8) & 255;  // G
-//                 data[i + 2] = rgb & 255;         // B
-//                 data[i + 3] = 255 * Math.random(); // A
-//             }
-//         }
-
-//         ctx.putImageData(imageData, 0, 0);
-//         return canvas;
-//     }
-// }
-
 
 class BrushTextureGenerator {
     // 元のメソッド
-    static createCircleTexture(size = 64, hardness = 0.5, color = '#000000') {
+    static createCircleTexture({size = 64, hardness = 0.5, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -2162,7 +2059,7 @@ class BrushTextureGenerator {
     }
 
     // 再利用可能なCanvasを使用する改良版
-    static createCircleTextureReusable(sharedCanvas, size = 64, hardness = 0.5, color = '#000000') {
+    static createCircleTextureReusable({sharedCanvas, size = 64, hardness = 0.5, color = '#000000'}) {
         sharedCanvas.width = size;
         sharedCanvas.height = size;
         const ctx = sharedCanvas.getContext('2d');
@@ -2175,6 +2072,10 @@ class BrushTextureGenerator {
         );
 
         const midPoint = Math.max(0, Math.min(1, 1 - hardness));
+
+        console.log('hardness', hardness);
+        console.log('midPoint', midPoint);
+
         gradient.addColorStop(0, color);
         gradient.addColorStop(midPoint, color);
         gradient.addColorStop(1, 'transparent');
@@ -2186,7 +2087,7 @@ class BrushTextureGenerator {
         ctx.fill();
     }
 
-    static createSquareTexture(size = 64, hardness = 0.5, color = '#000000') {
+    static createSquareTexture({size = 64, hardness = 0.5, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -2204,7 +2105,7 @@ class BrushTextureGenerator {
         return canvas;
     }
 
-    static createSquareTextureReusable(sharedCanvas, size = 64, hardness = 0.5, color = '#000000') {
+    static createSquareTextureReusable({sharedCanvas, size = 64, hardness = 0.5, color = '#000000'}) {
         sharedCanvas.width = size;
         sharedCanvas.height = size;
         const ctx = sharedCanvas.getContext('2d');
@@ -2220,7 +2121,7 @@ class BrushTextureGenerator {
         ctx.fillRect(0, 0, size, size);
     }
 
-    static createDotTexture(size = 64, dotSize = 2, spacing = 4, color = '#000000') {
+    static createDotTexture({size = 64, dotSize = 2, spacing = 4, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -2238,7 +2139,7 @@ class BrushTextureGenerator {
         return canvas;
     }
 
-    static createDotTextureReusable(sharedCanvas, size = 64, dotSize = 2, spacing = 4, color = '#000000') {
+    static createDotTextureReusable({sharedCanvas, size = 64, dotSize = 2, spacing = 4, color = '#000000'}) {
         sharedCanvas.width = size;
         sharedCanvas.height = size;
         const ctx = sharedCanvas.getContext('2d');
@@ -2254,7 +2155,7 @@ class BrushTextureGenerator {
         }
     }
 
-    static createCrossTexture(size = 64, thickness = 2, angle = 45, color = '#000000') {
+    static createCrossTexture({size = 64, thickness = 2, angle = 45, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -2278,7 +2179,7 @@ class BrushTextureGenerator {
         return canvas;
     }
 
-    static createCrossTextureReusable(sharedCanvas, size = 64, thickness = 2, angle = 45, color = '#000000') {
+    static createCrossTextureReusable({sharedCanvas, size = 64, thickness = 2, angle = 45, color = '#000000'}) {
         sharedCanvas.width = size;
         sharedCanvas.height = size;
         const ctx = sharedCanvas.getContext('2d');
@@ -2304,7 +2205,7 @@ class BrushTextureGenerator {
         ctx.restore();
     }
 
-    static createNoiseTexture(size = 64, density = 0.3, color = '#000000') {
+    static createNoiseTexture({size = 64, density = 0.3, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -2327,7 +2228,7 @@ class BrushTextureGenerator {
         return canvas;
     }
 
-    static createNoiseTextureReusable(sharedCanvas, size = 64, density = 0.3, color = '#000000') {
+    static createNoiseTextureReusable({sharedCanvas, size = 64, density = 0.3, color = '#000000'}) {
         sharedCanvas.width = size;
         sharedCanvas.height = size;
         const ctx = sharedCanvas.getContext('2d');
