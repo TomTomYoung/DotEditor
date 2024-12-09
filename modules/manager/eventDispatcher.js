@@ -22,8 +22,6 @@ export class EventDispatcher {
         //     console.log('targetDomId', targetDomId);        
         //     console.log('context', context);
         // }
-        
-        
 
         switch (context) {
             
@@ -63,7 +61,9 @@ export class EventDispatcher {
 
         if (currentTool && currentTool.actionMethods[action]) {
             const methodName = currentTool.actionMethods[action].name;
-            const options = currentTool.getFunctionOptions(methodName);
+            //const options = currentTool.getFunctionOptions(methodName);
+
+            const options = currentTool.getTotalOptions(currentTool, methodName);
 
             //console.log('currentTool.actionMethods[action] : ', currentTool.actionMethods[action]);
 

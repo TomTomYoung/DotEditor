@@ -120,6 +120,17 @@ export class ToolManager {
         return ToolManager.instance;
     }
 
+    getTotalOptions(tool, methodname){
+        //return {...this.getToolOptions(tool)||{}, ...this.getMethodOptions(tool, methodname)||{}};
+
+        const toolOptions = this.getToolOptions(tool);
+        const methodOptions = this.getMethodOptions(tool, methodname);
+        
+        return {
+            ...(toolOptions && typeof toolOptions === 'object' ? toolOptions : {}),
+            ...(methodOptions && typeof methodOptions === 'object' ? methodOptions : {})
+        };        
+    }
 
     //#region ToolOptions
 
