@@ -911,8 +911,6 @@ export class TextureBrushTool extends RasterBrushTool {
     startTexturedStroke(e, layerHolder, coordinate, options) {
         if (!this.texture || !(layerHolder.getCurrentLayer() instanceof RasterCanvasLayer)) return;
         
-
-
         this.isDrawing = true;
         this.prevPoint = coordinate;
 
@@ -968,7 +966,6 @@ export class TextureBrushTool extends RasterBrushTool {
         const spacing = distance * options.spacing;
         const count = Math.floor(distance / spacing);
 
-
         // console.log('Stroke params:', {
         //     distance,
         //     spacing,
@@ -1022,431 +1019,33 @@ export class TextureBrushTool extends RasterBrushTool {
         this.prevPoint = null;
     }
 
-    // UI作成のオーバーライド
-    // getFunctionOptionsUI(methodName) {
-    //     if (methodName === 'startTexturedStroke') {
 
-    //         //functionOptions:現在のoption
-    //         //optionUpdateCallback:optionを更新するための関数
-    //         //optionUpdateCallback(newOption)のように使用される              
-    //         return (optionsContainer, functionOptions, optionUpdateCallback) => {
-    //             optionsContainer.innerHTML = `
-    //                 <div>
-    //                     <label>Texture Spacing:
-    //                         <input type="range" min="0.01" max="1" step="0.01" 
-    //                             value="${functionOptions.spacing}" id="textureSpacing">
-    //                     </label>
-    //                 </div>
-    //                 <div>
-    //                     <label>Texture Scale:
-    //                         <input type="range" min="0.1" max="5" step="0.1" 
-    //                             value="${functionOptions.scale}" id="textureScale">
-    //                     </label>
-    //                 </div>
-    //                 <div>
-    //                     <label>Texture Rotation:
-    //                         <input type="range" min="0" max="360" step="1" 
-    //                             value="${functionOptions.rotation * 180 / Math.PI}" id="textureRotation">
-    //                     </label>
-    //                 </div>
-    //                 <div>
-    //                     <label>Randomize Rotation:
-    //                         <input type="checkbox" ${functionOptions.randomize ? 'checked' : ''} 
-    //                             id="randomizeRotation">
-    //                     </label>
-    //                 </div>
-    //             `;
+    generateBuiltInTexture(type, size, hardness){
+        // const ctx = this.sharedCanvas.getContext('2d');
+        // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
 
-    //             // イベントリスナーの設定
-    //             optionsContainer.querySelector('#textureSpacing').addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ spacing: parseFloat(e.target.value) });
-    //             });
-                
-    //             optionsContainer.querySelector('#textureScale').addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ scale: parseFloat(e.target.value) });
-    //             });
-                
-    //             optionsContainer.querySelector('#textureRotation').addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ rotation: parseFloat(e.target.value) * Math.PI / 180 });
-    //             });
-                
-    //             optionsContainer.querySelector('#randomizeRotation').addEventListener('change', (e) => {
-    //                 optionUpdateCallback({ randomize: e.target.checked });
-    //             });
-    //         };
-    //     }
-    //     return null;
-    // }
-
-    // getToolOptionsUI(container, options, updateCallback) {
-    //     container.innerHTML = `
-    //         <div class="textured-brush-controls">
-    //             <div class="texture-selector">
-    //                 <label>Texture Type:</label>
-    //                 <select id="textureType">
-    //                     <option value="soft-round">Soft Round</option>
-    //                     <option value="hard-round">Hard Round</option>
-    //                     <option value="square">Square</option>
-    //                     <option value="dots">Dots</option>
-    //                     <option value="cross">Cross</option>
-    //                     <option value="noise">Noise</option>
-    //                 </select>
-    //             </div>
-
-    //             <div class="brush-preview">
-    //                 <canvas id="brushPreview" width="64" height="64"></canvas>
-    //             </div>
-
-    //             <div class="texture-controls">
-    //                 <label>
-    //                     Hardness:
-    //                     <input type="range" id="hardness" min="0" max="1" step="0.1" value="0.5">
-    //                 </label>
-
-    //                 <label>
-    //                     Size:
-    //                     <input type="range" id="size" min="1" max="100" value="64">
-    //                 </label>
-
-    //                 <label>
-    //                     Spacing:
-    //                     <input type="range" id="spacing" min="0.1" max="2" step="0.1" value="${this.textureSpacing}">
-    //                 </label>
-
-    //                 <label>
-    //                     <input type="checkbox" id="randomRotation" ${this.randomizeRotation ? 'checked' : ''}>
-    //                     Random Rotation
-    //                 </label>
-    //             </div>
-    //         </div>
-    //     `;
-
-    //     // プレビューの更新
-    //     const updatePreview = () => {
-    //         const preview = container.querySelector('#brushPreview');
-    //         const ctx = preview.getContext('2d');
-    //         ctx.clearRect(0, 0, preview.width, preview.height);
-    //         ctx.drawImage(this.texture, 0, 0, preview.width, preview.height);
-    //     };
-
-    //     // テクスチャタイプの変更
-    //     container.querySelector('#textureType').addEventListener('change', (e) => {
-    //         const type = e.target.value;
-    //         const hardness = parseFloat(container.querySelector('#hardness').value);
-    //         const size = parseInt(container.querySelector('#size').value);
-
-    //         switch(type) {
-    //             case 'soft-round':
-    //             case 'hard-round':
-    //                 this.texture = BrushTextureGenerator.createCircleTexture(
-    //                     size,
-    //                     type === 'soft-round' ? 0.2 : 0.8
-    //                 );
-    //                 break;
-    //             case 'square':
-    //                 this.texture = BrushTextureGenerator.createSquareTexture(size, hardness);
-    //                 break;
-    //             case 'dots':
-    //                 this.texture = BrushTextureGenerator.createDotTexture(size);
-    //                 break;
-    //             case 'cross':
-    //                 this.texture = BrushTextureGenerator.createCrossTexture(size);
-    //                 break;
-    //             case 'noise':
-    //                 this.texture = BrushTextureGenerator.createNoiseTexture(size);
-    //                 break;
-    //         }
-    //         updatePreview();
-    //         updateCallback({ texture: this.texture });
-    //     });
-
-    //     // 各種コントロールのイベントハンドラ
-    //     container.querySelector('#hardness').addEventListener('input', (e) => {
-    //         const value = parseFloat(e.target.value);
-    //         const type = container.querySelector('#textureType').value;
-    //         const size = parseInt(container.querySelector('#size').value);
-            
-    //         if (['soft-round', 'hard-round', 'square'].includes(type)) {
-    //             this.texture = type === 'square' 
-    //                 ? BrushTextureGenerator.createSquareTexture(size, value)
-    //                 : BrushTextureGenerator.createCircleTexture(size, value);
-    //             updatePreview();
-    //             updateCallback({ texture: this.texture });
-    //         }
-    //     });
-
-    //     container.querySelector('#spacing').addEventListener('input', (e) => {
-    //         this.textureSpacing = parseFloat(e.target.value);
-    //         updateCallback({ spacing: this.textureSpacing });
-    //     });
-
-    //     container.querySelector('#randomRotation').addEventListener('change', (e) => {
-    //         this.randomizeRotation = e.target.checked;
-    //         updateCallback({ randomizeRotation: this.randomizeRotation });
-    //     });
-
-    //     // 初期プレビューの表示
-    //     updatePreview();
-    // }
-
-
-    // getFunctionOptionsUI(methodName) {
-    //     if (methodName === 'startTexturedStroke') {
-    //         return (optionsContainer, functionOptions, optionUpdateCallback) => {
-    //             // コンテナをクリア
-    //             optionsContainer.innerHTML = '';
-    
-    //             // テクスチャスペーシングコントロールの作成
-    //             const spacingContainer = document.createElement('div');
-    //             const spacingLabel = document.createElement('label');
-    //             spacingLabel.textContent = 'Texture Spacing:';
-    //             const spacingInput = document.createElement('input');
-    //             spacingInput.type = 'range';
-    //             spacingInput.min = '0.01';
-    //             spacingInput.max = '1';
-    //             spacingInput.step = '0.01';
-    //             spacingInput.value = functionOptions.spacing;
-                
-    //             spacingLabel.appendChild(spacingInput);
-    //             spacingContainer.appendChild(spacingLabel);
-    
-    //             // テクスチャスケールコントロールの作成
-    //             const scaleContainer = document.createElement('div');
-    //             const scaleLabel = document.createElement('label');
-    //             scaleLabel.textContent = 'Texture Scale:';
-    //             const scaleInput = document.createElement('input');
-    //             scaleInput.type = 'range';
-    //             scaleInput.min = '0.1';
-    //             scaleInput.max = '5';
-    //             scaleInput.step = '0.1';
-    //             scaleInput.value = functionOptions.scale;
-                
-    //             scaleLabel.appendChild(scaleInput);
-    //             scaleContainer.appendChild(scaleLabel);
-    
-    //             // テクスチャ回転コントロールの作成
-    //             const rotationContainer = document.createElement('div');
-    //             const rotationLabel = document.createElement('label');
-    //             rotationLabel.textContent = 'Texture Rotation:';
-    //             const rotationInput = document.createElement('input');
-    //             rotationInput.type = 'range';
-    //             rotationInput.min = '0';
-    //             rotationInput.max = '360';
-    //             rotationInput.step = '1';
-    //             rotationInput.value = functionOptions.rotation * 180 / Math.PI;
-                
-    //             rotationLabel.appendChild(rotationInput);
-    //             rotationContainer.appendChild(rotationLabel);
-    
-    //             // ランダム回転コントロールの作成
-    //             const randomContainer = document.createElement('div');
-    //             const randomLabel = document.createElement('label');
-    //             randomLabel.textContent = 'Randomize Rotation:';
-    //             const randomInput = document.createElement('input');
-    //             randomInput.type = 'checkbox';
-    //             randomInput.checked = functionOptions.randomize;
-                
-    //             randomLabel.appendChild(randomInput);
-    //             randomContainer.appendChild(randomLabel);
-    
-    //             // イベントリスナーの設定
-    //             spacingInput.addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ spacing: parseFloat(e.target.value) });
-    //             });
-                
-    //             scaleInput.addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ scale: parseFloat(e.target.value) });
-    //             });
-                
-    //             rotationInput.addEventListener('input', (e) => {
-    //                 optionUpdateCallback({ rotation: parseFloat(e.target.value) * Math.PI / 180 });
-    //             });
-                
-    //             randomInput.addEventListener('change', (e) => {
-    //                 optionUpdateCallback({ randomize: e.target.checked });
-    //             });
-    
-    //             // すべての要素をメインコンテナに追加
-    //             optionsContainer.appendChild(spacingContainer);
-    //             optionsContainer.appendChild(scaleContainer);
-    //             optionsContainer.appendChild(rotationContainer);
-    //             optionsContainer.appendChild(randomContainer);
-    //         };
-    //     }
-    //     return null;
-    // }
-
-    // getToolOptionsUI(container, options, updateCallback) {
-    //     // メインコンテナのクリア
-    //     container.innerHTML = '';
-    
-    //     // テクスチャセレクタコンテナの作成
-    //     const textureSelectorDiv = document.createElement('div');
-    //     textureSelectorDiv.className = 'texture-selector';
-        
-    //     // ラベルの作成
-    //     const textureLabel = document.createElement('label');
-    //     textureLabel.textContent = 'Texture Type:';
-        
-    //     // セレクトボックスの作成
-    //     const textureSelect = document.createElement('select');
-    //     textureSelect.id = 'textureType';
-        
-    //     // オプションの追加
-    //     const textureOptions = [
-    //         { value: 'soft-round', text: 'Soft Round' },
-    //         { value: 'hard-round', text: 'Hard Round' },
-    //         { value: 'square', text: 'Square' },
-    //         { value: 'dots', text: 'Dots' },
-    //         { value: 'cross', text: 'Cross' },
-    //         { value: 'noise', text: 'Noise' }
-    //     ];
-        
-    //     textureOptions.forEach(opt => {
-    //         const option = document.createElement('option');
-    //         option.value = opt.value;
-    //         option.textContent = opt.text;
-    //         textureSelect.appendChild(option);
-    //     });
-    
-    //     // プレビューキャンバスの作成
-    //     const previewDiv = document.createElement('div');
-    //     previewDiv.className = 'brush-preview';
-        
-    //     const previewCanvas = document.createElement('canvas');
-    //     previewCanvas.id = 'brushPreview';
-    //     previewCanvas.width = 64;
-    //     previewCanvas.height = 64;
-        
-    //     // テクスチャコントロールコンテナの作成
-    //     const textureControlsDiv = document.createElement('div');
-    //     textureControlsDiv.className = 'texture-controls';
-    
-    //     // ハードネスコントロールの作成
-    //     const hardnessLabel = document.createElement('label');
-    //     hardnessLabel.textContent = 'Hardness:';
-    //     const hardnessInput = document.createElement('input');
-    //     hardnessInput.type = 'range';
-    //     hardnessInput.id = 'hardness';
-    //     hardnessInput.min = '0';
-    //     hardnessInput.max = '1';
-    //     hardnessInput.step = '0.1';
-    //     hardnessInput.value = '0.5';
-    //     hardnessLabel.appendChild(hardnessInput);
-    
-    //     // サイズコントロールの作成
-    //     const sizeLabel = document.createElement('label');
-    //     sizeLabel.textContent = 'Size:';
-    //     const sizeInput = document.createElement('input');
-    //     sizeInput.type = 'range';
-    //     sizeInput.id = 'size';
-    //     sizeInput.min = '1';
-    //     sizeInput.max = '100';
-    //     sizeInput.value = '64';
-    //     sizeLabel.appendChild(sizeInput);
-    
-    //     // スペーシングコントロールの作成
-    //     const spacingLabel = document.createElement('label');
-    //     spacingLabel.textContent = 'Spacing:';
-    //     const spacingInput = document.createElement('input');
-    //     spacingInput.type = 'range';
-    //     spacingInput.id = 'spacing';
-    //     spacingInput.min = '0.1';
-    //     spacingInput.max = '2';
-    //     spacingInput.step = '0.1';
-    //     spacingInput.value = this.textureSpacing;
-    //     spacingLabel.appendChild(spacingInput);
-    
-    //     // ランダム回転コントロールの作成
-    //     const randomLabel = document.createElement('label');
-    //     const randomCheckbox = document.createElement('input');
-    //     randomCheckbox.type = 'checkbox';
-    //     randomCheckbox.id = 'randomRotation';
-    //     randomCheckbox.checked = this.randomizeRotation;
-    //     randomLabel.appendChild(randomCheckbox);
-    //     randomLabel.appendChild(document.createTextNode('Random Rotation'));
-    
-    //     // 要素の組み立て
-    //     textureSelectorDiv.appendChild(textureLabel);
-    //     textureSelectorDiv.appendChild(textureSelect);
-    //     previewDiv.appendChild(previewCanvas);
-    //     textureControlsDiv.appendChild(hardnessLabel);
-    //     textureControlsDiv.appendChild(sizeLabel);
-    //     textureControlsDiv.appendChild(spacingLabel);
-    //     textureControlsDiv.appendChild(randomLabel);
-    
-    //     // メインコンテナに追加
-    //     container.appendChild(textureSelectorDiv);
-    //     container.appendChild(previewDiv);
-    //     container.appendChild(textureControlsDiv);
-    
-    //     // プレビュー更新関数
-    //     const updatePreview = () => {
-    //         const preview = previewCanvas;
-    //         const ctx = preview.getContext('2d');
-    //         ctx.clearRect(0, 0, preview.width, preview.height);
-    //         ctx.drawImage(this.texture, 0, 0, preview.width, preview.height);
-    //     };
-    
-    //     // イベントリスナーの設定
-    //     textureSelect.addEventListener('change', (e) => {
-    //         const type = e.target.value;
-    //         const hardness = parseFloat(hardnessInput.value);
-    //         const size = parseInt(sizeInput.value);
-    
-    //         switch(type) {
-    //             case 'soft-round':
-    //             case 'hard-round':
-    //                 this.texture = BrushTextureGenerator.createCircleTexture(
-    //                     size,
-    //                     type === 'soft-round' ? 0.2 : 0.8
-    //                 );
-    //                 break;
-    //             case 'square':
-    //                 this.texture = BrushTextureGenerator.createSquareTexture(size, hardness);
-    //                 break;
-    //             case 'dots':
-    //                 this.texture = BrushTextureGenerator.createDotTexture(size);
-    //                 break;
-    //             case 'cross':
-    //                 this.texture = BrushTextureGenerator.createCrossTexture(size);
-    //                 break;
-    //             case 'noise':
-    //                 this.texture = BrushTextureGenerator.createNoiseTexture(size);
-    //                 break;
-    //         }
-    //         updatePreview();
-    //         updateCallback({ texture: this.texture });
-    //     });
-    
-    //     hardnessInput.addEventListener('input', (e) => {
-    //         const value = parseFloat(e.target.value);
-    //         const type = textureSelect.value;
-    //         const size = parseInt(sizeInput.value);
-            
-    //         if (['soft-round', 'hard-round', 'square'].includes(type)) {
-    //             this.texture = type === 'square' 
-    //                 ? BrushTextureGenerator.createSquareTexture(size, value)
-    //                 : BrushTextureGenerator.createCircleTexture(size, value);
-    //             updatePreview();
-    //             updateCallback({ texture: this.texture });
-    //         }
-    //     });
-    
-    //     spacingInput.addEventListener('input', (e) => {
-    //         this.textureSpacing = parseFloat(e.target.value);
-    //         updateCallback({ spacing: this.textureSpacing });
-    //     });
-    
-    //     randomCheckbox.addEventListener('change', (e) => {
-    //         this.randomizeRotation = e.target.checked;
-    //         updateCallback({ randomizeRotation: this.randomizeRotation });
-    //     });
-    
-    //     // 初期プレビューの表示
-    //     updatePreview();
-    // }
-
+        switch (type) {
+            case 'round':
+                BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
+                break;
+            case 'soft-round':
+            case 'hard-round':
+                BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:'#000000'});
+                break;
+            case 'square':
+                BrushTextureGenerator.createSquareTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
+                break;
+            case 'dots':
+                BrushTextureGenerator.createDotTextureReusable({sharedCanvas:this.sharedCanvas, size, dotSize:2, spacing:4, color:'#000000'});
+                break;
+            case 'cross':
+                BrushTextureGenerator.createCrossTextureReusable({sharedCanvas:this.sharedCanvas, size, thickness:2, angle:45, color:'#000000'});
+                break;
+            case 'noise':
+                BrushTextureGenerator.createNoiseTextureReusable({sharedCanvas:this.sharedCanvas, size, density:0.3, color:'#000000'});
+                break;
+        }
+    };    
 
     getFunctionOptionsUI(methodName) {
         return (optionsContainer, functionOptions, optionUpdateCallback) => {
@@ -1578,178 +1177,7 @@ export class TextureBrushTool extends RasterBrushTool {
         };
     }
 
-    // getToolOptionsUI(container, options, updateCallback) {
-    //     // メインコンテナのクリア
-    //     container.innerHTML = '';
     
-    //     // テクスチャセレクタコンテナの作成
-    //     const textureSelectorDiv = document.createElement('div');
-    //     textureSelectorDiv.className = 'texture-selector';
-        
-    //     // ラベルの作成
-    //     const textureLabel = document.createElement('label');
-    //     textureLabel.textContent = 'Texture Type:';
-        
-    //     // セレクトボックスの作成
-    //     const textureSelect = document.createElement('select');
-    //     textureSelect.id = 'textureType';
-        
-    //     // オプションの追加
-    //     const textureOptions = [
-    //         { value: 'soft-round', text: 'Soft Round' },
-    //         { value: 'hard-round', text: 'Hard Round' },
-    //         { value: 'square', text: 'Square' },
-    //         { value: 'dots', text: 'Dots' },
-    //         { value: 'cross', text: 'Cross' },
-    //         { value: 'noise', text: 'Noise' }
-    //     ];
-        
-    //     textureOptions.forEach(opt => {
-    //         const option = document.createElement('option');
-    //         option.value = opt.value;
-    //         option.textContent = opt.text;
-    //         textureSelect.appendChild(option);
-    //     });
-    
-    //     // プレビューキャンバスの作成
-    //     const previewDiv = document.createElement('div');
-    //     previewDiv.className = 'brush-preview';
-        
-    //     const previewCanvas = document.createElement('canvas');
-    //     previewCanvas.id = 'brushPreview';
-    //     previewCanvas.width = 64;
-    //     previewCanvas.height = 64;
-        
-    //     // テクスチャコントロールコンテナの作成
-    //     const textureControlsDiv = document.createElement('div');
-    //     textureControlsDiv.className = 'texture-controls';
-    
-    //     // ハードネスコントロールの作成
-    //     const hardnessLabel = document.createElement('label');
-    //     hardnessLabel.textContent = 'Hardness:';
-    //     const hardnessInput = document.createElement('input');
-    //     hardnessInput.type = 'range';
-    //     hardnessInput.id = 'hardness';
-    //     hardnessInput.min = '0';
-    //     hardnessInput.max = '1';
-    //     hardnessInput.step = '0.1';
-    //     hardnessInput.value = '0.5';
-    //     hardnessLabel.appendChild(hardnessInput);
-    
-    //     // サイズコントロールの作成
-    //     const sizeLabel = document.createElement('label');
-    //     sizeLabel.textContent = 'Size:';
-    //     const sizeInput = document.createElement('input');
-    //     sizeInput.type = 'range';
-    //     sizeInput.id = 'size';
-    //     sizeInput.min = '1';
-    //     sizeInput.max = '100';
-    //     sizeInput.value = '64';
-    //     sizeLabel.appendChild(sizeInput);
-    
-    //     // スペーシングコントロールの作成
-    //     const spacingLabel = document.createElement('label');
-    //     spacingLabel.textContent = 'Spacing:';
-    //     const spacingInput = document.createElement('input');
-    //     spacingInput.type = 'range';
-    //     spacingInput.id = 'spacing';
-    //     spacingInput.min = '0.1';
-    //     spacingInput.max = '2';
-    //     spacingInput.step = '0.1';
-    //     spacingInput.value = this.textureSpacing;
-    //     spacingLabel.appendChild(spacingInput);
-    
-    //     // ランダム回転コントロールの作成
-    //     const randomLabel = document.createElement('label');
-    //     const randomCheckbox = document.createElement('input');
-    //     randomCheckbox.type = 'checkbox';
-    //     randomCheckbox.id = 'randomRotation';
-    //     randomCheckbox.checked = this.randomizeRotation;
-    //     randomLabel.appendChild(randomCheckbox);
-    //     randomLabel.appendChild(document.createTextNode('Random Rotation'));
-    
-    //     // 要素の組み立て
-    //     textureSelectorDiv.appendChild(textureLabel);
-    //     textureSelectorDiv.appendChild(textureSelect);
-    //     previewDiv.appendChild(previewCanvas);
-    //     textureControlsDiv.appendChild(hardnessLabel);
-    //     textureControlsDiv.appendChild(sizeLabel);
-    //     textureControlsDiv.appendChild(spacingLabel);
-    //     textureControlsDiv.appendChild(randomLabel);
-    
-    //     // メインコンテナに追加
-    //     container.appendChild(textureSelectorDiv);
-    //     container.appendChild(previewDiv);
-    //     container.appendChild(textureControlsDiv);
-    
-    //     // プレビュー更新関数
-    //     const updatePreview = () => {
-    //         const preview = previewCanvas;
-    //         const ctx = preview.getContext('2d');
-    //         ctx.clearRect(0, 0, preview.width, preview.height);
-    //         ctx.drawImage(this.texture, 0, 0, preview.width, preview.height);
-    //     };
-    
-    //     // イベントリスナーの設定
-    //     textureSelect.addEventListener('change', (e) => {
-    //         const type = e.target.value;
-    //         const hardness = parseFloat(hardnessInput.value);
-    //         const size = parseInt(sizeInput.value);
-    
-    //         switch(type) {
-    //             case 'soft-round':
-    //             case 'hard-round':
-    //                 this.texture = BrushTextureGenerator.createCircleTexture(
-    //                     size,
-    //                     type === 'soft-round' ? 0.2 : 0.8
-    //                 );
-    //                 break;
-    //             case 'square':
-    //                 this.texture = BrushTextureGenerator.createSquareTexture(size, hardness);
-    //                 break;
-    //             case 'dots':
-    //                 this.texture = BrushTextureGenerator.createDotTexture(size);
-    //                 break;
-    //             case 'cross':
-    //                 this.texture = BrushTextureGenerator.createCrossTexture(size);
-    //                 break;
-    //             case 'noise':
-    //                 this.texture = BrushTextureGenerator.createNoiseTexture(size);
-    //                 break;
-    //         }
-    //         updatePreview();
-    //         updateCallback({ texture: this.texture });
-    //     });
-    
-    //     hardnessInput.addEventListener('input', (e) => {
-    //         const value = parseFloat(e.target.value);
-    //         const type = textureSelect.value;
-    //         const size = parseInt(sizeInput.value);
-            
-    //         if (['soft-round', 'hard-round', 'square'].includes(type)) {
-    //             this.texture = type === 'square' 
-    //                 ? BrushTextureGenerator.createSquareTexture(size, value)
-    //                 : BrushTextureGenerator.createCircleTexture(size, value);
-    //             updatePreview();
-    //             updateCallback({ texture: this.texture });
-    //         }
-    //     });
-    
-    //     spacingInput.addEventListener('input', (e) => {
-    //         this.textureSpacing = parseFloat(e.target.value);
-    //         updateCallback({ spacing: this.textureSpacing });
-    //     });
-    
-    //     randomCheckbox.addEventListener('change', (e) => {
-    //         this.randomizeRotation = e.target.checked;
-    //         updateCallback({ randomizeRotation: this.randomizeRotation });
-    //     });
-    
-    //     // 初期プレビューの表示
-    //     updatePreview();
-    // }
-
-    // プレビューCanvasの再利用とDebounce処理を追加したコード
     getToolOptionsUI(container, options, updateCallback) {
         container.innerHTML = '';
 
@@ -1848,7 +1276,6 @@ export class TextureBrushTool extends RasterBrushTool {
         randomLabel.appendChild(randomCheckbox);
         randomLabel.appendChild(document.createTextNode('Random Rotation'));
 
-
         // 要素の組み立て
         textureSelectorDiv.appendChild(textureLabel);
         textureSelectorDiv.appendChild(textureSelect);
@@ -1862,10 +1289,6 @@ export class TextureBrushTool extends RasterBrushTool {
         container.appendChild(previewDiv);
         container.appendChild(textureControlsDiv);
 
-
-
-
-
         const updatePreview = () => {
             const previewCtx = previewCanvas.getContext('2d');
             previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
@@ -1873,7 +1296,6 @@ export class TextureBrushTool extends RasterBrushTool {
 
             //console.log('updatePreview');
         };
-
 
         // `updatePreview` 専属のデバウンスタイマー
         let previewTimeout = null;
@@ -1899,6 +1321,7 @@ export class TextureBrushTool extends RasterBrushTool {
             switch (type) {
                 case 'round':
                     BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});
+                    break;
                 case 'soft-round':
                 case 'hard-round':
                     BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:'#000000'});
@@ -1939,6 +1362,7 @@ export class TextureBrushTool extends RasterBrushTool {
                         console.log('generateTextureDebounce', hardness);
 
                         BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness, color:'#000000'});                    
+                        break;
                     case 'soft-round':
                     case 'hard-round':
                         BrushTextureGenerator.createCircleTextureReusable({sharedCanvas:this.sharedCanvas, size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:'#000000'});
@@ -1958,6 +1382,10 @@ export class TextureBrushTool extends RasterBrushTool {
                 }
 
                 updatePreview(); // デバウンス後にプレビューも更新
+
+                // const ctx = this.texture.getContext('2d');
+                // ctx.drawImage(this.sharedCanvas, 0, 0);       
+
             }, generateTextureDelay);
         };
 
@@ -1967,6 +1395,7 @@ export class TextureBrushTool extends RasterBrushTool {
             const type = textureSelect.value;
             const size = parseInt(sizeInput.value);
             const hardness = parseFloat(hardnessInput.value);
+
             generateTextureDebounce(type, size, hardness);
             //ToolManager.getInstance().updateCurrentToolDisplay();
         });
@@ -1977,6 +1406,8 @@ export class TextureBrushTool extends RasterBrushTool {
             const hardness = parseFloat(hardnessInput.value);
             hardnessValue.textContent = hardness.toFixed(1);
             
+            console.log('hardnessInput.addEventListener');
+                        
             //こいつはupdateCurrentToolDisplayを呼ぶ
             updateCallback({ hardness: hardness });            
 
@@ -2031,7 +1462,7 @@ export class TextureBrushTool extends RasterBrushTool {
 
 
 class BrushTextureGenerator {
-    // 元のメソッド
+    // returnするタイプ（builtinで使ってます)
     static createCircleTexture({size = 64, hardness = 0.5, color = '#000000'}) {
         const canvas = document.createElement('canvas');
         canvas.width = size;

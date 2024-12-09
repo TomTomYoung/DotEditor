@@ -377,6 +377,9 @@ export class ToolManager {
     }    
 
     updateCurrentToolDisplay() {
+
+        console.log('updateCurrentToolDisplay');
+
         const toolInfoElement = document.getElementById('currentToolInfo');
         let html = this.makeDisplayDOM();        
         toolInfoElement.innerHTML = html;
