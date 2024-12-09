@@ -270,13 +270,13 @@ export class BaseColorTool extends BaseTool {
         this.subColor = temp;
     }
 
-    putCurrentColor(e, layerHolder, cellCoordinate, functionOptions) {
+    putCurrentColor(e, layerHolder, cellCoordinate, totalOptions) {
         if (!layerHolder.sourceType) { return; }
         if (!layerHolder.sourceType === 'layer') { return; }
 
         const currentLayer = layerHolder.getCurrentLayer();
         //どの設定を優先したいかによる
-        const totalOptions = this.getTotalOptions(functionOptions);
+        //const totalOptions = this.getTotalOptions(totalOptions);
 
         if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor, totalOptions);
@@ -284,46 +284,46 @@ export class BaseColorTool extends BaseTool {
         }
     }
 
-    getTotalOptions(additionalOptions){
-        return {...this.toolOptions, ...additionalOptions};
-    }
+    // getTotalOptions(additionalOptions){
+    //     return {...this.toolOptions, ...additionalOptions};
+    // }
 
-    putBlack(e, layerHolder, cellCoordinate, functionOptions) {
+    putBlack(e, layerHolder, cellCoordinate, totalOptions) {
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
-            const totalOptions = this.getTotalOptions(functionOptions);
+            //const totalOptions = this.getTotalOptions(totalOptions);
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0), totalOptions);
             layerHolder.draw();
         }
     }
 
-    putWhite(e, layerHolder, cellCoordinate, functionOptions) {
+    putWhite(e, layerHolder, cellCoordinate, totalOptions) {
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
-            const totalOptions = this.getTotalOptions(functionOptions);
+            //const totalOptions = this.getTotalOptions(totalOptions);
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(255, 255, 255), totalOptions);
             layerHolder.draw();
         }
     }
 
-    putTransparent(e, layerHolder, cellCoordinate, functionOptions) {
+    putTransparent(e, layerHolder, cellCoordinate, totalOptions) {
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
-            const totalOptions = this.getTotalOptions(functionOptions);
+            //const totalOptions = this.getTotalOptions(totalOptions);
             currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, new Color(0, 0, 0, 0), totalOptions);
             layerHolder.draw();
         }
     }
 
-    pickColor(e, layerHolder, cellCoordinate, functionOptions) {
+    pickColor(e, layerHolder, cellCoordinate, totalOptions) {
         if (!layerHolder.sourceType) { return; }
         if (!layerHolder.sourceType === 'layer') { return; }
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
-            const totalOptions = this.getTotalOptions(functionOptions);
+            //const totalOptions = this.getTotalOptions(totalOptions);
             const color = currentLayer.getColorAtIndex(cellCoordinate.row, cellCoordinate.col, totalOptions);
             this.currentColor = color;
             const toolManager = ToolManager.getInstance();
@@ -849,6 +849,7 @@ export class TextureBrushTool extends RasterBrushTool {
 
         // 内蔵テクスチャの生成
         this.builtInTextures = {
+            'round': BrushTextureGenerator.createCircleTexture({size:64, hardness:0.2}),
             'soft-round': BrushTextureGenerator.createCircleTexture({size:64, hardness:0.2}),
             'hard-round': BrushTextureGenerator.createCircleTexture({size:64, hardness:0.8}),
             'square': BrushTextureGenerator.createSquareTexture({size:64, hardness:0.5}),
@@ -874,13 +875,22 @@ export class TextureBrushTool extends RasterBrushTool {
             thickness:2,
             angle:45,
             density:0.3,
-            color:this.currentColor
+            stripeWidth:4,
+            squareSize:8,
+            segments:8,
+            color:this.currentColor,
+            backgroundColor:this.subColor,
+            color1:this.currentColor,
+            color2:this.subColor,
+            colorStart:this.currentColor,
+            colorEnd:this.subColor,
         }
 
 
 
         // 現在のテクスチャ
-        this.texture = this.builtInTextures['soft-round'];
+        this.texture = this.builtInTextures['round'];
+        //this.texture = this.builtInTextures['soft-round'];
         //this.textureSpacing = 0.1; // テクスチャの配置間隔（ストロークの長さに対する比率）
         //this.textureRotation = 0; // テクスチャの回転角度
         //this.textureScale = 1.0; // テクスチャのスケール
@@ -1072,6 +1082,19 @@ export class TextureBrushTool extends RasterBrushTool {
             case 'noise':
                 BrushTextureGenerator.createNoiseTexture(this.toolOptions);
                 break;
+
+            case 'stripe':
+                BrushTextureGenerator.createStripeTexture(this.toolOptions);
+                break;
+            case 'checker':
+                BrushTextureGenerator.createCheckerboardTexture(this.toolOptions);
+                break;                                    
+            case 'gradient':
+                BrushTextureGenerator.createGradientTexture(this.toolOptions);
+                break;
+            case 'radial-checker':
+                BrushTextureGenerator.createRadialCheckerboardTexture(this.toolOptions);
+                break;                                                    
         }
     };   
 
@@ -1082,7 +1105,7 @@ export class TextureBrushTool extends RasterBrushTool {
                 break;
             case 'soft-round':
             case 'hard-round':
-                BrushTextureGenerator.createCircleTexture({canvas, size:this.toolOptions.size, hardness:type === 'soft-round' ? 0.2 : 0.8, color:this.toolOptions.color});
+                BrushTextureGenerator.createCircleTexture({canvas, size:this.toolOptions.size, hardness:this.toolOptions.type === 'soft-round' ? 0.2 : 0.8, color:this.toolOptions.color});
                 break;
             case 'square':
                 BrushTextureGenerator.createSquareTextureReusable({canvas, ...this.toolOptions});
@@ -1096,9 +1119,21 @@ export class TextureBrushTool extends RasterBrushTool {
             case 'noise':
                 BrushTextureGenerator.createNoiseTextureReusable({canvas, ...this.toolOptions});
                 break;
+
+            case 'stripe':
+                BrushTextureGenerator.createStripeTextureReusable({canvas, ...this.toolOptions});
+                break;
+            case 'checker':
+                BrushTextureGenerator.createCheckerboardTextureReusable({canvas, ...this.toolOptions});
+                break;                                    
+            case 'gradient':
+                BrushTextureGenerator.createGradientTextureReusable({canvas, ...this.toolOptions});
+                break;
+            case 'radial-checker':
+                BrushTextureGenerator.createRadialCheckerboardTextureReusable({canvas, ...this.toolOptions});
+                break;                  
         }
     };    
-
 
     // generateBuiltInTexture({type, size, hardness}){
     //     switch (type) {
@@ -1155,7 +1190,7 @@ export class TextureBrushTool extends RasterBrushTool {
     
             //#region DOMの部
 
-            // Draw method セレクタの作成
+            //#region Draw method セレクタの作成
             const drawMethodContainer = document.createElement('div');
             drawMethodContainer.className = 'control-container';
             const drawMethodLabel = document.createElement('label');
@@ -1179,8 +1214,9 @@ export class TextureBrushTool extends RasterBrushTool {
     
             drawMethodLabel.appendChild(drawMethodSelect);
             drawMethodContainer.appendChild(drawMethodLabel);
+            //#endregion Draw method セレクタの作成
     
-            // Border thickness スライダーの作成
+            //#region Border thickness スライダーの作成
             const thicknessContainer = document.createElement('div');
             thicknessContainer.className = 'control-container';
             const thicknessLabel = document.createElement('label');
@@ -1198,8 +1234,9 @@ export class TextureBrushTool extends RasterBrushTool {
             thicknessLabel.appendChild(thicknessInput);
             thicknessLabel.appendChild(thicknessValue);
             thicknessContainer.appendChild(thicknessLabel);
+            //#endregion Border thickness スライダーの作成
     
-            // Draw border チェックボックスの作成
+            //#region Draw border チェックボックスの作成
             const borderContainer = document.createElement('div');
             borderContainer.className = 'control-container';
             const borderLabel = document.createElement('label');
@@ -1210,8 +1247,9 @@ export class TextureBrushTool extends RasterBrushTool {
             
             borderLabel.appendChild(borderCheckbox);
             borderContainer.appendChild(borderLabel);
+            //#endregion Draw border チェックボックスの作成
     
-            // Line color 入力の作成
+            //#region Line color 入力の作成
             const colorContainer = document.createElement('div');
             colorContainer.className = 'control-container';
             const colorLabel = document.createElement('label');
@@ -1222,8 +1260,9 @@ export class TextureBrushTool extends RasterBrushTool {
             
             colorLabel.appendChild(colorInput);
             colorContainer.appendChild(colorLabel);
+            //#endregion Line color 入力の作成
     
-            // スタイルの追加
+            //#region スタイルの追加
             const style = document.createElement('style');
             style.textContent = `
                 .control-container {
@@ -1241,10 +1280,11 @@ export class TextureBrushTool extends RasterBrushTool {
                 }
             `;
             optionsContainer.appendChild(style);
+            //#endregion スタイルの追加
 
             //#endregion DOMの部
     
-            // イベントリスナーの設定
+            //#region イベントリスナーの設定
             let updateTimeout;
             
             drawMethodSelect.addEventListener('change', (e) => {
@@ -1273,6 +1313,7 @@ export class TextureBrushTool extends RasterBrushTool {
                 e.stopPropagation();
                 optionUpdateCallback({ lineColor: e.target.value });
             });
+            //#endregion イベントリスナーの設定
     
             // すべての要素をメインコンテナに追加
             optionsContainer.appendChild(drawMethodContainer);
@@ -1303,6 +1344,7 @@ export class TextureBrushTool extends RasterBrushTool {
             { value: 'dots', text: 'Dots' },
             { value: 'cross', text: 'Cross' },
             { value: 'noise', text: 'Noise' },
+            { value: 'stripe', text: 'Stripe' },
             { value: 'checker', text: 'Checker' },
             { value: 'gradient', text: 'Gradient' },
             { value: 'checker-radial', text: 'CheckerRadial' }
@@ -1449,8 +1491,6 @@ export class TextureBrushTool extends RasterBrushTool {
             const previewCtx = previewCanvas.getContext('2d');
             previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
             previewCtx.drawImage(this.sharedCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
-
-            //console.log('updatePreview');
         };
 
         // `updatePreview` 専属のデバウンスタイマー
@@ -1509,9 +1549,6 @@ export class TextureBrushTool extends RasterBrushTool {
 
             // 新しいタイマーをセット
             generateTextureTimeout = setTimeout(() => {
-                // const ctx = this.sharedCanvas.getContext('2d');
-                // ctx.clearRect(0, 0, this.sharedCanvas.width, this.sharedCanvas.height);
-
                 this.wtiteBuiltInTexture(this.sharedCanvas);
 
                 // switch (type) {
@@ -1539,11 +1576,7 @@ export class TextureBrushTool extends RasterBrushTool {
                 //         break;
                 // }
 
-                updatePreview(); // デバウンス後にプレビューも更新
-
-                // const ctx = this.texture.getContext('2d');
-                // ctx.drawImage(this.sharedCanvas, 0, 0);    
-                
+                updatePreview(); // デバウンス後にプレビューも更新                
                 this.updateTexture();
 
             }, generateTextureDelay);
@@ -1864,6 +1897,10 @@ class BrushTextureGenerator {
 
     static createStripeTexture({size = 64, stripeWidth = 4, color = '#000000', backgroundColor = '#FFFFFF'}) {
         if(color instanceof Color){color = colorToHex(color);}
+        if(backgroundColor instanceof Color){backgroundColor = colorToHex(backgroundColor);}
+
+        console.log('createStripeTexture');
+
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -1882,6 +1919,7 @@ class BrushTextureGenerator {
 
     static createStripeTextureReusable({canvas, size = 64, stripeWidth = 4, color = '#000000', backgroundColor = '#FFFFFF'}) {
         if(color instanceof Color){color = colorToHex(color);}
+        if(backgroundColor instanceof Color){backgroundColor = colorToHex(backgroundColor);}
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext('2d');

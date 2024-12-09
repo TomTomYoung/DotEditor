@@ -34,7 +34,7 @@ export class DragGeoTool extends BaseColorTool {
         this.addFunction('endEllipseOutline', this.endEllipseOutline.bind(this), 'end ellipse outline');         
     }    
 
-    startDrag(e, layerHolder, cell, functionOptions) {
+    startDrag(e, layerHolder, cell, totalOptions) {
         this.isDragging = true;
         this.startCell = cell;        
     }
@@ -44,7 +44,7 @@ export class DragGeoTool extends BaseColorTool {
 
     //#region update rect
 
-    updateRect(e, layerHolder, cell, functionOptions) {
+    updateRect(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
             const currentLayer = layerHolder.getCurrentLayer();
             const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -55,7 +55,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
 
-    endRect(e, layerHolder, cell, functionOptions) {
+    endRect(e, layerHolder, cell, totalOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
         surfaceLayer.clearCanvas();
@@ -69,7 +69,7 @@ export class DragGeoTool extends BaseColorTool {
         layerHolder.draw();
     }
 
-    updateRectOutline(e, layerHolder, cell, functionOptions) {
+    updateRectOutline(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {            
             const currentLayer = layerHolder.getCurrentLayer();
             const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -81,7 +81,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
 
-    endRectOutline(e, layerHolder, cell, functionOptions) {
+    endRectOutline(e, layerHolder, cell, totalOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
 
@@ -96,7 +96,7 @@ export class DragGeoTool extends BaseColorTool {
     //#endregion rect
 
     //#region update circle
-    updateCircle(e, layerHolder, cell, functionOptions) {
+    updateCircle(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
             const currentLayer = layerHolder.getCurrentLayer();
             const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -108,7 +108,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
     
-    endCircle(e, layerHolder, cell, functionOptions) {
+    endCircle(e, layerHolder, cell, totalOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
 
@@ -120,7 +120,7 @@ export class DragGeoTool extends BaseColorTool {
         layerHolder.draw();
     }
 
-    updateCircleOutline(e, layerHolder, cell, functionOptions) {
+    updateCircleOutline(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
 
             const currentLayer = layerHolder.getCurrentLayer();
@@ -133,7 +133,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
     
-    endCircleOutline(e, layerHolder, cell, functionOptions) {
+    endCircleOutline(e, layerHolder, cell, totalOptions) {
 
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -148,7 +148,7 @@ export class DragGeoTool extends BaseColorTool {
         layerHolder.draw();
     }    
 
-    updateLackCircle(e, layerHolder, cell, functionOptions) {
+    updateLackCircle(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
 
             const currentLayer = layerHolder.getCurrentLayer();
@@ -162,7 +162,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
     
-    endLackCircle(e, layerHolder, cell, functionOptions) {
+    endLackCircle(e, layerHolder, cell, totalOptions) {
 
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -179,7 +179,7 @@ export class DragGeoTool extends BaseColorTool {
     //#endregion circle
 
     //#region update ellipse
-    updateEllipse(e, layerHolder, cell, functionOptions) {
+    updateEllipse(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
 
             const currentLayer = layerHolder.getCurrentLayer();
@@ -193,7 +193,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
     
-    endEllipse(e, layerHolder, cell, functionOptions) {
+    endEllipse(e, layerHolder, cell, totalOptions) {
 
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
@@ -207,7 +207,7 @@ export class DragGeoTool extends BaseColorTool {
         layerHolder.draw();
     }
 
-    updateEllipseOutline(e, layerHolder, cell, functionOptions) {
+    updateEllipseOutline(e, layerHolder, cell, totalOptions) {
         if (this.isDragging) {
 
             const currentLayer = layerHolder.getCurrentLayer();
@@ -221,7 +221,7 @@ export class DragGeoTool extends BaseColorTool {
         }
     }
     
-    endEllipseOutline(e, layerHolder, cell, functionOptions) {
+    endEllipseOutline(e, layerHolder, cell, totalOptions) {
 
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();

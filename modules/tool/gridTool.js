@@ -24,8 +24,8 @@ export class GridPointTool extends BaseGridTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    drawPoint(e, layerHolder, cellCoordinate, functionOptions) {
-        this.drawCell(layerHolder, cellCoordinate, functionOptions);
+    drawPoint(e, layerHolder, cellCoordinate, totalOptions) {
+        this.drawCell(layerHolder, cellCoordinate, totalOptions);
     }
 }
 
@@ -51,15 +51,15 @@ export class GridPenTool extends BaseGridTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    penStart(e, layerHolder, cell, functionOptions) {
-        this.drawCell(layerHolder, cell, functionOptions);
+    penStart(e, layerHolder, cell, totalOptions) {
+        this.drawCell(layerHolder, cell, totalOptions);
         this.isDrawing = true;
         this.lastCell = cell;
     }
 
-    penDraw(e, layerHolder, cell, functionOptions) {
+    penDraw(e, layerHolder, cell, totalOptions) {
         if (this.isDrawing && this.lastCell && (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col)) {
-            this.drawGridLine(layerHolder, this.lastCell, cell, functionOptions);
+            this.drawGridLine(layerHolder, this.lastCell, cell, totalOptions);
             this.lastCell = cell;
         }
     }
@@ -88,7 +88,7 @@ export class GridPenTool extends BaseGridTool {
         }
     }
 
-    penEnd(e, layerHolder, cell, functionOptions) {
+    penEnd(e, layerHolder, cell, totalOptions) {
         this.isDrawing = false;
         this.lastCell = null;
     }
@@ -166,7 +166,7 @@ export class GridEdgeTool extends BaseGridTool {
         this.setActionMethod('RightClick', 'pickColor');
     }   
 
-    startEdgePen(e, layerHolder, cell, functionOptions) {
+    startEdgePen(e, layerHolder, cell, totalOptions) {
         this.isDrawing = true;
         this.startCell = cell;
         this.currentCell = cell;
@@ -181,11 +181,11 @@ export class GridEdgeTool extends BaseGridTool {
         //this.drawTempEdge(layerHolder, options);
 
         const currentLayer = layerHolder.getCurrentLayer();
-        this.drawEdgeOnLayer(currentLayer, functionOptions);
+        this.drawEdgeOnLayer(currentLayer, totalOptions);
         layerHolder.draw();        
     }
 
-    continueEdgePen(e, layerHolder, cell, functionOptions) {
+    continueEdgePen(e, layerHolder, cell, totalOptions) {
         if (this.isDrawing) {
 
             //console.log('continueEdgePen');
@@ -210,7 +210,7 @@ export class GridEdgeTool extends BaseGridTool {
             }
 
             const currentLayer = layerHolder.getCurrentLayer();
-            const result = this.drawEdgeOnLayer(currentLayer, functionOptions);
+            const result = this.drawEdgeOnLayer(currentLayer, totalOptions);
 
             if (!result || (result && !result.isReadyToDraw)) {
                 return;
@@ -222,7 +222,7 @@ export class GridEdgeTool extends BaseGridTool {
         }
     }    
 
-    endEdgePen(e, layerHolder, cell, functionOptions) {
+    endEdgePen(e, layerHolder, cell, totalOptions) {
         if (this.isDrawing) {
 
             //console.log('endEdgePen');
@@ -241,7 +241,7 @@ export class GridEdgeTool extends BaseGridTool {
             //this.drawFinalEdge(layerHolder, options);
 
             const currentLayer = layerHolder.getCurrentLayer();
-            this.drawEdgeOnLayer(currentLayer, functionOptions);
+            this.drawEdgeOnLayer(currentLayer, totalOptions);
             layerHolder.draw();               
 
             this.points.splice(0, this.points.length);
@@ -255,7 +255,7 @@ export class GridEdgeTool extends BaseGridTool {
         }
     }
 
-    drawEdgeOnLayer(layer, functionOptions) {
+    drawEdgeOnLayer(layer, totalOptions) {
 
         if (this.points.length > 1) {
             const baseParams = {
@@ -276,7 +276,7 @@ export class GridEdgeTool extends BaseGridTool {
                 lastDrawingCellIndex: this.lastDrawingCellIndex,                
             };
     
-            const combinedOptions = {...functionOptions, ...this.toolOptions, ...additionalOptions};
+            const combinedOptions = {...totalOptions, ...this.toolOptions, ...additionalOptions};
             
             console.log("Combined Options:", combinedOptions);  // デバッグ用ログ
             
@@ -557,23 +557,23 @@ export class GridEdgePenTool extends GridEdgeTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    startEdgePen(e, layerHolder, cell, functionOptions) {
+    startEdgePen(e, layerHolder, cell, totalOptions) {
         this.isDrawing = true;
         this.points = [cell];
-        this.drawTempEdge(layerHolder, functionOptions);
+        this.drawTempEdge(layerHolder, totalOptions);
     }
 
-    continueEdgePen(e, layerHolder, cell, functionOptions) {
+    continueEdgePen(e, layerHolder, cell, totalOptions) {
         if (this.isDrawing) {
             this.points.push(cell);
-            this.drawTempEdge(layerHolder, functionOptions);
+            this.drawTempEdge(layerHolder, totalOptions);
         }
     }
 
-    endEdgePen(e, layerHolder, cell, functionOptions) {
+    endEdgePen(e, layerHolder, cell, totalOptions) {
         if (this.isDrawing) {
             this.points.push(cell);
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.isDrawing = false;
             this.points = [];
         }
@@ -605,14 +605,14 @@ export class GridEdgeTwoPointTool extends GridEdgeTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    setFirstPoint(e, layerHolder, cell, functionOptions) {
+    setFirstPoint(e, layerHolder, cell, totalOptions) {
         this.firstPoint = cell;
-        this.drawTempEdge(layerHolder, functionOptions);
+        this.drawTempEdge(layerHolder, totalOptions);
     }
 
-    setSecondPoint(e, layerHolder, cell, functionOptions) {
+    setSecondPoint(e, layerHolder, cell, totalOptions) {
         if (this.firstPoint) {
-            this.drawFinalEdge(layerHolder, { ...functionOptions, points: [this.firstPoint, cell] });
+            this.drawFinalEdge(layerHolder, { ...totalOptions, points: [this.firstPoint, cell] });
             this.firstPoint = null;
         }
     }
@@ -641,19 +641,19 @@ export class GridEdgeThreePointTool extends GridEdgeTool {
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);
     }
     
-    addPoint(e, layerHolder, cell, functionOptions) {
+    addPoint(e, layerHolder, cell, totalOptions) {
         this.points.push(cell);
         if (this.points.length === 3) {
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.points = [];
         } else {
-            this.drawTempEdge(layerHolder, functionOptions);
+            this.drawTempEdge(layerHolder, totalOptions);
         }
     }
     
-    finishEdge(e, layerHolder, cell, functionOptions) {
+    finishEdge(e, layerHolder, cell, totalOptions) {
         if (this.points.length > 0) {
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.points = [];
         }
     }
@@ -682,19 +682,19 @@ export class GridEdgeFourPointTool extends GridEdgeTool {
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);
     }
     
-    addPoint(e, layerHolder, cell, functionOptions) {
+    addPoint(e, layerHolder, cell, totalOptions) {
         this.points.push(cell);
         if (this.points.length === 4) {
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.points = [];
         } else {
-            this.drawTempEdge(layerHolder, functionOptions);
+            this.drawTempEdge(layerHolder, totalOptions);
         }
     }
     
-    finishEdge(e, layerHolder, cell, functionOptions) {
+    finishEdge(e, layerHolder, cell, totalOptions) {
         if (this.points.length > 0) {
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.points = [];
         }
     }
@@ -724,14 +724,14 @@ export class GridEdgeNPointTool extends GridEdgeTool {
         this.setActionMethod('RightClick', 'finishEdge', defaultOptions);
     }
 
-    addPoint(e, layerHolder, cell, functionOptions) {
+    addPoint(e, layerHolder, cell, totalOptions) {
         this.points.push(cell);
-        this.drawTempEdge(layerHolder, functionOptions);
+        this.drawTempEdge(layerHolder, totalOptions);
     }
 
-    finishEdge(e, layerHolder, cell, functionOptions) {
+    finishEdge(e, layerHolder, cell, totalOptions) {
         if (this.points.length > 1) {
-            this.drawFinalEdge(layerHolder, functionOptions);
+            this.drawFinalEdge(layerHolder, totalOptions);
             this.points = [];
         }
     }
@@ -1016,26 +1016,26 @@ export class GridWidePenTool extends BaseColorTool {
     //     this.thickness=Math.max(this.thickness-1,0);
     // }
 
-    thickTheLine(e, layerHolder, cell, functionOptions) {
-        this.thickness += functionOptions.increment;
+    thickTheLine(e, layerHolder, cell, totalOptions) {
+        this.thickness += totalOptions.increment;
         this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
         this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
-    thinTheLine(e, layerHolder, cell, functionOptions) {
-        this.thickness = Math.max(1, this.thickness - functionOptions.increment);
+    thinTheLine(e, layerHolder, cell, totalOptions) {
+        this.thickness = Math.max(1, this.thickness - totalOptions.increment);
         this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
         this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
     }
 
-    widePenStart(e, layerHolder, cell, functionOptions) {
+    widePenStart(e, layerHolder, cell, totalOptions) {
         if (!(layerHolder instanceof Board)) {
             console.log('penStart : layerHolder is not Board');
             return;
         }
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
 
-        this.thickness = functionOptions.thickness;
+        this.thickness = totalOptions.thickness;
 
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer) {
@@ -1057,11 +1057,11 @@ export class GridWidePenTool extends BaseColorTool {
         }
     }
 
-    widePenDraw(e, layerHolder, cell, functionOptions) {
+    widePenDraw(e, layerHolder, cell, totalOptions) {
         if (!(layerHolder instanceof Board)) return;
         if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
 
-        this.thickness = functionOptions.thickness;
+        this.thickness = totalOptions.thickness;
         const currentLayer = layerHolder.getCurrentLayer();
         if (currentLayer instanceof PixelDataLayer) {
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
@@ -1085,7 +1085,7 @@ export class GridWidePenTool extends BaseColorTool {
         }
     }
 
-    widePenEnd(e, layerHolder, cell, functionOptions) {
+    widePenEnd(e, layerHolder, cell, totalOptions) {
         this.isDrawing = false;
         this.lastCell = null;
         layerHolder.draw();
@@ -1186,7 +1186,7 @@ export class GridLineTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    lineStart(e, layerHolder, cell, functionOptions) {
+    lineStart(e, layerHolder, cell, totalOptions) {
         const currentLayer = layerHolder.getCurrentLayer();
         const surfaceLayer = layerHolder.getSurfaceLayer();
 
@@ -1202,7 +1202,7 @@ export class GridLineTool extends BaseColorTool {
             layerHolder.draw();
         } else {
             layerHolder.clearSurface();
-            this.drawGridLine(currentLayer, this.startCell, cell, functionOptions);
+            this.drawGridLine(currentLayer, this.startCell, cell, totalOptions);
             this.startCell = null;
             layerHolder.draw();
         }
@@ -1272,10 +1272,10 @@ export class GridLineTool extends BaseColorTool {
         }
     }
 
-    lineMove(e, layerHolder, cell, functionOptions) {
+    lineMove(e, layerHolder, cell, totalOptions) {
         if (this.startCell) {
             layerHolder.clearSurface();
-            this.drawSurfaceLine(layerHolder, this.startCell, cell, this.subColor, functionOptions);
+            this.drawSurfaceLine(layerHolder, this.startCell, cell, this.subColor, totalOptions);
 
             // console.log('lineMove');
             // console.log(layerHolder);
@@ -1359,7 +1359,7 @@ export class GridFillTool extends BaseColorTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    fill(e, layerHolder, cell, functionOptions) {
+    fill(e, layerHolder, cell, totalOptions) {
         const toolManager = ToolManager.getInstance();
         const row = cell.row;
         const col = cell.col;
@@ -1368,13 +1368,13 @@ export class GridFillTool extends BaseColorTool {
 
         const currentLayer = layerHolder.getCurrentLayer();
 
-        if (this.colorEquals(targetColor, newColor, functionOptions)) return;
+        if (this.colorEquals(targetColor, newColor, totalOptions)) return;
 
         const stack = [[row, col]];
         const visited = new Set();
         let filledArea = 0;
 
-        while (stack.length > 0 && filledArea < functionOptions.maxArea) {
+        while (stack.length > 0 && filledArea < totalOptions.maxArea) {
             const [r, c] = stack.pop();
             const key = `${r},${c}`;
 
@@ -1383,18 +1383,18 @@ export class GridFillTool extends BaseColorTool {
             visited.add(key);
 
             const currentColor = layerHolder.getColorAtIndex(r, c);
-            if (!this.colorEquals(currentColor, targetColor, functionOptions)) continue;
+            if (!this.colorEquals(currentColor, targetColor, totalOptions)) continue;
 
-            const fillColor = this.getFillColor(newColor, functionOptions, r, c);
+            const fillColor = this.getFillColor(newColor, totalOptions, r, c);
             currentLayer.setColorAtIndex(r, c, fillColor);
             filledArea++;
 
-            if (functionOptions.fillMethod === '4-way' || functionOptions.fillMethod === '8-way') {
+            if (totalOptions.fillMethod === '4-way' || totalOptions.fillMethod === '8-way') {
                 stack.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
-                if (functionOptions.fillMethod === '8-way') {
+                if (totalOptions.fillMethod === '8-way') {
                     stack.push([r - 1, c - 1], [r - 1, c + 1], [r + 1, c - 1], [r + 1, c + 1]);
                 }
-            } else if (functionOptions.fillMethod === 'global' && functionOptions.contiguous === false) {
+            } else if (totalOptions.fillMethod === 'global' && totalOptions.contiguous === false) {
                 for (let i = 0; i < layerHolder.rowCount; i++) {
                     for (let j = 0; j < layerHolder.colCount; j++) {
                         if (!visited.has(`${i},${j}`)) {

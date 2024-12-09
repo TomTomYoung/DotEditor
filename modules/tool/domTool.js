@@ -12,7 +12,7 @@ export class GridCanvasDOMPickerTool extends BaseTool {
         this.isActive = true;
     }
 
-    handleMouseDown(e, layerHolder, cell, functionOptions) {
+    handleMouseDown(e, layerHolder, cell, totalOptions) {
         if (!this.isActive) return;
 
         const rect = layerHolder.canvas.getBoundingClientRect();
@@ -23,11 +23,11 @@ export class GridCanvasDOMPickerTool extends BaseTool {
         this.showElementInfo(element);
     }
 
-    handleMouseMove(e, layerHolder, cell, functionOptions) {
+    handleMouseMove(e, layerHolder, cell, totalOptions) {
         // マウス移動時の処理（必要に応じて実装）
     }
 
-    handleMouseUp(e, layerHolder, cell, functionOptions) {
+    handleMouseUp(e, layerHolder, cell, totalOptions) {
         // マウスアップ時の処理（必要に応じて実装）
     }
 

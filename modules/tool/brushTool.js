@@ -99,18 +99,18 @@ export class GridBrushTool extends BrushTool {
         this.setActionMethod('LeftUp', 'endBrush');
     }
 
-    startBrush(e, layerHolder, cell, functionOptions) {
+    startBrush(e, layerHolder, cell, totalOptions) {
         this.lastPoint = cell;
         this.applyBrushStroke(layerHolder, cell);
     }
 
-    continueBrush(e, layerHolder, cell, functionOptions) {
+    continueBrush(e, layerHolder, cell, totalOptions) {
         if (this.lastPoint) {
             this.applyBrushStroke(layerHolder, cell);
         }
     }
 
-    endBrush(e, layerHolder, cell, functionOptions) {
+    endBrush(e, layerHolder, cell, totalOptions) {
         this.lastPoint = null;
     }
 

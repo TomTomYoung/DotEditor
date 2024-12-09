@@ -23,11 +23,11 @@ export class ToolFunction {
         this.description = description;
     }
 
-    execute(e, target, coordinate, functionOptions) {
+    execute(e, target, coordinate, totalOptions) {
         //toolOptionsはツール固有だからtoolから見ればいつでも取得できる
         //functionOptionsは操作に紐付いてるからinputManagerおよびeventDispatcherから
         //発行してもらう
-        return this.func(e, target, coordinate, functionOptions);
+        return this.func(e, target, coordinate, totalOptions);
     }
 }
 
@@ -44,13 +44,13 @@ export class ViewFunctions {
     // static rotationSnapAngle = Math.PI / 12;//15度固定
 
 
-    static startPan(e, board, coordinate, functionOptions) {
+    static startPan(e, board, coordinate, totalOptions) {
         ViewManager.lastX = e.clientX;
         ViewManager.lastY = e.clientY;
     }
 
     //tool用：マウス座標取るのでDOMボタンで操作するハンドラとは中身が異なる。
-    static pan(e, board, coordinate, functionOptions) {
+    static pan(e, board, coordinate, totalOptions) {
         const viewManager = ViewManager.getInstance();      
         const dx = e.clientX - ViewManager.lastX;
         const dy = e.clientY - ViewManager.lastY;
@@ -60,12 +60,12 @@ export class ViewFunctions {
         ViewManager.lastY = e.clientY;
     }
 
-    static endPan(e, board, coordinate, functionOptions) {
+    static endPan(e, board, coordinate, totalOptions) {
         // パン操作終了時の処理（必要であれば）
     }
 
     //tool用：マウス座標取るのでDOMボタンで操作するハンドラとは中身が異なる。
-    static zoomIn(e, board, coordinate, functionOptions) {
+    static zoomIn(e, board, coordinate, totalOptions) {
         // const boardManager = BoardManager.getInstance();        
         // const board = boardManager.getCurrentBoard();          
         
@@ -79,7 +79,7 @@ export class ViewFunctions {
     }
 
     //tool用：マウス座標取るのでDOMボタンで操作するハンドラとは中身が異なる。
-    static zoomOut(e, board, coordinate, functionOptions) {
+    static zoomOut(e, board, coordinate, totalOptions) {
         // const boardManager = BoardManager.getInstance();        
         // const board = boardManager.getCurrentBoard();    
         
@@ -92,7 +92,7 @@ export class ViewFunctions {
         viewManager.updateViewportInfo(board);
     }
 
-    static startRotate(e, board, coordinate, functionOptions) {
+    static startRotate(e, board, coordinate, totalOptions) {
         const rect = board.canvas.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
@@ -100,7 +100,7 @@ export class ViewFunctions {
     }
 
     //tool用：マウス座標取るのでDOMボタンで操作するハンドラとは中身が異なる。
-    static rotate(e, board, coordinate, functionOptions) {
+    static rotate(e, board, coordinate, totalOptions) {
         // const boardManager = BoardManager.getInstance();           
         // const board = boardManager.getCurrentBoard();    
 
@@ -118,11 +118,11 @@ export class ViewFunctions {
         ViewManager.startAngle = currentAngle;
     }
 
-    static endRotate(e, board, coordinate, functionOptions) {
+    static endRotate(e, board, coordinate, totalOptions) {
         // 回転操作終了時の処理（必要であれば）
     }
 
-    static wheelUpRotate(e, board, coordinate, functionOptions) {
+    static wheelUpRotate(e, board, coordinate, totalOptions) {
         e.preventDefault(); // デフォルトのスクロール動作を防止
         e.stopPropagation();  // イベントの伝播を止める
         
@@ -139,7 +139,7 @@ export class ViewFunctions {
         viewManager.rotate(board, rotationAngle);
         viewManager.updateViewportInfo(board);
     }  
-    static wheelDownRotate(e, board, coordinate, functionOptions) {        
+    static wheelDownRotate(e, board, coordinate, totalOptions) {        
         e.preventDefault(); // デフォルトのスクロール動作を防止
         e.stopPropagation();  // イベントの伝播を止める
 
