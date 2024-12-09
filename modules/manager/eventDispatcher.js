@@ -63,7 +63,8 @@ export class EventDispatcher {
             const methodName = currentTool.actionMethods[action].name;
             //const options = currentTool.getFunctionOptions(methodName);
 
-            const options = currentTool.getTotalOptions(currentTool, methodName);
+            //const options = currentTool.getTotalOptions(currentTool, methodName);
+            const options = this.toolManager.getTotalOptions(currentTool, methodName);
 
             //console.log('currentTool.actionMethods[action] : ', currentTool.actionMethods[action]);
 
