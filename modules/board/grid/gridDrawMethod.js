@@ -26,11 +26,43 @@ export class GridDrawMethod {
 
 
     //row:y, col:x
-    static drawCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, borderColor = 'black' }) {
-        drawMethod({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor});
+    static drawCell({ 
+        ctx, 
+        originX, originY, 
+        offsetX = 0, offsetY = 0, 
+        row, col, 
+        color, 
+        cellWidth, cellHeight,         
+        lineWidth,
+        drawBorder = false, 
+        borderColor = 'black',
+        borderWidth = 1,
+        drawMethod = GridDrawMethod.drawSquareCell 
+    }) {
+        drawMethod({ 
+            ctx, 
+            originX, originY, 
+            offsetX, offsetY, 
+            row, col, 
+            color,
+            cellWidth, cellHeight, 
+            lineWidth,
+            drawBorder, 
+            borderColor,
+            borderWidth
+        });
     }
 
-    static drawSquareCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor, borderWidth }) {
+    static drawSquareCell({ 
+        ctx, 
+        originX, originY,
+        offsetX, offsetY,
+        row, col, 
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth
+     }) {
+
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         ctx.fillRect(originX + offsetX + col * cellWidth, originY + offsetY + row * cellHeight, cellWidth, cellHeight);
 
