@@ -403,6 +403,9 @@ export class BaseGridTool extends BaseColorTool {
             borderWidthInput.max = '10';
             borderWidthInput.value = functionOptions.borderWidth || 1;
             borderWidthInput.addEventListener('change', (e) => {
+
+                console.log('borderWidthInput', parseInt(e.target.value));
+
                 optionUpdateCallback({ borderWidth: parseInt(e.target.value) });
             });            
 

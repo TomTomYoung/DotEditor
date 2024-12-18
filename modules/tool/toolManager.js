@@ -265,6 +265,11 @@ export class ToolManager {
 
     //新規オブジェクトを上書き作成して換装
     spreadMergeMethodOptions(tool, methodName, newOptions) {
+
+        console.log('spreadMergeMethodOptions',tool);
+        console.log('spreadMergeMethodOptions',methodName);
+        console.log('spreadMergeMethodOptions',newOptions);        
+
         let methodMap = this.toolMethodOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
@@ -283,7 +288,9 @@ export class ToolManager {
         
         // 更新したオプションを設定
         methodMap[methodName] = updatedOptions;
-        //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);        
+        //console.log(`Options set for tool "${toolName}" and method "${methodName}".`);   
+        
+        console.log('updatedOptions',updatedOptions);  
     }    
 
     //#endregion MethodOptions
@@ -606,7 +613,9 @@ export class ToolManager {
                 //BaseTool.updateFunctionOptions(functionName, newFunctionOptions)
                 //tool.assignFunctionOptions(methodName, newOptions);
 
-                tool.spreadMergeFunctionOptions(methodName, newFunctionOptions);
+                //tool.spreadMergeFunctionOptions(methodName, newFunctionOptions);
+
+                this.spreadMergeMethodOptions(tool, methodName, newFunctionOptions);
             });
         } else {
             // デフォルトのUI生成（以前の実装）
@@ -623,8 +632,10 @@ export class ToolManager {
                 input.addEventListener('change', (e) => {
                     const newValue = input.type === 'number' ? parseFloat(e.target.value) : e.target.value;
                     
-                    tool.spreadMergeToolOptionsFunctionOptions(methodName, { [key]: newValue });
+                    //tool.spreadMergeFunctionOptions(methodName, { [key]: newValue });
                     //tool.assignFunctionOptions(methodName, { [key]: newValue });
+
+                    this.spreadMergeMethodOptions(tool, methodName, { [key]: newValue });
 
                 });
 
