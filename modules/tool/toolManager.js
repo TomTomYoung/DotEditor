@@ -389,13 +389,18 @@ export class ToolManager {
 
     updateCurrentToolDisplay() {
 
-        console.log('updateCurrentToolDisplay');
+        //console.log('updateCurrentToolDisplay');
 
+        //DOMのガワのみ
         const toolInfoElement = document.getElementById('currentToolInfo');
+        //DOMの中身
         let html = this.makeDisplayDOM();        
         toolInfoElement.innerHTML = html;
 
+        // ツールオプション
         this.updateToolOptionsUI(this.currentTool.name);
+
+        // 操作に紐付いたハンドラごとのオプション
         // アクション毎のfunctionセレクタを作成
         this.setupFunctionSelectors(this.currentTool);
     }   
@@ -416,7 +421,7 @@ export class ToolManager {
             const color = this.currentTool.getCurrentColor();
             if (color) {
                 const colorDisplay = `RGB(${color.r}, ${color.g}, ${color.b})${color.a !== undefined ? `, A: ${color.a}` : ''}`;
-                html += `<strong>Color:</strong> ${colorDisplay}`;
+                html += `<strong>Color:</strong> ${colorDisplay}<br>`;
                 html += `<div id="colorPreview" style="width: 20px; height: 20px; background-color: rgba(${color.r}, ${color.g}, ${color.b}, ${color.a / 255})"></div>`;
             }
         }
@@ -432,8 +437,16 @@ export class ToolManager {
         // ハンドラOption用のDOM
         const actionTypes = this.currentTool.actionTypes;
         if (actionTypes) {
-            html += `<div id="actionOptionsWrapper" style="border: 1px solid black; padding: 10px; margin-top: 10px;">
-                        <h4 style="margin: 0; padding: 0;">Action Options</h4>`;
+            html += `
+                <div 
+                    id="actionOptionsWrapper"
+                    style="display: flex;
+                     flex-direction: column;
+                      border: 1px solid black;
+                      padding: 10px;
+                      margin-top: 10px;">
+                
+                <h4 style="margin: 0; padding: 0;">Action Options</h4>`;
             actionTypes.forEach(actionType => {
                 const methodName = this.currentTool.actionMethods[actionType]?.name;
                 html += `
@@ -444,6 +457,8 @@ export class ToolManager {
                     </div>
                 `;
             });
+
+            //actionOptionsWrapperを閉じる
             html += `</div>`;
         }
 
@@ -493,7 +508,10 @@ export class ToolManager {
     //入力操作（アクション）毎に作成されたセレクタに対して
     //リスト（接続されるfunction==ハンドラのリスト）をセットアップ
     setupFunctionSelectors(tool) {
+        
+        //可能な操作
         const actionTypes = tool.actionTypes;
+        
         if(!actionTypes) return;
         actionTypes.forEach(actionType => {
             const handlerSelector = document.getElementById(`${actionType}Method`);
