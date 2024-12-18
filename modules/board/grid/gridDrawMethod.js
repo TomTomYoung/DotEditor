@@ -77,7 +77,15 @@ export class GridDrawMethod {
         }
     }
 
-    static drawCircularCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
+    static drawCircularCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth
+    }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const radius = Math.min(cellWidth, cellHeight) / 2;
@@ -89,11 +97,20 @@ export class GridDrawMethod {
         
         if (drawBorder) {
             ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
             ctx.stroke();
         }
     }
 
-    static drawDiamondCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
+    static drawDiamondCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth
+    }) {
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         ctx.beginPath();
         ctx.moveTo(originX + offsetX + col * cellWidth + cellWidth / 2, originY + offsetY + row * cellHeight);
@@ -105,11 +122,20 @@ export class GridDrawMethod {
         
         if (drawBorder) {
             ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
             ctx.stroke();
         }
     }
 
-    static drawHexagonCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
+    static drawHexagonCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth
+    }) {
         const a = cellWidth / 2;
         const b = cellHeight / 2;
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -125,11 +151,20 @@ export class GridDrawMethod {
         
         if (drawBorder) {
             ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
             ctx.stroke();
         }
     }
 
-    static drawStarCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor, spikes = 5 }) {
+    static drawStarCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth,
+        spikes = 5 }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const outerRadius = Math.min(cellWidth, cellHeight) / 2;
@@ -153,11 +188,20 @@ export class GridDrawMethod {
         
         if (drawBorder) {
             ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
             ctx.stroke();
         }
     }
 
-    static drawDotCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
+    static drawDotCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight,
+        drawBorder, borderColor, borderWidth
+    }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const radius = Math.min(cellWidth, cellHeight) / 4;
@@ -169,12 +213,21 @@ export class GridDrawMethod {
         
         if (drawBorder) {
             ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
             ctx.stroke();
         }
     }
 
     //ブレセンハム
-    static drawGridLine({ ctx, x0, y0, x1, y1, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, borderColor}) {
+    static drawGridLine({ 
+        ctx, 
+        x0, y0, x1, y1,
+        color,
+        cellWidth, cellHeight,
+        drawMethod = GridDrawMethod.drawSquareCell,
+        drawBorder = false, borderColor, borderWidth
+    }) {
+        
         const dx = Math.abs(x1 - x0);
         const dy = Math.abs(y1 - y0);
         const sx = (x0 < x1) ? 1 : -1;
@@ -184,14 +237,11 @@ export class GridDrawMethod {
         while (true) {
             this.drawCell({ 
                 ctx, 
-                row: y0, 
-                col: x0, 
-                color, 
-                cellWidth, 
-                cellHeight,
+                row: y0, col: x0, 
+                color,
+                cellWidth, cellHeight,
                 drawMethod,
-                drawBorder,
-                borderColor,                
+                drawBorder, borderColor, borderWidth                
             });
 
             if (x0 === x1 && y0 === y1) break;
@@ -207,7 +257,15 @@ export class GridDrawMethod {
         }
     }
 
-    static drawGradientCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight }) {
+    static drawGradientCell({ 
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        color,
+        cellWidth, cellHeight
+    }) {
+        
         const gradient = ctx.createRadialGradient(
             col * cellWidth + cellWidth / 2,
             row * cellHeight + cellHeight / 2,
@@ -222,7 +280,14 @@ export class GridDrawMethod {
         ctx.fillRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
     }
 
-    static drawTexturedCell({ ctx, originX, originY, offsetX, offsetY, row, col, cellWidth, cellHeight, textureUrl }) {
+    static drawTexturedCell({
+        ctx,
+        originX, originY,
+        offsetX, offsetY,
+        row, col,
+        cellWidth, cellHeight,
+        textureUrl
+    }) {
         const img = new Image();
         img.src = textureUrl;
         img.onload = () => {
