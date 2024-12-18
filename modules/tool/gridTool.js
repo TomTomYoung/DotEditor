@@ -7,7 +7,103 @@ import { PixelDataLayer, PixelCanvasLayer } from '../board/grid/pixel/pixelLayer
 import { RasterCanvasLayer } from '../board/raster/rasterLayer.js';
 import { GridDrawMethod } from '../board/grid/gridDrawMethod.js';
 
-import { BaseGridTool, BaseColorTool } from './tool.js';
+import { BaseColorTool } from './tool.js';
+
+
+
+
+
+export class BaseGridTool extends BaseColorTool {
+    constructor(name, color = new Color(0, 0, 0)) {
+        super(name, color);
+        this.defaultOptions = {
+            drawMethod: GridDrawMethod.drawSquareCell,
+            drawBorder: false,
+            borderColor: 'black',
+            borderWidth: 1,
+            lineColor: 'black'
+        };
+    }
+
+    drawCell(layerHolder, cellCoordinate, options) {
+        if (!layerHolder.sourceType || layerHolder.sourceType !== 'layer') return;
+        const currentLayer = layerHolder.getCurrentLayer();
+        if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
+            currentLayer.setColorAtIndex(cellCoordinate.row, cellCoordinate.col, this.currentColor, options);
+            layerHolder.draw();
+        }
+    }
+
+    getFunctionOptionsUI(methodName) {
+        //functionOptions:現在のoption
+        //optionUpdateCallback:optionを更新するための関数
+        //optionUpdateCallback(newOption)のように使用される
+        return (optionsContainer, functionOptions, optionUpdateCallback) => {
+            optionsContainer.innerHTML = '';
+
+            //#region Draw method selector
+            const drawMethodLabel = document.createElement('label');
+            drawMethodLabel.textContent = 'Draw Method:';
+
+            const drawMethodSelect = document.createElement('select');
+            drawMethodSelect.innerHTML = `
+                <option value="drawSquareCell" ${functionOptions.drawMethod === GridDrawMethod.drawSquareCell ? 'selected' : ''}>Square</option>
+                <option value="drawCircularCell" ${functionOptions.drawMethod === GridDrawMethod.drawCircularCell ? 'selected' : ''}>Circle</option>
+                <option value="drawDiamondCell" ${functionOptions.drawMethod === GridDrawMethod.drawDiamondCell ? 'selected' : ''}>Diamond</option>
+                <option value="drawStarCell" ${functionOptions.drawMethod === GridDrawMethod.drawStarCell ? 'selected' : ''}>Star</option>
+            `;
+            drawMethodSelect.addEventListener('change', (e) => {
+                optionUpdateCallback({ drawMethod: GridDrawMethod[e.target.value] });
+            });
+            //#endregion Draw method selector
+
+            //#region Draw border checkbox
+            const drawBorderLabel = document.createElement('label');
+            drawBorderLabel.textContent = 'Draw Border:';
+            const drawBorderCheck = document.createElement('input');
+            drawBorderCheck.type = 'checkbox';
+            drawBorderCheck.checked = functionOptions.drawBorder;
+            drawBorderCheck.addEventListener('change', (e) => {
+                optionUpdateCallback({ drawBorder: e.target.checked });
+            });
+            //#endregion Draw border checkbox
+
+            //#region Border color input
+            const borderColorLabel = document.createElement('label');
+            borderColorLabel.textContent = 'Border Color:';
+            const borderColorInput = document.createElement('input');
+            borderColorInput.type = 'color';
+            borderColorInput.value = functionOptions.borderColor || '#000000';
+            borderColorInput.addEventListener('change', (e) => {
+                optionUpdateCallback({ borderColor: e.target.value });
+            });
+            //#endregion Border color input
+
+            //#region Border width input
+            const borderWidthLabel = document.createElement('label');
+            borderWidthLabel.textContent = 'Border Width:';  
+            const borderWidthInput = document.createElement('input');
+            borderWidthInput.type = 'number';
+            borderWidthInput.min = '1';
+            borderWidthInput.max = '10';
+            borderWidthInput.value = functionOptions.borderWidth || 1;
+            borderWidthInput.addEventListener('change', (e) => {
+                optionUpdateCallback({ borderWidth: parseInt(e.target.value) });
+            });            
+            //#endregion Border width input
+         
+            // Append all elements
+            optionsContainer.appendChild(drawMethodLabel);
+            optionsContainer.appendChild(drawMethodSelect);
+            optionsContainer.appendChild(drawBorderLabel);
+            optionsContainer.appendChild(drawBorderCheck);
+            optionsContainer.appendChild(borderColorLabel);
+            optionsContainer.appendChild(borderColorInput);
+            optionsContainer.appendChild(borderWidthLabel);
+            optionsContainer.appendChild(borderWidthInput);
+        };
+    }
+}//BaseGridTool
 
 
 // GridPointTool.js
@@ -1020,12 +1116,22 @@ export class GridWidePenTool extends BaseColorTool {
         this.thickness += totalOptions.increment;
         this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
         this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
+
+        // 必要と思うがきかん
+        //多分デフォルトのDOMだと思うが
+        
+        // const toolManager = ToolManager.getInstance();
+        // toolManager.updateCurrentToolDisplay();
     }
 
     thinTheLine(e, layerHolder, cell, totalOptions) {
         this.thickness = Math.max(1, this.thickness - totalOptions.increment);
         this.assignFunctionOptions('widePenStart', { thickness: this.thickness });
         this.assignFunctionOptions('widePenDraw', { thickness: this.thickness });
+
+
+        // const toolManager = ToolManager.getInstance();
+        // toolManager.updateCurrentToolDisplay();
     }
 
     widePenStart(e, layerHolder, cell, totalOptions) {
@@ -1038,7 +1144,7 @@ export class GridWidePenTool extends BaseColorTool {
         this.thickness = totalOptions.thickness;
 
         const currentLayer = layerHolder.getCurrentLayer();
-        if (currentLayer instanceof PixelDataLayer) {
+        if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
             this.drawThickPoint(currentLayer, cell.row, cell.col);
             this.isDrawing = true;
             this.lastCell = cell;
@@ -1063,7 +1169,8 @@ export class GridWidePenTool extends BaseColorTool {
 
         this.thickness = totalOptions.thickness;
         const currentLayer = layerHolder.getCurrentLayer();
-        if (currentLayer instanceof PixelDataLayer) {
+        if (currentLayer instanceof PixelDataLayer || currentLayer instanceof PixelCanvasLayer) {
+
             if (this.isDrawing && this.lastCell && this.lastCell.row && this.lastCell.col) {
                 if (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col) {
                     this.drawThickGridLine(currentLayer, this.lastCell, cell);
@@ -1091,6 +1198,7 @@ export class GridWidePenTool extends BaseColorTool {
         layerHolder.draw();
     }
 
+    //ブレ線ハム
     drawThickGridLine(currentLayer, startCell, endCell) {
         const dx = Math.abs(endCell.col - startCell.col);
         const dy = Math.abs(endCell.row - startCell.row);
@@ -1115,6 +1223,7 @@ export class GridWidePenTool extends BaseColorTool {
         }
     }
 
+    //こいつで線を太らせてる
     drawThickPoint(currentLayer, row, col) {
         const radius = Math.floor(this.thickness / 2);
         for (let y = -radius; y <= radius; y++) {

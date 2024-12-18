@@ -3,7 +3,9 @@
 import * as Tools from './tool.js';
 import * as DOMTools from './domTool.js';
 import * as GridTools from './gridTool.js';
+import * as RasterTools from './rasterTool.js';
 import * as SelectionTools from './selectionTool.js';
+import * as TextureTools from './textureTool.js';
 import * as BrushTools from './brushTool.js';
 import * as DecayTools from './decayTool.js';
 import * as DragGeoTools from './toolDragGeometory.js';
@@ -74,10 +76,10 @@ export class ToolManager {
             gridBrush: new BrushTools.GridBrushTool(),
 
 
-            rasterPen: new Tools.RasterPenTool(),
-            rasterEraser: new Tools.RasterEraserTool(),
-            rasterBrush: new Tools.RasterBrushTool(),
-            textureBrush: new Tools.TextureBrushTool(),
+            rasterPen: new RasterTools.RasterPenTool(),
+            rasterEraser: new RasterTools.RasterEraserTool(),
+            rasterBrush: new RasterTools.RasterBrushTool(),
+            textureBrush: new TextureTools.TextureBrushTool(),
 
             vectorPen: new Tools.VectorPenTool(),
             vectorShape: new Tools.VectorShapeTool(),
@@ -102,7 +104,7 @@ export class ToolManager {
         //操作に紐付いたハンドラ
         this.toolFunctions = {};
         //ツールとメソッド（2値）に紐付いたハンドラ
-        this.toolMethodOptions = {};
+        this.toolFunctionOptions = {};
 
 
 
@@ -212,7 +214,7 @@ export class ToolManager {
     //#region MethodOptions
 
     getMethodOptions(tool, methodName) {
-        const methodMap = this.toolMethodOptions[tool.name];
+        const methodMap = this.toolFunctionOptions[tool.name];
         if (!methodMap) {
             console.error(`Tool "${tool.name}" not found.`);
             return null;
@@ -232,14 +234,14 @@ export class ToolManager {
 
         // console.log('setMethodOptions');
         // console.log(this);
-        // console.log(this.toolMethodOptions);
+        // console.log(this.toolFunctionOptions);
         // console.log(tool);
 
-        let methodMap = this.toolMethodOptions[tool.name];
+        let methodMap = this.toolFunctionOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            this.toolMethodOptions[tool.name] = methodMap;
+            this.toolFunctionOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
 
@@ -248,11 +250,11 @@ export class ToolManager {
 
     //既存の参照にあるオブジェクトを上書き
     assignMethodOptions(tool, methodName, newOptions) {
-        let methodMap = this.toolMethodOptions[tool.name];
+        let methodMap = this.toolFunctionOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            this.toolMethodOptions[tool.name] = methodMap;
+            this.toolFunctionOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
         // 既存のオプションを取得し、スプレッド構文で新しいオプションを上書き
@@ -270,11 +272,11 @@ export class ToolManager {
         console.log('spreadMergeMethodOptions',methodName);
         console.log('spreadMergeMethodOptions',newOptions);        
 
-        let methodMap = this.toolMethodOptions[tool.name];
+        let methodMap = this.toolFunctionOptions[tool.name];
         // ツールが存在しない場合は新しく作成
         if (!methodMap) {
             methodMap = {};
-            this.toolMethodOptions[tool.name] = methodMap;
+            this.toolFunctionOptions[tool.name] = methodMap;
             //console.log(`Created new tool "${toolName}".`);
         }
     

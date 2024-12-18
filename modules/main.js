@@ -108,10 +108,11 @@ async function loadModules() {
         './modules/primitivePalette/primitivePalette.js',
         './modules/primitivePalette/primitivePaletteManager.js',
 
-        './modules/process/process.js',
         './modules/process/convolution.js',
+        './modules/process/kmean.js',
+        './modules/process/process.js',        
         './modules/process/shift.js',
-        './modules/process/kmean.js',        
+          
 
 
         './modules/tool/tool.js',
@@ -119,7 +120,9 @@ async function loadModules() {
         './modules/tool/decayTool.js',
         './modules/tool/domTool.js',
         './modules/tool/gridTool.js',        
+        './modules/tool/rasterTool.js',        
         './modules/tool/selectionTool.js',
+        './modules/tool/textureTool.js',        
 
         './modules/tool/toolDragGeometory.js',
         './modules/tool/toolFunctions.js',
