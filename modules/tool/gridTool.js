@@ -51,31 +51,31 @@ export class GridPenTool extends BaseGridTool {
         this.setActionMethod('RightClick', 'pickColor');
     }
 
-    penStart(e, layerHolder, cell, totalOptions) {
-        this.drawCell(layerHolder, cell, totalOptions);
+    penStart(e, layerHolder, cellCoordinate, totalOptions) {
+        this.drawCell(layerHolder, cellCoordinate, totalOptions);
         this.isDrawing = true;
-        this.lastCell = cell;
+        this.lastCell = cellCoordinate;
     }
 
-    penDraw(e, layerHolder, cell, totalOptions) {
-        if (this.isDrawing && this.lastCell && (cell.row !== this.lastCell.row || cell.col !== this.lastCell.col)) {
-            this.drawGridLine(layerHolder, this.lastCell, cell, totalOptions);
-            this.lastCell = cell;
+    penDraw(e, layerHolder, cellCoordinate, totalOptions) {
+        if (this.isDrawing && this.lastCell && (cellCoordinate.row !== this.lastCell.row || cellCoordinate.col !== this.lastCell.col)) {
+            this.drawGridLine(layerHolder, this.lastCell, cellCoordinate, totalOptions);
+            this.lastCell = cellCoordinate;
         }
     }
 
-    drawGridLine(layerHolder, startCell, endCell, options) {
-        const dx = Math.abs(endCell.col - startCell.col);
-        const dy = Math.abs(endCell.row - startCell.row);
-        const sx = startCell.col < endCell.col ? 1 : -1;
-        const sy = startCell.row < endCell.row ? 1 : -1;
+    drawGridLine(layerHolder, startCellCoordinate, endCellCoordinate, options) {
+        const dx = Math.abs(endCellCoordinate.col - startCellCoordinate.col);
+        const dy = Math.abs(endCellCoordinate.row - startCellCoordinate.row);
+        const sx = startCellCoordinate.col < endCellCoordinate.col ? 1 : -1;
+        const sy = startCellCoordinate.row < endCellCoordinate.row ? 1 : -1;
         let err = dx - dy;
 
-        let currentCell = { ...startCell };
+        let currentCell = { ...startCellCoordinate };
 
         while (true) {
             this.drawCell(layerHolder, currentCell, options);
-            if (currentCell.col === endCell.col && currentCell.row === endCell.row) break;
+            if (currentCell.col === endCellCoordinate.col && currentCell.row === endCellCoordinate.row) break;
             const e2 = 2 * err;
             if (e2 > -dy) {
                 err -= dy;
@@ -88,7 +88,7 @@ export class GridPenTool extends BaseGridTool {
         }
     }
 
-    penEnd(e, layerHolder, cell, totalOptions) {
+    penEnd(e, layerHolder, cellCoordinate, totalOptions) {
         this.isDrawing = false;
         this.lastCell = null;
     }

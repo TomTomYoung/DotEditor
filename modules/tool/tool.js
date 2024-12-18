@@ -347,6 +347,8 @@ export class BaseGridTool extends BaseColorTool {
         this.defaultOptions = {
             drawMethod: GridDrawMethod.drawSquareCell,
             drawBorder: false,
+            borderColor: 'black',
+            borderWidth: 1,
             lineColor: 'black'
         };
     }
@@ -388,28 +390,41 @@ export class BaseGridTool extends BaseColorTool {
             });
 
             // Line color input
-            const lineColorInput = document.createElement('input');
-            lineColorInput.type = 'color';
-            lineColorInput.value = functionOptions.lineColor || '#000000';
-            lineColorInput.addEventListener('change', (e) => {
-                optionUpdateCallback({ lineColor: e.target.value });
+            const borderColorInput = document.createElement('input');
+            borderColorInput.type = 'color';
+            borderColorInput.value = functionOptions.borderColor || '#000000';
+            borderColorInput.addEventListener('change', (e) => {
+                optionUpdateCallback({ borderColor: e.target.value });
             });
+
+            const borderWidthInput = document.createElement('input');
+            borderWidthInput.type = 'number';
+            borderWidthInput.min = '1';
+            borderWidthInput.max = '10';
+            borderWidthInput.value = functionOptions.borderWidth || 1;
+            borderWidthInput.addEventListener('change', (e) => {
+                optionUpdateCallback({ borderWidth: parseInt(e.target.value) });
+            });            
 
             // Labels
             const drawMethodLabel = document.createElement('label');
             drawMethodLabel.textContent = 'Draw Method:';
             const drawBorderLabel = document.createElement('label');
             drawBorderLabel.textContent = 'Draw Border:';
-            const lineColorLabel = document.createElement('label');
-            lineColorLabel.textContent = 'Border Color:';
+            const borderColorLabel = document.createElement('label');
+            borderColorLabel.textContent = 'Border Color:';
+            const borderWidthLabel = document.createElement('label');
+            borderWidthLabel.textContent = 'Border Width:';            
 
             // Append all elements
             optionsContainer.appendChild(drawMethodLabel);
             optionsContainer.appendChild(drawMethodSelect);
             optionsContainer.appendChild(drawBorderLabel);
             optionsContainer.appendChild(drawBorderCheck);
-            optionsContainer.appendChild(lineColorLabel);
-            optionsContainer.appendChild(lineColorInput);
+            optionsContainer.appendChild(borderColorLabel);
+            optionsContainer.appendChild(borderColorInput);
+            optionsContainer.appendChild(borderWidthLabel);
+            optionsContainer.appendChild(borderWidthInput);
         };
     }
 }//BaseGridTool

@@ -26,21 +26,26 @@ export class GridDrawMethod {
 
 
     //row:y, col:x
-    static drawCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, lineColor = 'black' }) {
-        drawMethod({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor });
+    static drawCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, borderColor = 'black' }) {
+        drawMethod({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor});
     }
 
-    static drawSquareCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
+    static drawSquareCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor, borderWidth }) {
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         ctx.fillRect(originX + offsetX + col * cellWidth, originY + offsetY + row * cellHeight, cellWidth, cellHeight);
 
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
-            ctx.strokeRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
+
+            console.log('drawSquareCell:borderColor', borderColor);
+            console.log('drawSquareCell:borderWidth', borderWidth);
+
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = borderWidth;
+            ctx.strokeRect(originX + offsetX + col * cellWidth, originY + offsetY + row * cellHeight, cellWidth, cellHeight);
         }
     }
 
-    static drawCircularCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
+    static drawCircularCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const radius = Math.min(cellWidth, cellHeight) / 2;
@@ -51,12 +56,12 @@ export class GridDrawMethod {
         ctx.fill();
         
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
+            ctx.strokeStyle = borderColor;
             ctx.stroke();
         }
     }
 
-    static drawDiamondCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
+    static drawDiamondCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
         ctx.beginPath();
         ctx.moveTo(originX + offsetX + col * cellWidth + cellWidth / 2, originY + offsetY + row * cellHeight);
@@ -67,12 +72,12 @@ export class GridDrawMethod {
         ctx.fill();
         
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
+            ctx.strokeStyle = borderColor;
             ctx.stroke();
         }
     }
 
-    static drawHexagonCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
+    static drawHexagonCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
         const a = cellWidth / 2;
         const b = cellHeight / 2;
         ctx.fillStyle = `rgba(${color.r},${color.g},${color.b},${color.a / 255})`;
@@ -87,12 +92,12 @@ export class GridDrawMethod {
         ctx.fill();
         
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
+            ctx.strokeStyle = borderColor;
             ctx.stroke();
         }
     }
 
-    static drawStarCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor, spikes = 5 }) {
+    static drawStarCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor, spikes = 5 }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const outerRadius = Math.min(cellWidth, cellHeight) / 2;
@@ -115,12 +120,12 @@ export class GridDrawMethod {
         ctx.fill();
         
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
+            ctx.strokeStyle = borderColor;
             ctx.stroke();
         }
     }
 
-    static drawDotCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, lineColor }) {
+    static drawDotCell({ ctx, originX, originY, offsetX, offsetY, row, col, color, cellWidth, cellHeight, drawBorder, borderColor }) {
         const centerX = originX + offsetX + (col + 0.5) * cellWidth;
         const centerY = originY + offsetY + (row + 0.5) * cellHeight;
         const radius = Math.min(cellWidth, cellHeight) / 4;
@@ -131,13 +136,13 @@ export class GridDrawMethod {
         ctx.fill();
         
         if (drawBorder) {
-            ctx.strokeStyle = lineColor;
+            ctx.strokeStyle = borderColor;
             ctx.stroke();
         }
     }
 
     //ブレセンハム
-    static drawGridLine({ ctx, x0, y0, x1, y1, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, lineColor = 'black' }) {
+    static drawGridLine({ ctx, x0, y0, x1, y1, color, cellWidth, cellHeight, drawMethod = GridDrawMethod.drawSquareCell, drawBorder = false, borderColor}) {
         const dx = Math.abs(x1 - x0);
         const dy = Math.abs(y1 - y0);
         const sx = (x0 < x1) ? 1 : -1;
@@ -154,7 +159,7 @@ export class GridDrawMethod {
                 cellHeight,
                 drawMethod,
                 drawBorder,
-                lineColor
+                borderColor,                
             });
 
             if (x0 === x1 && y0 === y1) break;

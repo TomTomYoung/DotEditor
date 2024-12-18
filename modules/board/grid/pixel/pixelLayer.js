@@ -346,6 +346,8 @@ export class PixelCanvasLayer extends GridMixin(BaseCanvasLayer){
             cellHeight: options.cellHeight || this.cellHeight,
             drawMethod: options.drawMethod || GridDrawMethod.drawSquareCell,
             drawBorder: options.drawBorder || false,
+            borderColor: options.borderColor || 'black',   
+            borderWidth: options.borderWidth || 1,   
             lineColor: options.lineColor || 'black'
         });
     }

@@ -447,13 +447,15 @@ export class ToolManager {
                       margin-top: 10px;">
                 
                 <h4 style="margin: 0; padding: 0;">Action Options</h4>`;
+
+            //ハンドラオプション毎の入れ物DOM作成
             actionTypes.forEach(actionType => {
                 const methodName = this.currentTool.actionMethods[actionType]?.name;
                 html += `
                     <div>
                         <label for="${actionType}Method">${actionType}:</label>
                         <select id="${actionType}Method"></select>
-                        <div id="${actionType}Options" style="display: flex; flex-direction: column;border: 10px solid black;></div>
+                        <div id="${actionType}Options" style="display: flex; flex-direction: column;border: 1px solid black;"></div>                        
                     </div>
                 `;
             });
@@ -519,7 +521,7 @@ export class ToolManager {
             if (handlerSelector) {
 
                 // セレクタの選択肢一つ毎に、それ用のoption設定が接続される。
-                // セレクタの選択肢のことをoptionと言うので、それと区別するため
+                // セレクタの選択肢のことをoptionと言うので、以下それと区別するため
                 // セレクタの選択肢のことは選択肢という。
 
                 // まず選択肢DOMつくる。
