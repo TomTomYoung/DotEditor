@@ -453,7 +453,7 @@ export class ToolManager {
                     <div>
                         <label for="${actionType}Method">${actionType}:</label>
                         <select id="${actionType}Method"></select>
-                        <div id="${actionType}Options" style="display: flex; flex-direction: column;border: 1px solid black;></div>
+                        <div id="${actionType}Options" style="display: flex; flex-direction: column;border: 10px solid black;></div>
                     </div>
                 `;
             });
