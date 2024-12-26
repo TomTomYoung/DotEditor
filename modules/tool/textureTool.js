@@ -2,7 +2,7 @@
 
 import { ToolManager } from './toolManager.js';
 import { ToolFunction } from './toolFunctions.js';
-import { Color, colorToPicker, hexToPicker, colorToFillStyle, fillStyleToColor } from '../color.js';
+import { Color, colorToHex, colorToPicker, hexToPicker, colorToFillStyle, fillStyleToColor } from '../color.js';
 import { Board } from '../board/layerBoard/board.js';
 import { PixelDataLayer, PixelCanvasLayer } from '../board/grid/pixel/pixelLayer.js';
 import { RasterCanvasLayer } from '../board/raster/rasterLayer.js';

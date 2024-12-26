@@ -25,7 +25,9 @@ export class Window {
         //dock
 
         this.barHeight = 30;
-        this.paddingBottom = 30;
+        
+        //this.paddingBottom = 30;
+        this.paddingBottom = 0;
 
         //this.id = id;
         this.indexId = `window${Window.indexCount}`;  
@@ -59,6 +61,11 @@ export class Window {
         //Bar
         this.barBackgroundColor = '#ddd';
 
+        //StatusBar
+        this.statusBarHeight = 30;
+        this.statusBarBackgroundColor = '#ddd';
+
+        //thisクラス専用エレメント。なんならこっちが本体。
         this.createWindowElement();
         this.applyStyles();
 
@@ -109,7 +116,9 @@ export class Window {
 
     get right() { return this._x + this.width; }
     get bottom() { 
-        return this._y + (this.isFolded ? this.barHeight : this.height + this.paddingBottom); 
+        //return this._y + (this.isFolded ? this.barHeight : this.height + this.paddingBottom); 
+        return this._y + (this.isFolded ? this.barHeight : this.height);
+
         // return this._y + this.height; 
         //return this._y + (this.isFolded ? this.barHeight : this.height); 
     }
@@ -121,6 +130,8 @@ export class Window {
         this.element = document.createElement('div');
         this.element.className = 'window';
     
+        //#region bar
+
         const bar = document.createElement('div');
         bar.className = 'window-bar';
     
@@ -154,6 +165,8 @@ export class Window {
     
         // バーをウィンドウに追加
         this.element.appendChild(bar);
+
+        //#endregion bar
     
         const innerWindow = document.createElement('div');
         innerWindow.className = 'inner-window';
@@ -170,12 +183,22 @@ export class Window {
         const bottomResize = document.createElement('div');
         bottomResize.className = 'resize-bar bottom-resize';
         this.element.appendChild(bottomResize);
+
+
+        // --- ステータスバー追加 ---
+        const statusBar = document.createElement('div');
+        statusBar.className = 'window-status-bar';
+        statusBar.textContent = 'ステータスバー';
+        this.element.appendChild(statusBar);
+
     }    
 
     //Window CSS
     applyStyles() {
         const styles = {
             window: {
+                display: 'flex',
+                flexDirection: 'column',
                 position: 'absolute',
                 // backgroundColor: '#f0f0f0',
                 // backgroundColor: '#ffffff',
@@ -188,14 +211,14 @@ export class Window {
                 //border: '1px solid #999',
                 //boxShadow: '2px 2px 5px rgba(0,0,0,0.2)',
                 // overflow: 'scroll',
-                overflow: 'hidden',
+                //overflow: 'hidden',
                 left: `${this._x}px`,
                 top: `${this._y}px`,
                 width: `${this.width}px`,
                 height: `${this.height}px`,
 
                 //パディングがあればスクロールバーは出現する
-                paddingBottom: `${this.paddingBottom}px`,
+                //paddingBottom: `${this.paddingBottom}px`,
             },
 
             windowBar: {
@@ -242,12 +265,31 @@ export class Window {
                 width: '100%',
                 height: '5px',
                 cursor: 's-resize'
-            }
+            },
+
+            // --- ここでステータスバーのスタイルを定義 ---
+            windowStatusBar: {
+                // position や配置を固定にしたいなら absolute にして bottom:0 などをつける
+                // ここでは単純に最下部に表示する用の例として書きます
+
+                height: `${this.statusBarHeight}px`,  
+                backgroundColor: `${this.statusBarBackgroundColor}`,
+                borderTop: '1px solid #ccc',
+                padding: '2px 8px',
+                fontSize: '12px',
+
+                // 下部に固定したい場合（window の中で）
+                // position: 'absolute',
+                // bottom: '0',
+                // left: '0',
+                // right: '0',
+            },            
         };
 
         Object.assign(this.element.style, styles.window);
         Object.assign(this.element.querySelector('.window-bar').style, styles.windowBar);
         Object.assign(this.element.querySelector('.window-content').style, styles.windowContent);
+        Object.assign(this.element.querySelector('.window-status-bar').style, styles.windowStatusBar);
 
         const innerWindow = this.element.querySelector('.inner-window');
         Object.assign(innerWindow.style, styles.innerWindow);
@@ -293,7 +335,7 @@ export class Window {
             this.isFolded = true;
 
             //これないとスクロールバーがでない
-            this.element.style.paddingBottom = '0px';
+            //this.element.style.paddingBottom = '0px';
 
             const innerWindow = this.element.querySelector('.inner-window');
             innerWindow.style.display = 'none';            
@@ -312,7 +354,7 @@ export class Window {
             this.isFolded = false;
 
             //これないとスクロールバーがでない
-            this.element.style.paddingBottom = `${this.paddingBottom}px`;
+            //this.element.style.paddingBottom = `${this.paddingBottom}px`;
 
             const innerWindow = this.element.querySelector('.inner-window');
             innerWindow.style.display = 'block';
