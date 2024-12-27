@@ -355,6 +355,9 @@ export class WindowManager {
         this.updateDockedGroups(win);
     }
 
+
+    //#region Bring
+
     // bringToFront(win) {
     //     const maxZ = Math.max(...this.windows.map(w => parseInt(w.element.style.zIndex) || 0));
     //     win.element.style.zIndex = maxZ + 1;
@@ -364,24 +367,18 @@ export class WindowManager {
         this.zIndexManager.bringToFront(window);
     }    
 
-    //こっち来ない
+    
     bringGroupToFront(win) {
-        
-        console.log('bringGroupToFront');
-
         const group = this.getDockedGroup(win);
-
-        console.log('bringGroupToFront');
-
-        group.forEach(w => this.zIndexManager.bringToFront(w.element));
+        group.forEach(window => this.bringToFront(window.element));
     }    
 
-    //今動いてるのこっち
-    bringGroupToFront(groupName) {
-        const group = this.getGroup(groupName);
+    bringGroupToFrontByName(groupName) {    
+        const group = this.getGroupByName(groupName);
         group.forEach(window => this.bringToFront(window.element));
     }
 
+    //#endregion Bring
 
     //#endregion Dragger
 
@@ -556,14 +553,14 @@ export class WindowManager {
     }
 
     arrangeGroup(groupName, options) {
-        const group = this.getGroup(groupName);
+        const group = this.getGroupByName(groupName);
         if (group.length > 0) {
             this.arrangeWindows(group, options);
         }
     }
 
     dockGroup(groupName, direction) {
-        const group = this.getGroup(groupName);
+        const group = this.getGroupByName(groupName);
         if (group.length > 0) {
             this.dockWindows(group, direction);
         }
@@ -712,11 +709,11 @@ export class WindowManager {
         }
     }
     
-    getGroup(groupName) {
+    getGroupByName(groupName) {
         return this.windowGroups.get(groupName) || [];
     }
     
-    deleteGroup(groupName) {
+    deleteGroupByName(groupName) {
         this.windowGroups.delete(groupName);
     }
 
@@ -732,17 +729,17 @@ export class WindowManager {
     // }
     
     foldGroup(groupName) {
-        const group = this.getGroup(groupName);
+        const group = this.getGroupByName(groupName);
         group.forEach(window => window.fold());
     }
     
     unfoldGroup(groupName) {
-        const group = this.getGroup(groupName);
+        const group = this.getGroupByName(groupName);
         group.forEach(window => window.unfold());
     }
 
     moveGroup(groupName, dx, dy) {
-        const group = this.getGroup(groupName);
+        const group = this.getGroupByName(groupName);
         group.forEach(window => {
             window.left += dx;
             window.top += dy;
