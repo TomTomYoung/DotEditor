@@ -764,6 +764,7 @@ export class LayerManager {
 
         const currentBoard = BoardManager.getInstance().currentBoard;
         const currentLayer = this.getCurrentLayer(currentBoard);
+        if(!currentLayer){return;}
 
         const layerInfoElement = document.getElementById('currentLayerInfo');
 

@@ -20,7 +20,11 @@ export class ZIndexManager {
     }
 
     // ウィンドウを最前面に移動
+    // 配列末尾が最前面相当
     bringToFront(domWindow) {
+
+        console.log('bringToFront');
+
         const index = this.domWindows.indexOf(domWindow);
         if (index !== -1) {
             this.domWindows.splice(index, 1);
@@ -31,10 +35,17 @@ export class ZIndexManager {
 
     // 全てのウィンドウのz-indexを更新
     updateZIndices() {
+
+        console.log('updateZIndices');
+
+        // ループしてインクリメントしてった時のインデックスの最大増加: this.domWindows.length * this.increment
         if (this.domWindows.length * this.increment + this.baseIndex > Number.MAX_SAFE_INTEGER) {
             this.rebaseIndices();
         }        
         this.domWindows.forEach((window, index) => {
+
+            console.log('window.style.zIndex: ', window.style.zIndex);
+
             window.style.zIndex = this.baseIndex + index * this.increment;
         });
     }

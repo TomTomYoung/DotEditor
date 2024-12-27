@@ -197,6 +197,9 @@ export class WindowManager {
             
             // ドッキンググループを最前面に引き上げる
             this.bringGroupToFront(win);
+
+            win.updateDOM();
+
         } else if (e.target.classList.contains('resize-bar')) {
             this.isResizing = true;
             this.resizeDirection = e.target.classList.contains('right-resize') ? 'right' : 'bottom';

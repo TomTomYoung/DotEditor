@@ -391,6 +391,32 @@ export class Window {
         }
     }
 
+    updateDOM(){
+
+        
+
+        // const newStatus = {
+        //     // height: `${this.statusBarHeight}px`,  
+        //     // backgroundColor: `${this.statusBarBackgroundColor}`,
+        //     // borderTop: '1px solid #ccc',
+        //     // padding: '2px 8px',
+        //     // fontSize: '12px',
+        //     textContent:'ステータスバー',
+        // };
+            
+        // Object.assign(this.element.querySelector('.window-status-bar').style, styles.windowStatusBar);
+
+
+        const win = this.element;
+        const statusBar = win.querySelector('.window-status-bar');
+        
+        console.log(win);
+
+        if(!win){return;}
+        statusBar.textContent = `this.element.style.zIndex: ${win.style.zIndex}`;
+
+    }
+
     //#endregion dock
 
     remove() {
