@@ -190,13 +190,21 @@ export class WindowManager {
         //     e.stopPropagation();
         // }
 
+
+
         if (e.target.classList.contains('window-bar')) {
             this.isDragging = true;
             this.offsetX = e.clientX - win.left;
             this.offsetY = e.clientY - win.top;
-            
+
+            console.log('onMouseDown');
+            console.log(this);
+            console.log(this.bringGroupToFront);
+
             // ドッキンググループを最前面に引き上げる
             this.bringGroupToFront(win);
+
+            console.log('onMouseDown');
 
             win.updateDOM();
 
@@ -274,10 +282,12 @@ export class WindowManager {
     }
 
     getDockedGroup(win) {
+        //キャッシュにあれば返す
         if (this.dockedGroups.has(win.id)) {
             return this.dockedGroups.get(win.id);
         }
 
+        //キャッシュに無ければ作成
         const group = new Set([win]);
         const addToGroup = (w) => {
             this.windows.forEach(other => {
@@ -354,10 +364,23 @@ export class WindowManager {
         this.zIndexManager.bringToFront(window);
     }    
 
+    //こっち来ない
     bringGroupToFront(win) {
+        
+        console.log('bringGroupToFront');
+
         const group = this.getDockedGroup(win);
+
+        console.log('bringGroupToFront');
+
         group.forEach(w => this.zIndexManager.bringToFront(w.element));
     }    
+
+    //今動いてるのこっち
+    bringGroupToFront(groupName) {
+        const group = this.getGroup(groupName);
+        group.forEach(window => this.bringToFront(window.element));
+    }
 
 
     //#endregion Dragger
@@ -697,10 +720,7 @@ export class WindowManager {
         this.windowGroups.delete(groupName);
     }
 
-    bringGroupToFront(groupName) {
-        const group = this.getGroup(groupName);
-        group.forEach(window => this.bringToFront(window.element));
-    }
+
     
     // arrangeGroup(groupName, arrangement) {
     //     const group = this.getGroup(groupName);
