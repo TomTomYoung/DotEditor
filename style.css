@@ -345,3 +345,16 @@
         }
 
 
+
+#topControls .motionLink {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 4px;
+    background: #232730;
+    padding: 3px 12px;
+    color: #ffb461;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+}
+#topControls .motionLink:hover { background: #3b3732; }

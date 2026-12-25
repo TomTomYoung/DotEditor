@@ -156,6 +156,26 @@ export async function init() {
     
     initializePrimitivePalette();
     initHandler();
+
+    // Opening a new tab preserves the original board and its undo history.
+    const send = document.getElementById('sendAnimation');
+    send.disabled = false;
+    send.onclick = () => {
+        try {
+            const board = BoardManager.getInstance().currentBoard;
+            const io = IOManager.getInstance();
+            const png = board.boardType === 'pixel'
+                ? io.exportBoardAsGridPixel(board)
+                : io.exportBoardAsImage(board);
+            sessionStorage.setItem('dot.motion.import', png);
+            const tab = window.open('./animation.html#board', '_blank');
+            if (!tab) throw Error('新しいタブの表示を許可してください。');
+            tab.opener = null;
+            sessionStorage.removeItem('dot.motion.import');
+        } catch (e) {
+            alert('絵を送れませんでした。PNGで保存してから「アニメーション」で開いてください。' + e.message);
+        }
+    };
     
     updateInputControlsDisplay();
 
