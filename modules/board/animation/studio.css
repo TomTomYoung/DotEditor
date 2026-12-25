@@ -866,3 +866,97 @@ footer {
         padding: 0 7px;
     }
 }
+#showSpells {
+    height: 35px;
+    padding: 0 10px;
+    color: var(--accent);
+    background: #342a21;
+    border: 1px solid #62462d;
+    font-size: 12px;
+    justify-content: space-between;
+}
+#showSpells strong {
+    font: 600 12px monospace;
+}
+#gallery {
+    width: min(940px, 96vw);
+    max-width: none;
+    max-height: 96dvh;
+    padding: 0;
+    background: #15171d;
+    border-color: #393d46;
+    scrollbar-width: thin;
+}
+.galleryBar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    background: #1e2127;
+    border-bottom: 1px solid var(--edge);
+}
+.galleryBar span {
+    font-size: 12px;
+    color: #b6bcc6;
+}
+.galleryBar button {
+    background: #313641;
+    font-size: 12px;
+}
+#spellCards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 10px;
+}
+#spellCards button {
+    height: clamp(118px, calc((95dvh - 106px) / 4), 222px);
+    flex-direction: column;
+    background: #0b0e15;
+    border: 1px solid #2a303b;
+    border-radius: 7px;
+    padding: 4px 4px 5px;
+    gap: 0;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+#spellCards button:hover,
+#spellCards button:focus-visible {
+    border-color: var(--accent);
+    background: #121825;
+    color: var(--accent);
+}
+#spellCards canvas {
+    flex: 1;
+    min-height: 0;
+    height: 0;
+    width: 100%;
+    object-fit: contain;
+}
+@media (max-width: 640px) {
+    .galleryBar {
+        gap: 6px;
+        padding: 8px;
+    }
+    .galleryBar span {
+        display: none;
+    }
+    .galleryBar h2 {
+        font-size: 14px;
+    }
+    #spellCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #spellCards button {
+        height: 156px;
+    }
+    #showSpells {
+        padding: 0 4px;
+        gap: 3px;
+        font-size: 11px;
+    }
+}

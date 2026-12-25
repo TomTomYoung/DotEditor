@@ -43,6 +43,7 @@
                 </section>
                 <section class="examples">
                     <h2>サンプル</h2>
+                    <button id="showSpells">エフェクト一覧 <strong>16</strong></button>
                     <button id="burst">
                         <canvas width="64" height="64"></canvas
                         ><span>爆発<small>15 コマ · 0.75 秒</small></span>
@@ -183,6 +184,16 @@
                 <div id="frames"></div>
             </section>
         </main>
+        <dialog id="gallery" aria-labelledby="galleryHeading">
+            <div class="galleryBar">
+                <h2 id="galleryHeading">エフェクト一覧</h2>
+                <span>選ぶと編集画面で再生します</span>
+                <div class="spacer"></div>
+                <button id="freeze">一時停止</button>
+                <button data-close>閉じる</button>
+            </div>
+            <div id="spellCards"></div>
+        </dialog>
         <dialog id="openDialog">
             <h2 id="openTitle">素材を開く</h2>
             <label id="drop" tabindex="0" role="button" for="files"

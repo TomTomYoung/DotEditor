@@ -11,6 +11,7 @@ import {
     exposures,
 } from './motion.js';
 import { sample, serialize, setupImport, readImage, integer } from './project.js';
+import { installGallery } from './gallery.js';
 import { download, write, formatHints } from './export.js';
 
 const $ = (id) => document.getElementById(id);
@@ -143,12 +144,12 @@ function edit(action, { align = false } = {}) {
     if (align) t = current().start + clock().starts[Math.min(i, current().frames.length - 1)];
     refresh();
 }
-function replace(project, at = 0) {
+function replace(project, at = 0, selected = 0) {
     pause();
     if (p) remember();
     p = project;
     t = at;
-    index = 0;
+    index = selected;
     zoom = 0;
     mode = 'move';
     initial = true;
@@ -251,6 +252,31 @@ function jump(i) {
     const c = clock().starts;
     goto(current().start + c[(i + c.length) % c.length]);
 }
+// A burst can start on a blank frame. Sample the layer at intervals, caching
+// the coverage of each immutable frame across inspector and timeline edits.
+const coverage = new WeakMap();
+function layerPoster(frames) {
+    if (frames.length === 1) return frames[0].image;
+    const step = Math.ceil(frames.length / 8);
+    let poster = frames[0].image,
+        best = -1;
+    for (let i = 0; i < frames.length; i += step) {
+        const image = frames[i].image;
+        if (!coverage.has(image)) {
+            const g = makeCanvas(16, 16).getContext('2d', { willReadFrequently: true });
+            g.drawImage(image, 0, 0, 16, 16);
+            const data = g.getImageData(0, 0, 16, 16).data;
+            let sum = 0;
+            for (let j = 3; j < data.length; j += 4) sum += data[j];
+            coverage.set(image, sum);
+        }
+        if (coverage.get(image) > best) {
+            best = coverage.get(image);
+            poster = image;
+        }
+    }
+    return poster;
+}
 function layerPanel() {
     $('layerCount').textContent = p.layers.length;
     const layerScroll = $('layers').scrollTop;
@@ -266,7 +292,7 @@ function layerPanel() {
         info.textContent = l.frames.length + ' コマ · ' + l.start + ' ms';
         label.append(info);
         const thumb = makeCanvas(64, 64);
-        fitBox(thumb, l.frames[0].image);
+        fitBox(thumb, layerPoster(l.frames));
         button.append(thumb, label);
         button.title = l.name + '（ダブルクリックで改名）';
         eye.title = l.visible ? '非表示にする' : '表示する';
@@ -786,6 +812,15 @@ async function start() {
     example(false);
     samples.onclick = () => example(false);
     $('chain').onclick = () => example(true);
+    installGallery(
+        source,
+        pause,
+        (project) => {
+            replace(project, 0, 1);
+            togglePlay();
+        },
+        notice,
+    );
     if (location.hash === '#board') {
         const url = sessionStorage.getItem('dot.motion.import');
         if (url) {

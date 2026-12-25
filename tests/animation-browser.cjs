@@ -58,6 +58,17 @@ const root = path.join(__dirname, '..');
         assert.equal(await page.locator('#frames button').count(), 16);
         await page.click('#undo');
         assert.equal(await page.locator('#frames button').count(), 15);
+        await page.click('#showSpells');
+        await page.waitForSelector('#gallery[open]');
+        assert.equal(await page.locator('#spellCards button').count(), 16);
+        await page.click('[data-fx="meteor"]');
+        assert.equal(await page.inputValue('#title'), '隕石落下');
+        assert.equal(await page.locator('#frames button').count(), 24);
+        assert.equal(await page.locator('#layers .layer').count(), 4);
+        assert.match(await page.textContent('#layers'), /着弾の爆発/);
+        await page.click('#undo');
+        assert.equal(await page.locator('#frames button').count(), 15);
+        assert.equal(await page.locator('#layers .layer').count(), 3);
         assert.deepEqual(errors, []);
         console.log('Animation browser tests passed');
     } finally {
