@@ -47,7 +47,7 @@ export function validateSketch(r) {
         seed: r.seed,
     };
 }
-function layerFrom({ recipe, frames }) {
+export function layerFrom({ recipe, frames }) {
     const ms = (i) => Math.round((1000 * i) / recipe.fps);
     const layer = track(
         recipe.name,
@@ -60,7 +60,7 @@ function layerFrom({ recipe, frames }) {
     layer.sketch = recipe;
     return layer;
 }
-function workerForSketch() {
+export function workerForSketch() {
     const inline = $('skWorker');
     if (!inline) return new Worker('modules/board/animation/sketch-worker.js', { type: 'module' });
     const url = URL.createObjectURL(new Blob([inline.textContent], { type: 'text/javascript' }));
@@ -71,7 +71,10 @@ function workerForSketch() {
     }
 }
 function highlight() {
-    const code = $('skCode').value;
+    highlightCode('sk');
+}
+export function highlightCode(prefix) {
+    const code = $(prefix + 'Code').value;
     const html = code.replace(
         /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#[\da-fA-F]{6}|\b(?:void|int|float|double|boolean|color|String|if|else|while|for|return|new|break|continue|true|false|let|const|function)\b|\b[A-Za-z_]\w*(?=\s*\()|\b\d+(?:\.\d+)?|[<>&]/g,
         (token) => {
@@ -94,20 +97,23 @@ function highlight() {
             return '<span class="' + kind + '">' + escaped + '</span>';
         },
     );
-    $('skHighlight').innerHTML = html + '\n';
-    $('skLines').textContent =
+    $(prefix + 'Highlight').innerHTML = html + '\n';
+    $(prefix + 'Lines').textContent =
         code
             .split('\n')
             .map((v, i) => i + 1)
             .join('\n') + '\n';
-    syncScroll();
+    syncCode(prefix);
 }
 function syncScroll() {
-    const text = $('skCode'),
-        pre = $('skHighlight');
+    syncCode('sk');
+}
+export function syncCode(prefix) {
+    const text = $(prefix + 'Code'),
+        pre = $(prefix + 'Highlight');
     pre.style.width = text.clientWidth + 'px';
     pre.style.height = text.clientHeight + 'px';
-    pre.scrollTop = $('skLines').scrollTop = text.scrollTop;
+    pre.scrollTop = $(prefix + 'Lines').scrollTop = text.scrollTop;
     pre.scrollLeft = text.scrollLeft;
 }
 function message(text, state = '') {
@@ -115,7 +121,7 @@ function message(text, state = '') {
     $('skMessage').dataset.state = state;
 }
 
-export function installSketch({ source, pause, icon, current, commit }) {
+export function installSketch({ source, pause, icon, current, commit, openNodes }) {
     const dlg = $('sketch'),
         code = $('skCode'),
         list = $('skExamples'),
@@ -380,6 +386,15 @@ export function installSketch({ source, pause, icon, current, commit }) {
         select(recipe ? 'layer' : lastExample);
     }
     $('showSketch').onclick = open;
+    $('skNodes').onclick = () => {
+        try {
+            const recipe = validateSketch(read());
+            openNodes(recipe);
+            dlg.close();
+        } catch (e) {
+            message(e.message, 'error');
+        }
+    };
     $('gallerySketch').onclick = () => {
         $('gallery').close();
         open();

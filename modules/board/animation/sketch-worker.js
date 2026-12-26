@@ -1,4 +1,5 @@
 import { compileSketch } from './sketch-language.js';
+import { renderGraph } from './node-render.js';
 
 const { PI, sin, cos, floor, min, max, round, sqrt } = Math;
 const TAU = 2 * PI,
@@ -68,7 +69,7 @@ function check(w, h, count, fps) {
     if (w * h * count > 16000000) throw Error('合計 1600 万画素以内にしてください');
 }
 
-function render(job) {
+function createSketch(job, ports) {
     const { recipe: r, burst } = job;
     const vars = {
         PI,
@@ -100,6 +101,7 @@ function render(job) {
     const controls = new Map();
     function setSize(w, h) {
         if (drawing) throw Error('size() は setup() で指定します');
+        if (ports && g) return;
         check(w, h, r.count, r.fps);
         r.w = vars.width = w;
         r.h = vars.height = h;
@@ -112,10 +114,16 @@ function render(job) {
     }
     setSize(r.w, r.h);
     function control(key, type, value, lo, hi, step) {
-        if (controls.has(key)) return controls.get(key).value;
-        if (typeof key !== 'string' || !key.trim() || key.length > 24 || controls.size >= 12)
+        if (controls.has(key) && !ports) return controls.get(key).value;
+        if (
+            typeof key !== 'string' ||
+            !key.trim() ||
+            key.length > 24 ||
+            (controls.size >= 12 && !controls.has(key))
+        )
             throw Error('パラメータ名は 1〜24 文字、最大 12 項目です');
-        const input = Object.hasOwn(r.values, key) ? r.values[key] : value;
+        const params = ports ? job.inputs() : r.values;
+        const input = Object.hasOwn(params, key) ? params[key] : value;
         if (type === 'range') {
             if (![lo, hi, step, value].every(Number.isFinite) || lo >= hi || step <= 0)
                 throw Error('param の範囲を確認してください');
@@ -168,6 +176,7 @@ function render(job) {
         createCanvas: setSize,
         frameRate(fps) {
             if (fps === undefined) return r.fps;
+            if (ports) return;
             if (drawing) throw Error('frameRate は setup() で指定します');
             check(r.w, r.h, r.count, fps);
             r.fps = fps;
@@ -326,14 +335,18 @@ function render(job) {
             g.drawImage(burst, (n % 5) * 128, floor(n / 5) * 128, 128, 128, x - d / 2, y - d / 2, d, d);
         },
     };
+    if (ports)
+        Object.assign(
+            api,
+            ports(() => g.canvas, rgba),
+        );
     const draw = compileSketch(r.code, api, vars);
     drawing = true;
-    const frames = [];
     function balanced() {
         if (stack.length) throw Error('push() と pop() の数をそろえてください');
     }
     balanced();
-    for (let i = 0; i < r.count; i++) {
+    function step(i) {
         Object.assign(vars, {
             frameIndex: i,
             frameCount: i + 1,
@@ -344,6 +357,16 @@ function render(job) {
         g.resetTransform();
         draw();
         balanced();
+        return g;
+    }
+    return { step, controls };
+}
+function render(job) {
+    const r = job.recipe,
+        frames = [];
+    const { step, controls } = createSketch(job);
+    for (let i = 0; i < r.count; i++) {
+        const g = step(i);
         frames.push(g.getImageData(0, 0, r.w, r.h));
         if (i === 0 && job.preview) self.postMessage({ preview: frames[0], fields: [...controls.values()] });
     }
@@ -358,7 +381,7 @@ function render(job) {
 
 self.onmessage = ({ data }) => {
     try {
-        const result = render(data);
+        const result = data.graph ? renderGraph(data, createSketch) : render(data);
         self.postMessage(
             result,
             result.frames.map((f) => f.data.buffer),
@@ -367,5 +390,6 @@ self.onmessage = ({ data }) => {
         self.postMessage({ error: e.message });
     } finally {
         data.burst?.close();
+        data.icons?.close();
     }
 };

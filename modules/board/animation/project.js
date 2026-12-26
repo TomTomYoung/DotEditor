@@ -1,5 +1,6 @@
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
 import { validateSketch } from './sketch.js';
+import { validateGraph } from './node-model.js';
 import { detectGrid, sliceImageGrid, classifySliceTransparency } from './grid.js';
 
 const $ = (id) => document.getElementById(id);
@@ -114,7 +115,11 @@ async function restore(file) {
         }));
         return {
             name: String(l.name).slice(0, 80),
-            ...(l.sketch ? { sketch: validateSketch(l.sketch) } : {}),
+            ...(l.graph
+                ? { graph: validateGraph(l.graph) }
+                : l.sketch
+                  ? { sketch: validateSketch(l.sketch) }
+                  : {}),
             frames,
             visible: !!l.visible,
             hold: !!l.hold,

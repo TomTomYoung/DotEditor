@@ -1,0 +1,723 @@
+#showNodes,
+#skNodes,
+#ngAdd,
+.ngEdit {
+    color: var(--accent);
+    border: 1px solid #745132;
+    background: #382d23;
+}
+#nodes,
+#ngScript {
+    margin: auto;
+    width: min(1560px, 98vw);
+    height: min(1010px, 97dvh);
+    max-height: none;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    background: #171a21;
+    border-color: #404653;
+}
+#nodes[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(296px, 25vw, 390px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#nodes > *,
+#ngScript > * {
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+}
+#nodes button,
+#ngScript button {
+    font-size: 12px;
+}
+.ngBar,
+.ngTools,
+.ngSub,
+.ngFoot,
+.ngDims,
+.ngFoot label,
+#ngLegend,
+.ngCell,
+.ngHead,
+.ngField,
+.ngTitle,
+.ngColors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ngBar,
+.ngFoot {
+    grid-column: 1/-1;
+    padding: 12px 16px;
+    gap: 10px;
+    background: #20242c;
+}
+.ngBar {
+    border-bottom: 1px solid var(--edge);
+}
+.ngBar h2 {
+    font-size: 16px;
+    margin-right: 12px;
+}
+.ngBar h2 svg {
+    color: var(--accent);
+}
+#ngExamples {
+    width: 185px;
+    font-weight: 600;
+}
+.ngBar button:not(#ngClose),
+.ngTools button:not(#ngAdd):hover,
+.ngSub button:not(#ngPlay) {
+    background: #2b303b;
+    border-color: #3b424d;
+}
+.ngBar button:not(#ngClose):hover,
+.ngTools button:hover {
+    filter: brightness(1.2);
+}
+.ngTools {
+    gap: 4px;
+    border-bottom: 1px solid var(--edge);
+    padding: 9px 13px;
+}
+.ngTools button {
+    height: 29px;
+    padding-inline: 8px;
+}
+#ngFit {
+    font-size: 12px;
+    color: #c8cfdd;
+    padding-inline: 5px;
+}
+.ngDesk {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    overflow: hidden;
+}
+#ngBoard {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    background-color: #101319;
+    background-image: radial-gradient(circle, #303644 1px, transparent 1.1px);
+    outline: 0;
+    user-select: none;
+}
+#ngBoard:active {
+    cursor: grabbing;
+}
+#ngScene,
+#ngBlocks,
+#ngLinks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    transform-origin: 0 0;
+}
+#ngLinks {
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+}
+#ngLinks path {
+    fill: none;
+    stroke-width: 2.7;
+    stroke-linecap: round;
+}
+#ngLegend {
+    background: #101319;
+    padding: 10px 15px 13px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+#ngLegend span,
+.ngHint {
+    font-size: 11px;
+    color: #a9b5c8;
+}
+#ngLegend span::before,
+.ngHint::before {
+    display: inline-block;
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--dot);
+    border-radius: 50%;
+    margin-right: 5px;
+}
+#ngStatus {
+    padding: 9px 14px;
+    min-height: 35px;
+    background: #1b1f26;
+    border-top: 1px solid var(--edge);
+    font-size: 12px;
+    color: #b8c5d8;
+    max-height: 72px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+#ngStatus.error {
+    background: #3b2223;
+    color: #ffb8a2;
+}
+#ngStatus.ok:before {
+    content: '';
+    display: inline-block;
+    background: #6cdead;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+.ngBlock {
+    position: absolute;
+    width: 190px;
+    padding-bottom: 10px;
+    background: #232831;
+    border-radius: 10px;
+    box-shadow:
+        0 5px 19px #0006,
+        0 0 0 1px #404754;
+    cursor: default;
+}
+.ngBlock.active {
+    box-shadow:
+        0 0 0 2px var(--accent),
+        0 6px 22px #0006;
+    z-index: 1;
+}
+.ngHead {
+    border-radius: 10px 10px 0 0;
+    height: 35px;
+    font-weight: 650;
+    background: var(--head);
+    padding: 0 12px;
+    cursor: grab;
+    white-space: nowrap;
+    touch-action: none;
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.ngHead small {
+    margin-left: auto;
+    font-size: 11px;
+    color: #ffffffb5;
+}
+.ngCell {
+    position: relative;
+    height: 30px;
+    padding: 0 15px;
+    color: #dee3ed;
+    gap: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.ngCell.output {
+    justify-content: flex-end;
+}
+.ngCell .ngName,
+.ngField .ngName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ngCell .ngName {
+    flex: 0 1 auto;
+}
+.ngCell.output + .ngCell.input {
+    margin-top: 5px;
+}
+#nodes .ngPort {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    z-index: 1;
+    left: -13px;
+    top: 2px;
+    touch-action: none;
+    border: 0;
+    background: transparent;
+    border-radius: 50%;
+    cursor: crosshair;
+}
+#nodes .output .ngPort {
+    left: auto;
+    right: -13px;
+}
+.ngPort::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--dot);
+    border: 2px solid #191e26;
+    transition: box-shadow 0.12s;
+}
+#nodes .ngPort:hover::before,
+#nodes .ngPort.wait::before {
+    box-shadow: 0 0 0 2px white;
+}
+#ngBoard.linking .ngPort:not(.match, .wait) {
+    opacity: 0.38;
+}
+#nodes button.ngCut {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    padding: 0 5px;
+    color: #abb8ca;
+    background: #313744;
+    font-size: 14px;
+}
+#nodes button.ngCut:hover {
+    background: #a14d36;
+    color: white;
+}
+#nodes .ngControl {
+    display: flex;
+    margin-left: auto;
+    flex: 1;
+    min-width: 0;
+    max-width: 88px;
+    gap: 2px;
+    justify-content: flex-end;
+}
+#nodes .ngControl :is(input, select) {
+    height: 24px;
+    font-size: 12px;
+    min-width: 0;
+    width: 100%;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-align: center;
+}
+#nodes .ngControl input[type='checkbox'] {
+    width: 16px;
+    margin: 0;
+}
+#nodes .ngControl input[type='color'] {
+    padding: 2px !important;
+}
+#nodes .ngEdit {
+    margin: 7px 12px 0;
+    width: calc(100% - 24px);
+    height: 29px;
+    font-size: 12px;
+}
+#ngMenu {
+    position: absolute;
+    z-index: 4;
+    left: 12px;
+    top: 49px;
+    width: min(450px, 95%);
+    max-height: calc(100% - 60px);
+    background: #232832;
+    border: 1px solid #414858;
+    padding: 10px;
+    border-radius: 9px;
+    overflow: auto;
+    box-shadow: 0 10px 30px #0009;
+    scrollbar-width: thin;
+}
+#ngSearch {
+    width: 100%;
+    margin-bottom: 9px;
+}
+#ngItems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+#ngItems button {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 5px;
+    background: #191d25;
+    gap: 6px;
+    overflow: hidden;
+}
+#ngItems button:before {
+    content: '';
+    display: block;
+    border-radius: 2px;
+    height: 16px;
+    width: 4px;
+    background: var(--head);
+    flex-shrink: 0;
+}
+#ngItems button:hover {
+    background: #343b48;
+}
+.ngRight {
+    display: grid;
+    grid-template-rows: auto minmax(120px, 1.15fr) auto minmax(120px, 1fr);
+    border-left: 1px solid var(--edge);
+    background: #1c2028;
+    overflow: auto;
+}
+.ngSub {
+    min-height: 47px;
+    padding: 8px 13px;
+    border-bottom: 1px solid var(--edge);
+}
+.ngSub h3,
+.ngTitle,
+#ngScript h3 {
+    font-size: 13px;
+    color: #e8edf7;
+    margin: 0;
+    font-weight: 600;
+}
+.ngSub output {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.ngSub button {
+    height: 28px;
+    padding-inline: 7px;
+}
+#ngStage {
+    background: #090c12;
+    min-height: 0;
+    display: grid;
+    grid-template: 100% / 100%;
+    padding: 9px;
+    overflow: hidden;
+}
+#ngStage.check {
+    background: repeating-conic-gradient(#333945 0 25%, #262d38 0 50%) 0/22px 22px;
+}
+#ngStage.light {
+    background: #f2f2f2;
+}
+#ngView {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+#ngPlay {
+    background: var(--accent);
+    color: #1a0e06;
+    border-radius: 50%;
+    height: 32px;
+    flex-shrink: 0;
+}
+#ngFrame {
+    min-width: 45px;
+    text-align: right;
+}
+#ngInspector {
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 14px;
+}
+.ngTitle {
+    font-size: 14px;
+    margin: 0 0 12px;
+    border-left: 4px solid var(--head);
+    padding-left: 9px;
+}
+#ngInspector .ngEdit {
+    margin: 12px 0;
+    width: 100%;
+}
+.ngField {
+    font-size: 12px;
+    color: #d2d9e5;
+    gap: 10px;
+    min-height: 36px;
+}
+.ngField .ngName {
+    max-width: 42%;
+}
+.ngField .ngHint {
+    margin-left: auto;
+    white-space: nowrap;
+    max-width: 60%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+#ngInspector .ngField .ngControl {
+    max-width: 128px;
+}
+#ngInspector p {
+    font-size: 12px;
+    margin: 6px 0;
+}
+.ngFoot {
+    border-top: 1px solid var(--edge);
+}
+.ngDims {
+    gap: 14px;
+}
+.ngFoot label {
+    white-space: nowrap;
+    font-size: 12px;
+    gap: 5px;
+}
+#nodes .ngDims input {
+    width: 56px;
+}
+#nodes #ngSeed {
+    width: 83px;
+}
+#nodes #ngApply {
+    font-size: 13px;
+    height: 35px;
+    padding-inline: 16px;
+}
+#ngScript {
+    width: min(1050px, 96vw);
+    height: min(760px, 94dvh);
+}
+#ngScript[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 305px;
+    grid-template-rows: auto 1fr auto;
+}
+#ngScript .ngBar {
+    flex-wrap: wrap;
+}
+#ngScript article {
+    overflow: auto;
+    padding: 14px;
+    scrollbar-width: thin;
+}
+#ngScript article p {
+    font-size: 12px;
+    margin: 6px 0;
+}
+#ngSnippets button {
+    padding: 2px 6px;
+    color: #9ddff2;
+    font: 12px monospace;
+    width: 100%;
+    justify-content: flex-start;
+    height: 24px;
+}
+#ngScript footer {
+    grid-column: 1/-1;
+    padding: 11px 14px;
+    border-top: 1px solid var(--edge);
+}
+#ngScriptError {
+    margin-right: auto;
+    max-height: 65px;
+    overflow: auto;
+}
+#ngScript footer p {
+    font-size: 12px;
+}
+@media (max-width: 1030px) {
+    .ngTools {
+        gap: 1px;
+        padding: 6px;
+    }
+    .ngTools button.withText svg {
+        display: none;
+    }
+    .ngDims {
+        gap: 6px;
+    }
+    .ngFoot {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .ngBar {
+        gap: 4px;
+    }
+    .ngBar h2 {
+        font-size: 14px;
+        margin-right: 3px;
+    }
+    #ngExamples {
+        max-width: 24vw;
+    }
+    #ngItems {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 810px) {
+    #nodes[open] {
+        height: 99dvh;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(300px, 1fr) 26dvh auto;
+        overflow: auto;
+    }
+    .ngRight {
+        grid-template-columns: 40% 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        border-top: 1px solid var(--edge);
+    }
+    #ngStage {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .ngSub:not(.ngPlayer) {
+        display: none;
+    }
+    #ngInspector {
+        grid-column: 2;
+        grid-row: 1/3;
+        padding: 7px;
+    }
+    .ngPlayer {
+        grid-column: 1;
+        grid-row: 2;
+        min-height: 0;
+        padding: 4px;
+        gap: 4px;
+    }
+    .ngBar,
+    .ngFoot {
+        padding: 6px;
+        flex-wrap: wrap;
+    }
+    .ngBar h2 {
+        display: none;
+    }
+    #nodes .ngDims {
+        width: 100%;
+        justify-content: space-between;
+    }
+    #nodes .ngDims input,
+    #nodes #ngSeed {
+        width: 46px;
+        font-size: 11px;
+        padding-inline: 2px;
+    }
+    #ngLegend {
+        gap: 7px;
+        padding: 3px 7px;
+    }
+    .ngTools {
+        flex-wrap: wrap;
+    }
+    #nodes .ngTools button {
+        padding-inline: 4px;
+    }
+    #nodes .ngTools button[data-i]:not(.withText) {
+        width: 24px;
+    }
+    .ngBar button.withText svg {
+        display: none;
+    }
+    #nodes .ngBar button {
+        padding-inline: 4px;
+    }
+    #ngStatus {
+        padding: 5px 8px;
+        min-height: 27px;
+        font-size: 11px;
+    }
+    #ngScript[open] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) 23vh auto;
+    }
+    #ngScript article {
+        border-top: 1px solid var(--edge);
+    }
+
+    #ngItems {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 590px) {
+    #nodes .ngDims {
+        gap: 4px;
+    }
+    #nodes .ngDims label {
+        font-size: 10px;
+        gap: 2px;
+        flex-direction: column;
+    }
+    #nodes .ngDims input,
+    #nodes #ngSeed {
+        width: 54px;
+        height: 25px;
+    }
+    #nodes .ngBar button {
+        font-size: 11px;
+    }
+    #nodes .ngBar h2,
+    .ngTools .spacer {
+        display: none;
+    }
+    #ngFrame {
+        display: none;
+    }
+    .ngField {
+        font-size: 11px;
+    }
+    #ngLegend {
+        gap: 6px;
+    }
+    #ngLegend span {
+        font-size: 10px;
+    }
+    .ngTools {
+        justify-content: space-between;
+    }
+    .ngTitle {
+        margin-bottom: 4px;
+    }
+    #ngInspector .ngEdit {
+        margin: 5px 0;
+    }
+    #ngStage {
+        padding: 0;
+    }
+    header .actions button.withText {
+        padding: 0 3px;
+        font-size: 11px;
+    }
+    header .actions button.withText svg,
+    #sketch .skTop #skReset {
+        display: none;
+    }
+    header .actions button[data-i]:not(.withText) {
+        width: 25px;
+    }
+    #ngReset {
+        display: none;
+    }
+    #ngExamples {
+        max-width: 35vw;
+    }
+    #ngMenu {
+        top: 37px;
+    }
+    #sketch .skTop #skNodes {
+        padding-inline: 4px;
+    }
+}
+@media (max-width: 360px) {
+    #nodes .ngTools button,
+    #nodes .ngBar button {
+        font-size: 10px;
+        padding-inline: 2px;
+    }
+    header .actions button[data-i]:not(.withText) {
+        width: 21px;
+    }
+    header .actions button.withText {
+        padding: 0 2px;
+    }
+}
