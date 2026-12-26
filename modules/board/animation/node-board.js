@@ -207,6 +207,22 @@ export function installBoard(ui) {
             const prop = info.type === 'flag' ? 'checked' : 'value';
             const get = () => (parts === 2 ? n.values[key][i] : n.values[key]);
             input[prop] = get();
+            // Older presets may carry fractional values finer than the declared step.
+            // Keep the exact value editable instead of rounding it on the slider.
+            if (input.type === 'number') {
+                const value = input.value;
+                for (const v of [parts === 2 ? info.value[i] : info.value, value]) {
+                    input.value = v;
+                    if (input.validity.stepMismatch) {
+                        const places = Math.max(
+                            ...[v, input.min, input.step].map((x) => (String(x).split('.')[1] || '').length),
+                        );
+                        input.step = places ? '1e-' + places : '1';
+                        if (input.validity.stepMismatch) input.step = 'any';
+                    }
+                }
+                input.value = value;
+            }
             let recorded = false;
             input.oninput = () => {
                 if (input.type === 'number' && (input.value === '' || !input.validity.valid)) return;
@@ -256,6 +272,79 @@ export function installBoard(ui) {
             rows.push(row);
         }
         return rows;
+    }
+    // Reuse the same validated inputs and undo boundaries as the node inspector.
+    function adjust(n, key, info) {
+        const row = el('div', 'ngField'),
+            label = el('span', 'ngName', key);
+        label.title = key;
+        const box = field(n, key, info);
+        const input = box.firstElementChild;
+        if (input.type === 'number' && info.type === 'number' && info.max - info.min <= 360) {
+            const slider = el('input');
+            slider.type = 'range';
+            slider.setAttribute('aria-label', key + 'を調整');
+            for (const k of ['min', 'max', 'step', 'value']) slider[k] = input[k];
+            slider.dataset.field = input.dataset.field;
+            slider.oninput = () => {
+                input.value = slider.value;
+                input.oninput();
+            };
+            slider.onchange = input.onchange;
+            box.prepend(slider);
+        } else if (input.type === 'color') {
+            const hex = el('input');
+            hex.setAttribute('aria-label', key + 'のカラーコード');
+            hex.maxLength = 7;
+            hex.spellcheck = false;
+            hex.dataset.field = input.dataset.field;
+            hex.value = input.value;
+            hex.onchange = () => {
+                const value = hex.value.trim().replace(/^#/, '');
+                if (/^[0-9a-f]{6}$/i.test(value) && '#' + value.toLowerCase() !== input.value) {
+                    input.value = '#' + value;
+                    input.oninput();
+                    input.onchange();
+                }
+                hex.value = input.value;
+            };
+            hex.onkeydown = (e) => {
+                if (e.key === 'Enter') hex.blur();
+            };
+            box.append(hex);
+        }
+        row.append(label, box);
+        return row;
+    }
+    function quickFields(reset) {
+        waiting = null;
+        const panel = $('ngFields');
+        const expanded = new Map([...panel.children].map((e) => [e.dataset.id, e.open]));
+        const top = reset ? 0 : panel.scrollTop;
+        panel.replaceChildren();
+        for (const n of ui.graph.nodes) {
+            const spec = schema(n);
+            const fields = Object.entries(spec.inputs).filter(
+                ([key, info]) =>
+                    info.value !== undefined && !ui.graph.links.some((l) => l[2] === n.id && l[3] === key),
+            );
+            if (!fields.length && n.kind !== 'script') continue;
+            const group = el('details');
+            group.dataset.id = n.id;
+            const main = n.kind === 'script' || n.kind === 'plume';
+            group.open =
+                (!reset ? expanded.get(String(n.id)) : undefined) ?? (main || !panel.childElementCount);
+            const heading = el('summary', '', n.kind === 'script' ? '基本設定' : spec.name);
+            if (ui.graph.nodes.some((other) => other.kind === n.kind && other.id !== n.id))
+                heading.append(el('small', '', '#' + n.id));
+            group.append(heading);
+            for (const [key, info] of fields) group.append(adjust(n, key, info));
+            if (n.kind === 'script') group.append(editButton(n));
+            panel.append(group);
+        }
+        if (!panel.childElementCount)
+            panel.append(el('p', '', 'ノードで部品を追加すると、設定を変更できます。'));
+        panel.scrollTop = top;
     }
     function editButton(n) {
         const b = el('button', 'ngEdit', 'コードを編集');
@@ -478,5 +567,5 @@ export function installBoard(ui) {
     new ResizeObserver(() => {
         if ($('nodes').open && ui.graph) fit();
     }).observe(board);
-    return { render, fit };
+    return { render, fit, quickFields };
 }

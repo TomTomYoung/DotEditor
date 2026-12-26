@@ -19,6 +19,9 @@
             </div>
             <span class="mode">アニメーション</span>
             <input id="title" aria-label="作品名" maxlength="64" value="爆発" title="作品名を変更" />
+            <button id="showEffects" data-i="grid" title="戦闘エフェクト50種とノード作例10種">
+                作例一覧
+            </button>
             <div class="actions">
                 <button id="showNodes" data-i="nodes" title="ノードをつないでアニメーションを生成">
                     ノード
@@ -51,7 +54,7 @@
                 </section>
                 <section class="examples">
                     <h2>サンプル</h2>
-                    <button id="showSpells">エフェクト一覧 <strong>16</strong></button>
+                    <button id="showSpells">レイヤー素材 <strong>16</strong></button>
                     <button id="burst">
                         <canvas width="64" height="64"></canvas
                         ><span>爆発<small>15 コマ · 0.75 秒</small></span>
@@ -194,7 +197,7 @@
         </main>
         <dialog id="gallery" aria-labelledby="galleryHeading">
             <div class="galleryBar">
-                <h2 id="galleryHeading">エフェクト一覧</h2>
+                <h2 id="galleryHeading">レイヤー素材</h2>
                 <span>選ぶと編集画面で再生します</span>
                 <div class="spacer"></div>
                 <button id="gallerySketch" data-i="code">スケッチ</button>
@@ -205,43 +208,50 @@
         </dialog>
         <dialog id="ngSamplesDialog" aria-labelledby="ngSamplesHeading">
             <div class="galleryBar">
-                <h2 id="ngSamplesHeading">ノード作例 10選</h2>
-                <span>選ぶと配線やスクリプトを編集できます</span>
+                <h2 id="ngSamplesHeading">エフェクト一覧</h2>
+                <span>戦闘 50 種 ＋ 作例 10 種</span>
                 <div class="spacer"></div>
                 <button id="ngFreeze">一時停止</button>
-                <button data-close>閉じる</button>
+                <button data-close data-i="close" title="一覧を閉じる"></button>
             </div>
+            <div id="ngGroups" role="group" aria-label="作例の種類"></div>
             <div id="ngCards"></div>
         </dialog>
-        <dialog id="nodes" aria-label="エフェクトノード">
+        <dialog id="nodes" aria-label="エフェクト編集">
             <div class="ngBar">
-                <h2>
-                    <svg
-                        width="23"
-                        height="23"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        fill="none"
-                    >
-                        <path d="M3 4h6v5H3zM15 15h6v5h-6zM9 6.5c10 0-4 11 6 11" /></svg
-                    >エフェクトノード
-                </h2>
-                <button id="ngSamples">作例10選</button>
+                <button id="ngSamples" data-i="grid">作例一覧</button>
                 <select id="ngExamples" aria-label="グラフの作例"></select>
-                <button id="ngReset">初期状態</button>
+                <div class="ngModes" role="group" aria-label="編集モード">
+                    <button id="ngQuickMode" data-i="tune">調整</button>
+                    <button id="ngGraphMode" data-i="nodes">ノード</button>
+                </div>
                 <div class="spacer"></div>
-                <button id="ngOpen" data-i="folder" title="ノードの JSON を開く">開く</button>
-                <input hidden type="file" id="ngFile" accept=".json" />
-                <button id="ngSave" data-i="save" title="ノードの構成を保存（Ctrl+S）">保存</button>
-                <button id="ngHelp">使い方</button>
-                <button id="ngClose" data-i="close" data-close title="編集画面へ戻る"></button>
+                <div class="ngExtras">
+                    <button id="ngUndo" data-i="undo" title="元に戻す（Ctrl+Z）"></button>
+                    <button id="ngRedo" data-i="redo" title="やり直す（Ctrl+Shift+Z）"></button>
+                    <button id="ngReset" title="今の作例を初期状態に戻す">初期化</button>
+                    <div class="ngDivider"></div>
+                    <button id="ngOpen" data-i="folder" title="ノードの JSON を開く">開く</button>
+                    <input hidden type="file" id="ngFile" accept=".json" />
+                    <button id="ngSave" data-i="save" title="編集用の .nodes.json を保存（Ctrl+S）">
+                        ノード保存
+                    </button>
+                    <button id="ngHelp">使い方</button>
+                </div>
+                <button
+                    id="ngClose"
+                    data-i="close"
+                    data-close
+                    title="変更を適用せずタイムラインに戻る"
+                ></button>
             </div>
+            <nav id="ngLibrary" aria-label="作例の切り替え">
+                <select id="ngFamily" aria-label="作例の系統"></select>
+                <div id="ngChoices"></div>
+            </nav>
             <section class="ngDesk">
                 <div class="ngTools">
                     <button id="ngAdd" data-i="plus">ノードを追加</button>
-                    <button id="ngUndo" data-i="undo" title="元に戻す（Ctrl+Z）"></button>
-                    <button id="ngRedo" data-i="redo" title="やり直す（Ctrl+Shift+Z）"></button>
                     <button id="ngCopy" data-i="copy" title="選択ノードを複製（Ctrl+D）">複製</button>
                     <button id="ngDelete" data-i="trash" title="選択ノードを削除（Delete）">削除</button>
                     <div class="spacer"></div>
@@ -260,11 +270,12 @@
                     <div id="ngItems"></div>
                 </div>
                 <div id="ngLegend"></div>
-                <div id="ngStatus" role="status"></div>
             </section>
             <section class="ngRight">
                 <div class="ngSub">
-                    <h3>プレビュー</h3>
+                    <button id="ngPrevious" data-i="left" title="前の作例"></button>
+                    <h3 id="ngNow">プレビュー</h3>
+                    <button id="ngNext" data-i="right" title="次の作例"></button>
                     <output id="ngTiming"></output>
                     <div class="spacer"></div>
                     <button id="ngBg" title="表示背景を変更">背景</button>
@@ -278,6 +289,11 @@
                 </div>
                 <div id="ngInspector"></div>
             </section>
+            <section id="ngQuick" aria-label="調整項目">
+                <div class="ngSub"><h3>パラメーター</h3></div>
+                <div id="ngFields"></div>
+            </section>
+            <div id="ngStatus" role="status"></div>
             <div class="ngFoot">
                 <div class="ngDims">
                     <label>幅<input type="number" id="ngW" min="1" max="1024" /></label>
@@ -285,6 +301,7 @@
                     <label>コマ数<input type="number" id="ngCount" min="1" max="300" /></label>
                     <label>fps<input type="number" id="ngFps" min="1" max="120" step="any" /></label>
                     <label>シード<input type="number" id="ngSeed" min="0" max="4294967295" /></label>
+                    <button id="ngDice" data-i="dice" title="シードをランダムに変更"></button>
                 </div>
                 <div class="spacer"></div>
                 <select id="ngTarget" aria-label="生成先">
@@ -292,7 +309,8 @@
                     <option value="add">レイヤーに追加</option>
                     <option value="update">選択レイヤーを再生成</option>
                 </select>
-                <button class="primary" id="ngApply" disabled>タイムラインへ</button>
+                <button id="ngApply" disabled>タイムラインへ</button>
+                <button class="primary" id="ngExport" data-i="export" disabled>書き出す</button>
             </div>
         </dialog>
         <dialog id="ngScript" aria-labelledby="ngScriptTitle">
@@ -338,7 +356,10 @@
         <dialog id="ngInstructions">
             <h2>エフェクトの組み立て方</h2>
             <p>
-                まず「星の紋章」のスクリプトで半径や頂点を変更します。画像・星の位置・星の色・光の幅が同時に変化し、接続先で合成されます。
+                「書き出す」は表示中のエフェクトだけを出力します。再編集には「ノード保存」、重ね合わせやコマ編集には「タイムラインへ」を使います。
+            </p>
+            <p>
+                「調整」では色や数値を変え、矢印で前後の作例を見比べられます。「ノード」に切り替えると同じ設定で配線やコードを編集できます。
             </p>
             <p>
                 「ノードを追加」から部品を選び、右の出力から左の同色の入力へドラッグします。端子を順にクリックしてもつながります。1つの出力は何か所にも送れます。入力側の
@@ -354,7 +375,7 @@
                 で戻せます。計算するのは「エフェクト出力」につながった部分です。
             </p>
             <p>
-                「保存」で構成を .nodes.json
+                「ノード保存」で構成を .nodes.json
                 に保存。「タイムラインへ」で絵と構成をレイヤーに反映します。再生成はそのレイヤーの手描きの変更も置き換えます。
             </p>
             <footer><button data-close>閉じる</button></footer>
@@ -618,10 +639,12 @@ color c = picker("光", #00DDFF);</pre
                 <option value="still">現在のコマ PNG</option>
             </select>
             <p id="formatInfo"></p>
-            <label class="row" id="columnsRow"
-                >シートの列数<input id="columns" type="number" min="1" value="5"
-            /></label>
-            <b id="exportSpec"></b>
+            <div class="exportOptions">
+                <label class="row" id="columnsRow"
+                    >シートの列数<input id="columns" type="number" min="1" value="5"
+                /></label>
+                <b id="exportSpec"></b>
+            </div>
             <p class="error" role="alert"></p>
             <footer>
                 <button data-close>閉じる</button
