@@ -19,9 +19,7 @@
             </div>
             <span class="mode">アニメーション</span>
             <input id="title" aria-label="作品名" maxlength="64" value="爆発" title="作品名を変更" />
-            <button id="showEffects" data-i="grid" title="戦闘エフェクト50種とノード作例10種">
-                作例一覧
-            </button>
+            <button id="showEffects" data-i="grid" title="画像アニメ50種・ノード60種・シンプル斬撃と打撃40種">作例一覧</button>
             <div class="actions">
                 <button id="showNodes" data-i="nodes" title="ノードをつないでアニメーションを生成">
                     ノード
@@ -209,7 +207,13 @@
         <dialog id="ngSamplesDialog" aria-labelledby="ngSamplesHeading">
             <div class="galleryBar">
                 <h2 id="ngSamplesHeading">エフェクト一覧</h2>
-                <span>戦闘 50 種 ＋ 作例 10 種</span>
+                <div class="pictureTabs" role="group" aria-label="作例の作り方">
+                    <button id="pictureTab">画像アニメ 50</button>
+                    <button id="graphTab">ノード 60</button>
+                    <button id="quickTab">シンプル・ノード 20</button>
+                    <button id="paintedTab">シンプル・画像 20</button>
+                </div>
+                <span id="galleryHint"></span>
                 <div class="spacer"></div>
                 <button id="ngFreeze">一時停止</button>
                 <button data-close data-i="close" title="一覧を閉じる"></button>

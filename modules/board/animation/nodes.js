@@ -4,6 +4,7 @@ import { editScript, validateGraph, defaultScript, plan } from './node-model.js'
 import {
     graphExamples,
     groupNames,
+    quickGroups,
     effectGroups,
     otherGraphs,
     groupOf,
@@ -131,7 +132,7 @@ function scriptEditor(ui) {
     };
 }
 
-export function installNodes({ current, commit, pause, source, icon, exportLayer }) {
+export function installNodes({ current, commit, pause, source, icon, exportLayer, choosePicture }) {
     const dlg = $('nodes'),
         select = $('ngExamples'),
         apply = $('ngApply'),
@@ -274,7 +275,11 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
     }
     function tick(t) {
         if (!result || !playing || !dlg.open) return;
-        const i = Math.max(0, Math.floor(((t - start) * result.graph.fps) / 1000)) % result.frames.length;
+        // Leave a beat between short attack previews. This does not change exported timing.
+        const fps = result.graph.fps;
+        const rest = quick && Object.hasOwn(quickGroups, family.value) ? Math.round(fps * 0.45) : 0;
+        const stepIndex = Math.max(0, Math.floor(((t - start) * fps) / 1000)) % (result.frames.length + rest);
+        const i = Math.min(result.frames.length - 1, stepIndex);
         if (frame !== i) display(i);
         raf = requestAnimationFrame(tick);
     }
@@ -580,23 +585,44 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         result = null;
     });
     $('showNodes').onclick = () => open(current().sketch);
-    const showSamples = installSampleGallery((graph) => {
-        const id = String(graphExamples.indexOf(graph));
-        if (!dlg.open) return open(null, id);
-        if (id === key) return mode(true);
-        quick = true;
-        navigate(id);
-    });
+    const showSamples = installSampleGallery(
+        (graph) => {
+            const id = String(graphExamples.indexOf(graph));
+            if (!dlg.open) return open(null, id);
+            if (id === key) return mode(true);
+            quick = true;
+            navigate(id);
+        },
+        (project, pose, autoplay) => {
+            if (dlg.open) dlg.close();
+            choosePicture(project, pose, autoplay);
+        },
+    );
     const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
     $('showEffects').onclick = () => {
         pause();
-        showSamples(groupOf(catalog.get(last)) || 'explosions');
+        showSamples();
     };
-    $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)));
+    $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)) || 'originals', false);
     const group =
         Object.keys(effectGroups).find((id) => location.hash === '#' + id) ||
         (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
-    if (group || samples) showSamples(group || 'originals');
+    const imageGroup = Object.keys(effectGroups).find((id) => location.hash === '#image-' + id);
+    if (
+        location.hash === '#painted-slash' ||
+        location.hash === '#painted-hit' ||
+        (!location.hash && document.body.hasAttribute('data-painted-strikes'))
+    )
+        showSamples(location.hash === '#painted-hit' ? 'quickHit' : 'quickSlash', true);
+    else if (
+        location.hash === '#quick-slash' ||
+        location.hash === '#quick-hit' ||
+        (!location.hash && document.body.hasAttribute('data-quick-strikes'))
+    )
+        showSamples(location.hash === '#quick-hit' ? 'quickHit' : 'quickSlash', false);
+    else if (imageGroup || location.hash === '#image-effects') showSamples(imageGroup || 'explosions', true);
+    else if (group || samples) showSamples(group || 'originals', false);
+    else if (document.body.hasAttribute('data-pictures') && !location.hash) showSamples('explosions', true);
     else if (document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
     return open;
 }
