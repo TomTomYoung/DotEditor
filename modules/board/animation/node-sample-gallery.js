@@ -2,7 +2,8 @@ import { pictures, preparePicture, picturePreview, pictureProject } from './imag
 import { readImage } from './project.js';
 import { effectPoses } from './node-effects.js';
 import { quickPoses } from './quick-strikes.js';
-import { strikePractice } from './strike-preview.js';
+import { paintedStrikes } from './painted-strikes.js';
+import { strikePractice, drawStrike } from './strike-preview.js';
 import { sampleGroups, groupNames, quickGroups } from './node-examples.js';
 import { el } from './node-board.js';
 import { workerForSketch } from './sketch.js';
@@ -78,6 +79,7 @@ export function installSampleGallery(select, choosePicture) {
     const graphTab = document.getElementById('graphTab');
     const hint = document.getElementById('galleryHint');
     const quickTab = document.getElementById('quickTab');
+    const paintedTab = document.getElementById('paintedTab');
     const groupBar = document.getElementById('ngGroups');
     const quick = (key) => Object.hasOwn(quickGroups, key);
     const slow = el('button', '', '半速');
@@ -92,19 +94,21 @@ export function installSampleGallery(select, choosePicture) {
     let cards = [],
         current = 'explosions',
         images = false,
-        comparing = false,
-        atlas;
+        comparing = false;
+    const atlases = new Map();
     // Switching the method keeps the same action (slash / hit) selected.
     const regularKey = () => (quick(current) ? (current === 'quickHit' ? 'impact' : 'slash') : current);
     imageTab.onclick = () => changeGroup(current === 'originals' ? 'explosions' : regularKey(), true);
     graphTab.onclick = () => changeGroup(regularKey(), false);
-    quickTab.onclick = () =>
-        changeGroup(['impact', 'quickHit'].includes(current) ? 'quickHit' : 'quickSlash', false);
+    const quickKey = () => (['impact', 'quickHit'].includes(current) ? 'quickHit' : 'quickSlash');
+    quickTab.onclick = () => changeGroup(quickKey(), false);
+    paintedTab.onclick = () => changeGroup(quickKey(), true);
     slow.onclick = () => {
         halfSpeed = !halfSpeed;
         syncButtons();
     };
     training.onclick = () => {
+        comparing = false;
         practice = !practice;
         elapsed = 0;
         for (const card of cards) {
@@ -127,16 +131,19 @@ export function installSampleGallery(select, choosePicture) {
     }
     groupBar.append(original, slow, training);
     original.onclick = () => {
+        if (practice) training.click();
         comparing = !comparing;
         syncButtons();
         for (const card of cards) if (card.art) paintPicture(card, card.index);
         pause(paused);
     };
     function syncButtons() {
-        imageTab.setAttribute('aria-pressed', String(images));
         const simple = quick(current);
+        imageTab.setAttribute('aria-pressed', String(images && !simple));
+        paintedTab.setAttribute('aria-pressed', String(images && simple));
         graphTab.setAttribute('aria-pressed', String(!images && !simple));
-        quickTab.setAttribute('aria-pressed', String(simple));
+        quickTab.setAttribute('aria-pressed', String(simple && !images));
+        groupBar.classList.toggle('paintedGroups', simple && images);
         groupBar.classList.toggle('strikeGroups', simple);
         for (const [key, button] of buttons) {
             button.hidden = quick(key) !== simple || (key === 'originals' && images);
@@ -179,26 +186,33 @@ export function installSampleGallery(select, choosePicture) {
         grid.append(button);
         return card;
     }
+    function pictureFrame(card, index) {
+        if (index < 0 || index >= card.graph.count) return null;
+        return (card.cache[index] ??= card.render(index));
+    }
     function paintPicture(card, index) {
         const g = card.canvas.getContext('2d');
         g.clearRect(0, 0, 128, 128);
-        g.drawImage(comparing ? card.art.original : (card.cache[index] ??= card.render(index)), 0, 0);
+        g.drawImage(comparing ? card.art.original : pictureFrame(card, index), 0, 0);
         card.index = index;
     }
     async function loadPictures(batch) {
+        const filename = quick(current) ? 'samples/Strikes-art.png' : 'samples/Battle-art.png';
         try {
-            atlas ??= readImage('samples/Battle-art.png');
-            const sheet = await atlas;
+            if (!atlases.has(filename)) atlases.set(filename, readImage(filename));
+            const sheet = await atlases.get(filename);
             if (batch !== cards) return;
             for (const card of batch) {
                 card.art = preparePicture(sheet, card.graph);
                 card.render = picturePreview(card.art);
                 card.cache = [];
-                paintPicture(card, card.pose);
+                card.index = card.pose;
+                paintPoster(card);
                 card.caption.textContent = card.hint;
                 card.button.setAttribute('aria-busy', 'false');
                 card.button.disabled = false;
                 card.button.onclick = () => {
+                    if (practice) return trigger([card]);
                     const project = pictureProject(card.art);
                     dialog.close();
                     const index = paused && !comparing ? card.index : card.pose;
@@ -208,7 +222,7 @@ export function installSampleGallery(select, choosePicture) {
             elapsed = 0;
             last = performance.now();
         } catch {
-            atlas = null;
+            atlases.delete(filename);
             if (batch !== cards) return;
             for (const card of batch) {
                 card.caption.textContent = '原画を読み込めません';
@@ -221,7 +235,7 @@ export function installSampleGallery(select, choosePicture) {
     function trigger(targets) {
         const now = performance.now();
         for (const card of targets) {
-            if (!card.frames) continue;
+            if (!card.frames && !card.art) continue;
             card.trigger = elapsed;
             card.index = -1;
         }
@@ -230,9 +244,15 @@ export function installSampleGallery(select, choosePicture) {
             raf = requestAnimationFrame(draw);
         }
     }
+    function paintTarget(card, age) {
+        const pose = quickPoses[card.graph.name];
+        if (card.art) drawStrike(card.canvas.getContext('2d'), pictureFrame(card, age), age, pose);
+        else strikePractice(card, age, pose);
+    }
     function paintPoster(card) {
-        if (!card.frames) return;
-        if (practice) strikePractice(card, -1, quickPoses[card.graph.name]);
+        if (!card.frames && !card.art) return;
+        if (practice) paintTarget(card, -1);
+        else if (card.art) paintPicture(card, card.pose);
         else card.canvas.getContext('2d').putImageData(card.frames[card.pose], 0, 0);
     }
     function draw(now) {
@@ -240,7 +260,7 @@ export function installSampleGallery(select, choosePicture) {
         elapsed += Math.max(0, now - last) * (quick(current) && halfSpeed ? 0.5 : 1);
         last = now;
         for (const [n, card] of cards.entries()) {
-            if (card.art) {
+            if (card.art && !quick(current)) {
                 // Stagger starts and hold the peak briefly between repeats.
                 const { count, fps } = card.graph;
                 const tick =
@@ -249,11 +269,11 @@ export function installSampleGallery(select, choosePicture) {
                 if (i !== card.index) paintPicture(card, i);
                 continue;
             }
-            if (!card.frames) continue;
+            if (!card.frames && !card.art) continue;
             if (practice) {
                 if (card.trigger == null) continue;
                 const age = Math.floor(((elapsed - card.trigger) * card.graph.fps) / 1000);
-                if (age !== card.index) strikePractice(card, age, quickPoses[card.graph.name]);
+                if (age !== card.index) paintTarget(card, age);
                 card.index = age;
                 if (age >= card.graph.count + 18) card.trigger = null;
                 continue;
@@ -261,14 +281,15 @@ export function installSampleGallery(select, choosePicture) {
             const tick = Math.floor((elapsed * card.graph.fps) / 1000);
             // These short clips need space between repetitions. Hold the poster
             // outside of the clip instead of inserting wait frames into exports.
-            let index = (card.pose + tick) % card.frames.length;
+            let index = (card.pose + tick) % card.graph.count;
             if (quick(current)) {
                 const start = 20 + (n % 5) * 8 + Math.floor(n / 5) * 4;
                 const phase = (tick - start) % 68;
-                index = phase >= 0 && phase < card.frames.length ? phase : card.pose;
+                index = phase >= 0 && phase < card.graph.count ? phase : card.pose;
             }
             if (index !== card.index) {
-                card.canvas.getContext('2d').putImageData(card.frames[index], 0, 0);
+                if (card.art) paintPicture(card, index);
+                else card.canvas.getContext('2d').putImageData(card.frames[index], 0, 0);
                 card.index = index;
             }
         }
@@ -302,14 +323,15 @@ export function installSampleGallery(select, choosePicture) {
     }
     function changeGroup(key, pictureMode = images) {
         if (dialog.open && key === current && cards.length && pictureMode === images) return;
-        if (!cards.length || images !== pictureMode) comparing = false;
+        if (!cards.length || images !== pictureMode || quick(current) !== quick(key)) comparing = false;
         stop();
         if (!quick(key) || !dialog.open) practice = false;
         images = pictureMode;
         current = key;
         syncButtons();
         for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === key));
-        cards = (images ? pictures : sampleGroups)[key].map(cardFor);
+        const catalog = images ? (quick(key) ? paintedStrikes : pictures) : sampleGroups;
+        cards = catalog[key].map(cardFor);
         elapsed = 0;
         for (const { button, caption, graph, hint } of cards) {
             button.setAttribute('aria-busy', 'true');
@@ -332,7 +354,7 @@ export function installSampleGallery(select, choosePicture) {
             function finish(data) {
                 if (!workers.has(worker)) return;
                 if (still) {
-                    if (data.frames) {
+                    if (data.frames && !practice) {
                         thumbnails.set(card.graph, data.frames[0]);
                         card.canvas.getContext('2d').putImageData(data.frames[0], 0, 0);
                         card.canvas.classList.add('ngPoster');

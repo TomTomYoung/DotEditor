@@ -609,6 +609,12 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
     const imageGroup = Object.keys(effectGroups).find((id) => location.hash === '#image-' + id);
     if (
+        location.hash === '#painted-slash' ||
+        location.hash === '#painted-hit' ||
+        (!location.hash && document.body.hasAttribute('data-painted-strikes'))
+    )
+        showSamples(location.hash === '#painted-hit' ? 'quickHit' : 'quickSlash', true);
+    else if (
         location.hash === '#quick-slash' ||
         location.hash === '#quick-hit' ||
         (!location.hash && document.body.hasAttribute('data-quick-strikes'))
