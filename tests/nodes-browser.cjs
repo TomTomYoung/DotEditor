@@ -1,0 +1,206 @@
+// Run with Playwright + Chromium. Optionally pass an HTML built with --nodes.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const fs = require('node:fs'),
+    path = require('node:path');
+(async () => {
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+    try {
+        const p = await browser.newPage({ viewport: { width: 1380, height: 860 } });
+        const errors = [],
+            root = path.resolve(__dirname, '..');
+        p.on('pageerror', (e) => errors.push(e.message));
+        p.setDefaultTimeout(12000);
+        if (!process.argv[2])
+            await p.context().route('**/*', (route) => {
+                const url = new URL(route.request().url()),
+                    file = path.join(root, url.pathname);
+                return url.origin === 'http://localhost' &&
+                    file.startsWith(root + path.sep) &&
+                    fs.existsSync(file)
+                    ? route.fulfill({ path: file })
+                    : route.abort();
+            });
+        const click = (id) => p.click('#' + id);
+        const ready = async () => {
+            await p.waitForFunction(
+                () =>
+                    !document.getElementById('ngApply').disabled ||
+                    document.getElementById('ngStatus').classList.contains('error'),
+            );
+            assert.ok(await p.isEnabled('#ngApply'), await p.textContent('#ngStatus'));
+        };
+        const download = async (id) => {
+            const [d] = await Promise.all([p.waitForEvent('download'), click(id)]);
+            return fs.readFileSync(await d.path());
+        };
+        const load = async (graph) => {
+            await p.setInputFiles('#ngFile', {
+                name: 'graph.nodes.json',
+                mimeType: 'application/json',
+                buffer: Buffer.from(JSON.stringify(graph)),
+            });
+            await p.waitForFunction(
+                (name) =>
+                    document
+                        .getElementById('ngExamples')
+                        .selectedOptions[0].textContent.includes('読込 · ' + name),
+                graph.name,
+            );
+            await ready();
+        };
+        const port = (n, name, dir = 'output') =>
+            p.locator('.ngBlock[data-id="' + n + '"] .' + dir + ' [data-port="' + name + '"]');
+        const frame = () => p.evaluate(() => document.getElementById('ngView').toDataURL());
+        const links = () => p.locator('#ngLinks path').count();
+        await p.goto(
+            process.argv[2]
+                ? pathToFileURL(path.resolve(process.argv[2])).href
+                : 'http://localhost/animation.html#nodes',
+        );
+        await p.waitForSelector('#nodes[open]');
+        await ready();
+        await click('ngPlay');
+        assert.equal(await links(), 6);
+        await p.click('.ngCut[title="点群 の接続を外す"]');
+        await p.waitForSelector('#ngStatus.error');
+        assert.ok(await p.isDisabled('#ngApply'));
+        assert.equal(await links(), 5);
+        await port(1, '星の位置').dragTo(port(2, '点群', 'input'));
+        await ready();
+        assert.equal(await links(), 6);
+        await port(1, '星の色').click();
+        await port(2, '点群', 'input').click();
+        assert.match(await p.textContent('#ngStatus'), /接続できません/);
+        assert.equal(await links(), 6);
+        await port(3, '画像').click();
+        await port(3, '背景', 'input').click();
+        assert.match(await p.textContent('#ngStatus'), /循環/);
+        await p.click('.ngCut[title="色 の接続を外す"]');
+        await port(1, '星の色').click();
+        await port(2, '色', 'input').click();
+        await ready();
+        assert.equal(await links(), 6);
+        await p.click('.ngBlock .ngEdit');
+        const code = await p.inputValue('#ngCode');
+        await p.fill('#ngCode', code.replace('星の位置', '新しい名前'));
+        await click('ngAccept');
+        await p.waitForSelector('#ngStatus.error');
+        assert.equal(await links(), 5);
+        await click('ngUndo');
+        await ready();
+        assert.equal(await links(), 6);
+        await click('ngAdd');
+        await p.click('[data-add="ring"]');
+        assert.equal(await p.locator('.ngBlock').count(), 5);
+        await click('ngCopy');
+        assert.equal(await p.locator('.ngBlock').count(), 6);
+        await click('ngDelete');
+        await p.click('.ngBlock[data-kind=ring] .ngHead');
+        await click('ngDelete');
+        await p.selectOption('#ngExamples', '1');
+        await ready();
+        for (const i of [2, 3, 4, 5, 0]) {
+            await p.selectOption('#ngExamples', String(i));
+            await ready();
+            await p.fill('#ngSeek', '4');
+            const a = await frame();
+            await p.fill('#ngSeek', '12');
+            assert.notEqual(a, await frame());
+        }
+        await p.fill('.ngBlock input[aria-label="頂点"]', '7');
+        await ready();
+        const saved = JSON.parse(await download('ngSave'));
+        assert.equal(saved.nodes[0].values.頂点, 7);
+        await load({
+            ...saved,
+            name: '過去の素材',
+            count: 12,
+            nodes: [{ id: 1, kind: 'spell', x: 0, y: 0, values: { 素材: '隕石落下' } }, saved.nodes[3]],
+            links: [[1, '画像', 4, '画像']],
+        });
+        assert.equal(await p.locator('.ngBlock[data-kind=spell] select option').count(), 16);
+        await p.fill('#ngSeek', '2');
+        const falling = await frame();
+        await p.fill('#ngSeek', '8');
+        assert.notEqual(await frame(), falling);
+        await load(saved);
+        await click('ngApply');
+        assert.equal(await p.locator('#frames button').count(), 48);
+        const project = await download('save');
+        assert.deepEqual(JSON.parse(project).layers[0].graph, saved);
+        await click('burst');
+        await click('import');
+        await p.setInputFiles('#files', {
+            name: 'test.dot.json',
+            mimeType: 'application/json',
+            buffer: project,
+        });
+        await p.waitForSelector('#openDialog', { state: 'hidden' });
+        await click('showNodes');
+        await ready();
+        assert.equal(await p.inputValue('#ngTarget'), 'update');
+        assert.equal(await p.inputValue('#ngInspector input[aria-label="頂点"]'), '7');
+        await p.fill('#ngCount', '8');
+        await p.press('#ngCount', 'Tab');
+        await ready();
+        await click('ngApply');
+        assert.equal(await p.locator('#frames button').count(), 8);
+        await click('undo');
+        assert.equal(await p.locator('#frames button').count(), 48);
+        await click('showNodes');
+        await ready();
+        const producer =
+            'int t=0; void draw(){t++;background(255,0,0);outImage("赤");background(0,255,0);outImage("緑");outNumber("数",t);outVector("座標",30,60);outPoint("点",15,9);outList("列",[12,24]);outFlag("有効",true);outColor("色",#36EEBB);}';
+        const consumer =
+            'void draw(){clear();noStroke();inImage("赤",0,0,2,2);inImage("緑",2,0,2,2);if(inFlag("有効")){fill(inColor("色"));rect(4,0,2,2);}fill(inNumber("数"),inX("座標"),inY("座標"));rect(6,0,2,2);fill(pointX("点",0),pointY("点",0),listValue("列",1));rect(8,0,2,2);}';
+        const test = {
+            ...saved,
+            name: '複数型',
+            w: 16,
+            h: 16,
+            count: 3,
+            nodes: [
+                { id: 1, kind: 'script', x: 0, y: 0, values: {}, code: producer },
+                { id: 2, kind: 'script', x: 280, y: 0, values: {}, code: consumer },
+                { ...saved.nodes[3], x: 560, y: 0 },
+            ],
+            links: [
+                ...['赤', '緑', '数', '座標', '点', '列', '有効', '色'].map((k) => [1, k, 2, k]),
+                [2, '画像', 4, '画像'],
+            ],
+        };
+        await load(test);
+        await p.fill('#ngSeek', '2');
+        const pixels = await p.evaluate(() => [
+            ...document.getElementById('ngView').getContext('2d').getImageData(0, 0, 10, 1).data,
+        ]);
+        for (const [i, rgb] of [
+            [255, 0, 0],
+            [0, 255, 0],
+            [54, 238, 187],
+            [3, 30, 60],
+            [15, 9, 24],
+        ].entries())
+            assert.deepEqual(pixels.slice(i * 8, i * 8 + 4), [...rgb, 255]);
+        await click('ngClose');
+        await click('showSketch');
+        await p.waitForSelector('#skApply:enabled');
+        await p.selectOption('#skExamples', '7');
+        await p.waitForSelector('#skApply:enabled');
+        await click('skNodes');
+        await ready();
+        assert.equal(await p.locator('[data-kind=script]').count(), 1);
+        assert.equal(await p.inputValue('#ngInspector input[aria-label=半径]'), '40');
+        await p.selectOption('#ngTarget', 'add');
+        await click('ngApply');
+        assert.equal(await p.locator('#layers .layer').count(), 2);
+        assert.deepEqual(errors, []);
+        console.log(
+            'Graph UI, port drag and click, validation, history, presets, project and all seven port types passed',
+        );
+    } finally {
+        await browser.close();
+    }
+})();

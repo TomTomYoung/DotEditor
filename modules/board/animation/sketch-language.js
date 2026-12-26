@@ -28,7 +28,7 @@ const precedence = {
 function fail(line, message) {
     throw Error(line + ' 行目　' + message);
 }
-function tokenize(source) {
+export function tokenize(source) {
     const tokens = [];
     const pattern =
         /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[\da-fA-F]{6}\b|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?[fF]?|[\p{L}_$][\p{L}\p{N}_$]*|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|\/=|%=|&&|\|\||./guy;
@@ -112,7 +112,7 @@ export function compileSketch(source, api, globals) {
             return out?.value;
         }
         if (!Object.hasOwn(api, id)) fail(line, '未定義の関数 ' + id + '()');
-        if (args.some(Array.isArray)) fail(line, '配列には添字を指定してください');
+        if (id !== 'outList' && args.some(Array.isArray)) fail(line, '配列には添字を指定してください');
         try {
             return api[id](...args);
         } catch (e) {

@@ -2,6 +2,10 @@ import { makeCanvas } from './motion.js';
 import { readImage } from './project.js';
 import { spells, spellFrame, spellProject } from './spells.js';
 
+let icons;
+export async function spellIcons() {
+    return (icons ??= await readImage('samples/Spell-objects.png'));
+}
 export function installGallery(burst, pause, choose, notice) {
     const button = document.getElementById('showSpells');
     const dlg = document.getElementById('gallery');
@@ -67,7 +71,7 @@ export function installGallery(burst, pause, choose, notice) {
         pause();
         button.disabled = true;
         try {
-            assets.icons ??= await readImage('samples/Spell-objects.png');
+            assets.icons ??= await spellIcons();
             elapsed = 0;
             items.forEach((item) => show(item, item.spec.peak));
             dlg.showModal();

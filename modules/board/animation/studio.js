@@ -13,10 +13,12 @@ import {
 import { sample, serialize, setupImport, readImage, integer } from './project.js';
 import { installGallery } from './gallery.js';
 import { installSketch } from './sketch.js';
+import { installNodes } from './nodes.js';
 import { download, write, formatHints } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 const paths = {
+    nodes: 'M2 3h7v6H2zM15 15h7v6h-7zM9 6c10 0-4 12 6 12',
     code: 'M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18',
     close: 'M5 5l14 14M5 19 19 5',
     dice: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M8 8h.2M16 8h.2M12 12h.2M8 16h.2M16 16h.2',
@@ -293,7 +295,8 @@ function layerPanel() {
         const label = document.createElement('span'),
             info = document.createElement('small');
         label.textContent = l.name;
-        info.textContent = (l.sketch ? '</> ' : '') + l.frames.length + ' コマ · ' + l.start + ' ms';
+        info.textContent =
+            (l.graph ? 'ノード · ' : l.sketch ? '</> ' : '') + l.frames.length + ' コマ · ' + l.start + ' ms';
         label.append(info);
         const thumb = makeCanvas(64, 64);
         fitBox(thumb, layerPoster(l.frames));
@@ -819,13 +822,13 @@ async function start() {
     example(false);
     samples.onclick = () => example(false);
     $('chain').onclick = () => example(true);
-    installSketch({
+    const generators = {
         source,
         pause,
         icon,
         current,
         commit(layer, target) {
-            const { w, h } = layer.sketch;
+            const { w, h } = layer.graph || layer.sketch;
             if (target === 'new') {
                 replace({
                     title: layer.name,
@@ -843,7 +846,12 @@ async function start() {
                     layer.frames.forEach((f, i) => {
                         f.key = old.frames[i]?.key ?? null;
                     });
-                    layers[index] = { ...old, frames: layer.frames, sketch: layer.sketch };
+                    layers[index] = {
+                        ...old,
+                        frames: layer.frames,
+                        sketch: layer.sketch,
+                        graph: layer.graph,
+                    };
                 } else layers.splice(index + 1, 0, layer);
                 checkProject(layers);
                 edit(() => {
@@ -856,7 +864,9 @@ async function start() {
             }
             togglePlay();
         },
-    });
+    };
+    const openNodes = installNodes(generators);
+    installSketch({ ...generators, openNodes });
     installGallery(
         source,
         pause,
