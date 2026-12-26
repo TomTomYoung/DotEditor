@@ -1,5 +1,6 @@
 import { makeNode } from './node-model.js';
 import { examples } from './sketch-examples.js';
+import { extraGraphs } from './node-samples.js';
 
 export const starCode = `// 中心を原点に、光の軌道と星を別々に作る
 void draw() {
@@ -106,6 +107,7 @@ export function fromSketch(recipe) {
     for (const k of ['w', 'h', 'fps', 'seed', 'count']) g[k] = recipe[k];
     return g;
 }
+export const sampleGraphs = extraGraphs(graphOf);
 export const graphExamples = [
     graphOf(
         '星の紋章',
@@ -206,5 +208,6 @@ export const graphExamples = [
         24,
     ),
     fromSketch(examples[0]),
+    ...sampleGraphs,
     graphOf('新規グラフ', [['output', 550, 160]], []),
 ];

@@ -878,7 +878,8 @@ footer {
 #showSpells strong {
     font: 600 12px monospace;
 }
-#gallery {
+#gallery,
+#ngSamplesDialog {
     width: min(940px, 96vw);
     max-width: none;
     max-height: 96dvh;
@@ -906,14 +907,16 @@ footer {
     background: #313641;
     font-size: 12px;
 }
-#spellCards {
+#spellCards,
+#ngCards {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin: 0;
     padding: 10px;
 }
-#spellCards button {
+#spellCards button,
+#ngCards button {
     height: clamp(118px, calc((95dvh - 106px) / 4), 222px);
     flex-direction: column;
     background: #0b0e15;
@@ -925,12 +928,15 @@ footer {
     letter-spacing: 0.06em;
 }
 #spellCards button:hover,
-#spellCards button:focus-visible {
+#spellCards button:focus-visible,
+#ngCards button:hover,
+#ngCards button:focus-visible {
     border-color: var(--accent);
     background: #121825;
     color: var(--accent);
 }
-#spellCards canvas {
+#spellCards canvas,
+#ngCards canvas {
     flex: 1;
     min-height: 0;
     height: 0;

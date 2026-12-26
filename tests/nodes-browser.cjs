@@ -1,4 +1,4 @@
-// Run with Playwright + Chromium. Optionally pass an HTML built with --nodes.
+// Run with Playwright + Chromium. Optionally pass an HTML built with --nodes or --node-samples.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
@@ -61,6 +61,33 @@ const fs = require('node:fs'),
         );
         await p.waitForSelector('#nodes[open]');
         await ready();
+        if (!(await p.isVisible('#ngSamplesDialog'))) await click('ngSamples');
+        await p.waitForFunction(
+            () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,
+        );
+        assert.doesNotMatch(await p.textContent('#ngCards'), /失敗/);
+        const posters = () =>
+            p.locator('#ngCards canvas').evaluateAll((cards) => cards.map((c) => c.toDataURL()));
+        await click('ngFreeze');
+        const stills = await posters();
+        assert.equal(new Set(stills).size, 10);
+        await p.waitForTimeout(150);
+        assert.deepEqual(await posters(), stills);
+        await click('ngFreeze');
+        await p.waitForFunction(
+            (before) =>
+                [...document.querySelectorAll('#ngCards canvas')].every(
+                    (c, i) => c.toDataURL() !== before[i],
+                ),
+            stills,
+            { polling: 120 },
+        );
+        await p.locator('#ngCards button').filter({ hasText: '雷光砲' }).click();
+        await ready();
+        assert.equal(await p.textContent('#ngExamples option:checked'), '雷光砲');
+        assert.equal(await p.getAttribute('#ngSeek', 'max'), '47');
+        await p.selectOption('#ngExamples', '0');
+        await ready();
         await click('ngPlay');
         assert.equal(await links(), 6);
         await p.click('.ngCut[title="点群 の接続を外す"]');
@@ -101,7 +128,7 @@ const fs = require('node:fs'),
         await click('ngDelete');
         await p.selectOption('#ngExamples', '1');
         await ready();
-        for (const i of [2, 3, 4, 5, 0]) {
+        for (const i of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0]) {
             await p.selectOption('#ngExamples', String(i));
             await ready();
             await p.fill('#ngSeek', '4');

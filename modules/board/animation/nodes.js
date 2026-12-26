@@ -1,3 +1,4 @@
+import { installSampleGallery } from './node-sample-gallery.js';
 import { installBoard, el } from './node-board.js';
 import { schema, editScript, validateGraph, defaultScript, plan } from './node-model.js';
 import { graphExamples, fromSketch, starCode } from './node-examples.js';
@@ -465,6 +466,12 @@ export function installNodes({ current, commit, pause, source, icon }) {
         result = null;
     });
     $('showNodes').onclick = () => open(current().sketch);
-    if (document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
+    const showSamples = installSampleGallery((graph) => {
+        storeDraft();
+        load(String(graphExamples.indexOf(graph)));
+    });
+    const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
+    if (samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
+    if (samples) showSamples();
     return open;
 }
