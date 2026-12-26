@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>DotEditor · アニメーション</title>
+        <link rel="stylesheet" href="modules/board/animation/studio.css" />
+        <link rel="stylesheet" href="modules/board/animation/sketch.css" />
+    </head>
+    <body>
+        <header>
+            <div class="brand">
+                <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M1 1h6v6H1zm8 0h6v6H9zm8 4h5v5h-5zM1 9h6v6H1zm8 0h6v6H9zm8 3h6v7h-6zM1 17h6v6H1zm8 0h6v6H9z"
+                    /></svg
+                >DotEditor
+            </div>
+            <span class="mode">アニメーション</span>
+            <input id="title" aria-label="作品名" maxlength="64" value="爆発" title="作品名を変更" />
+            <div class="actions">
+                <button id="showSketch" data-i="code" title="コードでアニメーションを生成・再編集">
+                    スケッチ
+                </button>
+                <button id="undo" data-i="undo" title="元に戻す (Ctrl+Z)"></button>
+                <button id="redo" data-i="redo" title="やり直す (Ctrl+Shift+Z)"></button>
+                <button id="new" data-i="plus" title="空のアニメーションを作る"></button>
+                <button id="import" data-i="folder">開く</button>
+                <button id="save" data-i="save" title="編集可能なプロジェクトを保存 (Ctrl+S)">保存</button>
+                <button class="primary" id="export" data-i="export">書き出す</button>
+            </div>
+        </header>
+        <main>
+            <aside class="left">
+                <section class="layers">
+                    <h2>
+                        レイヤー <small id="layerCount"></small
+                        ><button id="addLayer" data-i="plus" title="画像をレイヤーに追加"></button>
+                    </h2>
+                    <div id="layers"></div>
+                    <div class="row layerbar">
+                        <button id="up" data-i="up" title="前面に移動"></button
+                        ><button id="down" data-i="down" title="背面に移動"></button>
+                        <button id="cloneLayer" data-i="copy" title="レイヤーを複製">複製</button>
+                        <button id="removeLayer" data-i="trash" title="レイヤーを削除"></button>
+                    </div>
+                </section>
+                <section class="examples">
+                    <h2>サンプル</h2>
+                    <button id="showSpells">エフェクト一覧 <strong>16</strong></button>
+                    <button id="burst">
+                        <canvas width="64" height="64"></canvas
+                        ><span>爆発<small>15 コマ · 0.75 秒</small></span>
+                    </button>
+                    <button id="chain">
+                        <canvas width="64" height="64"></canvas
+                        ><span>連鎖爆発<small>3 レイヤー · 時間差</small></span>
+                    </button>
+                </section>
+                <div class="foot">
+                    <a href="./index.html" target="_blank" rel="noopener" id="editor">ドット絵エディタ ↗</a
+                    ><button id="help" title="使い方とショートカット">?</button>
+                </div>
+            </aside>
+            <section class="stage">
+                <div class="tools row">
+                    <button id="move" data-i="move" title="ドラッグで移動 (V)" aria-pressed="true">
+                        移動
+                    </button>
+                    <button id="pen" data-i="pen" title="ドットを描く (B)">鉛筆</button>
+                    <button id="eraser" data-i="erase" title="消しゴム (E)"></button>
+                    <input type="color" id="ink" value="#ffaf32" title="描画色" aria-label="描画色" />
+                    <span class="spacer"></span>
+                    <button id="bg" title="背景を切り替え（表示のみ）">
+                        <span class="checker"></span>背景
+                    </button>
+                    <button id="size" title="出力サイズを変更"></button>
+                </div>
+                <div id="stage">
+                    <div id="art">
+                        <canvas
+                            width="128"
+                            height="128"
+                            id="view"
+                            aria-label="アニメーションのプレビュー"
+                        ></canvas>
+                    </div>
+                    <div class="zoom">
+                        <button id="minus" data-i="minus" title="縮小"></button
+                        ><button id="fit" title="全体表示に戻す">100%</button
+                        ><button id="plus" data-i="plus" title="拡大"></button>
+                    </div>
+                    <div id="modeHint" hidden>選択コマを原寸比で編集</div>
+                </div>
+                <div class="transport row">
+                    <div class="row">
+                        <button id="home" data-i="home" title="作品の先頭へ (Home)"></button
+                        ><button id="prev" data-i="prev" title="前のコマ (←)"></button
+                        ><button id="play" data-i="play" title="再生 (Space)"></button
+                        ><button id="next" data-i="next" title="次のコマ (→)"></button>
+                    </div>
+                    <span id="clock"></span>
+                    <div class="row toggles">
+                        <button id="loop" data-i="loop" title="ループ再生と書き出しの繰り返し"></button>
+                        <button id="onion" data-i="onion" aria-pressed="false" title="前後のコマを重ねて表示">
+                            オニオン
+                        </button>
+                        <select id="speed" title="プレビュー速度" aria-label="プレビュー速度">
+                            <option value=".25">0.25×</option>
+                            <option value=".5">0.5×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="2">2×</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            <aside class="right">
+                <section>
+                    <h2>
+                        変形
+                        <button id="key" title="このコマにキーフレームを追加・解除する (K)" data-i="diamond">
+                            キー追加
+                        </button>
+                    </h2>
+                    <div class="pair">
+                        <label
+                            >X <input id="x" type="number" aria-label="X 位置" min="-8192" max="8192"
+                        /></label>
+                        <label
+                            >Y <input id="y" type="number" aria-label="Y 位置" min="-8192" max="8192"
+                        /></label>
+                        <label>倍率 <input id="scale" type="number" min="1" max="2000" />%</label>
+                        <label>回転 <input id="angle" type="number" min="-3600" max="3600" />°</label>
+                    </div>
+                    <div class="slider">
+                        <label for="alpha">不透明度</label
+                        ><input id="alpha" type="range" min="0" max="100" /><output id="alphaOut"></output>
+                    </div>
+                    <p id="keyHelp"></p>
+                </section>
+                <section>
+                    <h2>合成・効果</h2>
+                    <label class="row"
+                        >合成方法<select id="blend">
+                            <option value="source-over">通常</option>
+                            <option value="lighter">加算</option>
+                            <option value="screen">スクリーン</option>
+                            <option value="multiply">乗算</option>
+                        </select></label
+                    >
+                    <div class="slider">
+                        <label for="glow">発光</label><input id="glow" type="range" min="0" max="50" /><output
+                            id="glowOut"
+                        ></output>
+                    </div>
+                    <div class="slider">
+                        <label for="trail">残像</label
+                        ><input id="trail" type="range" min="0" max="8" /><output id="trailOut"></output>
+                    </div>
+                </section>
+                <section>
+                    <h2>レイヤーの再生</h2>
+                    <label class="row"
+                        >開始位置<span><input id="start" type="number" min="0" max="60000" /> ms</span></label
+                    >
+                    <label class="row">最終コマを保持<input id="hold" type="checkbox" /></label>
+                </section>
+            </aside>
+            <section class="timeline">
+                <div class="row timelineBar">
+                    <h2>タイムライン <small id="counter"></small></h2>
+                    <div class="row edit">
+                        <button id="addFrame" data-i="plus" title="空のコマを追加"></button
+                        ><button id="cloneFrame" data-i="copy" title="選択コマを複製 (Ctrl+D)"></button
+                        ><button id="removeFrame" data-i="trash" title="選択コマを削除 (Delete)"></button>
+                        <button id="append" data-i="folder" title="画像を末尾に追加">コマ追加</button>
+                    </div>
+                    <span class="spacer"></span>
+                    <label>選択コマ <input type="number" id="duration" min="1" max="60000" /> ms</label>
+                    <label
+                        >全コマ
+                        <input type="number" id="fps" min="1" max="120" step="0.01" placeholder="個別" />
+                        fps</label
+                    >
+                    <button id="equal" title="このレイヤーの各コマにFPSを適用">適用</button>
+                </div>
+                <input id="seek" type="range" min="0" max="749" value="0" aria-label="再生位置" />
+                <div id="frames"></div>
+            </section>
+        </main>
+        <dialog id="gallery" aria-labelledby="galleryHeading">
+            <div class="galleryBar">
+                <h2 id="galleryHeading">エフェクト一覧</h2>
+                <span>選ぶと編集画面で再生します</span>
+                <div class="spacer"></div>
+                <button id="gallerySketch" data-i="code">スケッチ</button>
+                <button id="freeze">一時停止</button>
+                <button data-close>閉じる</button>
+            </div>
+            <div id="spellCards"></div>
+        </dialog>
+        <dialog id="sketch" aria-labelledby="skHeading">
+            <div class="skTop">
+                <h2 id="skHeading">
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18" /></svg
+                    >スケッチ
+                </h2>
+                <select id="skExamples" aria-label="スケッチの作例"></select>
+                <button id="skReset" title="作例の初期設定に戻す">リセット</button>
+                <div class="spacer"></div>
+                <button id="skOpen" data-i="folder" title="スケッチを読み込む">開く</button>
+                <input id="skFile" type="file" accept=".pde,.txt,.js" hidden />
+                <button id="skSave" data-i="save" title="スケッチと設定を .pde に保存">保存</button>
+                <button data-close id="skClose" data-i="close" title="編集画面に戻る"></button>
+            </div>
+            <section class="skSource">
+                <div class="skBar">
+                    <button id="skCodeTab" aria-pressed="true">コード</button>
+                    <button id="skGuideTab" aria-pressed="false">使い方</button>
+                    <div class="spacer"></div>
+                    <label><input type="checkbox" id="skAuto" checked />自動実行</label>
+                    <button id="skRun" data-i="play" title="実行（Ctrl+Enter）">実行</button>
+                </div>
+                <div id="skEditor">
+                    <pre id="skLines" aria-hidden="true"></pre>
+                    <pre id="skHighlight" aria-hidden="true"></pre>
+                    <textarea
+                        id="skCode"
+                        aria-label="スケッチのコード"
+                        maxlength="50000"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        wrap="off"
+                    ></textarea>
+                </div>
+                <article id="skGuide" hidden tabindex="0">
+                    <h3>最初のスケッチ</h3>
+                    <p>
+                        上の作例から「基本の円」を選び、半径や色を変えてみてください。「新規スケッチ」から自分の絵も作れます。Ctrl
+                        + Enter で実行します。
+                    </p>
+                    <pre>
+void setup() {
+  noStroke();
+  fill(#FFAE54);
+}
+
+void draw() {
+  clear();
+  float x = width * phase;
+  circle(x, height/2, 20);
+}</pre
+                    >
+                    <h3>時間と状態</h3>
+                    <p>
+                        Processing風の独自言語です。setup() は最初に1回、draw()
+                        は指定したコマ数だけ実行します。変数や描いた絵は次のコマに残ります。座標変換は各コマの先頭で戻ります。
+                    </p>
+                    <p>
+                        <code>width, height, frameCount</code
+                        >（1から）、<code>frameIndex</code>（0から）、<code
+                            >totalFrames, millis(), deltaTime</code
+                        >（ミリ秒）。一回限りの動きには <code>progress</code>（0〜1）、ループには
+                        <code>phase</code>（0以上1未満）が便利です。
+                    </p>
+                    <h3>スライダーと色を追加</h3>
+                    <pre>
+int n = param("粒子数", 40, 1, 100);
+float v = param("速さ", 1, 0, 3, 0.1);
+color c = picker("光", #00DDFF);</pre
+                    >
+                    <p>
+                        param
+                        は名前、初期値、最小値、最大値、刻みの順です。変更した値が優先されます。シードを同じにすると何度でも同じ乱数列になります。
+                    </p>
+                    <h3>描画</h3>
+                    <p>
+                        <code
+                            >clear(), background(c), fill(c), stroke(c), noFill(), noStroke(),
+                            strokeWeight(w), color(r,g,b,a), lerpColor(a,b,t)</code
+                        >。色・透明度は 0〜255。<code>fill(#FF8800,128)</code> も使えます。
+                    </p>
+                    <p>
+                        <code
+                            >point(x,y), line(x,y,u,v), circle(x,y,d), ellipse(x,y,w,h), rect(x,y,w,h),
+                            arc(x,y,w,h,start,end), triangle(), quad(), bezier(), beginShape(), vertex(x,y),
+                            bezierVertex(), endShape(CLOSE)</code
+                        >
+                    </p>
+                    <p>
+                        <code
+                            >translate(x,y), rotate(a), scale(s), pushMatrix(), popMatrix(), resetMatrix(),
+                            rectMode(CENTER), ellipseMode(CORNER)</code
+                        >。push と pop は描画スタイルも保存・復元します。角度はラジアンです。
+                    </p>
+                    <p>
+                        <code>glow(色,半径), blendMode(ADD)</code>（BLEND、SCREEN、MULTIPLY も可）。<code
+                            >explosion(x,y,直径,進行度)</code
+                        >
+                        で爆発シートを再生します。進行度が 0〜1 の範囲外では描きません。
+                    </p>
+                    <h3>乱数と計算</h3>
+                    <p>
+                        <code
+                            >seed, random(max), random(min,max), randomSeed(n), noise(x,y,z), noiseSeed(n),
+                            PI, TWO_PI, HALF_PI, sin, cos, tan, atan2, radians, degrees, abs, min, max, floor,
+                            ceil, round, int, sqrt, pow, sq, dist, lerp, map, constrain</code
+                        >
+                    </p>
+                    <h3>書き方と保存</h3>
+                    <p>
+                        int、float、boolean、color、一次元配列、関数、if、for、while、break、continue、return
+                        に対応します。数値は実数として計算します。文末には ; を付けます。Java
+                        や外部ライブラリは実行できません。
+                    </p>
+                    <p>
+                        サイズと fps は下の欄で設定できます。setup() で size(w,h)、frameRate(fps)
+                        を指定するとコードが優先されます。最大300コマ、合計1600万画素です。
+                    </p>
+                    <p>
+                        この画面の「保存」は設定付き .pde
+                        を保存します。タイムラインに反映した後は、通常の「保存」で画像とコードを一緒に保存できます。生成したレイヤーを選び、再び「スケッチ」を開くと再編集できます。
+                    </p>
+                </article>
+                <div id="skMessage" role="status"></div>
+            </section>
+            <section class="skOutput">
+                <div class="skBar">
+                    <h3>プレビュー</h3>
+                    <output id="skTime"></output>
+                    <div class="spacer"></div>
+                    <button id="skBg" title="プレビュー背景を切り替え">
+                        <span class="checker"></span>背景
+                    </button>
+                </div>
+                <div id="skStage">
+                    <canvas id="skView" width="128" height="128" aria-label="生成結果"></canvas>
+                </div>
+                <div class="skTransport">
+                    <button id="skPlay" data-i="play" title="再生"></button>
+                    <button id="skPrev" data-i="prev" title="前のコマ"></button>
+                    <button id="skNext" data-i="next" title="次のコマ"></button>
+                    <input id="skSeek" type="range" aria-label="プレビューのコマ" min="0" value="0" max="0" />
+                    <output id="skFrame"></output>
+                </div>
+                <div class="skParams">
+                    <div class="skBar">
+                        <h3>パラメータ</h3>
+                        <div class="spacer"></div>
+                        <label>シード <input id="skSeed" type="number" min="0" max="4294967295" /></label>
+                        <button id="skShuffle" title="シードをランダムに変更" data-i="dice"></button>
+                    </div>
+                    <div id="skFields"></div>
+                </div>
+            </section>
+            <div class="skBottom">
+                <div class="skDims">
+                    <label>幅 <input type="number" id="skW" min="1" max="1024" /></label>
+                    <label>高さ <input type="number" id="skH" min="1" max="1024" /></label>
+                    <label>コマ数 <input type="number" id="skCount" min="1" max="300" /></label>
+                    <label>fps <input type="number" id="skFps" min="1" max="120" step="any" /></label>
+                </div>
+                <div class="spacer"></div>
+                <select id="skTarget" aria-label="生成先">
+                    <option value="new">新しい作品</option>
+                    <option value="add">レイヤーに追加</option>
+                    <option value="update">選択レイヤーを再生成</option>
+                </select>
+                <button class="primary" id="skApply" disabled>タイムラインへ</button>
+            </div>
+        </dialog>
+        <dialog id="openDialog">
+            <h2 id="openTitle">素材を開く</h2>
+            <label id="drop" tabindex="0" role="button" for="files"
+                ><b>画像を選択・ドロップ</b><span>PNG / WebP / JPEG・連番は複数選択</span
+                ><span>保存したプロジェクトは JSON を選択</span></label
+            >
+            <input type="file" id="files" hidden multiple accept="image/png,image/webp,image/jpeg,.json" />
+            <div id="source" hidden>
+                <div id="sheetView"><canvas id="sheet"></canvas></div>
+                <div class="row">
+                    <b id="fileName"></b
+                    ><select id="kind" aria-label="取り込み方法">
+                        <option value="sheet">シートを分割</option>
+                        <option value="still">1枚の画像</option>
+                        <option value="sequence">連番画像</option>
+                    </select>
+                </div>
+                <div id="gridOptions">
+                    <div class="row">
+                        <select id="gridMode" aria-label="分割方法">
+                            <option value="size">コマの大きさ</option>
+                            <option value="count">列数と行数</option></select
+                        ><button id="detect">自動判定</button>
+                    </div>
+                    <div class="pair">
+                        <label
+                            ><span id="labelW">幅</span
+                            ><input id="cellW" type="number" min="1" value="128" /></label
+                        ><label
+                            ><span id="labelH">高さ</span><input id="cellH" type="number" min="1" value="128"
+                        /></label>
+                        <label>余白 X<input id="marginX" type="number" min="0" value="0" /></label
+                        ><label>余白 Y<input id="marginY" type="number" min="0" value="0" /></label>
+                        <label>隙間 X<input id="gapX" type="number" min="0" value="0" /></label
+                        ><label>隙間 Y<input id="gapY" type="number" min="0" value="0" /></label>
+                    </div>
+                    <label><input id="skip" type="checkbox" /> 空のコマを除く</label>
+                </div>
+                <p id="splitInfo"></p>
+                <div class="row">
+                    <select id="target" aria-label="取り込み先">
+                        <option value="new">新しい作品</option>
+                        <option value="layer">新規レイヤー</option>
+                        <option value="append">選択レイヤーの末尾</option></select
+                    ><label
+                        >1コマ <input type="number" id="interval" value="50" min="1" max="60000" /> ms</label
+                    >
+                </div>
+            </div>
+            <p class="error" role="alert"></p>
+            <footer>
+                <button data-close>キャンセル</button
+                ><button class="primary" disabled id="apply">読み込む</button>
+            </footer>
+        </dialog>
+        <dialog id="resizeDialog">
+            <h2 id="resizeTitle">出力サイズ</h2>
+            <p id="resizeHint">中心を固定して表示範囲を変更します。はみ出した部分も素材には残ります。</p>
+            <div class="pair">
+                <label>幅<input id="width" type="number" min="1" max="4096" /></label
+                ><label>高さ<input id="height" type="number" min="1" max="4096" /></label>
+            </div>
+            <footer>
+                <button data-close>閉じる</button><button class="primary" id="resize">変更</button>
+            </footer>
+        </dialog>
+        <dialog id="download">
+            <h2>書き出す</h2>
+            <select id="format" aria-label="書き出し形式">
+                <option value="gif">GIF アニメーション</option>
+                <option value="apng">APNG アニメーション</option>
+                <option value="webm">WebM 動画</option>
+                <option value="png">スプライトシート PNG</option>
+                <option value="phaser">Phaser 3 用 ZIP</option>
+                <option value="pixi">PixiJS 用 ZIP</option>
+                <option value="js">再生用 JavaScript</option>
+                <option value="still">現在のコマ PNG</option>
+            </select>
+            <p id="formatInfo"></p>
+            <label class="row" id="columnsRow"
+                >シートの列数<input id="columns" type="number" min="1" value="5"
+            /></label>
+            <b id="exportSpec"></b>
+            <p class="error" role="alert"></p>
+            <footer>
+                <button data-close>閉じる</button
+                ><button id="render" class="primary" data-i="export">ダウンロード</button>
+            </footer>
+        </dialog>
+        <dialog id="guide">
+            <h2>アニメーションの作り方</h2>
+            <p>
+                「開く」からシートを選び、分割線を確認します。連番は複数選択すると番号順に並びます。タイムラインは選択中のレイヤーを表示します。ドラッグで並べ替えられます。
+            </p>
+            <p>
+                「移動」で絵をドラッグすると位置が変わります。開始と終了のコマに「キー追加」を押し、位置・倍率・回転・不透明度を変えると間を補間します。キーがある場合は変更したコマにも自動でキーが付きます。
+            </p>
+            <p>
+                「鉛筆」と消しゴムは、変形前の選択コマを直接編集します。レイヤーの「開始位置」で時間差を付けられます。表示枠は上の寸法ボタンで広げられます。
+            </p>
+            <p>
+                保存した JSON
+                は「開く」で再編集できます。書き出しには表示用の背景やオニオンスキンは含まれません。
+            </p>
+            <p>
+                Space　再生・停止　　Home　先頭　　← →　コマ移動　　K　キー<br />Ctrl + Z　戻す　　Ctrl +
+                Shift + Z　進む　　Ctrl + S　保存
+            </p>
+            <footer><button data-close>閉じる</button></footer>
+        </dialog>
+        <div id="status" role="status" hidden></div>
+        <script type="module" src="modules/board/animation/studio.js"></script>
+    </body>
+</html>

@@ -16,13 +16,17 @@ export class AnimationDataLayer extends BaseLayer {
         this.lastFrameTime = 0;
     }
 
-    draw(ctx, layerBoar) {
+    draw(ctx, layerBoard) {
+        if (!this.visible || !this.frames.length) return;
+        this.currentFrame %= this.frames.length;
+        ctx.save();
         ctx.globalAlpha = this.opacity;
-        ctx.globalCompositeOperation = this.blendMode;
+        ctx.globalCompositeOperation = this.blendMode === 'normal' ? 'source-over' : this.blendMode;
         if (this.frames.length > 0) {
             ctx.drawImage(this.frames[this.currentFrame], 0, 0);
         }
 
+        ctx.restore();
         if (this.isPlaying) {
             const currentTime = Date.now();
             if (currentTime - this.lastFrameTime > 1000 / this.fps) {
