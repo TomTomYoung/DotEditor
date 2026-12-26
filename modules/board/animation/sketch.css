@@ -1,0 +1,554 @@
+#showSketch,
+#gallerySketch {
+    color: var(--accent);
+    background: #352a20;
+    border: 1px solid #714c2d;
+}
+#sketch {
+    margin: auto;
+    width: min(1230px, 97vw);
+    height: min(845px, 96dvh);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 1px solid #464b55;
+    background: #171a20;
+    box-shadow: 0 24px 80px #000b;
+    color: var(--text);
+}
+#sketch[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#sketch::backdrop {
+    background: #080b10d9;
+}
+#sketch > * {
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+}
+.skTop,
+.skBottom,
+.skTransport,
+.skBar,
+.skDims,
+#sketch label,
+#skFields label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.skTop,
+.skBottom {
+    flex-shrink: 0;
+    grid-column: 1/-1;
+    background: #21252d;
+    padding: 12px 17px;
+    gap: 10px;
+}
+.skTop {
+    border-bottom: 1px solid var(--edge);
+}
+.skTop h2 {
+    margin-right: 12px;
+}
+.skTop h2 svg {
+    color: var(--accent);
+}
+#skExamples {
+    width: min(28vw, 215px);
+    font-weight: 600;
+}
+#sketch .skTop button:not(#skClose),
+#sketch #skRun,
+#skShuffle {
+    background: #30353f;
+    border-color: #404650;
+}
+#sketch .skTop button:hover,
+#skShuffle:hover,
+#sketch #skRun:hover {
+    background: #434a58;
+}
+#skClose {
+    margin-left: 6px;
+}
+.skSource,
+.skOutput {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.skSource {
+    border-right: 1px solid var(--edge);
+}
+.skOutput {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.skBar {
+    padding: 8px 15px;
+    background: #1b1f26;
+    border-bottom: 1px solid var(--edge);
+}
+.skBar h3,
+#skGuide h3 {
+    font-size: 13px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+.skBar label,
+.skDims label {
+    white-space: nowrap;
+    font-size: 12px;
+}
+#sketch input[type='checkbox'] {
+    margin: 0;
+    width: 14px;
+    height: 14px;
+}
+#sketch button:not(.primary) {
+    font-size: 12px;
+}
+#sketch .skBar button {
+    height: 29px;
+}
+#sketch .skBar button[aria-pressed] {
+    color: var(--muted);
+    background: none;
+    border: 0;
+    position: relative;
+}
+#sketch .skBar button[aria-pressed='true'] {
+    color: var(--accent);
+    font-weight: bold;
+}
+#sketch .skBar button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+}
+#skRun svg {
+    color: var(--accent);
+    width: 13px;
+}
+#skEditor {
+    position: relative;
+    overflow: hidden;
+    background: #11151b;
+}
+#skEditor pre,
+#skCode {
+    position: absolute;
+    border: 0;
+    margin: 0;
+    padding: 14px;
+    height: 100%;
+    font:
+        14px/1.65 Consolas,
+        'SFMono-Regular',
+        'Noto Sans Mono CJK JP',
+        monospace;
+    white-space: pre;
+    font-variant-ligatures: none;
+    tab-size: 2;
+    overflow: hidden;
+    color: #e4e7ef;
+}
+#skLines {
+    background: #161a21;
+    color: #748094 !important;
+    width: 48px;
+    text-align: right;
+    padding-inline: 2px 10px !important;
+    user-select: none;
+}
+#skHighlight,
+#skCode {
+    left: 48px;
+    top: 0;
+    width: calc(100% - 48px);
+    scrollbar-width: thin;
+}
+#skCode {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: #fff;
+    resize: none;
+    background: transparent;
+    overflow: auto;
+    outline: 0;
+    border-radius: 0;
+}
+#skCode::selection {
+    background: #558ced55;
+}
+#skEditor:focus-within {
+    box-shadow: inset 0 0 0 1px #71819a;
+}
+#skHighlight .comment {
+    color: #8393a3;
+}
+#skHighlight .number {
+    color: #ffbd78;
+}
+#skHighlight .type {
+    color: #cb9cff;
+}
+#skHighlight .call {
+    color: #71d8ff;
+}
+#skHighlight .string {
+    color: #9bdfa4;
+}
+#skGuide {
+    padding: 4px 20px 18px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+#skGuide h3 {
+    margin: 16px 0 8px;
+    color: var(--accent);
+}
+#skGuide p {
+    line-height: 1.85;
+    color: #bcc3cf;
+    margin: 8px 0;
+}
+#skGuide code,
+#skGuide pre {
+    color: #c0e7f7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+#skGuide pre {
+    background: #10141a;
+    padding: 12px;
+    border-radius: 6px;
+}
+#skMessage {
+    font-size: 12px;
+    color: #b5c0d0;
+    padding: 8px 14px;
+    border-top: 1px solid var(--edge);
+    max-height: 70px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+#skMessage[data-state='error'] {
+    color: #ffad93;
+    background: #371e20;
+}
+#skMessage[data-state='ok']::before {
+    content: '';
+    display: inline-block;
+    background: #64d8a0;
+    border-radius: 50%;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+}
+#skStage {
+    display: grid;
+    place-items: center;
+    background: #090c13;
+    min-height: 0;
+    min-width: 0;
+    grid-template: 100% / 100%;
+    overflow: hidden;
+    padding: 12px;
+}
+#skStage.check {
+    background: repeating-conic-gradient(#343943 0 25%, #282d36 0 50%) 0/22px 22px;
+}
+#skStage.light {
+    background: #f2f3f4;
+}
+#skView {
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+.skTransport {
+    background: #191c22;
+    gap: 4px;
+    padding: 8px 14px;
+    border-block: 1px solid var(--edge);
+}
+#skPlay {
+    border-radius: 50%;
+    background: var(--accent);
+    color: #221400;
+    flex-shrink: 0;
+}
+#skSeek {
+    margin: 0 8px;
+    flex: 1;
+}
+#skFrame,
+#skTime {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+#skFrame {
+    min-width: 55px;
+    text-align: right;
+}
+#skTime {
+    margin-left: 6px;
+}
+#skBg .checker {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: repeating-conic-gradient(#979ca7 0 25%, #484f59 0 50%) 0/8px 8px;
+}
+#skMessage[data-state='error'] {
+    cursor: pointer;
+}
+.skParams {
+    max-height: min(245px, 32vh);
+    overflow: auto;
+    scrollbar-width: thin;
+    background: #1b1f26;
+}
+.skParams .skBar {
+    border: 0;
+    padding-bottom: 2px;
+}
+#skSeed {
+    height: 27px;
+    width: 102px;
+}
+#skFields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+    padding: 10px 16px 15px;
+}
+#skFields label {
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    justify-content: space-between;
+    color: #c4cad3;
+}
+#skFields label span {
+    min-width: 0;
+    flex-shrink: 0;
+    max-width: 43%;
+}
+#skFields input[type='range'] {
+    flex: 1;
+    min-width: 30px;
+}
+#skFields input[type='color'] {
+    flex: 1;
+    height: 27px;
+    max-width: 102px;
+}
+#skFields input[type='number'] {
+    width: 52px;
+    height: 27px;
+    text-align: center;
+}
+.skBottom {
+    border-top: 1px solid #363c46;
+    flex-wrap: wrap;
+}
+#sketch .skDims {
+    gap: 14px;
+}
+#sketch .skDims input {
+    width: 58px;
+}
+#skApply {
+    height: 36px;
+    padding-inline: 17px;
+}
+@media (max-width: 1000px) {
+    #sketch .skDims {
+        gap: 6px;
+    }
+    .skBottom {
+        padding: 10px;
+        gap: 6px;
+    }
+    #skEditor pre,
+    #skCode {
+        font-size: 13px;
+    }
+    #skFields {
+        gap: 9px 12px;
+    }
+    #skFields label:has(input[type='range']) {
+        grid-column: 1/-1;
+    }
+    #skFields label span {
+        max-width: 50%;
+    }
+}
+@media (max-width: 800px) {
+    #sketch[open] {
+        display: flex;
+        flex-direction: column;
+        height: 98dvh;
+        width: 98vw;
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+    .skTop {
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 4px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    #sketch .skTop h2 {
+        font-size: 13px;
+        margin: 0;
+        gap: 4px;
+    }
+    #sketch .skTop h2 svg {
+        width: 17px;
+    }
+    #sketch .skTop button {
+        padding: 0 5px;
+    }
+    #sketch .skTop button.withText svg {
+        display: none;
+    }
+    #skClose {
+        margin-left: 0;
+    }
+    .skOutput {
+        order: 1;
+        flex: none;
+        grid-template-rows: auto 31dvh auto auto;
+    }
+    .skBar {
+        padding: 5px 10px;
+    }
+    #sketch .skBar button[aria-pressed='true']::after {
+        bottom: -6px;
+    }
+    .skTransport {
+        padding: 5px 10px;
+    }
+    .skSource {
+        order: 2;
+        flex: 1 0 340px;
+        border-top: 1px solid var(--edge);
+    }
+    .skBottom {
+        order: 3;
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        justify-content: flex-end;
+    }
+    .skDims {
+        flex: 1;
+        justify-content: space-between;
+    }
+    #sketch .skDims label {
+        gap: 4px;
+        font-size: 11px;
+    }
+    #sketch .skDims input {
+        width: 48px;
+        font-size: 12px;
+        padding-inline: 4px;
+    }
+    #skFields {
+        padding: 7px 10px;
+    }
+    #skLines {
+        width: 32px;
+    }
+    #skHighlight,
+    #skCode {
+        left: 32px;
+        width: calc(100% - 32px);
+        padding: 7px;
+    }
+}
+@media (max-width: 525px) {
+    #sketch .skTop #skReset {
+        order: 3;
+    }
+    #sketch .skTop .spacer {
+        display: none;
+    }
+    #sketch .skTop #skExamples {
+        width: auto;
+        flex: 1;
+    }
+    #sketch .skTop #skClose {
+        order: 4;
+    }
+    #sketch .skTop h2 {
+        display: none;
+    }
+    #sketch .skBottom .spacer {
+        display: none;
+    }
+    .skBottom {
+        padding: 6px;
+    }
+    #sketch .skDims {
+        flex-basis: 100%;
+    }
+    #sketch .skBottom button,
+    #sketch .skBottom select {
+        height: 31px;
+        font-size: 12px;
+    }
+    #skFields label {
+        gap: 4px;
+    }
+    .actions #showSketch {
+        padding-inline: 5px;
+        gap: 3px;
+    }
+    .actions #showSketch svg {
+        display: none;
+    }
+    .actions #showSketch {
+        padding-inline: 3px;
+    }
+    .skTop {
+        flex-wrap: nowrap;
+    }
+    #sketch .skTop #skExamples {
+        max-width: 50%;
+    }
+}
+@media (max-width: 375px) {
+    #sketch .skTop #skReset {
+        display: none;
+    }
+    #sketch .skDims {
+        gap: 2px;
+    }
+    #sketch .skDims input {
+        width: 43px;
+    }
+    .actions button.withText {
+        padding-inline: 4px;
+    }
+    header .actions button {
+        font-size: 11px;
+    }
+    header .actions button[data-i]:not(.withText) {
+        width: 26px;
+    }
+}

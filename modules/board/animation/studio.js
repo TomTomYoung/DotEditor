@@ -12,10 +12,14 @@ import {
 } from './motion.js';
 import { sample, serialize, setupImport, readImage, integer } from './project.js';
 import { installGallery } from './gallery.js';
+import { installSketch } from './sketch.js';
 import { download, write, formatHints } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 const paths = {
+    code: 'M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18',
+    close: 'M5 5l14 14M5 19 19 5',
+    dice: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M8 8h.2M16 8h.2M12 12h.2M8 16h.2M16 16h.2',
     home: 'M5 4v16M19 5l-9 7 9 7z',
     undo: 'M9 5 3 11l6 6M3 11h11q7 0 7 8',
     redo: 'm15 5 6 6-6 6m6-6H10q-7 0-7 8',
@@ -289,7 +293,7 @@ function layerPanel() {
         const label = document.createElement('span'),
             info = document.createElement('small');
         label.textContent = l.name;
-        info.textContent = l.frames.length + ' コマ · ' + l.start + ' ms';
+        info.textContent = (l.sketch ? '</> ' : '') + l.frames.length + ' コマ · ' + l.start + ' ms';
         label.append(info);
         const thumb = makeCanvas(64, 64);
         fitBox(thumb, layerPoster(l.frames));
@@ -363,6 +367,9 @@ function framePanel() {
 }
 function refresh() {
     line = timeline(p);
+    $('showSketch').title = current().sketch
+        ? 'このレイヤーのスケッチを再編集'
+        : 'コードからアニメーションを生成';
     t = Math.max(0, Math.min(line.end - 1, t));
     $('seek').max = line.end - 1;
     $('title').value = p.title;
@@ -812,6 +819,44 @@ async function start() {
     example(false);
     samples.onclick = () => example(false);
     $('chain').onclick = () => example(true);
+    installSketch({
+        source,
+        pause,
+        icon,
+        current,
+        commit(layer, target) {
+            const { w, h } = layer.sketch;
+            if (target === 'new') {
+                replace({
+                    title: layer.name,
+                    w,
+                    h,
+                    cols: Math.ceil(Math.sqrt(layer.frames.length)),
+                    loop: true,
+                    layers: [layer],
+                });
+            } else {
+                const update = target === 'update';
+                const layers = p.layers.slice();
+                if (update) {
+                    const old = current();
+                    layer.frames.forEach((f, i) => {
+                        f.key = old.frames[i]?.key ?? null;
+                    });
+                    layers[index] = { ...old, frames: layer.frames, sketch: layer.sketch };
+                } else layers.splice(index + 1, 0, layer);
+                checkProject(layers);
+                edit(() => {
+                    p.layers = layers;
+                    if (!update) index++;
+                    t = 0;
+                });
+                if (w > p.w || h > p.h)
+                    notice('生成した画像の一部が枠の外です。右上の出力サイズで表示範囲を調整できます。');
+            }
+            togglePlay();
+        },
+    });
     installGallery(
         source,
         pause,

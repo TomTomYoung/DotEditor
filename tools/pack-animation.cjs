@@ -7,6 +7,15 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const sample = fs.readFileSync(path.join(root, 'samples/Explosion-15.png')).toString('base64');
 const icons = fs.readFileSync(path.join(root, 'samples/Spell-objects.png')).toString('base64');
 const dir = 'modules/board/animation/';
+const worker = esbuild.buildSync({
+    absWorkingDir: root,
+    entryPoints: [dir + 'sketch-worker.js'],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    target: 'es2020',
+    charset: 'utf8',
+}).outputFiles[0].text;
 const code = esbuild
     .buildSync({
         absWorkingDir: root,
@@ -22,12 +31,25 @@ const code = esbuild
     .replace('samples/Spell-objects.png', 'data:image/png;base64,' + icons);
 if (!code.includes(sample) || !code.includes(icons)) throw Error('Sample was not embedded');
 const html = read('animation.html')
-    .replace('<body>', process.argv.includes('--gallery') ? '<body data-gallery>' : '<body>')
+    .replace(
+        '<body>',
+        process.argv.includes('--sketch')
+            ? '<body data-sketch>'
+            : process.argv.includes('--gallery')
+              ? '<body data-gallery>'
+              : '<body>',
+    )
+    .replace(/<link[^>]*sketch\.css[^>]*>/, () => '<style>' + read(dir + 'sketch.css') + '</style>')
     .replace(/<link[^>]*studio\.css[^>]*>/, () => '<style>' + read(dir + 'studio.css') + '</style>')
     .replace(/<a[^>]*id="editor"[^>]*>[\s\S]*?<\/a\s*>/, '<span>DotEditor</span>')
     .replace(
         /<script[^>]*studio\.js[^>]*><\/script>/,
-        () => '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>',
+        () =>
+            '<script type="text/plain" id="skWorker">' +
+            worker.replace(/<\/script/gi, '<\\/script') +
+            '</script><script>' +
+            code.replace(/<\/script/gi, '<\\/script') +
+            '</script>',
     );
 if (html.includes('id="editor"') || html.includes('src="modules/') || html.includes('href="modules/'))
     throw Error('Missing inline assets');

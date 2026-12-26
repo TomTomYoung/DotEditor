@@ -1,4 +1,5 @@
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
+import { validateSketch } from './sketch.js';
 import { detectGrid, sliceImageGrid, classifySliceTransparency } from './grid.js';
 
 const $ = (id) => document.getElementById(id);
@@ -113,6 +114,7 @@ async function restore(file) {
         }));
         return {
             name: String(l.name).slice(0, 80),
+            ...(l.sketch ? { sketch: validateSketch(l.sketch) } : {}),
             frames,
             visible: !!l.visible,
             hold: !!l.hold,
