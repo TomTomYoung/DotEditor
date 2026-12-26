@@ -1,3 +1,4 @@
+import { blastForms } from './blast-forms.js';
 // Factory helpers only assemble plain, self-contained, editable sketches.
 // Positions are centred on a 128 px square. Heat is paired with emitted points in order.
 const common = `float[] heat = new float[384];
@@ -398,6 +399,7 @@ void draw(){
 }
 
 const presets = [
+    ...blastForms,
     ['火球炸裂', fireball, '#ff5414', '#504855', '#FFAD38', 1.14, '通常', 11, '白熱する芯と黒煙'],
     ['環状衝撃波', ring, '#ff870c', '#8c5050', '#FFD36A', 0.87, '加算', 14, '先行する光の輪'],
     ['火柱噴出', column, '#ff340e', '#50333c', '#FFAC19', 1.12, '加算', 17, '噴き上がる炎と火の粉'],
@@ -410,11 +412,11 @@ const presets = [
     ['毒液破裂', venom, '#6bc612', '#325539', '#BAFF36', 1.14, '通常', 14, '飛び散る液滴と気泡'],
 ];
 
-export const explosionPoses = Object.fromEntries(
+export const plumePoses = Object.fromEntries(
     presets.map(([name, , , , , , , frame, hint]) => [name, [frame, hint]]),
 );
 
-export function explosions(graphOf) {
+export function plumeGraphs(graphOf) {
     return presets.map(([name, body, fire, smoke, accent, rough, mode]) => {
         const graph = graphOf(
             name,

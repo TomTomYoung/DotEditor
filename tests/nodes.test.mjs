@@ -10,6 +10,9 @@ import {
     library,
 } from '../modules/board/animation/node-model.js';
 import {
+    effectGroups,
+    otherGraphs,
+    groupOf,
     explosionGraphs,
     sampleGraphs,
     graphExamples,
@@ -19,6 +22,54 @@ import {
 import { examples } from '../modules/board/animation/sketch-examples.js';
 import { drawPlume } from '../modules/board/animation/node-plume.js';
 
+test('five disjoint combat categories each have ten procedural effects', () => {
+    assert.deepEqual(Object.keys(effectGroups), ['explosions', 'lightning', 'frost', 'slash', 'impact']);
+    assert.equal(
+        new Set(
+            Object.values(effectGroups)
+                .flat()
+                .map((g) => g.name),
+        ).size,
+        50,
+    );
+    for (const [key, graphs] of Object.entries(effectGroups)) {
+        assert.equal(graphs.length, 10, key);
+        for (const g of graphs) {
+            assert.equal(groupOf(g), key);
+            assert.ok(graphExamples.includes(g));
+            assert.equal(plan(g).active.length, g.nodes.length, g.name);
+            assert.ok(g.nodes.every((n) => !['burst', 'spell'].includes(n.kind)));
+            const code = g.nodes.find((n) => n.kind === 'script').code;
+            assert.doesNotMatch(code, /\bexplosion\s*\(/);
+            assert.deepEqual(
+                [g.w, g.h, g.count, g.fps],
+                [128, 128, 48, ['slash', 'impact'].includes(key) ? 60 : 30],
+            );
+        }
+    }
+    assert.deepEqual(
+        explosionGraphs.map((g) => g.name),
+        [
+            '火球炸裂',
+            '破片爆発',
+            '地表爆発',
+            '連鎖爆破',
+            'きのこ雲',
+            '二段爆発',
+            '横向き爆発',
+            '爆炎の殻',
+            '空中炸裂',
+            '油槽爆発',
+        ],
+    );
+    assert.equal(groupOf(graphExamples.find((g) => g.name === '雷電炸裂')), 'lightning');
+    assert.equal(groupOf(graphExamples.find((g) => g.name === '氷晶破砕')), 'frost');
+    assert.deepEqual(
+        otherGraphs.map((g) => g.name),
+        ['環状衝撃波', '火柱噴出', '星屑花火', '重力崩壊', '毒液破裂'],
+    );
+    assert.ok(otherGraphs.every((g) => graphExamples.includes(g) && groupOf(g) === undefined));
+});
 test('explosions are procedural graphs with point, temperature and opacity outputs', () => {
     assert.equal(explosionGraphs.length, 10);
     for (const g of explosionGraphs) {

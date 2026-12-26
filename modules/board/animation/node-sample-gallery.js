@@ -1,11 +1,11 @@
-import { explosionPoses } from './node-explosions.js';
-import { explosionGraphs, sampleGraphs } from './node-examples.js';
+import { effectPoses } from './node-effects.js';
+import { sampleGroups, groupNames } from './node-examples.js';
 import { el } from './node-board.js';
 import { workerForSketch } from './sketch.js';
 
 // Each poster starts at a characteristic pose, including when motion is reduced.
 const poses = {
-    ...explosionPoses,
+    ...effectPoses,
     紅蓮の鳳凰: [18, '翼の動きと火の粉'],
     雪華六紋: [4, '六方向の枝と回転'],
     胡蝶の舞: [0, '羽ばたきと飛行経路'],
@@ -22,10 +22,17 @@ export function installSampleGallery(select) {
     const dialog = document.getElementById('ngSamplesDialog');
     const grid = document.getElementById('ngCards');
     const toggle = document.getElementById('ngFreeze');
-    const originals = document.getElementById('ngOriginals');
-    const explosions = document.getElementById('ngExplosions');
+    const buttons = new Map();
     let cards = [],
-        current = sampleGraphs;
+        current = 'originals';
+    for (const [key, graphs] of Object.entries(sampleGroups)) {
+        const text = key === 'originals' ? '作例10選' : groupNames[key] + graphs.length + '種';
+        const button = el('button', '', text);
+        button.id = 'ng' + key[0].toUpperCase() + key.slice(1);
+        button.onclick = () => changeGroup(key);
+        document.getElementById('ngGroups').append(button);
+        buttons.set(key, button);
+    }
     function cardFor(graph) {
         const [pose, hint] = poses[graph.name];
         const button = el('button'),
@@ -74,21 +81,18 @@ export function installSampleGallery(select) {
     dialog.addEventListener('close', () => {
         if (!dialog.open) stop();
     });
-    originals.onclick = () => changeGroup(sampleGraphs);
-    explosions.onclick = () => changeGroup(explosionGraphs);
-    function show(useExplosions = current === explosionGraphs) {
+    function show(key = current) {
         paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        changeGroup(useExplosions ? explosionGraphs : sampleGraphs);
+        changeGroup(key);
         dialog.showModal();
-        (useExplosions ? explosions : originals).focus({ preventScroll: true });
+        buttons.get(key).focus({ preventScroll: true });
     }
-    function changeGroup(graphs) {
-        if (graphs === current && cards.length) return;
+    function changeGroup(key) {
+        if (key === current && cards.length) return;
         stop();
-        current = graphs;
-        originals.setAttribute('aria-pressed', String(current === sampleGraphs));
-        explosions.setAttribute('aria-pressed', String(current === explosionGraphs));
-        cards = graphs.map(cardFor);
+        current = key;
+        for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === key));
+        cards = sampleGroups[key].map(cardFor);
         elapsed = 0;
         for (const { button, caption } of cards) {
             button.setAttribute('aria-busy', 'true');
@@ -97,7 +101,7 @@ export function installSampleGallery(select) {
         dialog.scrollTop = 0;
         pause(paused);
         // Render only the bundled recipes, never an imported graph or a user's draft.
-        const posters = graphs === explosionGraphs ? cards.slice() : [];
+        const posters = key === 'originals' ? [] : cards.slice();
         const queue = cards.slice();
         function run(worker) {
             const still = posters.length > 0;
@@ -152,6 +156,5 @@ export function installSampleGallery(select) {
             failed();
         }
     }
-    document.getElementById('ngSamples').onclick = () => show();
     return show;
 }

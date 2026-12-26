@@ -527,16 +527,21 @@
     font-size: 12px;
 }
 #ngGroups {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 3px;
     padding: 3px;
+    flex: 1 1 550px;
+    max-width: 612px;
     border-radius: 8px;
     background: #101218;
 }
 #ngGroups button {
     color: var(--muted);
     background: transparent;
-    height: 30px;
+    height: 32px;
+    font-size: 13px;
+    padding: 0;
 }
 #ngGroups button[aria-pressed='true'] {
     color: #21170d;
@@ -547,19 +552,30 @@
     color: white;
     background: #303645;
 }
-@media (max-width: 800px) {
-    #ngSamplesDialog .galleryBar span {
-        display: none;
+#ngSamplesDialog .galleryBar {
+    gap: 8px;
+}
+#ngSamplesDialog #ngFreeze {
+    width: 78px;
+    flex-shrink: 0;
+}
+@media (max-width: 860px) {
+    #ngSamplesDialog .galleryBar {
+        flex-wrap: wrap;
+        padding: 8px;
+    }
+    #ngGroups {
+        order: 1;
+        flex: 1 1 100%;
+        max-width: none;
     }
 }
 @media (max-width: 520px) {
-    #ngSamplesHeading {
-        position: absolute;
-        clip-path: inset(100%);
+    #ngGroups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    #ngSamplesDialog .galleryBar button {
-        padding-inline: 6px;
-        font-size: 11px;
+    #ngSamplesDialog #ngGroups button {
+        font-size: 12px;
     }
 }
 #ngSamplesDialog {

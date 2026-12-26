@@ -367,7 +367,7 @@ export function renderGraph(job, createSketch) {
         }),
     );
     const frames = [];
-    // Only the bundled, frame-independent explosion recipes opt into a single-frame poster.
+    // Only the bundled, frame-independent effect recipes opt into a single-frame poster.
     // Stateful sketches always run in order from the start.
     const still = Number.isInteger(job.posterFrame) && job.posterFrame >= 0 && job.posterFrame < count;
     const first = still ? job.posterFrame : 0;

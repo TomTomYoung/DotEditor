@@ -1,4 +1,4 @@
-import { explosions } from './node-explosions.js';
+import { makeEffects } from './node-effects.js';
 import { makeNode } from './node-model.js';
 import { examples } from './sketch-examples.js';
 import { extraGraphs } from './node-samples.js';
@@ -109,7 +109,20 @@ export function fromSketch(recipe) {
     return g;
 }
 export const sampleGraphs = extraGraphs(graphOf);
-export const explosionGraphs = explosions(graphOf);
+export const { groups: effectGroups, other: otherGraphs } = makeEffects(graphOf);
+export const explosionGraphs = effectGroups.explosions;
+export const groupNames = {
+    explosions: '爆発',
+    lightning: '雷',
+    frost: '冷気',
+    slash: '斬撃',
+    impact: '打撃',
+    originals: '作例',
+};
+export const sampleGroups = { ...effectGroups, originals: sampleGraphs };
+export function groupOf(graph) {
+    return Object.keys(sampleGroups).find((key) => sampleGroups[key].includes(graph));
+}
 export const graphExamples = [
     graphOf(
         '星の紋章',
@@ -211,6 +224,7 @@ export const graphExamples = [
     ),
     fromSketch(examples[0]),
     ...sampleGraphs,
-    ...explosionGraphs,
+    ...Object.values(effectGroups).flat(),
+    ...otherGraphs,
     graphOf('新規グラフ', [['output', 550, 160]], []),
 ];

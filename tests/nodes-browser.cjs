@@ -81,6 +81,33 @@ const fs = require('node:fs'),
         await click('ngPlay');
         await click('ngSamples');
         assert.equal(await p.getAttribute('#ngExplosions', 'aria-pressed'), 'true');
+        const galleryLayout = async () =>
+            p.locator('#ngGroups button,#ngFreeze,#ngSamplesDialog').evaluateAll((els) =>
+                els.map((el) => {
+                    const { x, y, width, height } = el.getBoundingClientRect();
+                    return [x, y, width, height];
+                }),
+            );
+        const bounds = await galleryLayout();
+        await click('ngFreeze');
+        const groups = [
+            ['ngLightning', '落雷'],
+            ['ngFrost', '氷の壁'],
+            ['ngSlash', '十字斬り'],
+            ['ngImpact', '正拳突き'],
+        ];
+        for (const [id, label] of groups) {
+            await click(id);
+            await p.waitForFunction(
+                () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,
+            );
+            assert.equal(await p.getAttribute('#' + id, 'aria-pressed'), 'true');
+            assert.deepEqual(await galleryLayout(), bounds);
+            assert.equal(await p.locator('#ngCards button').filter({ hasText: label }).count(), 1);
+            assert.doesNotMatch(await p.textContent('#ngCards'), /失敗/);
+            assert.equal(await p.textContent('#ngFreeze'), '再生');
+        }
+        await click('ngFreeze');
         await click('ngOriginals');
         await p.waitForFunction(
             () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,

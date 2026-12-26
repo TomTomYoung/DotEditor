@@ -1,7 +1,15 @@
 import { installSampleGallery } from './node-sample-gallery.js';
 import { installBoard, el } from './node-board.js';
 import { schema, editScript, validateGraph, defaultScript, plan } from './node-model.js';
-import { graphExamples, fromSketch, starCode } from './node-examples.js';
+import {
+    graphExamples,
+    groupNames,
+    effectGroups,
+    otherGraphs,
+    groupOf,
+    fromSketch,
+    starCode,
+} from './node-examples.js';
 import { examples } from './sketch-examples.js';
 import { validateSketch, workerForSketch, layerFrom, highlightCode, syncCode } from './sketch.js';
 import { download } from './export.js';
@@ -333,11 +341,22 @@ export function installNodes({ current, commit, pause, source, icon }) {
             fail(e.message);
         }
     }
-    function register(id, g, name = g.name) {
+    function register(id, g, name = g.name, parent = select) {
         catalog.set(id, g);
-        select.add(new Option(name, id));
+        parent.append(new Option(name, id));
     }
-    graphExamples.forEach((g, i) => register(String(i), g));
+    const optgroups = new Map();
+    graphExamples.forEach((g, i) => {
+        const key = groupOf(g);
+        const label = key ? groupNames[key] : otherGraphs.includes(g) ? 'その他' : null;
+        if (label && !optgroups.has(label)) {
+            const section = document.createElement('optgroup');
+            section.label = label;
+            select.append(section);
+            optgroups.set(label, section);
+        }
+        register(String(i), g, g.name, optgroups.get(label));
+    });
     function storeDraft() {
         if (key) drafts.set(key, { ...state(), past, future });
     }
@@ -471,8 +490,11 @@ export function installNodes({ current, commit, pause, source, icon }) {
         load(String(graphExamples.indexOf(graph)));
     });
     const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
-    const blasts = document.body.hasAttribute('data-explosions') || location.hash === '#explosions';
-    if (blasts || samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
-    if (blasts || samples) showSamples(blasts);
+    $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)));
+    const group =
+        Object.keys(effectGroups).find((id) => location.hash === '#' + id) ||
+        (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
+    if (group || samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
+    if (group || samples) showSamples(group || 'originals');
     return open;
 }
