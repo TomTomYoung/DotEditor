@@ -18,6 +18,52 @@ const poses = {
     蓮華開花: [13, '開花と花粉の色変化'],
 };
 
+const thumbnails = new WeakMap();
+
+// The list always uses the original recipes, even when the graph has a draft.
+// Reuse gallery posters and finish missing ones if a card was chosen immediately.
+export function fillThumbnails(group, buttons) {
+    const graphs = sampleGroups[group];
+    if (!graphs) return;
+    const missing = [];
+    const put = (graph, canvas, pixels) => {
+        thumbnails.set(graph, pixels);
+        canvas.getContext('2d').putImageData(pixels, 0, 0);
+    };
+    graphs.forEach((graph, i) => {
+        const canvas = el('canvas');
+        canvas.width = graph.w;
+        canvas.height = graph.h;
+        canvas.setAttribute('aria-hidden', 'true');
+        buttons[i].querySelector('span').before(canvas);
+        if (thumbnails.has(graph)) put(graph, canvas, thumbnails.get(graph));
+        else missing.push({ graph, canvas });
+    });
+    if (!missing.length) return;
+    let worker;
+    try {
+        worker = workerForSketch();
+    } catch {
+        return;
+    }
+    function next() {
+        if (!missing.length) return worker.terminate();
+        const { graph, canvas } = missing.shift();
+        const posterFrame = group === 'originals' ? undefined : samplePose(graph);
+        worker.onmessage = ({ data }) => {
+            const pixels = data.frames?.[posterFrame === undefined ? samplePose(graph) : 0];
+            if (pixels) put(graph, canvas, pixels);
+            next();
+        };
+        worker.postMessage({ graph, posterFrame });
+    }
+    worker.onerror = () => worker.terminate();
+    next();
+    return () => worker.terminate();
+}
+export function samplePose(graph) {
+    return poses[graph.name]?.[0] ?? 0;
+}
 export function installSampleGallery(select) {
     const dialog = document.getElementById('ngSamplesDialog');
     const grid = document.getElementById('ngCards');
@@ -33,14 +79,20 @@ export function installSampleGallery(select) {
         document.getElementById('ngGroups').append(button);
         buttons.set(key, button);
     }
-    function cardFor(graph) {
+    function cardFor(graph, index) {
         const [pose, hint] = poses[graph.name];
         const button = el('button'),
             canvas = el('canvas'),
             caption = el('small');
         canvas.width = graph.w;
         canvas.height = graph.h;
-        button.append(canvas, el('strong', '', graph.name), caption);
+        const number = el('span', 'ngIndex', String(index + 1).padStart(2, '0'));
+        number.setAttribute('aria-hidden', 'true');
+        button.append(number, canvas, el('strong', '', graph.name), caption);
+        if (thumbnails.has(graph)) {
+            canvas.getContext('2d').putImageData(thumbnails.get(graph), 0, 0);
+            canvas.classList.add('ngPoster');
+        }
         button.onclick = () => {
             dialog.close();
             select(graph);
@@ -94,14 +146,14 @@ export function installSampleGallery(select) {
         for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === key));
         cards = sampleGroups[key].map(cardFor);
         elapsed = 0;
-        for (const { button, caption } of cards) {
+        for (const { button, caption, graph, hint } of cards) {
             button.setAttribute('aria-busy', 'true');
-            caption.textContent = '生成中…';
+            caption.textContent = thumbnails.has(graph) ? hint : '生成中…';
         }
-        dialog.scrollTop = 0;
+        grid.scrollTop = 0;
         pause(paused);
         // Render only the bundled recipes, never an imported graph or a user's draft.
-        const posters = key === 'originals' ? [] : cards.slice();
+        const posters = key === 'originals' ? [] : cards.filter((c) => !thumbnails.has(c.graph));
         const queue = cards.slice();
         function run(worker) {
             const still = posters.length > 0;
@@ -115,6 +167,7 @@ export function installSampleGallery(select) {
                 if (!workers.has(worker)) return;
                 if (still) {
                     if (data.frames) {
+                        thumbnails.set(card.graph, data.frames[0]);
                         card.canvas.getContext('2d').putImageData(data.frames[0], 0, 0);
                         card.canvas.classList.add('ngPoster');
                         card.caption.textContent = card.hint;
@@ -127,6 +180,7 @@ export function installSampleGallery(select) {
                 if (data.frames) {
                     card.frames = data.frames;
                     card.index = card.pose;
+                    thumbnails.set(card.graph, card.frames[card.pose]);
                     card.canvas.getContext('2d').putImageData(card.frames[card.pose], 0, 0);
                 }
                 run(worker);

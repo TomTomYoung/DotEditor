@@ -646,6 +646,45 @@ footer {
     white-space: nowrap;
     text-overflow: ellipsis;
 }
+#download h2 {
+    display: block;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+#formatInfo {
+    min-height: 3.3em;
+}
+.exportOptions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 42px;
+    align-items: center;
+}
+#exportSpec {
+    grid-area: 1/1;
+    font-variant-numeric: tabular-nums;
+}
+#columnsRow {
+    grid-area: 1/2;
+}
+#columns {
+    width: 62px;
+}
+@media (max-width: 460px) {
+    #formatInfo {
+        min-height: 4.95em;
+    }
+    .exportOptions {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        grid-template-rows: 40px 32px;
+    }
+    #columnsRow {
+        grid-area: 2/1;
+    }
+}
 #format {
     width: 100%;
     height: 38px;

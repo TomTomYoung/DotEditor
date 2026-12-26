@@ -1,6 +1,6 @@
-import { installSampleGallery } from './node-sample-gallery.js';
+import { installSampleGallery, samplePose, fillThumbnails } from './node-sample-gallery.js';
 import { installBoard, el } from './node-board.js';
-import { schema, editScript, validateGraph, defaultScript, plan } from './node-model.js';
+import { editScript, validateGraph, defaultScript, plan } from './node-model.js';
 import {
     graphExamples,
     groupNames,
@@ -131,10 +131,13 @@ function scriptEditor(ui) {
     };
 }
 
-export function installNodes({ current, commit, pause, source, icon }) {
+export function installNodes({ current, commit, pause, source, icon, exportLayer }) {
     const dlg = $('nodes'),
         select = $('ngExamples'),
         apply = $('ngApply'),
+        output = $('ngExport'),
+        family = $('ngFamily'),
+        choices = $('ngChoices'),
         target = $('ngTarget');
     const view = $('ngView'),
         ctx = view.getContext('2d'),
@@ -154,6 +157,7 @@ export function installNodes({ current, commit, pause, source, icon }) {
         raf,
         frame = 0,
         start = 0,
+        quick = false,
         playing = true;
     let past = [],
         future = [],
@@ -169,10 +173,9 @@ export function installNodes({ current, commit, pause, source, icon }) {
         if (error) return note(error, 'error');
         if (apply.disabled) return note('生成中…');
         const g = ui.graph;
-        const info =
-            target.value === 'update'
-                ? '再生成で手描きの変更も置き換わります'
-                : '端子をドラッグ、または順にクリックで接続';
+        const update = target.value === 'update';
+        const info = update ? '再生成で手描きの変更も置き換わります' : '同じ色の端子をつないで接続';
+        if (quick) return note(update ? info : '設定を残すには「ノード保存」を押してください', 'ok');
         note(
             g.nodes.length + ' ノード  ·  ' + g.links.length + ' 接続  ·  ' + g.count + ' コマ　　' + info,
             'ok',
@@ -218,9 +221,31 @@ export function installNodes({ current, commit, pause, source, icon }) {
     }
     $('ngUndo').onclick = () => restore(past, future);
     $('ngRedo').onclick = () => restore(future, past);
-    function refresh() {
+    function renderMode(reset = false) {
+        dlg.classList.toggle('quick', quick);
+        $('ngQuickMode').setAttribute('aria-pressed', String(quick));
+        $('ngGraphMode').setAttribute('aria-pressed', String(!quick));
+        if (!quick) $('ngNow').textContent = 'プレビュー';
+        $('ngMenu').hidden = true;
+        if (quick) {
+            board.quickFields(reset);
+        } else {
+            board.render();
+        }
+    }
+    function mode(next) {
+        if (quick === next) return;
+        quick = next;
+        renderMode();
+        if (quick) navigation();
+        else board.fit();
+        status();
+    }
+    $('ngQuickMode').onclick = () => mode(true);
+    $('ngGraphMode').onclick = () => mode(false);
+    function refresh(reset = false) {
         for (const [id, k] of Object.entries(dims)) $(id).value = ui.graph[k];
-        board.render();
+        renderMode(reset);
         historyButtons();
         schedule(0);
     }
@@ -236,6 +261,10 @@ export function installNodes({ current, commit, pause, source, icon }) {
             schedule();
         };
     }
+    $('ngDice').onclick = () => {
+        $('ngSeed').value = Math.floor(Math.random() * 1000000);
+        $('ngSeed').onchange();
+    };
     function display(i) {
         if (!result) return;
         frame = i;
@@ -278,7 +307,7 @@ export function installNodes({ current, commit, pause, source, icon }) {
     function schedule(ms = 150) {
         cancel();
         error = '';
-        apply.disabled = true;
+        output.disabled = apply.disabled = true;
         status();
         timer = setTimeout(run, ms);
     }
@@ -324,7 +353,7 @@ export function installNodes({ current, commit, pause, source, icon }) {
                 play(playing);
                 $('ngTiming').textContent =
                     graph.w + ' × ' + graph.h + '　' + (graph.count / graph.fps).toFixed(2) + ' 秒';
-                apply.disabled = false;
+                output.disabled = apply.disabled = false;
                 status();
             };
             const icons = graph.nodes.some((n) => n.kind === 'spell')
@@ -360,6 +389,52 @@ export function installNodes({ current, commit, pause, source, icon }) {
     function storeDraft() {
         if (key) drafts.set(key, { ...state(), past, future });
     }
+    // Build the short list from the same catalog used by the graph selector.
+    // Keep its buttons mounted when moving within one group (scroll and focus).
+    let siblings = [],
+        stopThumbnails;
+    const familyOf = (id) => groupOf(catalog.get(id)) || 'extra';
+    const familyIds = (group) => [...catalog.keys()].filter((id) => familyOf(id) === group);
+    for (const [id, name] of Object.entries({ ...groupNames, extra: 'その他・読込' })) {
+        family.add(new Option(name, id));
+    }
+    function navigate(id) {
+        if (!id || id === key) return;
+        storeDraft();
+        load(id);
+    }
+    family.onchange = () => navigate(familyIds(family.value)[0]);
+    function step(delta) {
+        const index = siblings.indexOf(key);
+        navigate(siblings[(index + delta + siblings.length) % siblings.length]);
+    }
+    $('ngPrevious').onclick = () => step(-1);
+    $('ngNext').onclick = () => step(1);
+    function navigation() {
+        family.value = familyOf(key);
+        const ids = familyIds(family.value);
+        if (ids.length !== siblings.length || ids.some((id, i) => id !== siblings[i])) {
+            siblings = ids;
+            choices.replaceChildren();
+            for (const [index, id] of ids.entries()) {
+                const button = el('button');
+                const label = select.querySelector('option[value="' + id + '"]').textContent;
+                button.title = label;
+                button.append(el('small', '', String(index + 1).padStart(2, '0')), el('span', '', label));
+                button.onclick = () => navigate(id);
+                choices.append(button);
+            }
+            stopThumbnails?.();
+            stopThumbnails = fillThumbnails(family.value, choices.children);
+        }
+        for (const [i, button] of [...choices.children].entries()) {
+            button.setAttribute('aria-current', String(siblings[i] === key));
+        }
+        const currentIndex = siblings.indexOf(key);
+        $('ngNow').textContent =
+            (groupNames[family.value] || 'その他') + '　' + (currentIndex + 1) + ' / ' + siblings.length;
+        choices.children[currentIndex]?.scrollIntoView({ block: 'nearest' });
+    }
     function load(id) {
         key = select.value = id;
         if (id !== 'layer') last = id;
@@ -368,14 +443,15 @@ export function installNodes({ current, commit, pause, source, icon }) {
         ui.id = draft?.id ?? ui.graph.nodes[0].id;
         past = draft?.past || [];
         future = draft?.future || [];
-        target.value = id === 'layer' ? 'update' : 'new';
-        frame = 0;
+        target.value = id === 'layer' ? 'update' : target.value === 'add' ? 'add' : 'new';
+        frame = quick && !playing && groupOf(catalog.get(id)) ? samplePose(ui.graph) : 0;
         result = null;
         slider.value = slider.max = 0;
         ctx.clearRect(0, 0, view.width, view.height);
         $('ngFrame').textContent = $('ngTiming').textContent = '';
-        refresh();
-        board.fit();
+        refresh(true);
+        if (quick) navigation();
+        else board.fit();
         play(playing);
     }
     $('ngReset').onclick = () => {
@@ -385,10 +461,7 @@ export function installNodes({ current, commit, pause, source, icon }) {
         refresh();
         board.fit();
     };
-    select.onchange = () => {
-        storeDraft();
-        load(select.value);
-    };
+    select.onchange = () => navigate(select.value);
     function loadFile(g) {
         const id = 'file' + ++fileIndex;
         register(id, g, '読込 · ' + g.name);
@@ -434,18 +507,36 @@ export function installNodes({ current, commit, pause, source, icon }) {
         const action = ctrl
             ? { d: 'ngCopy', z: e.shiftKey ? 'ngRedo' : 'ngUndo', y: 'ngRedo' }[key]
             : { delete: 'ngDelete', home: 'ngFit', ' ': 'ngPlay', a: 'ngAdd' }[key];
+        if (quick && ['ngCopy', 'ngDelete', 'ngFit', 'ngAdd'].includes(action)) return;
+        if (key === ' ' && e.target.matches('button')) return;
         if (action) {
             e.preventDefault();
             $(action).click();
         }
     };
+    function renderedLayer() {
+        const g = validateGraph(ui.graph);
+        const layer = layerFrom({ recipe: g, frames: result.frames });
+        delete layer.sketch;
+        layer.graph = g;
+        return layer;
+    }
+    output.onclick = () => {
+        if (!result || output.disabled) return;
+        try {
+            exportLayer(renderedLayer(), frame);
+            if (playing) {
+                play(false);
+                $('download').addEventListener('close', () => play(true), { once: true });
+            }
+        } catch (e) {
+            note(e.message, 'error');
+        }
+    };
     apply.onclick = () => {
         if (!result || apply.disabled) return;
         try {
-            const g = validateGraph(ui.graph);
-            const layer = layerFrom({ recipe: g, frames: result.frames });
-            delete layer.sketch;
-            layer.graph = g;
+            const layer = renderedLayer();
             commit(layer, target.value);
             if (base && target.value === 'update') {
                 savedDrafts.delete(base);
@@ -456,7 +547,7 @@ export function installNodes({ current, commit, pause, source, icon }) {
             note(e.message, 'error');
         }
     };
-    function open(sketch) {
+    function open(sketch, preset) {
         pause();
         base = current().graph;
         select.querySelector('option[value=layer]')?.remove();
@@ -467,18 +558,22 @@ export function installNodes({ current, commit, pause, source, icon }) {
             if (savedDrafts.has(base)) drafts.set('layer', savedDrafts.get(base));
         }
         target.querySelector('[value=update]').disabled = !base;
-        let first = base ? 'layer' : last;
+        quick = preset !== undefined;
+        let first = preset ?? (base ? 'layer' : last);
         if (sketch) {
             first = 'file' + ++fileIndex;
             register(first, fromSketch(sketch), 'スケッチ · ' + sketch.name);
         }
         playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
         $('ngMenu').hidden = true;
+        target.value = 'new';
         dlg.showModal();
+        siblings = [];
         load(first);
     }
     dlg.addEventListener('close', () => {
         storeDraft();
+        stopThumbnails?.();
         if (base && drafts.has('layer')) savedDrafts.set(base, drafts.get('layer'));
         cancel();
         cancelAnimationFrame(raf);
@@ -486,15 +581,22 @@ export function installNodes({ current, commit, pause, source, icon }) {
     });
     $('showNodes').onclick = () => open(current().sketch);
     const showSamples = installSampleGallery((graph) => {
-        storeDraft();
-        load(String(graphExamples.indexOf(graph)));
+        const id = String(graphExamples.indexOf(graph));
+        if (!dlg.open) return open(null, id);
+        if (id === key) return mode(true);
+        quick = true;
+        navigate(id);
     });
     const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
+    $('showEffects').onclick = () => {
+        pause();
+        showSamples(groupOf(catalog.get(last)) || 'explosions');
+    };
     $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)));
     const group =
         Object.keys(effectGroups).find((id) => location.hash === '#' + id) ||
         (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
-    if (group || samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
     if (group || samples) showSamples(group || 'originals');
+    else if (document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
     return open;
 }

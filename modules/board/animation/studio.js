@@ -18,6 +18,10 @@ import { download, write, formatHints } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 const paths = {
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    tune: 'M3 6h6m4 0h8M3 18h10m4 0h4M9 4v4h4V4zM13 16v4h4v-4z',
+    left: 'M15 5l-7 7 7 7',
+    right: 'M9 5l7 7-7 7',
     nodes: 'M2 3h7v6H2zM15 15h7v6h-7zM9 6c10 0-4 12 6 12',
     code: 'M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18',
     close: 'M5 5l14 14M5 19 19 5',
@@ -90,7 +94,7 @@ const chosen = () => Math.max(0, frameIndex(clock().starts, t - current().start)
 const selection = () => current().frames[chosen()];
 const pressed = (id, on) => $(id).setAttribute('aria-pressed', String(on));
 const on = (id) => $(id).getAttribute('aria-pressed') === 'true';
-const fname = () => p.title.replace(/[\\/:*?"<>|]/g, '_').trim() || 'animation';
+const fname = (project = p) => project.title.replace(/[\\/:*?"<>|]/g, '_').trim() || 'animation';
 const read = (id, old) => {
     const el = $(id);
     const n = el.valueAsNumber;
@@ -718,11 +722,13 @@ $('save').onclick = () => {
         notice(e.message);
     }
 };
-let cuts = [],
-    allCuts = [];
+// The dialog can also render a standalone effect without touching the timeline.
+let exportJob;
 function exportSummary() {
+    const { project: p, line, allCuts } = exportJob;
     const type = $('format').value;
-    cuts = type === 'gif' ? gifExposures(allCuts) : allCuts;
+    const cuts = type === 'gif' ? gifExposures(allCuts) : allCuts;
+    exportJob.cuts = cuts;
     $('columns').max = cuts.length;
     if (+$('columns').value > cuts.length) $('columns').value = cuts.length;
     const sheet = ['png', 'pixi', 'phaser', 'js'].includes(type);
@@ -734,19 +740,37 @@ function exportSummary() {
         type === 'still' ? p.w + ' × ' + p.h + ' px' : cuts.length + ' コマ · ' + line.end + ' ms' + grid;
 }
 $('columns').oninput = $('format').onchange = exportSummary;
+function openExport(project, line, time) {
+    const allCuts = exposures(project, line);
+    exportJob = { project, line, time, allCuts };
+    $('columns').value = Math.min(allCuts.length, project.cols);
+    $('download').querySelector('.error').textContent = '';
+    $('download').querySelector('h2').textContent = '書き出す　' + project.title;
+    exportSummary();
+    $('download').showModal();
+}
+$('download').addEventListener('close', () => {
+    if (!$('download').open) exportJob = null;
+});
 $('export').onclick = () => {
     pause();
     try {
-        allCuts = exposures(p, line);
+        openExport(p, line, t);
     } catch (e) {
         notice(e.message);
-        return;
     }
-    $('columns').value = Math.min(allCuts.length, p.cols);
-    $('download').querySelector('.error').textContent = '';
-    exportSummary();
-    $('download').showModal();
 };
+function singleLayer(layer) {
+    const { w, h } = layer.graph || layer.sketch;
+    return {
+        title: layer.name,
+        w,
+        h,
+        cols: Math.ceil(Math.sqrt(layer.frames.length)),
+        loop: true,
+        layers: [layer],
+    };
+}
 let writing = false;
 $('download').oncancel = (e) => {
     if (writing) e.preventDefault();
@@ -755,14 +779,23 @@ $('render').onclick = async () => {
     const dlg = $('download'),
         msg = dlg.querySelector('.error');
     try {
+        const { project, line, cuts, time } = exportJob;
         const format = $('format').value,
             cols = $('columnsRow').hidden ? 1 : integer($('columns').valueAsNumber, 1, cuts.length);
         writing = true;
         dlg.querySelectorAll('button,input,select').forEach((el) => (el.disabled = true));
-        const { blob, ext } = await write(format, p, line, cuts, cols, t, (s) => (msg.textContent = s));
-        download(blob, fname() + '.' + ext);
+        const { blob, ext } = await write(
+            format,
+            project,
+            line,
+            cuts,
+            cols,
+            time,
+            (s) => (msg.textContent = s),
+        );
+        download(blob, fname(project) + '.' + ext);
         dlg.close();
-        notice('書き出しました');
+        if (project === p) notice('書き出しました');
     } catch (e) {
         msg.textContent = e.message;
     } finally {
@@ -827,17 +860,17 @@ async function start() {
         pause,
         icon,
         current,
+        exportLayer(layer, frame) {
+            const project = singleLayer(layer);
+            // Match the 8 × 6 sheets distributed with the 48-frame samples.
+            if (layer.frames.length === 48) project.cols = 8;
+            const line = timeline(project);
+            openExport(project, line, line.clocks[0].starts[frame]);
+        },
         commit(layer, target) {
             const { w, h } = layer.graph || layer.sketch;
             if (target === 'new') {
-                replace({
-                    title: layer.name,
-                    w,
-                    h,
-                    cols: Math.ceil(Math.sqrt(layer.frames.length)),
-                    loop: true,
-                    layers: [layer],
-                });
+                replace(singleLayer(layer));
             } else {
                 const update = target === 'update';
                 const layers = p.layers.slice();

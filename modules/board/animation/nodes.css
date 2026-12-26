@@ -1,3 +1,4 @@
+#showEffects,
 #showNodes,
 #skNodes,
 #ngAdd,
@@ -22,7 +23,7 @@
 #nodes[open] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(296px, 25vw, 390px);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) 36px auto;
 }
 #nodes > *,
 #ngScript > * {
@@ -68,10 +69,10 @@
     color: var(--accent);
 }
 #ngExamples {
-    width: 185px;
+    width: clamp(146px, 16vw, 230px);
     font-weight: 600;
 }
-.ngBar button:not(#ngClose, #ngSamples),
+.ngBar button:is(#ngOpen, #ngSave),
 .ngTools button:not(#ngAdd):hover,
 .ngSub button:not(#ngPlay) {
     background: #2b303b;
@@ -98,7 +99,7 @@
 .ngDesk {
     position: relative;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
 }
 #ngBoard {
@@ -158,13 +159,13 @@
     margin-right: 5px;
 }
 #ngStatus {
-    padding: 9px 14px;
-    min-height: 35px;
+    grid-column: 1/-1;
+    padding: 8px 14px;
     background: #1b1f26;
     border-top: 1px solid var(--edge);
     font-size: 12px;
     color: #b8c5d8;
-    max-height: 72px;
+
     overflow: auto;
     overflow-wrap: anywhere;
 }
@@ -421,7 +422,7 @@
     flex-shrink: 0;
 }
 #ngFrame {
-    min-width: 45px;
+    min-width: 60px;
     text-align: right;
 }
 #ngInspector {
@@ -480,9 +481,17 @@
     width: 83px;
 }
 #nodes #ngApply {
+    background: #303743;
+    border-color: #4c5567;
+}
+#nodes #ngApply:hover:enabled {
+    background: #414857;
+}
+#nodes #ngExport,
+#nodes #ngApply {
     font-size: 13px;
     height: 35px;
-    padding-inline: 16px;
+    padding-inline: 12px;
 }
 #ngScript {
     width: min(1050px, 96vw);
@@ -526,20 +535,46 @@
 #ngScript footer p {
     font-size: 12px;
 }
+/* Library. Only the cards scroll, leaving the categories in place. */
+#ngSamplesDialog::backdrop {
+    background: #090b10ed;
+    backdrop-filter: blur(7px);
+}
+#ngSamplesDialog {
+    width: min(1160px, 96vw);
+    height: min(690px, 94dvh);
+    overflow: hidden;
+    background: #171a21;
+}
+#ngSamplesDialog[open] {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+}
+#ngSamplesDialog .galleryBar {
+    gap: 12px;
+    padding: 14px 20px 6px;
+    border: 0;
+    background: transparent;
+}
+#ngSamplesHeading {
+    font-size: 19px;
+}
+#ngSamplesDialog #ngFreeze {
+    width: 82px;
+}
 #ngGroups {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 3px;
-    padding: 3px;
-    flex: 1 1 550px;
-    max-width: 612px;
-    border-radius: 8px;
-    background: #101218;
+    gap: 5px;
+    margin: 8px 18px 2px;
+    padding: 4px;
+    border-radius: 9px;
+    background: #0d1016;
 }
 #ngGroups button {
-    color: var(--muted);
+    color: #bcc4d1;
     background: transparent;
-    height: 32px;
+    height: 34px;
     font-size: 13px;
     padding: 0;
 }
@@ -552,65 +587,302 @@
     color: white;
     background: #303645;
 }
-#ngSamplesDialog .galleryBar {
-    gap: 8px;
-}
-#ngSamplesDialog #ngFreeze {
-    width: 78px;
-    flex-shrink: 0;
-}
-@media (max-width: 860px) {
-    #ngSamplesDialog .galleryBar {
-        flex-wrap: wrap;
-        padding: 8px;
-    }
-    #ngGroups {
-        order: 1;
-        flex: 1 1 100%;
-        max-width: none;
-    }
-}
-@media (max-width: 520px) {
-    #ngGroups {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    #ngSamplesDialog #ngGroups button {
-        font-size: 12px;
-    }
-}
-#ngSamplesDialog {
-    width: min(1010px, 96vw);
-}
 #ngCards {
+    overflow: auto;
+    scrollbar-width: thin;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 9px;
-    padding: 12px;
+    grid-template-rows: repeat(2, minmax(154px, 1fr));
+    gap: 12px;
+    padding: 14px 18px 18px;
 }
 #ngCards button {
-    height: clamp(154px, calc((94dvh - 104px) / 2), 230px);
+    position: relative;
+    min-width: 0;
+    height: 100%;
     font-size: 14px;
     gap: 2px;
-    padding: 6px 4px 10px;
+    padding: 8px 0 12px;
+    border: 1px solid #343a47;
+    background: #1e232d;
+    border-radius: 9px;
+    overflow: hidden;
     letter-spacing: normal;
+}
+#ngCards .ngIndex {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font: 12px monospace;
+    color: #92a0b6;
 }
 #ngCards canvas {
     image-rendering: pixelated;
+    background: #0a0d13;
+    margin: -8px 0 6px;
+    padding: 12px;
 }
 #ngCards [aria-busy='true'] canvas:not(.ngPoster) {
-    visibility: hidden;
+    opacity: 0.15;
 }
 #ngCards small {
     font-size: 11px;
-    color: #a4b2c9;
+    color: #b3bfd3;
+    max-width: 97%;
+    text-overflow: ellipsis;
+    overflow: hidden;
 }
-@media (max-width: 740px) {
+@media (max-width: 820px) {
     #ngCards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: clamp(160px, 48vw, 220px);
+        gap: 8px;
+        padding: 10px;
+    }
+    #ngSamplesDialog {
+        height: 98dvh;
+        max-height: 98dvh;
+    }
+    #ngSamplesDialog .galleryBar {
+        padding: 10px;
         gap: 6px;
+    }
+    #ngGroups {
+        margin: 0 10px;
+    }
+}
+@media (max-width: 540px) {
+    #ngGroups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #ngSamplesHeading {
+        font-size: 16px;
+    }
+    #ngCards canvas {
         padding: 7px;
     }
-    #ngCards button {
-        height: 180px;
+    #ngCards .ngIndex {
+        font-size: 10px;
+        top: 6px;
+        left: 6px;
+    }
+    #ngCards small {
+        font-size: 10px;
+    }
+}
+
+/* The two workspaces share a header, transport and output controls. */
+.ngExtras {
+    display: contents;
+}
+.ngModes {
+    display: flex;
+    padding: 3px;
+    background: #101218;
+    border-radius: 7px;
+}
+.ngModes button {
+    width: 86px;
+    height: 30px;
+    color: var(--muted);
+}
+#nodes .ngModes button[aria-pressed='true'] {
+    color: var(--accent);
+    background: #392e25;
+    border-color: #755133;
+}
+.ngDivider {
+    height: 22px;
+    width: 1px;
+    background: #3a404d;
+}
+#ngLibrary,
+#ngQuick,
+#ngPrevious,
+#ngNext {
+    display: none;
+}
+#nodes.quick[open] {
+    grid-template-columns: clamp(175px, 16vw, 238px) minmax(0, 1fr) clamp(310px, 27vw, 385px);
+}
+#nodes.quick .ngDesk,
+#nodes.quick #ngInspector {
+    display: none;
+}
+#nodes.quick #ngLibrary,
+#nodes.quick #ngQuick {
+    display: grid;
+    grid-template-rows: 50px minmax(0, 1fr);
+    background: #1b1f27;
+}
+#nodes.quick .ngRight {
+    grid-template-rows: 50px minmax(0, 1fr) 58px;
+    grid-template-columns: minmax(0, 1fr);
+    border-right: 1px solid var(--edge);
+}
+.quick #ngPrevious,
+.quick #ngNext {
+    display: flex;
+    background: transparent;
+    border-color: transparent;
+}
+.quick #ngPrevious:hover,
+.quick #ngNext:hover {
+    background: #353c48;
+}
+.quick #ngNow {
+    text-align: center;
+    width: 8em;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.quick #ngTiming {
+    margin-left: 10px;
+}
+.quick #ngStage:not(.light, .check) {
+    background:
+        radial-gradient(#202630 0.85px, transparent 1px) 50% 50%/18px 18px,
+        #090c12;
+}
+.quick .ngPlayer {
+    border-bottom: 0;
+    border-top: 1px solid var(--edge);
+    padding-inline: 20px;
+    gap: 14px;
+}
+#ngFamily {
+    margin: 9px 12px;
+    font-weight: bold;
+}
+#ngChoices,
+#ngFields {
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    padding: 8px 10px;
+}
+#ngChoices {
+    display: grid;
+    grid-auto-rows: minmax(39px, 1fr);
+    gap: 4px;
+}
+#nodes #ngChoices button {
+    min-width: 0;
+    max-height: 54px;
+    height: 100%;
+    font-size: 13px;
+    justify-content: flex-start;
+    gap: 9px;
+    padding-inline: 8px;
+}
+#ngChoices canvas {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    image-rendering: pixelated;
+}
+#ngChoices span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#ngChoices small {
+    font: 12px monospace;
+    color: #94a2b8;
+}
+#ngChoices [aria-current='true'] {
+    background: #382d23;
+    border-color: #745132;
+    color: var(--accent);
+    font-weight: 600;
+}
+#ngChoices [aria-current='true'] small {
+    color: inherit;
+}
+#ngFields {
+    padding: 0 16px 12px;
+}
+#ngFields details {
+    border-bottom: 1px solid var(--edge);
+    padding-block: 5px 9px;
+}
+#ngFields summary {
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 7px 0;
+}
+#ngFields summary::marker {
+    color: #99a5b7;
+}
+#ngFields summary small {
+    float: right;
+    color: #96a1b3;
+    font: 11px/20px monospace;
+}
+#ngFields .ngField {
+    min-height: 40px;
+}
+#ngFields .ngName {
+    width: 30%;
+    flex-shrink: 0;
+}
+#nodes #ngFields .ngControl {
+    max-width: none;
+    gap: 9px;
+    align-items: center;
+}
+#nodes #ngFields .ngControl :is(input, select) {
+    height: 29px;
+}
+#nodes #ngFields .ngControl input[type='range'] {
+    height: 18px;
+    padding: 0;
+}
+#nodes #ngFields input[type='range'] + input {
+    width: 62px;
+    flex-shrink: 0;
+}
+#nodes #ngFields input[type='color'] + input {
+    width: 84px;
+    flex-shrink: 0;
+    font: 12px monospace;
+}
+#ngFields .ngEdit {
+    width: 100%;
+    margin: 8px 0 3px;
+}
+
+@media (max-width: 1160px) {
+    #nodes .ngBar,
+    #nodes .ngFoot {
+        gap: 5px;
+        padding-inline: 9px;
+    }
+    #nodes .ngDims {
+        gap: 5px;
+    }
+    #nodes .ngFoot button {
+        padding-inline: 8px;
+    }
+    #ngTarget {
+        width: 144px;
+    }
+    #ngExamples {
+        width: 148px;
+    }
+    #nodes #ngChoices button {
+        gap: 6px;
+        padding-inline: 5px;
+        font-size: 12px;
+    }
+    #nodes.quick[open] {
+        grid-template-columns: 166px minmax(0, 1fr) 290px;
+    }
+    .quick #ngTiming {
+        display: none;
     }
 }
 @media (max-width: 1030px) {
@@ -621,11 +893,7 @@
     .ngTools button.withText svg {
         display: none;
     }
-    .ngDims {
-        gap: 6px;
-    }
     .ngFoot {
-        gap: 6px;
         flex-wrap: wrap;
     }
     .ngBar {
@@ -635,18 +903,62 @@
         font-size: 14px;
         margin-right: 3px;
     }
-    #ngExamples {
-        max-width: 24vw;
-    }
+
     #ngItems {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 1000px) {
+    #nodes .ngDims {
+        gap: 4px;
+    }
+    #nodes .ngDims label {
+        gap: 2px;
+    }
+    #nodes .ngDims input {
+        width: 48px;
+        padding-inline: 3px;
+    }
+    #nodes #ngSeed {
+        width: 72px;
+    }
+    #nodes .ngBar .withText svg,
+    #ngExport svg {
+        display: none;
+    }
+    .ngModes button {
+        width: 62px;
+    }
+    #ngExamples {
+        width: 130px;
+    }
+    #ngTarget {
+        width: 128px;
+    }
+    #nodes .ngFoot button {
+        padding-inline: 6px;
+    }
+}
+@media (max-width: 900px) {
+    #nodes .ngDims {
+        width: 100%;
+        justify-content: space-between;
+    }
+    #nodes .ngFoot {
+        padding-block: 6px;
+    }
+    #nodes .ngBar button {
+        padding-inline: 5px;
+    }
+    #ngTarget {
+        width: 170px;
     }
 }
 @media (max-width: 810px) {
     #nodes[open] {
         height: 99dvh;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(300px, 1fr) 26dvh auto;
+        grid-template-rows: auto minmax(242px, 1fr) clamp(160px, 26dvh, 250px) 40px auto;
         overflow: auto;
     }
     .ngRight {
@@ -681,13 +993,8 @@
     .ngBar h2 {
         display: none;
     }
-    #nodes .ngDims {
-        width: 100%;
-        justify-content: space-between;
-    }
-    #nodes .ngDims input,
-    #nodes #ngSeed {
-        width: 46px;
+
+    #nodes .ngDims input {
         font-size: 11px;
         padding-inline: 2px;
     }
@@ -711,8 +1018,7 @@
         padding-inline: 4px;
     }
     #ngStatus {
-        padding: 5px 8px;
-        min-height: 27px;
+        padding: 4px 8px;
         font-size: 11px;
     }
     #ngScript[open] {
@@ -726,25 +1032,109 @@
     #ngItems {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
-@media (max-width: 590px) {
-    #nodes .ngDims {
+    #nodes.quick[open] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(212px, 1.4fr) minmax(165px, 1fr) 35px auto;
+    }
+    #nodes.quick #ngLibrary {
+        display: none;
+    }
+    #nodes.quick .ngRight {
+        grid-template-rows: 40px minmax(0, 1fr) 44px;
+        border: 0;
+    }
+    #nodes.quick .ngSub:not(.ngPlayer) {
+        display: flex;
+        padding: 4px 8px;
+        min-height: 0;
+    }
+    #nodes.quick #ngStage {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    #nodes.quick .ngPlayer {
+        grid-row: 3;
+        padding-inline: 10px;
+    }
+    #nodes.quick #ngFrame {
+        display: inline;
+    }
+    #nodes.quick #ngStatus {
+        padding-block: 8px;
+    }
+    #nodes.quick #ngQuick {
+        grid-template-rows: minmax(0, 1fr);
+        border-top: 1px solid var(--edge);
+    }
+    #nodes.quick #ngQuick .ngSub {
+        display: none;
+    }
+    #nodes.quick #ngFields .ngField {
+        font-size: 12px;
+        min-height: 38px;
+    }
+    #nodes .ngFoot .spacer {
+        display: none;
+    }
+    #nodes .ngFoot #ngTarget {
+        flex: 1;
+        min-width: 0;
+        width: 0;
+    }
+    #nodes .ngBar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto 32px;
+        padding: 5px 7px;
         gap: 4px;
     }
+    #nodes .ngBar #ngExamples {
+        width: 100%;
+        font-size: 12px;
+    }
+    #nodes .ngBar #ngClose {
+        grid-area: 1/4;
+    }
+    #nodes .ngBar .spacer,
+    .ngDivider {
+        display: none;
+    }
+    #nodes .ngBar .ngExtras {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    #nodes .ngBar .ngExtras button {
+        height: 28px;
+        padding-inline: 5px;
+        font-size: 12px;
+    }
+    #nodes .ngBar .ngModes button {
+        width: 53px;
+        font-size: 12px;
+    }
+    #nodes .ngBar .ngModes {
+        padding: 2px;
+    }
+    #nodes .ngFoot #ngSeed {
+        width: 61px;
+    }
+    #nodes .ngDims {
+        gap: 2px;
+    }
+}
+@media (max-width: 590px) {
     #nodes .ngDims label {
         font-size: 10px;
         gap: 2px;
         flex-direction: column;
     }
-    #nodes .ngDims input,
-    #nodes #ngSeed {
-        width: 54px;
+    #nodes .ngDims input {
         height: 25px;
     }
     #nodes .ngBar button {
         font-size: 11px;
     }
-    #nodes .ngBar h2,
     .ngTools .spacer {
         display: none;
     }
@@ -783,17 +1173,36 @@
     header .actions button[data-i]:not(.withText) {
         width: 25px;
     }
-    #ngReset {
-        display: none;
-    }
-    #ngExamples {
-        max-width: 27vw;
-    }
+
     #ngMenu {
         top: 37px;
     }
     #sketch .skTop #skNodes {
         padding-inline: 4px;
+    }
+    #nodes .ngFoot {
+        gap: 5px;
+        padding-inline: 6px;
+    }
+    #nodes #ngExport,
+    #nodes #ngApply {
+        font-size: 12px;
+        padding-inline: 7px;
+    }
+    #nodes .ngFoot #ngTarget {
+        font-size: 12px;
+        padding-inline: 3px;
+    }
+    #nodes .ngDims input {
+        width: clamp(37px, 12.5vw, 54px);
+    }
+    #nodes .ngDims #ngDice {
+        margin-top: 14px;
+    }
+
+    #showEffects {
+        font-size: 12px;
+        padding-inline: 6px;
     }
 }
 @media (max-width: 360px) {
@@ -807,5 +1216,72 @@
     }
     header .actions button.withText {
         padding: 0 2px;
+    }
+    #nodes .ngBar .ngModes button {
+        width: 42px;
+        font-size: 11px;
+    }
+    #nodes .ngBar .ngExtras button {
+        font-size: 11px;
+    }
+    #nodes #ngExport,
+    #nodes #ngApply {
+        font-size: 11px;
+        padding-inline: 4px;
+    }
+}
+
+@media (min-width: 590px) and (max-height: 540px) {
+    #nodes.quick[open] {
+        grid-template-columns: minmax(0, 1fr) min(40vw, 310px);
+        grid-template-rows: auto minmax(156px, 1fr) 27px auto;
+        overflow: auto;
+    }
+    #nodes.quick #ngLibrary {
+        display: none;
+    }
+    #nodes.quick .ngRight {
+        grid-template-rows: 34px minmax(0, 1fr) 37px;
+    }
+    #nodes.quick .ngSub {
+        padding: 2px 6px;
+        min-height: 0;
+    }
+    #nodes.quick #ngStage {
+        padding: 0;
+    }
+    #nodes.quick #ngStatus {
+        padding: 4px 8px;
+    }
+    #nodes.quick .ngFoot,
+    #nodes.quick .ngBar {
+        padding-block: 4px;
+    }
+    #nodes.quick .ngFoot {
+        gap: 3px;
+    }
+    #nodes.quick .ngDims {
+        justify-content: flex-start;
+        gap: 9px;
+    }
+    #nodes.quick #ngDice {
+        margin: 0;
+    }
+    #nodes.quick .ngDims label {
+        flex-direction: row;
+    }
+}
+@media (max-height: 810px) {
+    #ngInspector {
+        padding: 10px;
+    }
+    #ngInspector .ngField {
+        min-height: 31px;
+    }
+    #ngInspector .ngTitle {
+        margin-bottom: 6px;
+    }
+    #ngInspector .ngEdit {
+        margin: 6px 0;
     }
 }

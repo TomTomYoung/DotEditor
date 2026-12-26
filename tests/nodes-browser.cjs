@@ -59,9 +59,17 @@ const fs = require('node:fs'),
                 ? pathToFileURL(path.resolve(process.argv[2])).href
                 : 'http://localhost/animation.html#nodes',
         );
-        await p.waitForSelector('#nodes[open]');
-        await ready();
-        if (!(await p.isVisible('#ngSamplesDialog'))) await click('ngSamples');
+        await p.waitForSelector('#nodes[open], #ngSamplesDialog[open]');
+        assert.ok(
+            await p.evaluate(() => {
+                const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+                return ids.length === new Set(ids).size;
+            }),
+        );
+        if (!(await p.isVisible('#ngSamplesDialog'))) {
+            await ready();
+            await click('ngSamples');
+        }
         await click('ngExplosions');
         await p.waitForFunction(
             () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,
@@ -72,6 +80,81 @@ const fs = require('node:fs'),
         assert.equal(await p.textContent('#ngExamples option:checked'), '火球炸裂');
         await p.fill('#ngSeek', '13');
         const flame = await frame();
+        assert.ok(await p.isVisible('#ngFields'));
+        assert.ok(await p.isHidden('#ngBoard'));
+        const controls = () =>
+            p
+                .locator('#ngStage,#ngApply,#ngExport,#ngPlay,#ngGraphMode,#ngNext,#ngTarget')
+                .evaluateAll((els) =>
+                    els.map((el) => {
+                        const { x, y, width, height } = el.getBoundingClientRect();
+                        return [x, y, width, height];
+                    }),
+                );
+        const positions = await controls();
+        await p.fill('#ngFields input[aria-label="規模を調整"]', '75');
+        await ready();
+        assert.equal(await p.inputValue('#ngFields input[aria-label="規模"]'), '75');
+        assert.notEqual(flame, await frame());
+        await click('ngNext');
+        await ready();
+        assert.equal(await p.textContent('#ngExamples option:checked'), '破片爆発');
+        assert.deepEqual(await controls(), positions);
+        await click('ngPrevious');
+        await ready();
+        assert.equal(await p.inputValue('#ngFields input[aria-label="規模"]'), '75');
+        await click('ngUndo');
+        await ready();
+        await p.fill('#ngSeek', '13');
+        assert.equal(await frame(), flame);
+        await p.selectOption('#ngFamily', 'lightning');
+        await click('ngNext');
+        await ready();
+        assert.equal(await p.textContent('#ngExamples option:checked'), '落雷');
+        assert.equal(await p.inputValue('#ngFields [aria-label="雷の太さを調整"]'), '2.9');
+        assert.equal(await p.locator('#ngFields input:invalid').count(), 0);
+        await p.selectOption('#ngFamily', 'explosions');
+        await ready();
+        await p.fill('#ngSeek', '13');
+        const originalTitle = await p.inputValue('#title');
+        const originalFrames = await p.locator('#frames button').count();
+        await click('ngExport');
+        const exportButton = await p.locator('#render').boundingBox();
+        for (const format of ['apng', 'png', 'js', 'still']) {
+            await p.selectOption('#format', format);
+            assert.deepEqual(await p.locator('#render').boundingBox(), exportButton);
+            if (format === 'png') assert.match(await p.textContent('#exportSpec'), /1024 × 768/);
+        }
+        const png = await download('render');
+        const matchesPreview = await p.evaluate(async (data) => {
+            const image = new Image();
+            image.src = 'data:image/png;base64,' + data;
+            await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(image, 0, 0);
+            const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+            const view = document.getElementById('ngView');
+            const visible = view.getContext('2d').getImageData(0, 0, view.width, view.height).data;
+            return pixels.length === visible.length && pixels.every((v, i) => v === visible[i]);
+        }, png.toString('base64'));
+        assert.ok(matchesPreview);
+        assert.equal(await p.inputValue('#title'), originalTitle);
+        assert.equal(await p.locator('#frames button').count(), originalFrames);
+        assert.deepEqual(await controls(), positions);
+        await p.setViewportSize({ width: 390, height: 844 });
+        const mobile = await controls();
+        await click('ngNext');
+        await ready();
+        assert.deepEqual(await controls(), mobile);
+        await click('ngPrevious');
+        await ready();
+        await p.setViewportSize({ width: 1380, height: 860 });
+        await p.fill('#ngSeek', '13');
+        await click('ngGraphMode');
+        assert.ok(await p.isVisible('#ngBoard'));
         await p.fill('.ngBlock[data-kind=plume] input[aria-label="熱量"]', '0');
         await ready();
         assert.notEqual(flame, await frame());
@@ -133,6 +216,7 @@ const fs = require('node:fs'),
         await ready();
         assert.equal(await p.textContent('#ngExamples option:checked'), '雷光砲');
         assert.equal(await p.getAttribute('#ngSeek', 'max'), '47');
+        await click('ngGraphMode');
         await p.selectOption('#ngExamples', '0');
         await ready();
         await click('ngPlay');
