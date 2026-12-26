@@ -898,7 +898,13 @@ async function start() {
             togglePlay();
         },
     };
-    const openNodes = installNodes(generators);
+    const openNodes = installNodes({
+        ...generators,
+        choosePicture(project, pose, autoplay) {
+            replace(project, pose, 2);
+            if (autoplay) togglePlay();
+        },
+    });
     installSketch({ ...generators, openNodes });
     installGallery(
         source,

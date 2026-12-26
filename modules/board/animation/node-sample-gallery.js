@@ -1,3 +1,5 @@
+import { pictures, preparePicture, picturePreview, pictureProject } from './image-effects.js';
+import { readImage } from './project.js';
 import { effectPoses } from './node-effects.js';
 import { sampleGroups, groupNames } from './node-examples.js';
 import { el } from './node-board.js';
@@ -64,13 +66,23 @@ export function fillThumbnails(group, buttons) {
 export function samplePose(graph) {
     return poses[graph.name]?.[0] ?? 0;
 }
-export function installSampleGallery(select) {
+export function installSampleGallery(select, choosePicture) {
     const dialog = document.getElementById('ngSamplesDialog');
     const grid = document.getElementById('ngCards');
     const toggle = document.getElementById('ngFreeze');
     const buttons = new Map();
+    const imageTab = document.getElementById('pictureTab');
+    const graphTab = document.getElementById('graphTab');
+    const hint = document.getElementById('galleryHint');
+    const original = el('button', '', '原画を見る');
+    original.id = 'pictureOriginal';
     let cards = [],
-        current = 'originals';
+        current = 'explosions',
+        images = false,
+        comparing = false,
+        atlas;
+    imageTab.onclick = () => changeGroup(current === 'originals' ? 'explosions' : current, true);
+    graphTab.onclick = () => changeGroup(current, false);
     for (const [key, graphs] of Object.entries(sampleGroups)) {
         const text = key === 'originals' ? '作例10選' : groupNames[key] + graphs.length + '種';
         const button = el('button', '', text);
@@ -79,8 +91,25 @@ export function installSampleGallery(select) {
         document.getElementById('ngGroups').append(button);
         buttons.set(key, button);
     }
+    document.getElementById('ngGroups').append(original);
+    original.onclick = () => {
+        comparing = !comparing;
+        syncButtons();
+        for (const card of cards) if (card.art) paintPicture(card, card.index);
+        pause(paused);
+    };
+    function syncButtons() {
+        imageTab.setAttribute('aria-pressed', String(images));
+        graphTab.setAttribute('aria-pressed', String(!images));
+        buttons.get('originals').hidden = images;
+        original.hidden = !images;
+        original.setAttribute('aria-pressed', String(comparing));
+        original.textContent = comparing ? '動きに戻る' : '原画を見る';
+        toggle.disabled = comparing;
+        hint.textContent = images ? '選ぶとタイムラインで編集' : '選ぶと調整画面で編集';
+    }
     function cardFor(graph, index) {
-        const [pose, hint] = poses[graph.name];
+        const [pose, hint] = images ? [graph.peak, graph.hint] : poses[graph.name];
         const button = el('button'),
             canvas = el('canvas'),
             caption = el('small');
@@ -93,6 +122,7 @@ export function installSampleGallery(select) {
             canvas.getContext('2d').putImageData(thumbnails.get(graph), 0, 0);
             canvas.classList.add('ngPoster');
         }
+        if (images) button.disabled = true;
         button.onclick = () => {
             dialog.close();
             select(graph);
@@ -100,12 +130,58 @@ export function installSampleGallery(select) {
         grid.append(button);
         return { graph, canvas, button, caption, pose, hint };
     }
+    function paintPicture(card, index) {
+        const g = card.canvas.getContext('2d');
+        g.clearRect(0, 0, 128, 128);
+        g.drawImage(comparing ? card.art.original : (card.cache[index] ??= card.render(index)), 0, 0);
+        card.index = index;
+    }
+    async function loadPictures(batch) {
+        try {
+            atlas ??= readImage('samples/Battle-art.png');
+            const sheet = await atlas;
+            if (batch !== cards) return;
+            for (const card of batch) {
+                card.art = preparePicture(sheet, card.graph);
+                card.render = picturePreview(card.art);
+                card.cache = [];
+                paintPicture(card, card.pose);
+                card.caption.textContent = card.hint;
+                card.button.setAttribute('aria-busy', 'false');
+                card.button.disabled = false;
+                card.button.onclick = () => {
+                    const project = pictureProject(card.art);
+                    dialog.close();
+                    const index = paused && !comparing ? card.index : card.pose;
+                    choosePicture(project, Math.round((index * 1000) / card.graph.fps), !paused);
+                };
+            }
+            elapsed = 0;
+            last = performance.now();
+        } catch {
+            atlas = null;
+            if (batch !== cards) return;
+            for (const card of batch) {
+                card.caption.textContent = '原画を読み込めません';
+                card.button.setAttribute('aria-busy', 'false');
+            }
+        }
+    }
     let raf, paused, elapsed, last;
     const workers = new Set();
     function draw(now) {
         elapsed += now - last;
         last = now;
-        for (const card of cards) {
+        for (const [n, card] of cards.entries()) {
+            if (card.art) {
+                // Stagger starts and hold the peak briefly between repeats.
+                const { count, fps } = card.graph;
+                const tick =
+                    Math.max(0, Math.floor((elapsed * fps) / 1000) - 10 - ((n * 7) % 25)) % (count + 12);
+                const i = (card.pose + Math.max(0, tick - 12)) % count;
+                if (i !== card.index) paintPicture(card, i);
+                continue;
+            }
             if (!card.frames) continue;
             const index = (card.pose + Math.floor((elapsed * card.graph.fps) / 1000)) % card.frames.length;
             if (index !== card.index) {
@@ -113,14 +189,14 @@ export function installSampleGallery(select) {
                 card.index = index;
             }
         }
-        if (!paused) raf = requestAnimationFrame(draw);
+        if (!paused && !comparing) raf = requestAnimationFrame(draw);
     }
     function pause(value) {
         paused = value;
         toggle.textContent = paused ? '再生' : '一時停止';
         cancelAnimationFrame(raf);
         last = performance.now();
-        if (!paused) raf = requestAnimationFrame(draw);
+        if (!paused && !comparing) raf = requestAnimationFrame(draw);
     }
     toggle.onclick = () => pause(!paused);
     function stop() {
@@ -133,18 +209,21 @@ export function installSampleGallery(select) {
     dialog.addEventListener('close', () => {
         if (!dialog.open) stop();
     });
-    function show(key = current) {
+    function show(key = current, pictureMode = images) {
         paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        changeGroup(key);
+        changeGroup(key, pictureMode);
         dialog.showModal();
         buttons.get(key).focus({ preventScroll: true });
     }
-    function changeGroup(key) {
-        if (key === current && cards.length) return;
+    function changeGroup(key, pictureMode = images) {
+        if (key === current && cards.length && pictureMode === images) return;
+        if (!cards.length || images !== pictureMode) comparing = false;
         stop();
+        images = pictureMode;
+        syncButtons();
         current = key;
         for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === key));
-        cards = sampleGroups[key].map(cardFor);
+        cards = (images ? pictures : sampleGroups)[key].map(cardFor);
         elapsed = 0;
         for (const { button, caption, graph, hint } of cards) {
             button.setAttribute('aria-busy', 'true');
@@ -152,6 +231,7 @@ export function installSampleGallery(select) {
         }
         grid.scrollTop = 0;
         pause(paused);
+        if (images) return loadPictures(cards);
         // Render only the bundled recipes, never an imported graph or a user's draft.
         const posters = key === 'originals' ? [] : cards.filter((c) => !thumbnails.has(c.graph));
         const queue = cards.slice();

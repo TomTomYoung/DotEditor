@@ -131,7 +131,7 @@ function scriptEditor(ui) {
     };
 }
 
-export function installNodes({ current, commit, pause, source, icon, exportLayer }) {
+export function installNodes({ current, commit, pause, source, icon, exportLayer, choosePicture }) {
     const dlg = $('nodes'),
         select = $('ngExamples'),
         apply = $('ngApply'),
@@ -580,23 +580,32 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         result = null;
     });
     $('showNodes').onclick = () => open(current().sketch);
-    const showSamples = installSampleGallery((graph) => {
-        const id = String(graphExamples.indexOf(graph));
-        if (!dlg.open) return open(null, id);
-        if (id === key) return mode(true);
-        quick = true;
-        navigate(id);
-    });
+    const showSamples = installSampleGallery(
+        (graph) => {
+            const id = String(graphExamples.indexOf(graph));
+            if (!dlg.open) return open(null, id);
+            if (id === key) return mode(true);
+            quick = true;
+            navigate(id);
+        },
+        (project, pose, autoplay) => {
+            if (dlg.open) dlg.close();
+            choosePicture(project, pose, autoplay);
+        },
+    );
     const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
     $('showEffects').onclick = () => {
         pause();
-        showSamples(groupOf(catalog.get(last)) || 'explosions');
+        showSamples();
     };
-    $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)));
+    $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)) || 'originals', false);
     const group =
         Object.keys(effectGroups).find((id) => location.hash === '#' + id) ||
         (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
-    if (group || samples) showSamples(group || 'originals');
+    const imageGroup = Object.keys(effectGroups).find((id) => location.hash === '#image-' + id);
+    if (imageGroup || location.hash === '#image-effects') showSamples(imageGroup || 'explosions', true);
+    else if (group || samples) showSamples(group || 'originals', false);
+    else if (document.body.hasAttribute('data-pictures') && !location.hash) showSamples('explosions', true);
     else if (document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
     return open;
 }

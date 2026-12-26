@@ -559,6 +559,64 @@
 #ngSamplesHeading {
     font-size: 19px;
 }
+.pictureTabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #0d1016;
+}
+#ngSamplesDialog .pictureTabs button {
+    background: transparent;
+    color: #bdc8dc;
+}
+#ngSamplesDialog .pictureTabs button[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: #86613b;
+    background: #392d23;
+}
+#ngSamplesDialog .pictureTabs button:hover {
+    color: white;
+}
+#ngSamplesDialog #pictureOriginal {
+    border: 1px solid #596276;
+    color: #e8edf8;
+}
+#ngSamplesDialog #pictureOriginal[aria-pressed='true'] {
+    color: #21170d;
+    border-color: transparent;
+}
+@media (max-width: 900px) {
+    #galleryHint {
+        display: none;
+    }
+}
+@media (max-width: 625px) {
+    #ngSamplesHeading {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    #ngSamplesDialog .pictureTabs button {
+        padding-inline: 7px;
+    }
+}
+@media (max-width: 375px) {
+    #ngSamplesDialog .pictureTabs button {
+        padding-inline: 4px;
+        font-size: 11px;
+    }
+    #ngSamplesDialog .galleryBar #ngFreeze {
+        width: 61px;
+        padding-inline: 3px;
+        font-size: 11px;
+    }
+    #ngSamplesDialog .galleryBar {
+        gap: 3px;
+    }
+}
 #ngSamplesDialog #ngFreeze {
     width: 82px;
 }
