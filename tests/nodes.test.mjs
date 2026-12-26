@@ -9,8 +9,26 @@ import {
     editScript,
     library,
 } from '../modules/board/animation/node-model.js';
-import { graphExamples, fromSketch, graphOf } from '../modules/board/animation/node-examples.js';
+import {
+    sampleGraphs,
+    graphExamples,
+    fromSketch,
+    graphOf,
+} from '../modules/board/animation/node-examples.js';
 import { examples } from '../modules/board/animation/sketch-examples.js';
+test('ten editable animation samples have distinct names and no unused nodes', () => {
+    assert.equal(sampleGraphs.length, 10);
+    assert.equal(new Set(graphExamples.map((g) => g.name)).size, graphExamples.length);
+    for (const g of sampleGraphs) {
+        assert.ok(graphExamples.includes(g));
+        assert.deepEqual([g.w, g.h, g.count, g.fps], [128, 128, 48, 24]);
+        assert.equal(plan(g).active.length, g.nodes.length, g.name);
+        assert.ok(
+            g.nodes.some((n) => n.kind === 'script' && g.links.filter(([id]) => id === n.id).length > 1),
+            g.name,
+        );
+    }
+});
 test('each graph and sketch survives a JSON round trip', () => {
     for (const g of [...graphExamples, ...examples.map(fromSketch)]) {
         assert.deepEqual(validateGraph(JSON.parse(JSON.stringify(g))), g);

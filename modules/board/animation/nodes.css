@@ -1,6 +1,7 @@
 #showNodes,
 #skNodes,
 #ngAdd,
+#ngSamples,
 .ngEdit {
     color: var(--accent);
     border: 1px solid #745132;
@@ -70,7 +71,7 @@
     width: 185px;
     font-weight: 600;
 }
-.ngBar button:not(#ngClose),
+.ngBar button:not(#ngClose, #ngSamples),
 .ngTools button:not(#ngAdd):hover,
 .ngSub button:not(#ngPlay) {
     background: #2b303b;
@@ -525,6 +526,41 @@
 #ngScript footer p {
     font-size: 12px;
 }
+#ngSamplesDialog {
+    width: min(1010px, 96vw);
+}
+#ngCards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+}
+#ngCards button {
+    height: clamp(154px, calc((94dvh - 104px) / 2), 230px);
+    font-size: 14px;
+    gap: 2px;
+    padding: 6px 4px 10px;
+    letter-spacing: normal;
+}
+#ngCards canvas {
+    image-rendering: pixelated;
+}
+#ngCards [aria-busy='true'] canvas {
+    visibility: hidden;
+}
+#ngCards small {
+    font-size: 11px;
+    color: #a4b2c9;
+}
+@media (max-width: 740px) {
+    #ngCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+    }
+    #ngCards button {
+        height: 180px;
+    }
+}
 @media (max-width: 1030px) {
     .ngTools {
         gap: 1px;
@@ -699,7 +735,7 @@
         display: none;
     }
     #ngExamples {
-        max-width: 35vw;
+        max-width: 27vw;
     }
     #ngMenu {
         top: 37px;
