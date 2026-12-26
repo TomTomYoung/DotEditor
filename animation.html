@@ -205,7 +205,11 @@
         </dialog>
         <dialog id="ngSamplesDialog" aria-labelledby="ngSamplesHeading">
             <div class="galleryBar">
-                <h2 id="ngSamplesHeading">ノード作例 10選</h2>
+                <h2 id="ngSamplesHeading">ノード作例</h2>
+                <div id="ngGroups" role="group" aria-label="作例を選択">
+                    <button id="ngOriginals" aria-pressed="true">作例10選</button>
+                    <button id="ngExplosions" aria-pressed="false">爆発10種</button>
+                </div>
                 <span>選ぶと配線やスクリプトを編集できます</span>
                 <div class="spacer"></div>
                 <button id="ngFreeze">一時停止</button>
@@ -227,7 +231,7 @@
                         <path d="M3 4h6v5H3zM15 15h6v5h-6zM9 6.5c10 0-4 11 6 11" /></svg
                     >エフェクトノード
                 </h2>
-                <button id="ngSamples">作例10選</button>
+                <button id="ngSamples">作例一覧</button>
                 <select id="ngExamples" aria-label="グラフの作例"></select>
                 <button id="ngReset">初期状態</button>
                 <div class="spacer"></div>

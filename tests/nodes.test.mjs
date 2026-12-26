@@ -10,12 +10,68 @@ import {
     library,
 } from '../modules/board/animation/node-model.js';
 import {
+    explosionGraphs,
     sampleGraphs,
     graphExamples,
     fromSketch,
     graphOf,
 } from '../modules/board/animation/node-examples.js';
 import { examples } from '../modules/board/animation/sketch-examples.js';
+import { drawPlume } from '../modules/board/animation/node-plume.js';
+
+test('explosions are procedural graphs with point, temperature and opacity outputs', () => {
+    assert.equal(explosionGraphs.length, 10);
+    for (const g of explosionGraphs) {
+        assert.ok(graphExamples.includes(g));
+        assert.deepEqual([g.w, g.h, g.count, g.fps], [128, 128, 48, 30]);
+        const { active } = plan(g);
+        assert.equal(active.length, g.nodes.length, g.name);
+        assert.ok(active.some((n) => n.kind === 'plume'));
+        assert.ok(active.every((n) => !['burst', 'spell'].includes(n.kind)));
+        const code = active.find((n) => n.kind === 'script').code;
+        assert.doesNotMatch(code, /\bexplosion\s*\(/);
+        assert.deepEqual(
+            { ...scriptPorts(code).outputs },
+            { 画像: 'image', 噴煙: 'points', 温度: 'list', 余韻: 'number' },
+        );
+    }
+});
+test('plumes pair temperatures with point radii and honour seed, heat and opacity', () => {
+    const ctx = {
+        canvas: { width: 64, height: 32 },
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: (image) => {
+            ctx.pixels = image.data;
+        },
+    };
+    const render = (seed, options = {}) => {
+        ctx.pixels = null;
+        drawPlume(
+            ctx,
+            {
+                ...makeNode(1, 'plume', 0, 0).values,
+                点群: [
+                    [-16, 0, 1],
+                    [16, 0, 1],
+                ],
+                熱量列: [0, 2],
+                ...options,
+            },
+            seed,
+            0.5,
+        );
+        return ctx.pixels;
+    };
+    const a = render(17);
+    assert.deepEqual(a, render(17));
+    assert.notDeepEqual(a, render(18));
+    assert.notDeepEqual(a, render(17, { 熱量: 0 }));
+    assert.equal(render(17, { 濃度: 0 }), null);
+    assert.equal(render(17, { 点群: [] }), null);
+    const b = render(17, { 乱れ: 0 });
+    assert.ok(b[(16 * 64 + 16) * 4] < b[(16 * 64 + 48) * 4]);
+    assert.equal(b[3], 0);
+});
 test('ten editable animation samples have distinct names and no unused nodes', () => {
     assert.equal(sampleGraphs.length, 10);
     assert.equal(new Set(graphExamples.map((g) => g.name)).size, graphExamples.length);

@@ -1,3 +1,4 @@
+import { drawPlume } from './node-plume.js';
 import { plan, validateGraph } from './node-model.js';
 import { spells, spellFrame } from './spells.js';
 
@@ -163,6 +164,11 @@ function evaluate(n, v, i, job, state, spec, createSketch) {
     const pts = (点群) => ({ 点群 }),
         angle = rad(v.角度 || 0);
     switch (n.kind) {
+        case 'plume': {
+            const ctx = state.buffer('main');
+            drawPlume(ctx, v, seed, i / max(1, count - 1));
+            return { 画像: ctx.canvas };
+        }
         case 'spell': {
             const spec = spells.find((s) => s.name === v.素材);
             const t = v.自動再生 ? i / count : v.進行度;
@@ -361,7 +367,12 @@ export function renderGraph(job, createSketch) {
         }),
     );
     const frames = [];
-    for (let i = 0; i < count; i++) {
+    // Only the bundled, frame-independent explosion recipes opt into a single-frame poster.
+    // Stateful sketches always run in order from the start.
+    const still = Number.isInteger(job.posterFrame) && job.posterFrame >= 0 && job.posterFrame < count;
+    const first = still ? job.posterFrame : 0;
+    const end = still ? first + 1 : count;
+    for (let i = first; i < end; i++) {
         const output = new Map();
         for (const n of active) {
             const spec = specs.get(n.id);
@@ -370,6 +381,7 @@ export function renderGraph(job, createSketch) {
                 for (const [key, port] of Object.entries(spec.inputs)) {
                     const link = links.get(n.id).get(key);
                     if (link) values[key] = output.get(link[0])[link[1]];
+                    if (values[key] === undefined) values[key] = port.fallback;
                     if (values[key] === undefined) throw Error('「' + key + '」を接続してください');
                     if (port.type === 'number') numeric(values[key]);
                 }

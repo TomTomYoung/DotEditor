@@ -471,7 +471,8 @@ export function installNodes({ current, commit, pause, source, icon }) {
         load(String(graphExamples.indexOf(graph)));
     });
     const samples = document.body.hasAttribute('data-node-samples') || location.hash === '#node-samples';
-    if (samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
-    if (samples) showSamples();
+    const blasts = document.body.hasAttribute('data-explosions') || location.hash === '#explosions';
+    if (blasts || samples || document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
+    if (blasts || samples) showSamples(blasts);
     return open;
 }

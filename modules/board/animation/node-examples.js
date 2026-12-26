@@ -1,3 +1,4 @@
+import { explosions } from './node-explosions.js';
 import { makeNode } from './node-model.js';
 import { examples } from './sketch-examples.js';
 import { extraGraphs } from './node-samples.js';
@@ -108,6 +109,7 @@ export function fromSketch(recipe) {
     return g;
 }
 export const sampleGraphs = extraGraphs(graphOf);
+export const explosionGraphs = explosions(graphOf);
 export const graphExamples = [
     graphOf(
         '星の紋章',
@@ -209,5 +211,6 @@ export const graphExamples = [
     ),
     fromSketch(examples[0]),
     ...sampleGraphs,
+    ...explosionGraphs,
     graphOf('新規グラフ', [['output', 550, 160]], []),
 ];

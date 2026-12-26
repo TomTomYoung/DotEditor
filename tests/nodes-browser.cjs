@@ -1,4 +1,4 @@
-// Run with Playwright + Chromium. Optionally pass an HTML built with --nodes or --node-samples.
+// Run with Playwright + Chromium. Optionally pass an HTML built with --nodes, --node-samples or --explosions.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
@@ -62,6 +62,26 @@ const fs = require('node:fs'),
         await p.waitForSelector('#nodes[open]');
         await ready();
         if (!(await p.isVisible('#ngSamplesDialog'))) await click('ngSamples');
+        await click('ngExplosions');
+        await p.waitForFunction(
+            () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,
+        );
+        assert.doesNotMatch(await p.textContent('#ngCards'), /失敗/);
+        await p.locator('#ngCards button').filter({ hasText: '火球炸裂' }).click();
+        await ready();
+        assert.equal(await p.textContent('#ngExamples option:checked'), '火球炸裂');
+        await p.fill('#ngSeek', '13');
+        const flame = await frame();
+        await p.fill('.ngBlock[data-kind=plume] input[aria-label="熱量"]', '0');
+        await ready();
+        assert.notEqual(flame, await frame());
+        await click('ngReset');
+        await ready();
+        assert.equal(flame, await frame());
+        await click('ngPlay');
+        await click('ngSamples');
+        assert.equal(await p.getAttribute('#ngExplosions', 'aria-pressed'), 'true');
+        await click('ngOriginals');
         await p.waitForFunction(
             () => document.querySelectorAll('#ngCards button[aria-busy=false]').length === 10,
         );

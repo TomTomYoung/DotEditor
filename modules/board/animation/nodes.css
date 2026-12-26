@@ -526,6 +526,42 @@
 #ngScript footer p {
     font-size: 12px;
 }
+#ngGroups {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #101218;
+}
+#ngGroups button {
+    color: var(--muted);
+    background: transparent;
+    height: 30px;
+}
+#ngGroups button[aria-pressed='true'] {
+    color: #21170d;
+    background: var(--accent);
+    font-weight: 700;
+}
+#ngGroups button[aria-pressed='false']:hover {
+    color: white;
+    background: #303645;
+}
+@media (max-width: 800px) {
+    #ngSamplesDialog .galleryBar span {
+        display: none;
+    }
+}
+@media (max-width: 520px) {
+    #ngSamplesHeading {
+        position: absolute;
+        clip-path: inset(100%);
+    }
+    #ngSamplesDialog .galleryBar button {
+        padding-inline: 6px;
+        font-size: 11px;
+    }
+}
 #ngSamplesDialog {
     width: min(1010px, 96vw);
 }
@@ -544,7 +580,7 @@
 #ngCards canvas {
     image-rendering: pixelated;
 }
-#ngCards [aria-busy='true'] canvas {
+#ngCards [aria-busy='true'] canvas:not(.ngPoster) {
     visibility: hidden;
 }
 #ngCards small {
