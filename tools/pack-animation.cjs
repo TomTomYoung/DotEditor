@@ -36,19 +36,21 @@ if (!code.includes(sample) || !code.includes(icons) || !code.includes(art))
 const html = read('animation.html')
     .replace(
         '<body>',
-        process.argv.includes('--image-effects')
-            ? '<body data-pictures>'
-            : process.argv.includes('--explosions')
-              ? '<body data-explosions>'
-              : process.argv.includes('--node-samples')
-                ? '<body data-node-samples>'
-                : process.argv.includes('--nodes')
-                  ? '<body data-nodes>'
-                  : process.argv.includes('--sketch')
-                    ? '<body data-sketch>'
-                    : process.argv.includes('--gallery')
-                      ? '<body data-gallery>'
-                      : '<body>',
+        process.argv.includes('--quick-strikes')
+            ? '<body data-quick-strikes>'
+            : process.argv.includes('--image-effects')
+              ? '<body data-pictures>'
+              : process.argv.includes('--explosions')
+                ? '<body data-explosions>'
+                : process.argv.includes('--node-samples')
+                  ? '<body data-node-samples>'
+                  : process.argv.includes('--nodes')
+                    ? '<body data-nodes>'
+                    : process.argv.includes('--sketch')
+                      ? '<body data-sketch>'
+                      : process.argv.includes('--gallery')
+                        ? '<body data-gallery>'
+                        : '<body>',
     )
     .replace(/<link[^>]*sketch\.css[^>]*>/, () => '<style>' + read(dir + 'sketch.css') + '</style>')
     .replace(/<link[^>]*nodes\.css[^>]*>/, () => '<style>' + read(dir + 'nodes.css') + '</style>')

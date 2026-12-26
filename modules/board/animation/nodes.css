@@ -790,7 +790,7 @@
 }
 .quick #ngNow {
     text-align: center;
-    width: 8em;
+    width: 11em;
     font-variant-numeric: tabular-nums;
     font-size: 14px;
     text-overflow: ellipsis;
@@ -1341,5 +1341,54 @@
     }
     #ngInspector .ngEdit {
         margin: 6px 0;
+    }
+}
+
+/* Keep the same header height and card positions across all three tabs. */
+#ngGroups.strikeGroups {
+    grid-template-columns: 2fr 2fr 1fr 1fr;
+}
+#ngGroups.strikeGroups :is(#ngHalfSpeed, #ngPractice) {
+    border: 1px solid #596276;
+}
+#ngGroups.strikeGroups :is(#ngHalfSpeed, #ngPractice)[aria-pressed='true'] {
+    background: #95e7d9;
+    border-color: transparent;
+}
+#ngGroups.strikeGroups + #ngCards button {
+    touch-action: manipulation;
+}
+@media (max-width: 540px) {
+    #ngGroups.strikeGroups {
+        grid-template-columns: 1fr 1fr;
+    }
+    #ngSamplesDialog .galleryBar .spacer {
+        display: none;
+    }
+    #ngSamplesDialog .pictureTabs {
+        gap: 1px;
+        padding: 2px;
+        flex: 1;
+        min-width: 0;
+    }
+    #ngSamplesDialog .pictureTabs button {
+        padding: 0 2px;
+        flex: 1 0 auto;
+        font-size: 11px;
+    }
+    #ngSamplesDialog .galleryBar #ngFreeze {
+        padding-inline: 2px;
+        width: 62px;
+        font-size: 11px;
+    }
+}
+@media (max-width: 390px) {
+    #ngSamplesDialog .galleryBar {
+        padding-inline: 5px;
+        gap: 3px;
+    }
+    #ngSamplesDialog .pictureTabs button {
+        font-size: 10px;
+        padding-inline: 1px;
     }
 }
