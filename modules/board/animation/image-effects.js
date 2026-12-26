@@ -1,4 +1,5 @@
 import { makeCanvas, track, frame } from './motion.js';
+import { preparePaintedStrike } from './painted-strikes.js';
 
 // The first ten tiles on each row are the main paintings. The last two are
 // separate painted components (smoke, embers, crystal chips, sparks, etc.).
@@ -262,8 +263,9 @@ function fracture(pixels, seed) {
 }
 export function preparePicture(sheet, spec) {
     const { row, index, id } = spec;
-    const original = tile(sheet, row, index),
-        source = original.getContext('2d').getImageData(0, 0, 128, 128).data;
+    const original = tile(sheet, row, index);
+    if (spec.stroke) return preparePaintedStrike(original, spec);
+    const source = original.getContext('2d').getImageData(0, 0, 128, 128).data;
     const pixels = [],
         g = surface(),
         buffer = g.createImageData(128, 128);
@@ -1018,7 +1020,8 @@ function paint(contexts, art, i) {
     }
     const { row, peak, count } = art.spec;
     if (i === count - 1) return;
-    animation[row](contexts, art, i / (count - 1), peak / (count - 1));
+    if (art.animate) art.animate(contexts, i);
+    else animation[row](contexts, art, i / (count - 1), peak / (count - 1));
     // Fade escaping particles before the tile boundary, keeping adjacent cells clean.
     feather ??= edgeMask();
     for (const g of contexts) {

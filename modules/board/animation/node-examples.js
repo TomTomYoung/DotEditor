@@ -1,3 +1,4 @@
+import { makeStrikes } from './quick-strikes.js';
 import { makeEffects } from './node-effects.js';
 import { makeNode } from './node-model.js';
 import { examples } from './sketch-examples.js';
@@ -111,6 +112,7 @@ export function fromSketch(recipe) {
 export const sampleGraphs = extraGraphs(graphOf);
 export const { groups: effectGroups, other: otherGraphs } = makeEffects(graphOf);
 export const explosionGraphs = effectGroups.explosions;
+export const quickGroups = makeStrikes(graphOf);
 export const groupNames = {
     explosions: '爆発',
     lightning: '雷',
@@ -118,8 +120,10 @@ export const groupNames = {
     slash: '斬撃',
     impact: '打撃',
     originals: '作例',
+    quickSlash: 'シンプル斬撃',
+    quickHit: 'シンプル打撃',
 };
-export const sampleGroups = { ...effectGroups, originals: sampleGraphs };
+export const sampleGroups = { ...effectGroups, originals: sampleGraphs, ...quickGroups };
 export function groupOf(graph) {
     return Object.keys(sampleGroups).find((key) => sampleGroups[key].includes(graph));
 }
@@ -226,5 +230,6 @@ export const graphExamples = [
     ...sampleGraphs,
     ...Object.values(effectGroups).flat(),
     ...otherGraphs,
+    ...Object.values(quickGroups).flat(),
     graphOf('新規グラフ', [['output', 550, 160]], []),
 ];
