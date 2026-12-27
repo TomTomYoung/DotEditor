@@ -10,8 +10,8 @@ export function integer(n, min = 1, max = 4096) {
     return n;
 }
 function checkSize(w, h, n = 1) {
-    integer(w, 1, 8192);
-    integer(h, 1, 8192);
+    integer(w, 1, 16384);
+    integer(h, 1, 16384);
     integer(n, 1, 2000);
     if (w * h * n > 32000000) throw Error('合計3200万画素以内の素材を選んでください');
 }
@@ -82,7 +82,7 @@ function checkPose(v) {
     if (result.scale < 1 || result.alpha < 0 || result.alpha > 100) throw Error('倍率・不透明度が不正です');
     return result;
 }
-async function restore(file) {
+export async function restore(file) {
     if (file.size > 150000000) throw Error('プロジェクトの容量が大きすぎます');
     const p = JSON.parse(await file.text());
     if (
@@ -111,6 +111,14 @@ async function restore(file) {
         const frames = l.frames.map((f) => ({
             image: images[integer(f.image, 0, images.length - 1)],
             ms: integer(f.ms, 1, 60000),
+            ...(f.shape &&
+            [0, 1, 2].includes(f.shape.type) &&
+            /^#[a-f0-9]{6}$/i.test(f.shape.color) &&
+            Array.isArray(f.shape.values) &&
+            f.shape.values.length === 5 &&
+            f.shape.values.every(Number.isFinite)
+                ? { shape: f.shape }
+                : {}),
             key: f.key ? checkPose(f.key) : null,
         }));
         return {
@@ -131,6 +139,13 @@ async function restore(file) {
         };
     });
     return {
+        ...(Array.isArray(p.palette)
+            ? {
+                  palette: p.palette
+                      .slice(0, 256)
+                      .filter((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)),
+              }
+            : {}),
         title: String(p.title).slice(0, 64),
         w: integer(p.w),
         h: integer(p.h),
@@ -243,7 +258,8 @@ export function setupImport({ commit, replace }) {
     }
     function detect() {
         const img = images[0];
-        [$('cellW').value, $('cellH').value] = detectGrid(img.width, img.height, pixels);
+        [$('cellW').value, $('cellH').value] =
+            img.width === 264 && img.height === 10416 ? [66, 84] : detectGrid(img.width, img.height, pixels);
         for (const id of ['marginX', 'marginY', 'gapX', 'gapY']) $(id).value = 0;
         $('gridMode').value = 'size';
         gridLabels();

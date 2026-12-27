@@ -1010,3 +1010,229 @@ footer {
         font-size: 11px;
     }
 }
+
+/* Shared pixel / animation workspace */
+#modebar,
+.utility,
+#commands,
+.workDialog .line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+#modebar {
+    flex-wrap: nowrap;
+}
+header {
+    gap: 6px;
+    padding-inline: 14px;
+}
+header .actions {
+    gap: 3px;
+}
+#title {
+    width: 14%;
+}
+#modebar button {
+    padding-inline: 8px;
+}
+.left section {
+    flex: none;
+    padding: 12px;
+}
+.left h2 {
+    margin-bottom: 6px;
+}
+#brushes button,
+#workbuttons button,
+#commands button,
+.workDialog button,
+#recovery,
+#blank,
+#addColor {
+    border-color: #383e49;
+    background: var(--button);
+    padding: 0 7px;
+    font-size: 12px;
+}
+#brushes button[aria-pressed='true'],
+#workbuttons button[aria-pressed='true'] {
+    background: var(--burn);
+    border-color: #ac7546;
+}
+#commands {
+    margin-top: 7px;
+}
+#workbuttons,
+.direct {
+    display: grid;
+    gap: 5px;
+}
+.direct a:first-child,
+#blank,
+#hex,
+#addColor {
+    color: var(--accent);
+}
+#colors,
+.right .layers {
+    gap: 7px;
+    padding: 10px 12px;
+}
+.right .layers {
+    max-height: 315px;
+}
+#swatches {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    overflow: auto;
+    max-height: 120px;
+    padding: 3px;
+}
+#swatches button {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 3px;
+    min-width: 0;
+    padding: 0;
+}
+#swatches button[aria-pressed='true'] {
+    outline: 2px solid white;
+    outline-offset: 1px;
+}
+#art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--grid, none);
+    background-size: var(--spacing);
+}
+#hex {
+    font: 12px monospace;
+    margin-inline: 4px;
+}
+#modeHint {
+    pointer-events: none;
+}
+.workDialog {
+    width: min(540px, 96vw);
+    max-height: 93dvh;
+    overflow: auto;
+    padding: 18px;
+}
+.workDialog > *,
+.workDialog .row {
+    margin-block: 8px;
+}
+.workDialog h2 {
+    margin-top: 0;
+}
+.workDialog button.primary {
+    background: var(--accent);
+    color: #14161b;
+}
+#steps,
+#checkpoints {
+    max-height: 27vh;
+    overflow: auto;
+}
+#steps button,
+#checkpoints button {
+    margin-bottom: 4px;
+    width: 100%;
+    justify-content: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#shapePreview {
+    height: 140px;
+    width: 100%;
+    object-fit: contain;
+    background: #14161b;
+}
+#sync {
+    font-size: 11px;
+}
+body.drawing .right section:not(.layers, #colors, .pixel) {
+    display: none;
+}
+body.drawing .right .layers {
+    max-height: none;
+}
+body.drawing .examples {
+    display: none;
+}
+body.drawing .left .foot {
+    margin-top: auto;
+}
+body.drawing .direct {
+    font-size: 12px;
+}
+@media (min-width: 926px) and (max-width: 1100px) {
+    header {
+        padding: 5px;
+    }
+    header .withText svg {
+        display: none;
+    }
+    header button.withText {
+        padding-inline: 5px;
+    }
+}
+@media (max-width: 925px) {
+    #title {
+        max-width: none;
+        flex: 1;
+    }
+    .actions {
+        flex-wrap: wrap;
+    }
+    .left {
+        display: flex;
+    }
+    #modeHint {
+        font-size: 10px;
+        max-width: 48%;
+    }
+}
+@media (max-width: 590px) {
+    .brand svg,
+    #hex,
+    header .withText svg {
+        display: none;
+    }
+    header button.withText,
+    #modebar button {
+        padding-inline: 4px;
+        font-size: 12px;
+    }
+    #toolshelf {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+    #brushes,
+    #workbuttons {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #brushes button svg {
+        display: none;
+    }
+    #modebar button {
+        height: 30px;
+    }
+    #swatches {
+        max-height: 140px;
+    }
+}
+#art.check {background-size: calc(var(--cell, 12px) * 2) calc(var(--cell, 12px) * 2)}
+@media(max-width:925px){
+  #modeHint{display:none}
+  .tools{padding-inline:4px}
+  .tools #compactTools{display:block;max-width:88px}
+}
+@media(min-width:926px){#compactTools{display:none}}

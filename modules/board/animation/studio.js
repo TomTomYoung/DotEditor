@@ -1,3 +1,4 @@
+import { workspace } from './workspace.js';
 import {
     makeCanvas,
     copyImage,
@@ -176,6 +177,16 @@ function adjust() {
         );
     $('art').style.width = Math.round(scale * view.width) + 'px';
     $('art').style.height = Math.round(scale * view.height) + 'px';
+    const art = $('art');
+    art.style.setProperty('--cell', (scale >= 6 ? parseFloat(art.style.width) / view.width : 10) + 'px');
+    const grid = scale >= 6 && $('gridToggle')?.ariaPressed === 'true' && mode !== 'move';
+    art.style.setProperty('--spacing', 100 / view.width + '% ' + 100 / view.height + '%');
+    art.style.setProperty(
+        '--grid',
+        grid
+            ? 'linear-gradient(to right,#94a3b832 1px,transparent 1px),linear-gradient(to bottom,#94a3b832 1px,transparent 1px)'
+            : 'none',
+    );
     $('fit').textContent = Math.round(scale * 100) + '%';
 }
 function fitBox(canvas, image) {
@@ -196,7 +207,20 @@ function render() {
         view.height = h;
         adjust();
     }
-    if (mode === 'move') composite(ctx, p, line, t, !playing && on('onion') ? index : -1);
+    const layer = current(),
+        base = layer.base;
+    const aligned =
+        !clock().keys.length &&
+        !base.x &&
+        !base.y &&
+        !base.angle &&
+        base.scale === 100 &&
+        w === p.w &&
+        h === p.h &&
+        layer.visible &&
+        t >= layer.start &&
+        (layer.hold || t - layer.start < clock().length);
+    if (mode === 'move' || aligned) composite(ctx, p, line, t, !playing && on('onion') ? index : -1);
     else {
         ctx.clearRect(0, 0, w, h);
         if (on('onion')) {
@@ -384,6 +408,7 @@ function refresh() {
     $('undo').disabled = !previous.length;
     $('redo').disabled = !future.length;
     pressed('loop', p.loop);
+    desk.refresh();
     layerPanel();
     framePanel();
     setMode(mode);
@@ -423,8 +448,10 @@ function togglePlay() {
 function setMode(name) {
     if (name !== 'move') pause();
     mode = name;
-    for (const k of ['move', 'pen', 'eraser']) pressed(k, mode === k);
+    compact.value = name;
+    for (const k of ['move', 'pen', 'eraser', 'pick']) pressed(k, mode === k);
     $('modeHint').hidden = mode === 'move';
+    adjust();
     view.style.cursor = mode === 'move' ? 'move' : 'crosshair';
     render();
 }
@@ -463,10 +490,21 @@ view.onpointerdown = (e) => {
     if (e.button !== 0 || drag) return;
     pause();
     const [x, y] = point(e);
+    if (mode === 'pick' || e.altKey) {
+        const color = ctx.getImageData(x, y, 1, 1).data;
+        if (color[3]) {
+            $('ink').value =
+                '#' + Array.from(color.slice(0, 3), (v) => v.toString(16).padStart(2, '0')).join('');
+            $('ink').dispatchEvent(new Event('input'));
+        }
+        setMode('pen');
+        return;
+    }
     view.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x, y };
     if (mode !== 'move') {
         remember();
+        delete selection().shape;
         selection().image = copyImage(selection().image);
         drawStroke(x, y, x, y);
         render();
@@ -597,6 +635,7 @@ $('loop').onclick = () => {
     pressed('loop', p.loop);
     $('undo').disabled = false;
     $('redo').disabled = true;
+    desk.refresh();
 };
 $('undo').onclick = () => restore(previous, future);
 $('redo').onclick = () => restore(future, previous);
@@ -826,6 +865,7 @@ window.addEventListener('keydown', (e) => {
                   delete: 'removeFrame',
                   v: 'move',
                   b: 'pen',
+                  i: 'pick',
                   e: 'eraser',
                   k: 'key',
               }[key];
@@ -852,7 +892,18 @@ async function start() {
         composite(c.getContext('2d'), proj, timeline(proj), chain ? 515 : 500);
         fitBox((chain ? $('chain') : samples).querySelector('canvas'), c);
     }
-    example(false);
+    if (document.body.hasAttribute('data-draw') || new URLSearchParams(location.search).has('draw')) {
+        replace({
+            title: '無題',
+            w: 32,
+            h: 32,
+            loop: true,
+            cols: 4,
+            layers: [{ ...track('レイヤー 1', [frame(makeCanvas(32, 32), 125)]), hold: true }],
+        });
+        $('art').className = 'check';
+        desk.draw(true);
+    } else example(false);
     samples.onclick = () => example(false);
     $('chain').onclick = () => example(true);
     const generators = {
@@ -923,4 +974,42 @@ async function start() {
         }
     }
 }
+const api = {
+    project: () => p,
+    current,
+    selected: selection,
+    chosen,
+    edit,
+    setMode,
+    pause,
+    replace,
+    notice,
+    adjust,
+    jump,
+    history: () => previous.slice().reverse(),
+    version: () => version,
+    busy: () => !!drag,
+    add(layer) {
+        try {
+            checkProject([...p.layers, layer]);
+            edit(() => {
+                p.layers.splice(++index, 0, layer);
+                t = layer.start;
+            });
+            return true;
+        } catch (e) {
+            notice(e.message);
+            return false;
+        }
+    },
+};
+const desk = workspace(api);
+const compact = document.createElement('select');
+compact.id = 'compactTools';
+compact.ariaLabel = 'ツール';
+for (const [id, name] of Object.entries({ pen: '鉛筆', eraser: '消しゴム', move: '移動', pick: 'スポイト' }))
+    compact.add(new Option(name, id));
+compact.onchange = () => setMode(compact.value);
+$('ink').after(compact);
+$('pick').onclick = () => setMode('pick');
 start().catch((e) => notice('素材を開けませんでした。' + e.message));
