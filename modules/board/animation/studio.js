@@ -1,3 +1,4 @@
+import { installLibrary } from './library.js';
 import { installTiles } from './terrain.js';
 import { installBattle } from './battle.js';
 import { retainEdits } from './retouch.js';
@@ -1003,6 +1004,16 @@ const api = {
         checkProject(p.layers.map((l, i) => (i === index ? updated : l)));
         edit(() => (p.layers[index] = updated));
     },
+    append(layers) {
+        checkProject([...p.layers, ...layers]);
+        edit(() => {
+            p.layers.push(...layers);
+            index = p.layers.length - 1;
+            t = current().start;
+        });
+        if (layers.some((l) => l.frames.some((f) => f.image.width > p.w || f.image.height > p.h)))
+            notice('寸法ボタンで出力枠を広げられます。');
+    },
     add(layer) {
         try {
             checkProject([...p.layers, layer]);
@@ -1022,6 +1033,7 @@ const pixels = installPixels(api);
 installActor(api);
 installBattle(api);
 installTiles(api);
+installLibrary(api);
 const compact = document.createElement('select');
 compact.id = 'compactTools';
 compact.ariaLabel = 'ツール';
