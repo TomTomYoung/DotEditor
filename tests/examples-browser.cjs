@@ -55,6 +55,12 @@ const path = require('node:path'),
                     if (codes.has(hash)) dup.push([item.id, codes.get(hash)]);
                     codes.set(hash, item.id);
                     const json = serialize(data);
+                    if (
+                        item.group === '画像加工' &&
+                        data.layers[0].frames[0].image.toDataURL() ===
+                            data.layers[1].frames[0].image.toDataURL()
+                    )
+                        throw Error('unchanged ' + item.id);
                     if (n % 10 === 0 || item.id === 'hinata' || item.group === '情景デモ') {
                         let back = await restore(new Blob([json]));
                         if (back.layers.length !== data.layers.length || timeline(back).end !== line.end)
