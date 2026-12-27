@@ -139,6 +139,23 @@ export async function restore(file) {
         };
     });
     return {
+        brushes: Array.isArray(p.brushes)
+            ? p.brushes
+                  .slice(0, 32)
+                  .filter(
+                      (b) =>
+                          b &&
+                          [0, 1, 2].includes(b.type) &&
+                          Number.isInteger(b.w) &&
+                          Number.isInteger(b.h) &&
+                          b.w > 0 &&
+                          b.w <= 128 &&
+                          b.h > 0 &&
+                          b.h <= 128 &&
+                          Array.isArray(b.pixels) &&
+                          b.pixels.length === 4 * b.w * b.h,
+                  )
+            : [],
         ...(Array.isArray(p.palette)
             ? {
                   palette: p.palette

@@ -1,3 +1,4 @@
+import { installPixels } from './pixels.js';
 import { workspace } from './workspace.js';
 import {
     makeCanvas,
@@ -233,6 +234,7 @@ function render() {
         }
         ctx.drawImage(selection().image, 0, 0);
     }
+    pixels.preview();
 }
 function timeLabels() {
     const i = chosen(),
@@ -449,7 +451,7 @@ function setMode(name) {
     if (name !== 'move') pause();
     mode = name;
     compact.value = name;
-    for (const k of ['move', 'pen', 'eraser', 'pick']) pressed(k, mode === k);
+    for (const k of ['move', 'pen', 'eraser', 'pick', 'bucket', 'stamp']) pressed(k, mode === k);
     $('modeHint').hidden = mode === 'move';
     adjust();
     view.style.cursor = mode === 'move' ? 'move' : 'crosshair';
@@ -467,17 +469,6 @@ function changeKey() {
 function targetPose() {
     if (!clock().keys.length) return current().base;
     return (selection().key ??= { ...pose(current(), clock(), clock().starts[chosen()]) });
-}
-function drawStroke(x0, y0, x1, y1) {
-    const g = selection().image.getContext('2d');
-    const count = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
-    g.fillStyle = $('ink').value;
-    for (let s = 0; s <= count; s++) {
-        const x = Math.round(x0 + ((x1 - x0) * s) / count),
-            y = Math.round(y0 + ((y1 - y0) * s) / count);
-        if (mode === 'pen') g.fillRect(x, y, 1, 1);
-        else g.clearRect(x, y, 1, 1);
-    }
 }
 function point(e) {
     const r = view.getBoundingClientRect();
@@ -501,12 +492,12 @@ view.onpointerdown = (e) => {
         return;
     }
     view.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x, y };
+    drag = { id: e.pointerId, x, y, original: selection().image };
     if (mode !== 'move') {
         remember();
         delete selection().shape;
         selection().image = copyImage(selection().image);
-        drawStroke(x, y, x, y);
+        pixels.stroke(drag, mode, x, y);
         render();
     }
 };
@@ -526,7 +517,7 @@ view.onpointermove = (e) => {
         v.y = Math.max(-8192, Math.min(8192, Math.round(drag.base.y + y - drag.y)));
         inspector();
     } else {
-        drawStroke(drag.x, drag.y, x, y);
+        pixels.stroke(drag, mode, x, y);
         drag.x = x;
         drag.y = y;
     }
@@ -866,6 +857,7 @@ window.addEventListener('keydown', (e) => {
                   v: 'move',
                   b: 'pen',
                   i: 'pick',
+                  g: 'bucket',
                   e: 'eraser',
                   k: 'key',
               }[key];
@@ -1004,10 +996,17 @@ const api = {
     },
 };
 const desk = workspace(api);
+const pixels = installPixels(api);
 const compact = document.createElement('select');
 compact.id = 'compactTools';
 compact.ariaLabel = 'ツール';
-for (const [id, name] of Object.entries({ pen: '鉛筆', eraser: '消しゴム', move: '移動', pick: 'スポイト' }))
+for (const [id, name] of Object.entries({
+    pen: '鉛筆',
+    eraser: '消しゴム',
+    move: '移動',
+    pick: 'スポイト',
+    bucket: '塗りつぶし',
+}))
     compact.add(new Option(name, id));
 compact.onchange = () => setMode(compact.value);
 $('ink').after(compact);

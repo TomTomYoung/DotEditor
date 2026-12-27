@@ -75,6 +75,32 @@ const root = path.resolve(__dirname, '..');
             assert.equal(await p.locator('#frames button').count(), 496);
             await click('undo');
         }
+        await click('dotMode');
+        await p.selectOption('#sym', 'x');
+        await p.click('#view', { position: { x: 20, y: 30 } });
+        const countInk = () =>
+            p.evaluate(
+                () =>
+                    document
+                        .querySelector('#view')
+                        .getContext('2d')
+                        .getImageData(0, 0, 32, 32)
+                        .data.filter((a, i) => i % 4 === 3 && a).length,
+            );
+        assert.equal(await countInk(), 3);
+        await click('filter');
+        await click('applyPixels');
+        assert.ok((await countInk()) > 3);
+        await click('undo');
+        assert.equal(await countInk(), 3);
+        await click('brushBook');
+        await click('keepBrush');
+        await p.click('#tips button');
+        await click('view');
+        await click('recolor');
+        await click('applyPixels');
+        await click('repeat');
+        assert.equal(await p.locator('#actual').getAttribute('width'), '96');
         // Additional suites
         assert.deepEqual(errors, []);
         console.log('Workspace OK');

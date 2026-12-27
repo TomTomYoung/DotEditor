@@ -1236,3 +1236,14 @@ body.drawing .direct {
   .tools #compactTools{display:block;max-width:88px}
 }
 @media(min-width:926px){#compactTools{display:none}}
+.line,#commands label,#tips {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#commands label{font-size:12px;gap:2px}
+#tip{width:46px}#sym{max-width:98px;font-size:12px}
+#colors .line button,.pixel button{font-size:12px;border:1px solid var(--edge);height:28px;padding:0 7px}
+.pixel #actualBox{display:grid;place-items:safe center;overflow:auto;max-height:220px;min-height:62px;background:#111419;padding:6px}
+.proof canvas{width:100%;height:180px;object-fit:contain;background:#12151d}
+#tips button{height:58px}
+#tips canvas{width:44px;height:44px;object-fit:contain}
+#processing .row{flex-wrap:wrap}
+#commands button{flex:1}
+#brushes button{padding-inline:3px}
