@@ -1,3 +1,4 @@
+import { interfaces } from './interfaces.js';
 import { effects } from './effects.js';
 import { maps } from './maps.js';
 import { objects } from './objects.js';
@@ -17,3 +18,4 @@ examples.push(...people);
 examples.push(...objects);
 examples.push(...maps);
 examples.push(...effects);
+examples.push(...interfaces);
