@@ -4,7 +4,7 @@ import { serialize, restore } from './project.js';
 import { timeline, exposures, composite, makeCanvas } from './motion.js';
 import { write, download } from './export.js';
 import { zipSync, strToU8 } from './codecs.js';
-import { eventList } from './battle.js';
+import { eventList } from './battle-model.js';
 import { player } from './unity.js';
 
 const encode = (obj) => strToU8(JSON.stringify(obj, null, 2));
@@ -27,6 +27,7 @@ async function batch(items, kind, info) {
         const key = 'dot_' + item.id,
             dir = key + '/';
         const details = {
+            id: item.id,
             key,
             title: item.title,
             game: item.game,
@@ -75,13 +76,13 @@ async function batch(items, kind, info) {
  sprite.loop=${p.loop}; stage.addChild(sprite); sprite.play(); return sprite;
 }`);
                 } else {
-                    const ms = Math.min(...details.ms);
+                    const ms = line.end / cuts.length;
                     files[dir + 'animation.json'] = encode({
                         anims: [
                             {
                                 key,
                                 frameRate: 1000 / ms,
-                                frames: names.map((frame, i) => ({ key, frame, duration: cuts[i].ms - ms })),
+                                frames: names.map((frame, i) => ({ key, frame, duration: cuts[i].ms })),
                                 repeat: p.loop ? -1 : 0,
                             },
                         ],
@@ -249,21 +250,21 @@ export function installLibrary(api) {
         run(reload);
     };
     function add(parent = null) {
-        const p = api.project(),
-            data = new Blob([serialize(p)]);
-        if (data.size > 150000000) throw Error('作品が大きすぎます');
-        const item = {
-            title: $('assetTitle').value.trim() || p.title,
-            tags: tags(),
-            game: $('assetGame').value.trim(),
-            data,
-            star: false,
-            thumb: thumbnail(p),
-            parent,
-            brushes: !!p.brushes?.length,
-            node: p.layers.some((l) => l.graph),
-        };
         return run(async () => {
+            const p = api.project(),
+                data = new Blob([serialize(p)]);
+            if (data.size > 150000000) throw Error('作品が大きすぎます');
+            const item = {
+                title: $('assetTitle').value.trim() || p.title,
+                tags: tags(),
+                game: $('assetGame').value.trim(),
+                data,
+                star: false,
+                thumb: thumbnail(p),
+                parent,
+                brushes: !!p.brushes?.length,
+                node: p.layers.some((l) => l.graph),
+            };
             focus = await store('library', (s) => s.add(item));
             chosen.add(focus);
             $('assetQuery').value = '';

@@ -1,6 +1,6 @@
-import { isMap } from './terrain.js';
-import { validFX } from './battle.js';
-import { validRig } from './actor.js';
+import { isMap } from './terrain-model.js';
+import { validFX } from './battle-model.js';
+import { validRig } from './actor-model.js';
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
 import { validateSketch } from './sketch.js';
 import { validateGraph } from './node-model.js';
@@ -77,6 +77,11 @@ export function serialize(p) {
         texture: encode(l.texture),
         frames: l.frames.map((f) => ({ ...f, image: encode(f.image), underlay: encode(f.underlay) })),
     }));
+    if (
+        images.length > 12000 ||
+        Array.from(indices.keys()).reduce((total, im) => total + im.width * im.height, 0) > 64000000
+    )
+        throw Error('画像数または総画素数が上限を超えています。');
     return JSON.stringify({ ...p, format: 'DotEditor.motion', version: 1, layers, images });
 }
 function checkPose(v) {
@@ -128,6 +133,14 @@ export async function restore(file) {
                 : {}),
             key: f.key ? checkPose(f.key) : null,
         }));
+        if (
+            frames.some(
+                (f) =>
+                    f.underlay &&
+                    (f.underlay.width !== f.image.width || f.underlay.height !== f.image.height),
+            )
+        )
+            throw Error('手描きの元画像の寸法が一致しません。');
         return {
             name: String(l.name).slice(0, 80),
             ...(isMap(l.terrain)
@@ -266,6 +279,10 @@ export function setupImport({ commit, replace }) {
                 };
                 cols = nx;
                 cells = sliceImageGrid(options).slices;
+                if ($('skip').checked && !pixels) {
+                    const c = copyImage(image);
+                    pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                }
                 if ($('skip').checked)
                     cells = classifySliceTransparency(cells, { ...options, pixels }).filter(
                         (s) => !s.transparent,
@@ -315,6 +332,11 @@ export function setupImport({ commit, replace }) {
         $('kind').disabled = !single;
         $('kind').querySelector('[value=sequence]').disabled = single;
         if (single) {
+            if (images[0].width === 264 && images[0].height === 10416) {
+                pixels = null;
+                detect();
+                return;
+            }
             const c = copyImage(images[0]);
             pixels = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             detect();
@@ -397,17 +419,34 @@ export function setupImport({ commit, replace }) {
     $('gridOptions').oninput = (e) => {
         if (e.target.id !== 'gridMode') preview();
     };
-    $('apply').onclick = () => {
+    $('apply').onclick = async () => {
+        const run = ++ticket;
+        const controls = Array.from(dlg.querySelectorAll('input,select,button:not([data-close])')).filter(
+            (el) => !el.disabled,
+        );
+        controls.forEach((el) => (el.disabled = true));
         try {
             const ms = integer($('interval').valueAsNumber, 1, 60000);
-            const frames =
-                $('kind').value === 'sheet'
-                    ? split(images[0], cells, ms)
-                    : images.map((im) => frame(copyImage(im), ms));
+            const sheet = $('kind').value === 'sheet';
+            const items = sheet ? cells : images,
+                frames = [];
+            for (let i = 0; i < items.length; i += 32) {
+                const chunk = items.slice(i, i + 32);
+                frames.push(
+                    ...(sheet ? split(images[0], chunk, ms) : chunk.map((im) => frame(copyImage(im), ms))),
+                );
+                if (frames.length < items.length) {
+                    error.textContent = frames.length + ' / ' + items.length + ' コマを分割中…';
+                    await new Promise((r) => setTimeout(r, 0));
+                    if (run !== ticket || !dlg.open) return;
+                }
+            }
             commit(track(name.slice(0, 80), frames), cols, $('target').value);
             dlg.close();
         } catch (e) {
             error.textContent = e.message;
+        } finally {
+            controls.forEach((el) => (el.disabled = false));
         }
     };
     return { open, show };

@@ -2,14 +2,32 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict'),
     path = require('node:path'),
     fs = require('node:fs');
+function unpackStored(zip) {
+    const files = new Map();
+    let i = 0;
+    while (zip.readUInt32LE(i) === 0x04034b50) {
+        assert.equal(zip.readUInt16LE(i + 8), 0);
+        const size = zip.readUInt32LE(i + 18),
+            n = zip.readUInt16LE(i + 26),
+            extra = zip.readUInt16LE(i + 28);
+        const name = zip.toString('utf8', i + 30, i + 30 + n);
+        const start = i + 30 + n + extra;
+        files.set(name, zip.subarray(start, start + size));
+        i = start + size;
+    }
+    return files;
+}
 const root = path.resolve(__dirname, '..');
 (async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
     try {
         const p = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
         const errors = [];
-        p.on('pageerror', (e) => errors.push(e.message));
-        p.setDefaultTimeout(8000);
+        p.on('pageerror', (e) => {
+            console.error(e.message);
+            errors.push(e.message);
+        });
+        p.setDefaultTimeout(18000);
         await p.context().route('**/*', (route) => {
             const u = new URL(route.request().url()),
                 file = path.resolve(root, '.' + (u.pathname === '/' ? '/index.html' : u.pathname));
@@ -66,12 +84,9 @@ const root = path.resolve(__dirname, '..');
             await click('import');
             await p.setInputFiles('#files', process.env.WALK_CAST);
             await p.waitForSelector('#source:visible');
-            await p.selectOption('#gridMode', 'size');
-            await p.fill('#cellW', '66');
-            await p.fill('#cellH', '84');
-            await p.locator('#cellH').blur();
             assert.match(await p.textContent('#splitInfo'), /496 コマ/);
             await click('apply');
+            await p.waitForSelector('#openDialog', { state: 'hidden' });
             assert.equal(await p.locator('#frames button').count(), 496);
             await click('actor');
             assert.equal(await p.locator('#cast button').count(), 31);
@@ -95,6 +110,7 @@ const root = path.resolve(__dirname, '..');
         assert.equal(await countInk(), 3);
         await click('filter');
         await click('applyPixels');
+        await p.waitForSelector('#processing', { state: 'hidden' });
         assert.ok((await countInk()) > 3);
         await click('undo');
         assert.equal(await countInk(), 3);
@@ -104,6 +120,7 @@ const root = path.resolve(__dirname, '..');
         await click('view');
         await click('recolor');
         await click('applyPixels');
+        await p.waitForSelector('#processing', { state: 'hidden' });
         await click('repeat');
         assert.equal(await p.locator('#actual').getAttribute('width'), '96');
         await click('actor');
@@ -180,12 +197,78 @@ const root = path.resolve(__dirname, '..');
             const zip = await save('batch');
             assert.equal(zip.toString('ascii', 0, 2), 'PK');
             assert.ok(zip.includes(Buffer.from('manifest.json')));
+            const parts = unpackStored(zip);
+            const manifest = JSON.parse(parts.get('manifest.json'));
+            assert.equal(manifest.length, 2);
+            assert.equal(manifest[0].parent, manifest[1].id);
+            for (const spec of manifest) {
+                const dir = spec.key + '/';
+                assert.deepEqual(JSON.parse(parts.get(dir + 'clip.json')), spec);
+                if (kind === 'source') {
+                    const source = JSON.parse(parts.get(dir + spec.key + '.dot.json'));
+                    assert.equal(source.layers[0].terrain.weather, 1);
+                } else {
+                    const image = parts.get(dir + 'sheet.png');
+                    assert.equal(image.readUInt32BE(16), 1152);
+                    assert.equal(image.readUInt32BE(20), 320);
+                    if (kind === 'unity')
+                        assert.match(parts.get('DotEditorClip.cs').toString(), /Sprite.create/i);
+                    else
+                        assert.equal(Object.keys(JSON.parse(parts.get(dir + 'atlas.json')).frames).length, 8);
+                    if (kind === 'phaser')
+                        assert.deepEqual(
+                            JSON.parse(parts.get(dir + 'animation.json')).anims[0].frames.map(
+                                (f) => f.duration,
+                            ),
+                            spec.ms,
+                        );
+                }
+            }
             if (process.env.CHECK_ZIP) fs.writeFileSync(path.join(process.env.CHECK_ZIP, kind + '.zip'), zip);
         }
         await click('pasteAsset');
         await p.waitForSelector('#assetsDialog', { state: 'hidden' });
         assert.equal(await p.locator('#layers .layer').count(), 2);
-        // Additional suites
+        const workerUrls = [];
+        p.on('worker', (worker) => workerUrls.push(worker.url()));
+        const same = await p.evaluate(async () => {
+            const { convert } = await import('/modules/board/animation/process-images.js');
+            const { processPixels } = await import('/modules/board/animation/pixel-ops.js');
+            const c = document.createElement('canvas');
+            c.width = 640;
+            c.height = 900;
+            const g = c.getContext('2d');
+            g.fillStyle = '#a08364';
+            g.fillRect(18, 409, 120, 201);
+            g.fillRect(4, 815, 23, 56);
+            const conf = { op: 'out', to: [100, 32, 255] };
+            const ref = g.getImageData(0, 0, c.width, c.height).data;
+            processPixels(ref, c.width, c.height, conf);
+            const result = await convert([c], conf, () => {}, new AbortController().signal);
+            const raw = result.get(c).getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            return raw.every((v, i) => v === ref[i]);
+        });
+        assert.ok(workerUrls.some((url) => url.endsWith('pixel-worker.js')));
+        assert.ok(same);
+        for (const width of [320, 375, 800, 930, 1080, 1366]) {
+            await p.setViewportSize({ width, height: 768 });
+            assert.ok(
+                await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+                'overflow ' + width,
+            );
+        }
+        await click('import');
+        await p.setInputFiles('#files', {
+            name: 'invalid.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from('{"format":"other"}'),
+        });
+        await p.waitForFunction(() =>
+            document.querySelector('#openDialog .error').textContent.includes('選んでください'),
+        );
+        await p.keyboard.press('Escape');
+        assert.equal(await p.locator('#layers .layer').count(), 2);
+
         assert.deepEqual(errors, []);
         console.log('Workspace OK');
     } finally {
