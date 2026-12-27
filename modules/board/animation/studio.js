@@ -1,3 +1,4 @@
+import { installTiles } from './terrain.js';
 import { installBattle } from './battle.js';
 import { retainEdits } from './retouch.js';
 import { installActor } from './actor.js';
@@ -986,7 +987,7 @@ const api = {
     version: () => version,
     busy: () => !!drag,
     mark(f) {
-        if (p.layers.some((l) => (l.graph || l.sketch || l.fx) && l.frames.includes(f)))
+        if (p.layers.some((l) => (l.graph || l.sketch || l.fx || l.terrain) && l.frames.includes(f)))
             f.underlay ??= f.image;
     },
     updateFX(layer) {
@@ -1020,6 +1021,7 @@ const desk = workspace(api);
 const pixels = installPixels(api);
 installActor(api);
 installBattle(api);
+installTiles(api);
 const compact = document.createElement('select');
 compact.id = 'compactTools';
 compact.ariaLabel = 'ツール';
