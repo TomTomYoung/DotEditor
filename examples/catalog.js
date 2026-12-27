@@ -1,3 +1,4 @@
+import { basics } from './basics.js';
 import { hinata } from './hinata.js';
 import { isolate } from './kit.js';
 export const examples = [hinata];
@@ -7,3 +8,4 @@ export async function example(id, part = null) {
     const p = await item.build();
     return part == null ? p : isolate(p, Number(part));
 }
+examples.push(...basics);
