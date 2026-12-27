@@ -981,7 +981,21 @@ async function start() {
         },
         notice,
     );
-    if (location.hash === '#board') {
+    const query = new URLSearchParams(location.search);
+    if (query.has('example')) {
+        const { example: loadExample } = await import(
+            new URL('./examples/catalog.js', document.baseURI).href
+        );
+        const data = await loadExample(query.get('example'), query.get('part'));
+        replace(
+            data,
+            0,
+            data.layers.findIndex((l) => l.visible),
+        );
+        saved = version;
+        if (data.layers.every((l) => l.frames.length === 1)) desk.draw(true);
+        else togglePlay();
+    } else if (location.hash === '#board') {
         const url = sessionStorage.getItem('dot.motion.import');
         if (url) {
             importer.open();

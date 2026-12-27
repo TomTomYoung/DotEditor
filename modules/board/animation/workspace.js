@@ -36,7 +36,7 @@ export function workspace(api) {
         ?.closest('section')
         .insertAdjacentHTML(
             'beforebegin',
-            '<section class="direct"><a target="_blank" rel="noopener" href="./gallery.html">比較ギャラリー 140作例 ↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#painted-slash">画像で編集「燕折り」↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#quick-hit">ノードで編集「芯砕き」↗</a></section>',
+            '<section class="direct"><a href="./examples.html">作例アトリエ</a><a href="./examples.html#hinata">ひなた湯の一日</a><a target="_blank" rel="noopener" href="./gallery.html">比較ギャラリー 140作例 ↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#painted-slash">画像で編集「燕折り」↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#quick-hit">ノードで編集「芯砕き」↗</a></section>',
         );
     const direct = left.querySelector('.direct');
     if (direct) {
