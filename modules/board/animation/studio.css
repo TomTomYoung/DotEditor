@@ -1275,3 +1275,20 @@ body.drawing .direct {
 #terrain button{font-size:11px;gap:3px}
 #terrain canvas{width:16px;height:16px}
 }
+#assetsDialog{width:min(810px,96vw)}
+#assets{grid-column:1/-1;color:var(--accent)}
+#register{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;max-height:36vh;overflow:auto}
+#shelf>div{background:#14181f;position:relative;padding:5px;border-radius:8px}
+#shelf input,#shelf button:first-of-type{position:absolute;top:5px;left:6px}
+#shelf button:first-of-type{left:auto;right:5px;font-size:18px;padding:4px;height:26px;color:#ffc679}
+#shelf button:last-of-type{display:block;width:100%;height:134px;overflow:hidden;text-overflow:ellipsis}
+#shelf img,#versions img{image-rendering:pixelated;width:88px;height:88px;display:block;margin:auto}
+#shelf small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px}
+#detail{background:#14181f;padding:10px;border-radius:6px}
+#versions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;overflow-wrap:anywhere}
+#versions img{margin:0;width:64px;height:64px}
+#detail .line{margin-top:6px}
+#assetsDialog output{color:var(--accent)}
+#shelf:not(:has(div)){display:block;padding:24px;background:#14181f}
+@media(max-width:600px){#register{grid-template-columns:1fr 1fr}#assetQuery{width:100%}}

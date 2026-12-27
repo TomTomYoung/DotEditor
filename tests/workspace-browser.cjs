@@ -164,6 +164,27 @@ const root = path.resolve(__dirname, '..');
         await click('scrollTest');
         await click('scrollTest');
         await p.keyboard.press('Escape');
+        await click('assets');
+        await p.fill('#assetTitle', '城下町');
+        await p.fill('#assetTags', '水 夜');
+        await click('assetAdd');
+        await p.waitForSelector('#detail:visible');
+        await p.fill('#assetTitle', '夜の川');
+        await click('derive');
+        await p.waitForSelector('#versions img:nth-of-type(2)');
+        assert.equal(await p.locator('#shelf>div').count(), 2);
+        await p.fill('#assetQuery', '夜の');
+        assert.equal(await p.locator('#shelf>div').count(), 1);
+        for (const kind of ['phaser', 'pixi', 'unity', 'source']) {
+            await p.selectOption('#batchKind', kind);
+            const zip = await save('batch');
+            assert.equal(zip.toString('ascii', 0, 2), 'PK');
+            assert.ok(zip.includes(Buffer.from('manifest.json')));
+            if (process.env.CHECK_ZIP) fs.writeFileSync(path.join(process.env.CHECK_ZIP, kind + '.zip'), zip);
+        }
+        await click('pasteAsset');
+        await p.waitForSelector('#assetsDialog', { state: 'hidden' });
+        assert.equal(await p.locator('#layers .layer').count(), 2);
         // Additional suites
         assert.deepEqual(errors, []);
         console.log('Workspace OK');
