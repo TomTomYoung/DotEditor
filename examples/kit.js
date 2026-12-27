@@ -98,6 +98,7 @@ export function isolate(p, i) {
     layer.base.x = 0;
     layer.base.y = 0;
     layer.start = 0;
+    layer.visible = true;
     for (const f of layer.frames)
         if (f.key) {
             f.key.x = 0;

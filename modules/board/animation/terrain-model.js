@@ -29,6 +29,7 @@ export function isMap(m) {
         m &&
         Array.isArray(m.cells) &&
         m.cells.length === cols * rows &&
+        (m.theme == null || (Number.isInteger(m.theme) && m.theme >= 0 && m.theme < 8)) &&
         m.cells.every((i) => Number.isInteger(i) && names[i]) &&
         [m.day, m.weather].every((i) => [0, 1, 2].includes(i))
     );
@@ -45,14 +46,26 @@ export function initial() {
     });
     return { cells, weather: 0, day: 0 };
 }
-export function tile(g, x, y, id, edges, k, im) {
+const themes = [
+    ['#79b95c', '#2583b8', '#de5031', '#ba9b77', '#efc893', '#b54645'],
+    ['#488765', '#268ba0', '#d9ae63', '#bd9955', '#5b685e', '#728354'],
+    ['#c1e1ec', '#517dae', '#a8ccda', '#9eb3ce', '#7587a5', '#426789'],
+    ['#eec576', '#30aaa3', '#c46132', '#d29b5b', '#a75f3c', '#cb8738'],
+    ['#393442', '#306081', '#cd4828', '#6e6270', '#49404c', '#6c3851'],
+    ['#638966', '#32769a', '#b45747', '#9997a0', '#c8baaa', '#526888'],
+    ['#222f4d', '#2aafbc', '#aa397a', '#4b6080', '#3b425c', '#60498b'],
+    ['#283b3e', '#315264', '#8c2c3a', '#636062', '#454253', '#453542'],
+];
+export function tile(g, x, y, id, edges, k, im, theme = 0) {
+    const swatch = themes[theme] || themes[0];
     g.save();
     g.translate(x, y);
     g.beginPath();
     g.rect(0, 0, 16, 16);
     g.clip();
     const r = (x, y, w, h, color) => {
-        g.fillStyle = color;
+        const ix = [0, 1, 2, 3, 5, 6].indexOf(palette.indexOf(color));
+        g.fillStyle = ix < 0 ? color : swatch[ix];
         g.fillRect(x, y, w, h);
     };
     const s = Math.round(Math.sin((k * Math.PI) / 4));
@@ -149,8 +162,8 @@ export function render(m, k, im) {
         if (m.scroll && i < cols * 7) return;
         const x = ((i % cols) * 16 - (m.scroll ? k * 36 : 0) + 288) % 288,
             y = Math.floor(i / cols) * 16;
-        tile(g, x, y, id, mask(m.cells, i), k, im);
-        if (x > 272) tile(g, x - 288, y, id, mask(m.cells, i), k, im);
+        tile(g, x, y, id, mask(m.cells, i), k, im, m.theme);
+        if (x > 272) tile(g, x - 288, y, id, mask(m.cells, i), k, im, m.theme);
     });
     if (m.day) {
         g.fillStyle = m.day === 1 ? '#f45d244a' : '#0c104e92';

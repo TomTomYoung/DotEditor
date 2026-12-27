@@ -113,7 +113,7 @@ export function installTiles(api) {
                 const b = document.createElement('button'),
                     c = makeCanvas(16, 16);
                 b.dataset.terrain = i;
-                tile(c.getContext('2d'), 0, 0, i, 15, 0, im);
+                tile(c.getContext('2d'), 0, 0, i, 15, 0, im, m.theme);
                 b.append(c, s);
                 b.onclick = () => pick(i);
                 return b;
