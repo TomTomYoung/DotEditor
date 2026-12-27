@@ -1264,3 +1264,14 @@ body.drawing .direct {
 #battleDialog .line input[type="number"]{width:52px}
 #battleDialog select,#battleDialog input{max-width:100%}
 #battleDialog output,#fxMsg{color:var(--accent)}
+#tileDialog{width:min(820px,96vw)}
+#terrain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#terrain button{padding:0 4px}
+#terrain canvas{width:24px;height:24px}
+#mapView{width:min(100%,78vh);margin:10px auto;touch-action:none;cursor:crosshair}
+.workDialog button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#493420}
+@media(max-width:560px){
+#terrain{grid-template-columns:repeat(3,minmax(0,1fr))}
+#terrain button{font-size:11px;gap:3px}
+#terrain canvas{width:16px;height:16px}
+}

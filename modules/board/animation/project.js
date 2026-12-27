@@ -1,3 +1,4 @@
+import { isMap } from './terrain.js';
 import { validFX } from './battle.js';
 import { validRig } from './actor.js';
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
@@ -129,6 +130,13 @@ export async function restore(file) {
         }));
         return {
             name: String(l.name).slice(0, 80),
+            ...(isMap(l.terrain)
+                ? {
+                      terrain: l.terrain,
+                      texture:
+                          l.texture == null ? undefined : images[integer(l.texture, 0, images.length - 1)],
+                  }
+                : {}),
             ...(validFX(l)
                 ? {
                       fx: l.fx,
