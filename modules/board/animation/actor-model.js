@@ -1,5 +1,18 @@
 import { makeCanvas } from './motion.js';
-export const motions = ['待機', '歩行', '走行', '攻撃', '被弾', '死亡'];
+export const motions = [
+    '待機',
+    '歩行',
+    '走行',
+    '剣攻撃',
+    '被弾',
+    '転倒・死亡',
+    'ジャンプ',
+    '格闘攻撃',
+    '射撃',
+    '魔法',
+    '防御',
+    '喜び',
+];
 export const names = ['頭', '髪', '胴体', '左腕', '右腕', '左脚', '右脚', '武器'];
 export const directions = ['正面', '右', '背面', '左', '右下', '右上', '左上', '左下'];
 export const palette = ['#4053ac', '#f78e4b', '#42b593', '#dd5571', '#2a345e'];
@@ -10,6 +23,7 @@ export function validRig(r) {
         ![4, 8].includes(r.dirs) ||
         !Number.isInteger(r.move) ||
         !motions[r.move] ||
+        (r.build != null && (!Number.isInteger(r.build) || r.build < 0 || r.build > 4)) ||
         !Array.isArray(r.parts) ||
         r.parts.length !== 8 ||
         !Array.isArray(r.keys) ||
@@ -59,9 +73,29 @@ export function paint(r, d, f, guide = false) {
         walk = run || r.move === 1;
     const bob = walk ? Math.abs(wave) * (run ? 4 : 2) : r.move === 0 && f === 2 ? 1 : 0;
     const swing = walk ? wave * (run ? 42 : 22) : 0;
-    const hit = r.move === 3 ? [12, 100, -60, -24][f] : 0;
+    const action = {
+        0: [0, 2, 5, 2],
+        3: [20, 115, -78, -30],
+        4: [0, -55, -16, 0],
+        5: [0, 18, 45, 15],
+        6: [28, -78, -52, 18],
+        7: [32, 15, -90, -40],
+        8: [-40, -78, -87, -76],
+        9: [-5, -145, -85, -68],
+        10: [-30, -64, -70, -50],
+        11: [-22, -144, -158, -52],
+    }[r.move];
+    const hit = action?.[f] || 0;
+    const lift = { 6: [0, 8, 15, 5], 11: [0, 4, 8, 0] }[r.move]?.[f] || 0;
+    const [sx, sy] = [
+        [1, 1],
+        [0.85, 0.84],
+        [1.18, 0.92],
+        [0.84, 1],
+        [1.2, 0.8],
+    ][r.build || 0];
     const fall = r.move === 5 ? [0, 20, 55, 90][f] : 0;
-    const offset = r.move === 4 ? [0, 6, 3, 0][f] : 0;
+    const offset = r.move === 4 ? [0, -16, -8, 0][f] : 0;
     const ink = '#191936';
     function rect(x, y, w, h, color) {
         g.fillStyle = color;
@@ -93,6 +127,14 @@ export function paint(r, d, f, guide = false) {
     }
     g.imageSmoothingEnabled = false;
     g.translate(33, 79);
+    if (lift) {
+        rect(-10, 0, 20, 2, '#1e203255');
+        g.translate(0, -lift);
+    }
+    g.scale(
+        sx * (r.move >= 6 || r.move === 3 ? 0.81 : 1),
+        sy * (r.move === 6 ? 0.77 : r.move === 11 ? 0.88 : 1),
+    );
     if ([3, 6, 7].includes(d)) g.scale(-1, 1);
     if (fall) {
         g.translate(-Math.round(fall / 3), 0);
@@ -101,11 +143,11 @@ export function paint(r, d, f, guide = false) {
     }
     g.translate(0, -22);
     for (const a of [-1, 1]) {
-        const theta = a * swing,
+        const theta = a * (swing + (r.move === 6 ? [12, 25, 41, 14][f] : 0)),
             dx = side ? 0 : a * 6;
         const dy = walk && wave * a > 0 ? (run ? 6 : 3) : 0;
         joint(a === 1 ? 5 : 6, dx, -dy, theta, (col, style) => {
-            const len = Math.round(22 / Math.cos((theta * Math.PI) / 180));
+            const len = Math.round((r.move === 6 && lift ? 16 : 22) / Math.cos((theta * Math.PI) / 180));
             box(-5, 0, 10, len - 2, col);
             box(-5, len - 8, side ? 15 : 12, 8, style === 0 ? '#593640' : style === 1 ? col : '#deae50');
         });
@@ -114,7 +156,7 @@ export function paint(r, d, f, guide = false) {
         2,
         0,
         -bob,
-        offset + (run ? 8 : 0),
+        offset + (run ? 8 : 0) + (r.move === 7 ? [0, -8, 14, 6][f] : 0),
         (col, style) => {
             box(-11, -23, 22, 25, col);
             rect(-7, -21, 14, 3, '#ffd680');
@@ -129,14 +171,49 @@ export function paint(r, d, f, guide = false) {
                     a === 1 ? 3 : 4,
                     (side ? 3 : 12) * a,
                     -19,
-                    -a * swing + (a === 1 ? hit : 0) - a * 6,
+                    -a * swing +
+                        (a === 1
+                            ? hit
+                            : r.move === 11
+                              ? -hit
+                              : r.move === 10
+                                ? -54
+                                : r.move === 8
+                                  ? -60
+                                  : 0) -
+                        a * 6,
                     (col, style) => {
                         box(-5, -2, 10, style === 2 ? 20 : 14, col);
                         box(-4, 12, 9, 9, style === 1 ? '#71525e' : '#ffcb98');
                     },
                     a === 1
                         ? () =>
-                              joint(7, 2, 18, 15, (col, style) => {
+                              joint(7, 2, 18, r.move === 3 ? [0, -94, 166, 121][f] : 15, (col, style) => {
+                                  if (r.move === 7 || r.move === 11) return;
+                                  if (r.move === 8) {
+                                      box(-4, -4, 9, 18, '#616882');
+                                      rect(2, -5, 7, 5, ink);
+                                      if (f === 2) {
+                                          rect(-3, 14, 6, 5, '#fff493');
+                                          rect(-6, 15, 12, 2, '#ff9950');
+                                      }
+                                      return;
+                                  }
+                                  if (r.move === 9) {
+                                      const size = [2, 5, 9, 4][f];
+                                      for (let i = -size; i <= size; i++) {
+                                          const dx = Math.floor(Math.sqrt(size * size - i * i));
+                                          rect(-dx, i + 4, 2 * dx + 1, 1, '#6bf3dc');
+                                      }
+                                      rect(-2, 2, 4, 4, '#ffffff');
+                                      return;
+                                  }
+                                  if (r.move === 10) {
+                                      box(-11, -11, 22, 21, '#4170af');
+                                      rect(-2, -10, 4, 18, col);
+                                      rect(-9, -4, 18, 4, col);
+                                      return;
+                                  }
                                   if (style === 2) return;
                                   box(-3, -22, 6, 23, col);
                                   box(-7, -5, 14, 6, '#bc7147');
