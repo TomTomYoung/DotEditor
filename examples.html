@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+        作例アトリエ | DotEditor
+    </title>
+    <link rel="icon" href="./samples/effects-badge.png" /><link
+        rel="stylesheet"
+        href="./examples/style.css"
+    />
+    <header>
+        <a class="brand" href="./"><b>▦</b> DotEditor</a><span>作例アトリエ</span
+        ><a href="./gallery.html">戦闘エフェクト比較 ↗</a>
+    </header>
+    <main>
+        <nav id="groups" aria-label="シリーズ"></nav>
+        <section id="feature">
+            <div class="screen">
+                <div id="field"><canvas id="view" aria-label="選んだ部分を編集"></canvas></div>
+                <div class="tools">
+                    <button id="play">停止</button
+                    ><input aria-label="再生位置" id="seek" type="range" min="0" value="0" /><output
+                        id="time"
+                    ></output
+                    ><button id="size">原寸</button>
+                </div>
+                <div class="tools" id="chapters"></div>
+                <div id="hint">絵の中をクリックすると、その部品を編集できます。</div>
+            </div>
+            <article>
+                <small id="tag"></small>
+                <h1 id="title"></h1>
+                <div id="spec"></div>
+                <a id="edit">作品を編集 ↗</a>
+                <p id="help"></p>
+                <div id="more"></div>
+                <details open>
+                    <summary id="layers"></summary>
+                    <div id="parts"></div>
+                </details>
+                <div class="tools">
+                    <select id="type" aria-label="書き出す形式">
+                        <option value="still">現在のPNG</option>
+                        <option value="png">PNGシート</option>
+                        <option value="apng">APNG</option>
+                        <option value="gif">GIF</option>
+                        <option value="js">ゲーム用 JS</option>
+                        <option value="source">.dot.json</option></select
+                    ><button id="save">保存</button><button id="library">素材庫に追加</button>
+                </div>
+            </article>
+        </section>
+        <div role="status" id="status"></div>
+        <div class="tools filters">
+            <h2 id="count">作例一覧</h2>
+            <select id="cat" aria-label="種類"></select
+            ><input id="search" type="search" placeholder="作品・技法を検索" aria-label="検索" />
+        </div>
+        <div id="grid"></div>
+        <footer class="tools">
+            <button id="prev">← 前</button><span id="page"></span><button id="next">次 →</button>
+        </footer>
+    </main>
+    <script type="module" src="./examples/app.js"></script>
+</html>

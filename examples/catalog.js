@@ -1,0 +1,9 @@
+import { hinata } from './hinata.js';
+import { isolate } from './kit.js';
+export const examples = [hinata];
+export async function example(id, part = null) {
+    const item = examples.find((x) => x.id === id);
+    if (!item) throw Error('作例が見つかりません');
+    const p = await item.build();
+    return part == null ? p : isolate(p, Number(part));
+}
