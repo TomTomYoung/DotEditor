@@ -1,3 +1,4 @@
+import { people } from './people.js';
 import { basics } from './basics.js';
 import { hinata } from './hinata.js';
 import { isolate } from './kit.js';
@@ -9,3 +10,4 @@ export async function example(id, part = null) {
     return part == null ? p : isolate(p, Number(part));
 }
 examples.push(...basics);
+examples.push(...people);
