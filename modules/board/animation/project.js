@@ -1,3 +1,4 @@
+import { validRig } from './actor.js';
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
 import { validateSketch } from './sketch.js';
 import { validateGraph } from './node-model.js';
@@ -123,6 +124,7 @@ export async function restore(file) {
         }));
         return {
             name: String(l.name).slice(0, 80),
+            ...(validRig(l.rig) ? { rig: l.rig } : {}),
             ...(l.graph
                 ? { graph: validateGraph(l.graph) }
                 : l.sketch

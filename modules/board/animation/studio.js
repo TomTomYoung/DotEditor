@@ -1,3 +1,4 @@
+import { installActor } from './actor.js';
 import { installPixels } from './pixels.js';
 import { workspace } from './workspace.js';
 import {
@@ -997,6 +998,7 @@ const api = {
 };
 const desk = workspace(api);
 const pixels = installPixels(api);
+installActor(api);
 const compact = document.createElement('select');
 compact.id = 'compactTools';
 compact.ariaLabel = 'ツール';
