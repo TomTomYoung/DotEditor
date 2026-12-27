@@ -158,7 +158,7 @@ export function installSketch({ source, pause, icon, current, commit, openNodes 
         if (!result || apply.disabled) return;
         const { count, fps } = result.recipe;
         const hint =
-            target.value === 'update' ? '再生成すると手描きの修正も置き換わります' : 'Ctrl + Enter で再実行';
+            target.value === 'update' ? '再生成後も手描きした画素を残します' : 'Ctrl + Enter で再実行';
         message(count + ' コマ生成　' + fps + ' fps　／　' + hint, 'ok');
     }
     target.onchange = showStatus;
