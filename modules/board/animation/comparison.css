@@ -205,6 +205,10 @@ a:hover { text-decoration-thickness: 2px; }
   display: grid;
   align-items: center;
 }
+.links a:not([href]) {
+  opacity: 0.55;
+  pointer-events: none;
+}
 .links a {
   flex: 1;
   color: var(--tint);

@@ -346,17 +346,30 @@
             padding: 0; /* p要素のパディングをなくす */
         }
 
-
-
-#topControls .motionLink {
-    display: inline-flex;
+body { margin: 0; }
+.dotNav {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    border-radius: 4px;
-    background: #232730;
-    padding: 3px 12px;
-    color: #ffb461;
-    font-size: 13px;
-    font-weight: bold;
-    text-decoration: none;
+    justify-content: center;
+    gap: 6px 14px;
+    padding: 6px 10px;
+    background: #141b26;
+    color: #ffca73;
+    font: bold 14px/1.5 system-ui, sans-serif;
 }
-#topControls .motionLink:hover { background: #3b3732; }
+.dotNav a {
+    padding: 5px 6px;
+    color: #eff6ff;
+    text-decoration: none;
+    border-radius: 4px;
+}
+.dotNav .compare { color: #152239; background: #ffca73; padding-inline: 12px; }
+.dotNav a:is(:hover, :focus-visible) { text-decoration: underline; }
+@media (max-width: 640px) {
+    .dotNav { display: grid; grid-template-columns: 1fr 1fr; font-size: 12px; gap: 4px; }
+    .dotNav strong { grid-column: 1/-1; font-size: 15px; }
+    .dotNav a { padding: 6px 2px; text-align: center; background: #263448; }
+    .dotNav .compare { padding-inline: 2px; }
+}
