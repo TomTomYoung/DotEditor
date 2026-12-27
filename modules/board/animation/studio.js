@@ -987,6 +987,9 @@ async function start() {
             new URL('./examples/catalog.js', document.baseURI).href
         );
         const data = await loadExample(query.get('example'), query.get('part'));
+        const variant = Number(query.get('variant'));
+        if (query.has('variant') && Number.isInteger(variant) && data.layers[variant])
+            data.layers.forEach((l, j) => (l.visible = j === variant));
         replace(
             data,
             0,

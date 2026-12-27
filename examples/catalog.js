@@ -1,3 +1,4 @@
+import { maps } from './maps.js';
 import { objects } from './objects.js';
 import { people } from './people.js';
 import { basics } from './basics.js';
@@ -13,3 +14,4 @@ export async function example(id, part = null) {
 examples.push(...basics);
 examples.push(...people);
 examples.push(...objects);
+examples.push(...maps);

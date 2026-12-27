@@ -121,6 +121,16 @@ const select = run(async () => {
     $('parts').replaceChildren();
     p.layers.forEach((l, i) => link('parts', l.name, address(i)));
     $('chapters').replaceChildren();
+    item.variants?.forEach((label, i) => {
+        const b = element('button', label, $('chapters'));
+        b.classList.toggle('active', p.layers[i].visible);
+        b.onclick = () => {
+            p.layers.forEach((l, j) => (l.visible = j === i));
+            for (const btn of $('chapters').children) btn.classList.toggle('active', btn === b);
+            $('edit').href = address() + '&variant=' + i;
+            show(at);
+        };
+    });
     for (const [label, t] of item.chapters || []) {
         let b = element('button', label, $('chapters'));
         b.onclick = () => {
