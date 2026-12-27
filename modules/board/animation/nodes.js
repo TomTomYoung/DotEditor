@@ -604,6 +604,15 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         showSamples();
     };
     $('ngSamples').onclick = () => showSamples(groupOf(catalog.get(key)) || 'originals', false);
+    // Only the initial route may select a specific stock example.
+    // Opening the sample list later must never apply the URL a second time.
+    function initialSamples(key, images) {
+        const value = new URLSearchParams(location.search).get('pick');
+        const pick = location.hash && /^[0-9]$/.test(value) ? Number(value) : undefined;
+        const compare = $('compareEffects');
+        if (compare && key !== 'originals') compare.href = './gallery.html#' + key + '-' + ((pick ?? 0) + 1);
+        showSamples(key, images, pick);
+    }
     const group =
         Object.keys(effectGroups).find((id) => location.hash === '#' + id) ||
         (document.body.hasAttribute('data-explosions') ? 'explosions' : undefined);
@@ -613,16 +622,16 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         location.hash === '#painted-hit' ||
         (!location.hash && document.body.hasAttribute('data-painted-strikes'))
     )
-        showSamples(location.hash === '#painted-hit' ? 'quickHit' : 'quickSlash', true);
+        initialSamples(location.hash === '#painted-hit' ? 'quickHit' : 'quickSlash', true);
     else if (
         location.hash === '#quick-slash' ||
         location.hash === '#quick-hit' ||
         (!location.hash && document.body.hasAttribute('data-quick-strikes'))
     )
-        showSamples(location.hash === '#quick-hit' ? 'quickHit' : 'quickSlash', false);
-    else if (imageGroup || location.hash === '#image-effects') showSamples(imageGroup || 'explosions', true);
-    else if (group || samples) showSamples(group || 'originals', false);
-    else if (document.body.hasAttribute('data-pictures') && !location.hash) showSamples('explosions', true);
+        initialSamples(location.hash === '#quick-hit' ? 'quickHit' : 'quickSlash', false);
+    else if (imageGroup || location.hash === '#image-effects') initialSamples(imageGroup || 'explosions', true);
+    else if (group || samples) initialSamples(group || 'originals', false);
+    else if (document.body.hasAttribute('data-pictures') && !location.hash) initialSamples('explosions', true);
     else if (document.body.hasAttribute('data-nodes') || location.hash === '#nodes') open();
     return open;
 }

@@ -334,6 +334,11 @@ h2 button {
     border-top: 1px solid var(--edge);
     margin-top: -1px;
 }
+#compareEffects {
+    margin-left: auto;
+    color: var(--accent);
+    white-space: nowrap;
+}
 .examples button {
     height: 64px;
     justify-content: flex-start;

@@ -38,6 +38,8 @@
 
         #topControls {
             display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
             flex-direction: row;
             justify-content: center;
             text-align: center;

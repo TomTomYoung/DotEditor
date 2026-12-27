@@ -59,6 +59,7 @@ const html = read('animation.html')
     .replace(/<link[^>]*sketch\.css[^>]*>/, () => '<style>' + read(dir + 'sketch.css') + '</style>')
     .replace(/<link[^>]*nodes\.css[^>]*>/, () => '<style>' + read(dir + 'nodes.css') + '</style>')
     .replace(/<link[^>]*studio\.css[^>]*>/, () => '<style>' + read(dir + 'studio.css') + '</style>')
+    .replace(/<a[^>]*id="compareEffects"[^>]*>[^<]*<\/a>/, '')
     .replace(/<a[^>]*id="editor"[^>]*>[\s\S]*?<\/a\s*>/, '<span>DotEditor</span>')
     .replace(
         /<script[^>]*studio\.js[^>]*><\/script>/,

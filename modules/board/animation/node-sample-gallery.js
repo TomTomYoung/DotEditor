@@ -196,12 +196,24 @@ export function installSampleGallery(select, choosePicture) {
         g.drawImage(comparing ? card.art.original : pictureFrame(card, index), 0, 0);
         card.index = index;
     }
-    async function loadPictures(batch) {
+    function editPicture(card) {
+        const project = pictureProject(card.art);
+        dialog.close();
+        const index = paused && !comparing ? card.index : card.pose;
+        choosePicture(project, Math.round((index * 1000) / card.graph.fps), !paused);
+    }
+    async function loadPictures(batch, pick) {
         const filename = quick(current) ? 'samples/Strikes-art.png' : 'samples/Battle-art.png';
         try {
             if (!atlases.has(filename)) atlases.set(filename, readImage(filename));
             const sheet = await atlases.get(filename);
             if (batch !== cards) return;
+            const selected = batch[pick];
+            if (selected && dialog.open) {
+                selected.art = preparePicture(sheet, selected.graph);
+                selected.index = selected.pose;
+                return editPicture(selected);
+            }
             for (const card of batch) {
                 card.art = preparePicture(sheet, card.graph);
                 card.render = picturePreview(card.art);
@@ -213,10 +225,7 @@ export function installSampleGallery(select, choosePicture) {
                 card.button.disabled = false;
                 card.button.onclick = () => {
                     if (practice) return trigger([card]);
-                    const project = pictureProject(card.art);
-                    dialog.close();
-                    const index = paused && !comparing ? card.index : card.pose;
-                    choosePicture(project, Math.round((index * 1000) / card.graph.fps), !paused);
+                    editPicture(card);
                 };
             }
             elapsed = 0;
@@ -315,13 +324,18 @@ export function installSampleGallery(select, choosePicture) {
     dialog.addEventListener('close', () => {
         if (!dialog.open) stop();
     });
-    function show(key = current, pictureMode = images) {
+    function show(key = current, pictureMode = images, pick) {
+        if (!pictureMode && sampleGroups[key]?.[pick]) {
+            current = key;
+            images = false;
+            return select(sampleGroups[key][pick]);
+        }
         paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        changeGroup(key, pictureMode);
+        changeGroup(key, pictureMode, pick);
         dialog.showModal();
         buttons.get(key).focus({ preventScroll: true });
     }
-    function changeGroup(key, pictureMode = images) {
+    function changeGroup(key, pictureMode = images, pick) {
         if (dialog.open && key === current && cards.length && pictureMode === images) return;
         if (!cards.length || images !== pictureMode || quick(current) !== quick(key)) comparing = false;
         stop();
@@ -339,7 +353,7 @@ export function installSampleGallery(select, choosePicture) {
         }
         grid.scrollTop = 0;
         pause(paused);
-        if (images) return loadPictures(cards);
+        if (images) return loadPictures(cards, pick);
         // Render only the bundled recipes, never an imported graph or a user's draft.
         const posters = key === 'originals' ? [] : cards.filter((c) => !thumbnails.has(c.graph));
         const queue = cards.slice();

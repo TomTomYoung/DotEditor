@@ -4,6 +4,12 @@
 
 ソースから起動するときは、このディレクトリで `python3 -m http.server 8000` を実行し、[アニメーション画面](http://localhost:8000/animation.html) を開きます。編集画面・サンプル・書き出し用ライブラリはすべてこのリポジトリにあります。
 
+## 戦闘エフェクトを比べて編集する
+
+[比較ギャラリー](https://tomtomyoung.github.io/DotEditor/gallery.html) では、7系統の各10組を画像版とノード版で同時再生できます。通常の編集画面では「戦闘エフェクト比較」、アニメーション画面では「サンプル」の横の「比較 ↗」から開きます。半速やコマ送りで打点を確認し、「画像で編集」でタイムラインへ、「ノードで編集」で調整画面へ進めます。
+
+[打撃の5組目](https://tomtomyoung.github.io/DotEditor/gallery.html#quickHit-5) を例にすると、[画像版](https://tomtomyoung.github.io/DotEditor/animation.html?pick=4#painted-hit) と [ノード版](https://tomtomyoung.github.io/DotEditor/animation.html?pick=4#quick-hit) を直接開けます。比較画面の番号は1〜10、編集画面の `pick` は0〜9です。番号を省略した場合や範囲外の値では該当する作例一覧を開きます。
+
 ## 爆発を動かす
 
 最初の画面には炎と煙の境目が見える11コマ目が表示されます。再生ボタンかスペースキーで先頭から再生します。素材は [Explosion-15.png](samples/Explosion-15.png) です。640×384 px の透過 PNG を横5、縦3に分け、各128×128 px を50 msずつ、計0.75秒再生します。下のサムネイルで任意のコマに移動できます。左の「連鎖爆発」は同じ素材を3枚重ね、開始を160 msずつずらした作例です。
