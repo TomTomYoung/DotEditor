@@ -996,7 +996,8 @@ async function start() {
             data.layers.findIndex((l) => l.visible),
         );
         saved = version;
-        if (data.layers.every((l) => l.frames.length === 1)) desk.draw(true);
+        if (data.layers[0].graph) openNodes();
+        else if (data.layers.every((l) => l.frames.length === 1)) desk.draw(true);
         else togglePlay();
     } else if (location.hash === '#board') {
         const url = sessionStorage.getItem('dot.motion.import');

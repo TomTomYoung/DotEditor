@@ -182,7 +182,7 @@ const list = run(async () => {
         element('small', item.category, a);
         a.append(item.name);
         a.onclick = () => window.scrollTo(0, 0);
-        const data = await item.build();
+        const data = await item.build(true);
         if (version !== stamp) return;
         let c = makeCanvas(data.w, data.h),
             tl = timeline(data);
