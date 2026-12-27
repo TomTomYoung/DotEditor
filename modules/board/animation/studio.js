@@ -1,10 +1,12 @@
+import { History, snapshotProject } from './history.js';
+const edits = new History();
 import { installLibrary } from './library.js';
 import { installTiles } from './terrain.js';
 import { installBattle } from './battle.js';
 import { retainEdits } from './retouch.js';
 import { installActor } from './actor.js';
 import { installPixels } from './pixels.js';
-import { workspace } from './workspace.js';
+import { workspace, baseColors } from './workspace.js';
 import {
     makeCanvas,
     copyImage,
@@ -76,6 +78,8 @@ for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.c
 const view = $('view'),
     ctx = view.getContext('2d'),
     samples = $('burst');
+let panX = 0,
+    panY = 0;
 let p,
     line,
     index = 0,
@@ -89,8 +93,6 @@ let p,
 let version = 0,
     saved = 0,
     serial = 0,
-    previous = [],
-    future = [],
     noticeTimeout,
     lastTime,
     request,
@@ -114,34 +116,17 @@ function notice(s) {
     noticeTimeout = setTimeout(() => ($('status').hidden = true), 3200);
 }
 function snapshot() {
-    // Pixel data is immutable once committed. Only a painted frame needs a new canvas.
-    return {
-        index,
-        t,
-        version,
-        p: {
-            ...p,
-            layers: p.layers.map((l) => ({
-                ...l,
-                base: { ...l.base },
-                frames: l.frames.map((f) => ({ ...f, key: f.key && { ...f.key } })),
-            })),
-        },
-    };
+    return { index, t, version, p: snapshotProject(p) };
 }
 function remember() {
-    previous.push(snapshot());
-    if (previous.length > 50) previous.shift();
-    future = [];
+    edits.record(snapshot());
     version = ++serial;
     initial = false;
     ended = false;
 }
-function restore(from, to) {
-    if (!from.length) return;
+function restore(redo = false) {
     pause();
-    to.push(snapshot());
-    ({ index, t, p, version } = from.pop());
+    ({ index, t, p, version } = edits.move(snapshot(), redo));
     ended = false;
     initial = false;
     refresh();
@@ -165,6 +150,7 @@ function replace(project, at = 0, selected = 0) {
     pause();
     if (p) remember();
     p = project;
+    if (!p.palette?.length) p.palette = [...baseColors];
     t = at;
     index = selected;
     zoom = 0;
@@ -184,6 +170,11 @@ function adjust() {
     $('art').style.width = Math.round(scale * view.width) + 'px';
     $('art').style.height = Math.round(scale * view.height) + 'px';
     const art = $('art');
+    const clampScroll = (value, extent) =>
+        Math.sign(value) * Math.min(Math.abs(value), Math.max(0, extent / 2 + 12));
+    panX = zoom ? clampScroll(panX, view.width * scale - space.clientWidth) : 0;
+    panY = zoom ? clampScroll(panY, view.height * scale - space.clientHeight) : 0;
+    art.style.transform = 'translate(' + panX + 'px,' + panY + 'px)';
     art.style.setProperty('--cell', (scale >= 6 ? parseFloat(art.style.width) / view.width : 10) + 'px');
     const grid = scale >= 6 && $('gridToggle')?.ariaPressed === 'true' && mode !== 'move';
     art.style.setProperty('--spacing', 100 / view.width + '% ' + 100 / view.height + '%');
@@ -193,6 +184,7 @@ function adjust() {
             ? 'linear-gradient(to right,#94a3b832 1px,transparent 1px),linear-gradient(to bottom,#94a3b832 1px,transparent 1px)'
             : 'none',
     );
+    $('modeHint').hidden = !zoom;
     $('fit').textContent = Math.round(scale * 100) + '%';
 }
 function fitBox(canvas, image) {
@@ -360,6 +352,7 @@ function layerPanel() {
     $('down').disabled = index === 0;
     $('removeLayer').disabled = p.layers.length === 1;
 }
+const frameThumbs = new WeakMap();
 function framePanel() {
     const strip = $('frames'),
         scroll = strip.scrollLeft;
@@ -374,7 +367,12 @@ function framePanel() {
             n.append(diamond);
         }
         const thumb = makeCanvas(76, 76);
-        fitBox(thumb, f.image);
+        if (!frameThumbs.has(f.image)) {
+            const master = makeCanvas(76, 76);
+            fitBox(master, f.image);
+            frameThumbs.set(f.image, master);
+        }
+        thumb.getContext('2d').drawImage(frameThumbs.get(f.image), 0, 0);
         btn.append(n, thumb, f.ms + ' ms');
         btn.title = i + 1 + ' コマ目・ドラッグで並べ替え';
         btn.onclick = () => jump(i);
@@ -412,8 +410,8 @@ function refresh() {
     $('seek').max = line.end - 1;
     $('title').value = p.title;
     $('size').textContent = p.w + ' × ' + p.h + ' px';
-    $('undo').disabled = !previous.length;
-    $('redo').disabled = !future.length;
+    $('undo').disabled = !edits.past.length;
+    $('redo').disabled = !edits.future.length;
     pressed('loop', p.loop);
     desk.refresh();
     layerPanel();
@@ -457,7 +455,8 @@ function setMode(name) {
     mode = name;
     compact.value = name;
     for (const k of ['move', 'pen', 'eraser', 'pick', 'bucket', 'stamp']) pressed(k, mode === k);
-    $('modeHint').hidden = mode === 'move';
+    $('modeHint').hidden = mode === 'move' || !zoom;
+    $('modeHint').textContent = 'Shift ＋ ドラッグで表示を移動';
     adjust();
     view.style.cursor = mode === 'move' ? 'move' : 'crosshair';
     render();
@@ -483,7 +482,14 @@ function point(e) {
     ];
 }
 view.onpointerdown = (e) => {
-    if (e.button !== 0 || drag) return;
+    if (drag) return;
+    if (e.button === 1 || (e.button === 0 && e.shiftKey)) {
+        e.preventDefault();
+        view.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, pan: true, x: e.clientX - panX, y: e.clientY - panY };
+        return;
+    }
+    if (e.button !== 0) return;
     pause();
     const [x, y] = point(e);
     if (mode === 'pick' || e.altKey) {
@@ -509,6 +515,12 @@ view.onpointerdown = (e) => {
 };
 view.onpointermove = (e) => {
     if (!drag || drag.id !== e.pointerId) return;
+    if (drag.pan) {
+        panX = e.clientX - drag.x;
+        panY = e.clientY - drag.y;
+        adjust();
+        return;
+    }
     const [x, y] = point(e);
     if (mode === 'move') {
         if (!drag.base) {
@@ -530,8 +542,9 @@ view.onpointermove = (e) => {
     render();
 };
 view.onlostpointercapture = () => {
+    const pan = drag?.pan;
     drag = null;
-    refresh();
+    if (!pan) refresh();
 };
 function addFrame(blank) {
     if (current().frames.length >= 2000) return notice('1 レイヤーは 2000 コマまでです');
@@ -636,8 +649,8 @@ $('loop').onclick = () => {
     $('redo').disabled = true;
     desk.refresh();
 };
-$('undo').onclick = () => restore(previous, future);
-$('redo').onclick = () => restore(future, previous);
+$('undo').onclick = () => restore();
+$('redo').onclick = () => restore(true);
 $('key').onclick = changeKey;
 for (const k of ['move', 'pen', 'eraser']) $(k).onclick = () => setMode(k);
 $('bg').onclick = () => {
@@ -844,6 +857,7 @@ $('render').onclick = async () => {
 window.addEventListener('keydown', (e) => {
     if (!p || drag || document.querySelector('dialog[open]') || e.isComposing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        if (e.target instanceof HTMLInputElement) e.target.blur();
         e.preventDefault();
         $('save').click();
         return;
@@ -903,7 +917,10 @@ async function start() {
         });
         $('art').className = 'check';
         desk.draw(true);
-    } else example(false);
+    } else {
+        example(false);
+        desk.draw(false);
+    }
     samples.onclick = () => example(false);
     $('chain').onclick = () => example(true);
     const generators = {
@@ -984,14 +1001,14 @@ const api = {
     notice,
     adjust,
     jump,
-    history: () => previous.slice().reverse(),
+    history: () => edits.past.slice().reverse(),
     version: () => version,
     busy: () => !!drag,
     mark(f) {
         if (p.layers.some((l) => (l.graph || l.sketch || l.fx || l.terrain) && l.frames.includes(f)))
             f.underlay ??= f.image;
     },
-    updateFX(layer) {
+    regenerate(layer) {
         retainEdits(current(), layer.frames);
         const updated = {
             ...current(),

@@ -16,7 +16,7 @@ export function dialog(id, name, markup) {
     return d;
 }
 export function workspace(api) {
-    const { project, edit, current, selected, setMode, pause, replace, notice } = api;
+    const { project, edit, selected, setMode, pause, replace, notice } = api;
     const left = document.querySelector('.left'),
         right = document.querySelector('.right');
     const layers = document.querySelector('.layers');
@@ -38,6 +38,14 @@ export function workspace(api) {
             'beforebegin',
             '<section class="direct"><a target="_blank" rel="noopener" href="./gallery.html">比較ギャラリー 140作例 ↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#painted-slash">画像で編集「燕折り」↗</a><a target="_blank" rel="noopener" href="./animation.html?pick=4#quick-hit">ノードで編集「芯砕き」↗</a></section>',
         );
+    const direct = left.querySelector('.direct');
+    if (direct) {
+        const shortcuts = document.createElement('nav');
+        shortcuts.id = 'samplesNav';
+        shortcuts.append(...direct.children);
+        direct.remove();
+        document.querySelector('header').after(shortcuts);
+    }
     for (const id of ['pen', 'eraser', 'move']) $('brushes').append($(id));
     $('eraser').append('消す');
     $('eraser').classList.add('withText');
@@ -120,8 +128,11 @@ export function workspace(api) {
         last = 0;
     function autosave() {
         const v = api.version();
-        if (last === v) return;
         clearTimeout(timer);
+        if (last === v) {
+            $('sync').textContent = last ? '自動保存済み' : '自動保存';
+            return;
+        }
         $('sync').textContent = '保存待ち';
         timer = setTimeout(save, 750);
     }

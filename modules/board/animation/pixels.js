@@ -1,3 +1,4 @@
+import { convert } from './process-images.js';
 import { $, dialog, baseColors } from './workspace.js';
 import { copyImage } from './motion.js';
 import { targets, fill, rgb, processPixels } from './pixel-ops.js';
@@ -87,6 +88,12 @@ export function installPixels(api) {
         g.putImageData(d, 0, 0);
         return copy;
     }
+    function sampleForPreview(im) {
+        if (im.width * im.height <= 262144) return im;
+        const w = Math.min(im.width, 512),
+            h = Math.min(im.height, 512);
+        return copyImage(im, w, h);
+    }
     function compare() {
         const c = config(),
             op = c.op;
@@ -104,9 +111,11 @@ export function installPixels(api) {
             op === 'index'
                 ? '選択した色番号と同じRGBの画素を全コマで変更します。既存色を選ぶと両色を交換します。'
                 : '左が元画像、右が適用後の選択コマです。点描の変更は元に戻せます。';
+        if (selected().image.width * selected().image.height > 262144)
+            $('effectNote').textContent += ' 大きい画像は中央部分を表示しています。';
         for (const id of ['before', 'after']) {
             const v = $(id),
-                im = selected().image;
+                im = sampleForPreview(selected().image);
             v.width = im.width;
             v.height = im.height;
             v.getContext('2d').drawImage(id === 'before' ? im : transform(im, c), 0, 0);
@@ -126,31 +135,51 @@ export function installPixels(api) {
     $('filter').onclick = () => open('out');
     $('recolor').onclick = () => open('replace');
     dlg.oninput = compare;
-    $('applyPixels').onclick = () => {
+    $('applyPixels').onclick = async () => {
         const c = config(),
-            scope = $('scope').selectedIndex,
-            results = new Map();
+            scope = $('scope').selectedIndex;
         const frames =
             scope === 0
                 ? [selected()]
                 : scope === 1
                   ? current().frames
                   : project().layers.flatMap((l) => l.frames);
-        for (const f of frames) if (!results.has(f.image)) results.set(f.image, transform(f.image, c));
-        edit(() => {
-            for (const f of frames) {
-                api.mark(f);
-                f.image = results.get(f.image);
-                delete f.shape;
-            }
-            if (c.op === 'index') {
-                const a = $('colorSlot').value,
-                    b = $('toInk').value;
-                project().palette = palette().map((t) => (t === a ? b : t === b ? a : t));
-            }
-        });
-        dlg.close();
-        notice(frames.length + ' コマを更新しました');
+        const sources = [...new Set(frames.map((f) => f.image))];
+        const controller = new AbortController();
+        const cancel = () => controller.abort();
+        const controls = Array.from(dlg.querySelectorAll('select,input,#applyPixels')).filter(
+            (el) => !el.disabled,
+        );
+        controls.forEach((el) => (el.disabled = true));
+        dlg.addEventListener('close', cancel, { once: true });
+        try {
+            const results = await convert(
+                sources,
+                c,
+                (n, count) => ($('effectNote').textContent = n + ' / ' + count + ' 枚　閉じると中止します'),
+                controller.signal,
+            );
+            if (!dlg.open) return;
+            edit(() => {
+                for (const f of frames) {
+                    api.mark(f);
+                    f.image = results.get(f.image);
+                    delete f.shape;
+                }
+                if (c.op === 'index') {
+                    const a = $('colorSlot').value,
+                        b = $('toInk').value;
+                    project().palette = palette().map((t) => (t === a ? b : t === b ? a : t));
+                }
+            });
+            dlg.close();
+            notice(frames.length + ' コマを更新しました');
+        } catch (e) {
+            if (!controller.signal.aborted) $('effectNote').textContent = e.message;
+        } finally {
+            dlg.removeEventListener('close', cancel);
+            controls.forEach((el) => (el.disabled = false));
+        }
     };
     const book = dialog(
         'brushShelf',
