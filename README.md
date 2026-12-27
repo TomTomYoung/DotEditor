@@ -2,6 +2,16 @@
 
 [ドット絵を描く](https://tomtomyoung.github.io/DotEditor/)　[アニメを編集する](https://tomtomyoung.github.io/DotEditor/animation.html)　[戦闘エフェクト140作例](https://tomtomyoung.github.io/DotEditor/gallery.html)　[旧版・実験ツール](https://tomtomyoung.github.io/DotEditor/classic.html)
 
+## 作例から始める
+
+[作例アトリエ](https://tomtomyoung.github.io/DotEditor/examples.html) に基本100点、人物20人×12動作、動く小物60点、背景60面、エフェクト120組（画像版とノード版）、ゲームUI 50点、画像加工50点、情景10本を収録しています。合計810点に加え、[湯けむり団地の31人](https://tomtomyoung.github.io/DotEditor/examples.html#onsen-0) を本編と同じ歩行素材で確認できます。既存の戦闘エフェクト比較140点は別ページです。
+
+[ひなた湯の一日](https://tomtomyoung.github.io/DotEditor/examples.html#hinata) では時間帯を選び、暖簾や人物を直接クリックするとその部品を編集できます。小さな部品や光は「部品を編集」から選べます。「作品を編集」では位置キーや合成を含む全体が開きます。素材庫への追加はこのブラウザに保存されます。
+
+[城下町](https://tomtomyoung.github.io/DotEditor/examples.html#map-0) は昼夜とタイルセット、[火炎放射](https://tomtomyoung.github.io/DotEditor/examples.html#fx-0-0-image) は画像とノードを切り替えられます。[画像加工](https://tomtomyoung.github.io/DotEditor/examples.html#process-0-0) は左が元絵、右が加工結果です。
+
+歩行画像は [TomTomYoung/onsen の walkCast.webp](https://github.com/TomTomYoung/onsen/blob/main/assets/walkCast.webp) を使用しています。作例はウェブ版で開けます。ローカルではリポジトリのルートから HTTP サーバーを立ち上げてください。
+
 ## まず1枚描いて動かす
 
 1. 本体は32 × 32 pxの透明なコマで開きます。右のパレットで色を選び、中央に描きます。新しい寸法で描くときは上部の「＋」を押します。寸法表示のボタンは出力枠を変更します。
@@ -22,7 +32,7 @@
 
 ## キャラクター
 
-「キャラクター」で4方向または8方向を選びます。待機・歩行・走行・攻撃・被弾・死亡の各動作は方向ごとに4コマです。「部位」「コマ」「角度」で関節を調整します。「動作を控える」と同じタブで別の人物にも動作を移せます。「選択コマを使う」で部位に自作画像を割り当てられます。
+「キャラクター」で4方向または8方向を選びます。待機・歩行・走行・剣攻撃・被弾・転倒死亡・ジャンプ・格闘攻撃・射撃・魔法・防御・喜びの各動作は方向ごとに4コマです。「部位」「コマ」「角度」で関節を調整します。「動作を控える」と同じタブで別の人物にも動作を移せます。「選択コマを使う」で部位に自作画像を割り当てられます。
 
 「シートを新規作成」で66 × 84 pxのコマを並べます。先頭から正面、右、背面、左、8方向の場合は続いて右下、右上、左上、左下です。シートを更新すると姿勢から画像を作り直すので、手描き差分は更新前に別途保存してください。
 

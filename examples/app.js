@@ -18,7 +18,8 @@ const link = (root, txt, url) => {
     return el;
 };
 const groups = [...new Set(examples.map((s) => s.group))];
-let current,
+let probe,
+    current,
     p,
     line,
     at = 0,
@@ -80,7 +81,8 @@ function hit(ev) {
     const x = Math.floor((ev.clientX - rect.left - rect.width / 2) / s + p.w / 2),
         y = Math.floor((ev.clientY - rect.top - rect.height / 2) / s + p.h / 2);
     if (x < 0 || x >= p.w || y < 0 || y >= p.h) return -1;
-    const probe = makeCanvas(p.w, p.h).getContext('2d', { willReadFrequently: true });
+    if (!probe || probe.canvas.width !== p.w || probe.canvas.height !== p.h)
+        probe = makeCanvas(p.w, p.h).getContext('2d', { willReadFrequently: true });
     for (let i = p.layers.length - 1; i >= 0; i--) {
         const l = p.layers[i];
         if (l.overlay || !l.visible) continue;
@@ -116,6 +118,12 @@ const select = run(async () => {
     $('spec').textContent =
         p.w + ' × ' + p.h + ' px　' + p.layers.length + ' 層　' + (line.end / 1000).toFixed(2) + ' 秒';
     $('help').textContent = item.help;
+    $('hint').textContent =
+        item.group === '画像加工'
+            ? '左が元絵、右が加工結果です。クリックして編集できます。'
+            : p.layers.length === 1
+              ? '絵をクリックすると編集画面が開きます。'
+              : '絵の中をクリックすると、その部品を編集できます。';
     $('edit').href = address();
     $('layers').textContent = '部品を編集　' + p.layers.length;
     $('parts').replaceChildren();
@@ -156,6 +164,10 @@ function filters(choice) {
     for (const c of new Set(examples.filter((s) => !group || s.group === group).map((s) => s.category)))
         $('cat').add(new Option(c, c));
     for (const b of $('groups').children) b.classList.toggle('active', b.value === group);
+    const nav = $('groups'),
+        selected = nav.querySelector('.active');
+    if (selected && nav.scrollWidth > nav.clientWidth)
+        nav.scrollLeft += selected.getBoundingClientRect().left - nav.getBoundingClientRect().left - 8;
 }
 const list = run(async () => {
     let version = ++stamp;

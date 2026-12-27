@@ -68,14 +68,12 @@ export function project(title, w, h = w) {
     return { title, w, h, layers: [], loop: true, cols: 6 };
 }
 export function add(p, name, w, h, x, y, n, ms, draw) {
+    // A thumbnail needs the poses at one instant, but not all of the artwork.
+    const sample = p.posterIndex == null ? null : Math.min(p.posterIndex, n - 1);
+    const still = sample == null ? null : image(w, h, (d) => draw(d, sample, sample / n));
     const layer = track(
         name,
-        seq(n, (i, t) =>
-            frame(
-                image(w, h, (d) => draw(d, i, t)),
-                ms,
-            ),
-        ),
+        seq(n, (i, t) => frame(still || image(w, h, (d) => draw(d, i, t)), ms)),
     );
     layer.base.x = x + (w - p.w) / 2;
     layer.base.y = y + (h - p.h) / 2;
