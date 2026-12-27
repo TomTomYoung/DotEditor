@@ -1,3 +1,4 @@
+import { paths } from './trajectories.js';
 import { tokenize } from './sketch-language.js';
 import { spells } from './spells.js';
 
@@ -85,6 +86,12 @@ export const library = {
         { 色: 'color' },
     ),
     split: node('ベクトル分離', '計算', { 位置: vec() }, { X: 'number', Y: 'number', 長さ: 'number' }),
+    course: node(
+        '軌道を描く',
+        'ジオメトリ',
+        { 軌道: choice(...paths), 周期: num(0, 0, 1, 0.01), 個数: count(24, 256) },
+        P,
+    ),
     ring: node('円周に配置', 'ジオメトリ', { 個数: count(12), 半径: num(42), 角度: num(), 中心: vec() }, P),
     grid: node('格子', 'ジオメトリ', { 列: count(9, 64), 行: count(9, 64), 間隔: vec(11, 11) }, P),
     line: node('直線', 'ジオメトリ', { 始点: vec(-50, 0), 終点: vec(50, 0), 個数: count(20) }, P),

@@ -1,3 +1,4 @@
+import { trajectory } from './trajectories.js';
 import { drawPlume } from './node-plume.js';
 import { plan, validateGraph } from './node-model.js';
 import { spells, spellFrame } from './spells.js';
@@ -223,6 +224,8 @@ function evaluate(n, v, i, job, state, spec, createSketch) {
             return { X: v.位置[0], Y: v.位置[1], 長さ: hypot(...v.位置) };
         case 'random':
             return { 数列: sequence(v.個数, () => lerp(v.最小, v.最大, random())) };
+        case 'course':
+            return pts(trajectory(v.軌道, v.周期, v.個数));
         case 'ring':
             return pts(
                 sequence(v.個数, (k) => {
