@@ -22,7 +22,7 @@ const path = require('node:path'),
         await p.goto(url);
         await p.waitForFunction(() => document.querySelector('#title').textContent);
         const info = await p.evaluate(
-            async ([from, to]) => {
+            async ([from, to, processAll]) => {
                 const { examples } = await import('./examples/catalog.js'),
                     { serialize, restore } = await import('./modules/board/animation/project.js'),
                     { composite, makeCanvas, timeline, exposures } =
@@ -61,7 +61,7 @@ const path = require('node:path'),
                             data.layers[1].frames[0].image.toDataURL()
                     )
                         throw Error('unchanged ' + item.id);
-                    if (n % 10 === 0 || item.id === 'hinata' || item.group === '情景デモ') {
+                    if (processAll || n % 10 === 0 || item.group === '情景デモ') {
                         let back = await restore(new Blob([json]));
                         if (back.layers.length !== data.layers.length || timeline(back).end !== line.end)
                             throw Error(item.id);
@@ -70,10 +70,12 @@ const path = require('node:path'),
                 }
                 return { total: examples.length, n, dup, groups: [...new Set(examples.map((x) => x.group))] };
             },
-            [+process.argv[2] || 0, +process.argv[3] || undefined],
+            [+process.argv[2] || 0, +process.argv[3] || undefined, !!process.env.CHECK_EVERY_RESTORE],
         );
         console.log(info);
         assert.deepEqual(info.dup, []);
+        assert.equal(info.total, 841);
+
         const first = +process.argv[2] || 0;
         const target = await p.evaluate(async (i) => {
             let item = (await import('./examples/catalog.js')).examples[i];
@@ -86,6 +88,11 @@ const path = require('node:path'),
         assert.match(await p.textContent('#status'), /追加しました/);
         await p.setViewportSize({ width: 375, height: 812 });
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
+        assert.ok(
+            await p.evaluate(() =>
+                [...document.querySelectorAll('#groups button')].every((b) => b.clientWidth >= b.scrollWidth),
+            ),
+        );
         await p.setViewportSize({ width: 1366, height: 768 });
         const box = await p.locator('#edit').boundingBox();
         await p.mouse.move(683, 384);
@@ -98,6 +105,21 @@ const path = require('node:path'),
             'px',
         );
         if (!first) {
+            await p.goto(url + '#object-0');
+            await p.waitForFunction(() => document.querySelector('#title').textContent === '宝箱');
+            for (const kind of ['still', 'png', 'apng', 'gif', 'js', 'source']) {
+                await p.selectOption('#type', kind);
+                const [saved] = await Promise.all([p.waitForEvent('download'), p.click('#save')]);
+                assert.equal(await saved.failure(), null);
+                assert.ok(require('node:fs').statSync(await saved.path()).size > 120);
+            }
+            await p.goto(url + '#map-0');
+            await p.getByRole('button', { name: '夜景', exact: true }).click();
+            assert.match(await p.getAttribute('#edit', 'href'), /variant=1/);
+            await p.goto(url + '#fx-2-2-node');
+            await p.waitForFunction(() => document.querySelector('#title').textContent.includes('ノード'));
+            await p.click('#edit');
+            await p.waitForSelector('#nodes[open]');
             await p.goto(url);
             await p.waitForSelector('#chapters button');
             await p.click('#chapters button:first-child');

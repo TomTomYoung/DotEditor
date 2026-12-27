@@ -1,3 +1,4 @@
+import { demos } from './demos.js';
 import { processing } from './processing.js';
 import { interfaces } from './interfaces.js';
 import { effects } from './effects.js';
@@ -21,3 +22,4 @@ examples.push(...maps);
 examples.push(...effects);
 examples.push(...interfaces);
 examples.push(...processing);
+examples.push(...demos);
