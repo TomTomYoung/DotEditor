@@ -1,3 +1,5 @@
+import { installBattle } from './battle.js';
+import { retainEdits } from './retouch.js';
 import { installActor } from './actor.js';
 import { installPixels } from './pixels.js';
 import { workspace } from './workspace.js';
@@ -496,6 +498,7 @@ view.onpointerdown = (e) => {
     drag = { id: e.pointerId, x, y, original: selection().image };
     if (mode !== 'move') {
         remember();
+        api.mark(selection());
         delete selection().shape;
         selection().image = copyImage(selection().image);
         pixels.stroke(drag, mode, x, y);
@@ -552,7 +555,9 @@ function layerMove(step) {
 }
 function checkProject(layers) {
     integer(layers.length, 1, 256);
-    const imgs = new Set(layers.flatMap((l) => l.frames.map((f) => f.image)));
+    const imgs = new Set(
+        layers.flatMap((l) => [l.texture, ...l.frames.flatMap((f) => [f.image, f.underlay])]).filter(Boolean),
+    );
     if (imgs.size > 12000 || Array.from(imgs).reduce((sum, im) => sum + im.width * im.height, 0) > 64000000)
         throw Error('作品全体の画像が大きすぎます。出力サイズかコマ数を減らしてください');
 }
@@ -920,9 +925,7 @@ async function start() {
                 const layers = p.layers.slice();
                 if (update) {
                     const old = current();
-                    layer.frames.forEach((f, i) => {
-                        f.key = old.frames[i]?.key ?? null;
-                    });
+                    retainEdits(old, layer.frames);
                     layers[index] = {
                         ...old,
                         frames: layer.frames,
@@ -982,6 +985,23 @@ const api = {
     history: () => previous.slice().reverse(),
     version: () => version,
     busy: () => !!drag,
+    mark(f) {
+        if (p.layers.some((l) => (l.graph || l.sketch || l.fx) && l.frames.includes(f)))
+            f.underlay ??= f.image;
+    },
+    updateFX(layer) {
+        retainEdits(current(), layer.frames);
+        const updated = {
+            ...current(),
+            ...layer,
+            base: current().base,
+            blend: current().blend,
+            glow: current().glow,
+            trail: current().trail,
+        };
+        checkProject(p.layers.map((l, i) => (i === index ? updated : l)));
+        edit(() => (p.layers[index] = updated));
+    },
     add(layer) {
         try {
             checkProject([...p.layers, layer]);
@@ -999,6 +1019,7 @@ const api = {
 const desk = workspace(api);
 const pixels = installPixels(api);
 installActor(api);
+installBattle(api);
 const compact = document.createElement('select');
 compact.id = 'compactTools';
 compact.ariaLabel = 'ツール';

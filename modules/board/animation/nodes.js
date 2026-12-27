@@ -175,7 +175,7 @@ export function installNodes({ current, commit, pause, source, icon, exportLayer
         if (apply.disabled) return note('生成中…');
         const g = ui.graph;
         const update = target.value === 'update';
-        const info = update ? '再生成で手描きの変更も置き換わります' : '同じ色の端子をつないで接続';
+        const info = update ? '再生成後も手描きした画素を残します' : '同じ色の端子をつないで接続';
         if (quick) return note(update ? info : '設定を残すには「ノード保存」を押してください', 'ok');
         note(
             g.nodes.length + ' ノード  ·  ' + g.links.length + ' 接続  ·  ' + g.count + ' コマ　　' + info,

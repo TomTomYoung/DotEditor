@@ -57,6 +57,7 @@ export function workspace(api) {
     $('clearInk').onclick = () =>
         edit(() => {
             const f = selected();
+            api.mark(f);
             f.image = makeCanvas(f.image.width, f.image.height);
             delete f.shape;
         });

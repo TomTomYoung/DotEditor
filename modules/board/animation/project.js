@@ -1,3 +1,4 @@
+import { validFX } from './battle.js';
 import { validRig } from './actor.js';
 import { makeCanvas, frame, track, identity, copyImage } from './motion.js';
 import { validateSketch } from './sketch.js';
@@ -60,17 +61,20 @@ export function sample(image, chain = false) {
 export function serialize(p) {
     const indices = new Map(),
         images = [];
+    function encode(im) {
+        if (!im) return undefined;
+        if (!indices.has(im)) {
+            const src = im.toDataURL('image/png');
+            if (!src.startsWith('data:image/png')) throw Error('画像が大きすぎます');
+            indices.set(im, images.length);
+            images.push(src);
+        }
+        return indices.get(im);
+    }
     const layers = p.layers.map((l) => ({
         ...l,
-        frames: l.frames.map((f) => {
-            if (!indices.has(f.image)) {
-                const src = f.image.toDataURL('image/png');
-                if (!src.startsWith('data:image/png')) throw Error('画像が大きすぎます');
-                indices.set(f.image, images.length);
-                images.push(src);
-            }
-            return { ...f, image: indices.get(f.image) };
-        }),
+        texture: encode(l.texture),
+        frames: l.frames.map((f) => ({ ...f, image: encode(f.image), underlay: encode(f.underlay) })),
     }));
     return JSON.stringify({ ...p, format: 'DotEditor.motion', version: 1, layers, images });
 }
@@ -111,6 +115,7 @@ export async function restore(file) {
         integer(l.frames.length, 1, 2000);
         const frames = l.frames.map((f) => ({
             image: images[integer(f.image, 0, images.length - 1)],
+            ...(f.underlay != null ? { underlay: images[integer(f.underlay, 0, images.length - 1)] } : {}),
             ms: integer(f.ms, 1, 60000),
             ...(f.shape &&
             [0, 1, 2].includes(f.shape.type) &&
@@ -124,6 +129,14 @@ export async function restore(file) {
         }));
         return {
             name: String(l.name).slice(0, 80),
+            ...(validFX(l)
+                ? {
+                      fx: l.fx,
+                      cues: l.cues,
+                      texture:
+                          l.texture == null ? undefined : images[integer(l.texture, 0, images.length - 1)],
+                  }
+                : {}),
             ...(validRig(l.rig) ? { rig: l.rig } : {}),
             ...(l.graph
                 ? { graph: validateGraph(l.graph) }

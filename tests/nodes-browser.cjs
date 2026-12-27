@@ -286,6 +286,9 @@ const fs = require('node:fs'),
         await load(saved);
         await click('ngApply');
         assert.equal(await p.locator('#frames button').count(), 48);
+        await click('home');
+        await click('pen');
+        await p.click('#view', {position:{x:1,y:1}});
         const project = await download('save');
         assert.deepEqual(JSON.parse(project).layers[0].graph, saved);
         await click('burst');
@@ -305,6 +308,9 @@ const fs = require('node:fs'),
         await ready();
         await click('ngApply');
         assert.equal(await p.locator('#frames button').count(), 8);
+        await click('home');
+        await click('pen');
+        assert.deepEqual(await p.evaluate(() => Array.from(document.querySelector('#view').getContext('2d').getImageData(0,0,1,1).data)), [255,175,50,255]);
         await click('undo');
         assert.equal(await p.locator('#frames button').count(), 48);
         await click('showNodes');

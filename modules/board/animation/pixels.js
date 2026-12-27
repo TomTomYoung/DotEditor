@@ -139,6 +139,7 @@ export function installPixels(api) {
         for (const f of frames) if (!results.has(f.image)) results.set(f.image, transform(f.image, c));
         edit(() => {
             for (const f of frames) {
+                api.mark(f);
                 f.image = results.get(f.image);
                 delete f.shape;
             }

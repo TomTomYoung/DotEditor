@@ -121,6 +121,32 @@ const root = path.resolve(__dirname, '..');
         await click('actorEdit');
         await click('undo');
         await click('undo');
+        await click('fxLab');
+        for (let i = 0; i < 12; i++) await p.selectOption('#fxType', { index: i });
+        await p.selectOption('#fxType', { index: 0 });
+        await click('fxNew');
+        await click('dotMode');
+        await p.click('#view', { position: { x: 2, y: 2 } });
+        await click('fxLab');
+        await p.selectOption('#fxType', { index: 1 });
+        await click('fxUpdate');
+        const fx = JSON.parse(await save('save'));
+        assert.ok(Number.isInteger(fx.layers[0].frames[0].underlay));
+        assert.equal(fx.layers[0].cues.length, 4);
+        await click('fxLab');
+        const cues = JSON.parse(await save('cueSave'));
+        assert.equal(cues[0].ms, 160);
+        await p.keyboard.press('Escape');
+        await click('import');
+        await p.setInputFiles('#files', {
+            name: 'spark.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(fx)),
+        });
+        await p.waitForSelector('#openDialog', { state: 'hidden' });
+        await click('fxLab');
+        assert.equal(await p.isEnabled('#fxUpdate'), true);
+        await p.keyboard.press('Escape');
         // Additional suites
         assert.deepEqual(errors, []);
         console.log('Workspace OK');
