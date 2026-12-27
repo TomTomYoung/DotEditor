@@ -1,39 +1,39 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DotEditor｜ドット絵・アニメーション・戦闘エフェクト比較</title>
-    <link rel="stylesheet" href="style.css?v=gallery">
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-</head>
-<body>
-    <nav class="dotNav" aria-label="DotEditor">
-        <strong>DotEditor</strong>
-        <a class="compare" href="./gallery.html" target="_blank" rel="noopener">比較ギャラリー 140作例 ↗</a>
-        <a href="./animation.html" target="_blank" rel="noopener">アニメーション ↗</a>
-        <a href="./animation.html?pick=4#painted-slash" target="_blank" rel="noopener">画像で編集「燕折り」↗</a>
-        <a href="./animation.html?pick=4#quick-hit" target="_blank" rel="noopener">ノードで編集「芯砕き」↗</a>
-    </nav>
-    <div id="masterContent"></div>
-
-    <script type="module">
-        import { loadHTML } from './modules/loader.js';
-        import { init } from './modules/main.js';
-
-        async function loadApp() {
-            try {
-                await loadHTML('masterContent', 'htmlContent.html?v=gallery');
-                console.log('HTML content loaded successfully');
-                init();
-            } catch (error) {
-                console.error('Error loading application:', error);
-            }
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DotEditor｜ドット絵・アニメーション</title>
+    <style>
+        body {
+            background: #14161b;
+            color: #eee;
+            font: 16px sans-serif;
         }
-
-        document.addEventListener('DOMContentLoaded', loadApp);
-    </script>
-</body>
+        a {
+            color: #ffac54;
+        }
+    </style>
+    <link rel="preload" as="fetch" href="./animation.html" crossorigin="anonymous" />
+    <body>
+        <nav>
+            DotEditor　<a href="./animation.html?draw">ドット絵を描く</a>　<a href="./animation.html"
+                >アニメーション</a
+            >　<a href="./gallery.html">比較ギャラリー 140作例</a>　<a href="./classic.html">旧版</a>
+        </nav>
+        <script type="module">
+            try {
+                const r = await fetch('./animation.html');
+                if (!r.ok) throw Error(r.status);
+                const page = new DOMParser().parseFromString(await r.text(), 'text/html');
+                page.body.querySelectorAll('script').forEach((s) => s.remove());
+                document.head.append(...page.querySelectorAll('link[rel="stylesheet"]'));
+                document.body.replaceWith(page.body);
+                document.body.dataset.draw = '';
+                await import('./modules/board/animation/studio.js');
+            } catch (e) {
+                console.error(e);
+                location.replace('./animation.html?draw');
+            }
+        </script>
+    </body>
 </html>
-

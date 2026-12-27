@@ -133,9 +133,9 @@ async function loadModules() {
         './modules/tetris.js'
     ];
 
-    for (const module of modules) {
-        await loadScript(module);
-    }
+    await Promise.all(modules.map(module => {
+        return loadScript(module);
+    }));
 }
 
 
