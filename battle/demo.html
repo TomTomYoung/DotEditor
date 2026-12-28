@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    戦闘演出 | Phaser 3
+  </title>
+  <style>
+    body {
+      margin: 6vh auto;
+      max-width: 768px;
+      background: #11141d;
+      color: #e6e4ff;
+      font: 16px system-ui;
+      padding: 12px;
+    }
+    canvas {
+      width: 100% !important;
+      height: auto !important;
+      image-rendering: pixelated;
+    }
+    button {
+      font: inherit;
+      border: 0;
+      background: #a7f2d9;
+      color: #192935;
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-right: 8px;
+    }
+    button + button {
+      background: #323447;
+      color: white;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+  <header>
+    <h2 id="title">戦闘演出</h2>
+    <span>Phaser 3</span>
+  </header>
+  <div id="stage"></div>
+  <p>
+    <button id="play" disabled>▶ 先頭から再生</button><button id="compare">ノード版に切替</button
+    ><button id="stop">停止</button>
+  </p>
+  <output id="msg">同じフォルダーで HTTP サーバーを起動してください。</output>
+  <script src="phaser.min.js"></script>
+  <script src="player.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id)
+    let fx,
+      node = false
+    function preload() {
+      BattleCue.preload(this)
+    }
+    function create() {
+      fx = BattleCue.create(this, {
+        onHit: (i, t, ms) => {
+          el('msg').textContent =
+            '命中 ' + (i + 1) + '　指定 ' + ms + ' ms　描画時刻 ' + t.toFixed(2) + ' ms'
+        },
+      })
+      el('title').textContent = fx.project.title
+      el('msg').textContent = '画像版 ・ ' + fx.project.shots.length + '打'
+      el('play').disabled = false
+      el('play').onclick = () => fx.play()
+      el('compare').onclick = () => {
+        node = !node
+        fx.variant(node ? 'node' : 'image')
+        el('compare').textContent = (node ? '画像' : 'ノード') + '版に切替'
+      }
+      el('stop').onclick = fx.stop
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) fx.stop()
+      })
+    }
+    const game = new Phaser.Game({
+      type: Phaser.CANVAS,
+      parent: 'stage',
+      width: 768,
+      height: 328,
+      pixelArt: true,
+      scene: { preload, create },
+    })
+  </script>
+</html>

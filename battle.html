@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>戦闘演出スタジオ | DotEditor × AIMusic</title>
+<link rel="stylesheet" href="battle/style.css">
+<body>
+<header><div class="top">
+ <div class="brand"><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#87e8ce"/><path d="M6 18h3m3-6v12m4-17v22m4-15v8m4-12v16m4-10v4" stroke="#112321" stroke-width="2.5"/></svg><div><strong>戦闘演出スタジオ</strong><small>DotEditor <em>×</em> AIMusic</small></div></div>
+ <div class="actions"><button id="help" aria-label="使い方" title="使い方" data-icon="help"></button><button id="open" data-icon="folder">読み込み</button><button id="save" data-icon="save">JSON 保存</button><button id="export" class="accent" data-icon="box">Phaser 3 出力</button></div>
+</div></header>
+<main id="desk" inert>
+<nav class="nav"><div class="tabs" id="sets" aria-label="作例"></div>
+<div class="options"><div class="seg" id="view"><button data-v="both">左右比較</button><button data-v="image">画像版</button><button data-v="node">ノード版</button></div><button id="assets" data-icon="layers">素材の編集</button></div>
+</nav>
+<div id="screens">
+ <section data-panel="image"><canvas width="768" height="328" aria-label="画像版の戦闘"></canvas><div class="badge"><i></i>画像版<span></span></div><div class="frame"></div></section>
+ <section data-panel="node"><canvas width="768" height="328" aria-label="ノード版の戦闘"></canvas><div class="badge"><i></i>ノード版<span></span></div><div class="frame"></div></section>
+ <div id="audioView" hidden><canvas width="1200" height="200"></canvas><b>音声のみ</b></div>
+</div>
+<section class="transport">
+ <div class="group"><button id="home" data-icon="home" title="先頭へ" aria-label="先頭へ"></button><button id="prev" data-icon="prev" title="1コマ戻る" aria-label="1コマ戻る"></button><button id="play" class="accent" data-icon="play">再生</button><button id="next" data-icon="next" aria-label="1コマ進む" title="1コマ進む"></button><button id="loop" data-icon="loop" aria-label="ループ" title="ループ" aria-pressed="false"></button><select id="speed" aria-label="再生速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option></select></div>
+ <div class="time"><output id="time"></output><span id="end"></span></div>
+ <div class="seg" id="mode"><button data-v="both">映像＋音声</button><button data-v="visual">映像のみ</button><button data-v="audio">音声のみ</button></div>
+</section>
+<div id="lower">
+ <section class="timeline pane">
+ <div class="bar"><h2>タイムライン</h2><div class="group"><button id="undo" data-icon="undo" title="元に戻す" aria-label="元に戻す"></button><button id="redo" data-icon="redo" title="やり直す" aria-label="やり直す"></button></div>
+ <div class="group right"><button id="goto" data-icon="target">命中へ</button><select id="snap" aria-label="移動単位"><option value="1">1 ms</option><option value="10" selected>10 ms</option><option value="40">40 ms</option><option value="frame">1コマ</option></select><button id="out" aria-label="縮小" data-icon="minus"></button><button id="in" aria-label="拡大" data-icon="plus"></button></div></div>
+ <div class="tracks"><div id="labels"></div><div class="scroll" id="scroll"><div id="lanes"></div></div></div>
+ <div class="foot"><span>◆ をドラッグして時刻を調整</span><span>空白で移動 ・ Space で再生</span></div>
+ </section>
+ <aside class="pane"><div class="bar"><h2 id="selection">命中</h2><select id="shot" aria-label="編集する命中"></select><button id="add" data-icon="plus" title="連撃を追加" aria-label="連撃を追加"></button><button id="remove" data-icon="minus" title="この一打を削除" aria-label="この一打を削除"></button></div>
+ <div class="settings">
+ <div class="spread"><label for="when">時刻 <small>ms</small></label><button class="link" id="jump">再生位置に合わせる</button></div>
+ <div class="adjust"><button id="earlier" title="1単位早く" aria-label="早く" data-icon="minus"></button><input id="when" type="number" min="0" max="120000" step="1"><button id="later" title="1単位遅く" aria-label="遅く" data-icon="plus"></button><button class="accent" id="localPlay" title="調整した演出を再生" aria-label="調整した演出を再生" data-icon="play"></button></div>
+ <div id="fields"></div><div id="sync"></div>
+ </div></aside>
+</div>
+<footer><span id="status" role="status">作例を読み込んでいます…</span><button id="reset" class="link">この作例を初期化</button></footer>
+</main>
+<input type="file" id="file" hidden>
+<dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button id="close" class="right" data-icon="close" aria-label="閉じる"></button></div><div id="content"></div></dialog>
+<div id="toast" role="alert" hidden></div>
+<script src="battle/player.js"></script>
+<script src="battle/editor.js"></script>
+</body></html>
