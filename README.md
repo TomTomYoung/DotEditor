@@ -2,6 +2,8 @@
 
 [ドット絵を描く](https://tomtomyoung.github.io/DotEditor/)　[アニメを編集する](https://tomtomyoung.github.io/DotEditor/animation.html)　[戦闘エフェクト140作例](https://tomtomyoung.github.io/DotEditor/gallery.html)　[旧版・実験ツール](https://tomtomyoung.github.io/DotEditor/classic.html)
 
+[戦闘演出スタジオ](battle.html) でキャラの動きとAIMusicの音を命中時刻に合わせ、画像版・ノード版を比較できます。[編集とPhaser 3への出力](battle/README.md)
+
 ## 作例から始める
 
 [作例アトリエ](https://tomtomyoung.github.io/DotEditor/examples.html) に基本100点、人物20人×12動作、動く小物60点、背景60面、エフェクト120組（画像版とノード版）、ゲームUI 50点、画像加工50点、情景10本を収録しています。合計810点に加え、[湯けむり団地の31人](https://tomtomyoung.github.io/DotEditor/examples.html#onsen-0) を本編と同じ歩行素材で確認できます。既存の戦闘エフェクト比較140点は別ページです。

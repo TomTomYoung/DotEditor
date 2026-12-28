@@ -19,7 +19,7 @@ import {
     composite,
     exposures,
 } from './motion.js';
-import { sample, serialize, setupImport, readImage, integer } from './project.js';
+import { restore as openMotion, sample, serialize, setupImport, readImage, integer } from './project.js';
 import { installGallery } from './gallery.js';
 import { installSketch } from './sketch.js';
 import { installNodes } from './nodes.js';
@@ -982,7 +982,45 @@ async function start() {
         notice,
     );
     const query = new URLSearchParams(location.search);
-    if (query.has('example')) {
+    const embedded = window.BATTLE_EMBED === true && window.parent !== window;
+    const host = embedded ? window.parent : window.opener;
+    const hostOrigin = embedded ? host.origin : location.origin;
+    const targetOrigin = hostOrigin === 'null' ? '*' : hostOrigin;
+    const battle = embedded || (query.has('battle') && host && /^https?:$/.test(location.protocol));
+    if (battle) {
+        const send = document.createElement('button');
+        send.id = 'battleReturn';
+        send.textContent = '演出へ戻す';
+        send.className = 'primary';
+        send.disabled = true;
+        $('showEffects').before(send);
+        let submitted = -1, loaded = false;
+        send.onclick = () => {
+            try {
+                if (!host || host.closed) throw Error('演出スタジオが閉じています。保存を使ってください。');
+                submitted = version;
+                host.postMessage({ type: 'battle-return', text: serialize(p) }, targetOrigin);
+            } catch (e) { notice(e.message); }
+        };
+        addEventListener('message', async (e) => {
+            if (e.source !== host || e.origin !== hostOrigin) return;
+            if (e.data?.type === 'battle-ok') {
+                saved = submitted;
+                notice('演出スタジオへ反映しました。');
+                return;
+            }
+            if (loaded || e.data?.type !== 'battle-load') return;
+            loaded = true;
+            try {
+                const project = await openMotion(new Blob([e.data.text]));
+                replace(project, 0, Math.max(0, project.layers.findIndex(l => l.visible)));
+                saved = version;
+                send.disabled = false;
+                notice('編集したら「演出へ戻す」を押してください。');
+            } catch (err) { notice(err.message); }
+        });
+        host.postMessage({ type: 'battle-ready' }, targetOrigin);
+    } else if (query.has('example')) {
         const { example: loadExample } = await import(
             new URL('./examples/catalog.js', document.baseURI).href
         );
