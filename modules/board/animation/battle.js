@@ -35,7 +35,7 @@ export function installBattle(api) {
     <div class="line"><label>試聴用の効果音 <input id="fxSound" type="file" accept="audio/*"></label></div>
     <div class="line"><label>開始 <input id="fxDelay" type="number" min="0" max="60000" value="0"> ms</label><button id="fxNew">新しい作品</button><button id="fxAdd" class="primary">レイヤーに追加</button><button id="fxUpdate">再生成</button></div>
     <p>追加すると現在の絵に重なります。再生成ではそのレイヤーに描いた修正を残します。味方・敵・試聴音は画像に含めません。</p>
-    <button id="cueSave">作品全体のイベント JSON を保存</button><p id="fxMsg"></p>`,
+    <button id="cueSave">作品全体のイベント JSON を保存</button><a href="https://tomtomyoung.github.io/AIMusic/wave.html#sync" target="_blank" rel="noopener" style="color:#ffbb75">WAVと同期 ↗</a><p id="fxMsg"></p>`,
     );
     const g = $('arena').getContext('2d');
     let timer, k, paused, cache, opts, img, sound, url;
