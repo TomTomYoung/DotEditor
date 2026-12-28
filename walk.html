@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歩行絵 ｜ DotEditor</title><link rel="stylesheet" href="walk.css">
+<main>
+<header><a href="./index.html">← DotEditor</a><h1>立ち絵から歩行絵へ</h1><button id="open" class="primary">立ち絵を開く</button><input type="file" hidden id="file" accept="image/png,image/webp,image/jpeg,.json"></header>
+<section>
+<div class="row"><label><input type="checkbox" id="paper"> 左上と同じ背景色を除く</label><button id="remake">縮小案を作り直す</button><button id="demo">練習用の人形</button></div>
+<p id="status" role="status">全身が入った透過画像を開きます。保存した作業JSONも開けます。</p>
+<div id="picks"></div><div id="swatches" class="row"></div>
+</section>
+<section><h2>コマの確認</h2><p>左右は正面の変形、背面は輪郭から作った仮の絵です。隠れた腕・髪・足は推定です。修正してから1コマずつ確定します。</p>
+<div id="editor"><div id="frames"></div>
+<div><div class="row"><strong id="current"></strong><button id="accept" class="primary">このコマを確定</button></div>
+<canvas id="edit" width="66" height="84" aria-label="ピクセル修正"></canvas>
+<div class="row"><label>ペン <input type="color" id="ink" value="#342f47"></label><label><input id="erase" type="checkbox"> 消す</label><button id="undo">戻す</button><button id="replace">画像で差し替え</button><input type="file" id="patch" hidden accept="image/png,image/webp"></div></div></div>
+<div class="row"><output id="count"></output><button id="export" class="primary" disabled>確定分をPNG保存</button><button id="project">作業JSON保存</button></div>
+<p>1コマ 66 × 84 px。下・右・上・左の順で各4コマ。未確定の枠は透過します。作業JSONには候補と確定状態を保存します。</p>
+<canvas id="sheet" width="264" height="336" aria-label="確定済みシート"></canvas>
+</section></main><script src="walk.js"></script></html>
